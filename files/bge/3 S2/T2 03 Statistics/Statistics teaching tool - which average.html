@@ -1,0 +1,378 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head><meta name="robots" content="noindex">
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Which average? Statistics teaching tool</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&family=Lexend:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#F3F6F5; --paper:#FFFFFF; --ink:#17262E; --muted:#55666E;
+  --sea:#1C6670; --sea-soft:#DCEDEC; --deep:#0E3A42; --sand:#F3C64F; --sand-soft:#FCEFC4; --line:#D3DCDB;
+  --good:#2E7D4F; --bad:#B23B3B;
+  --mean:#C8501E; --lo:#4B57E0; --lo-l:#C3C8F6; --hi:#A0109F; --hi-l:#E4B8E6; --mode:#2E7D4F;
+  --head:"Lexend", "Segoe UI", system-ui, sans-serif;
+  --body:"Atkinson Hyperlegible", "Segoe UI", Verdana, system-ui, sans-serif;
+}
+*{box-sizing:border-box}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--body);font-size:1.0625rem;line-height:1.5}
+h1,h2,h3{font-family:var(--head);line-height:1.2;margin:0}
+a{color:var(--sea)}
+button,input,select{font:inherit}
+:focus-visible{outline:3px solid var(--sand);outline-offset:2px}
+[hidden]{display:none!important}
+
+.topbar{background:var(--paper);border-bottom:1px solid var(--line);padding:.6rem 1.5rem;display:flex;align-items:center;gap:1rem;flex-wrap:wrap}
+.brand{font-family:var(--head);font-weight:700;font-size:1.1rem;color:var(--deep);text-decoration:none}
+.crumbs{color:var(--muted);font-size:.95rem}
+.crumbs a{color:var(--muted)}
+.wrap{padding:1.25rem clamp(1rem,2.5vw,2rem) 2.5rem;max-width:1500px;margin:0 auto}
+
+/* Control bar */
+.bar{background:var(--paper);border:1px solid var(--line);border-radius:12px;padding:1rem 1.2rem;display:flex;flex-wrap:wrap;gap:1rem 2rem;align-items:flex-end}
+.grp{display:flex;flex-direction:column;gap:.35rem}
+.grp .lab{font-size:.85rem;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:.04em}
+.row{display:flex;gap:.45rem;flex-wrap:wrap;align-items:center}
+.btn{border:0;border-radius:8px;padding:.55rem 1rem;cursor:pointer;font-weight:700;background:var(--sea);color:#fff}
+.btn:hover{background:var(--deep)}
+.btn.alt{background:var(--paper);color:var(--deep);border:1.5px solid var(--deep)}
+.btn.alt:hover{background:var(--sand-soft)}
+.btn.big{font-size:1.1rem;padding:.6rem 1.2rem}
+.seg{display:inline-flex;border:1.5px solid var(--deep);border-radius:8px;overflow:hidden;flex-wrap:wrap}
+.seg button{border:0;background:var(--paper);color:var(--deep);padding:.45rem .85rem;font-weight:700;cursor:pointer}
+.seg button+button{border-left:1.5px solid var(--deep)}
+.seg button[aria-pressed="true"]{background:var(--deep);color:#fff}
+.tog{display:inline-flex;gap:.35rem;align-items:center;cursor:pointer;font-weight:700;padding:.3rem .6rem;border-radius:8px;border:1.5px solid var(--line);background:var(--paper)}
+.tog input{width:1.1rem;height:1.1rem;accent-color:var(--sea)}
+.tog .sw{width:.9rem;height:.9rem;border-radius:3px;display:inline-block}
+
+/* Story */
+.story{margin:1.25rem 0 1rem}
+.story h1{font-size:clamp(1.6rem,3.4vw,2.4rem);color:var(--deep)}
+.story p{margin:.4rem 0 0;font-size:1.15rem;max-width:80ch}
+.story .try{background:var(--sand-soft);border-radius:8px;padding:.5rem .85rem;display:inline-block;margin-top:.7rem}
+.story .try b{font-family:var(--head);color:var(--deep)}
+
+/* Panels */
+.panels{display:grid;grid-template-columns:1fr;gap:1.25rem}
+@media (min-width:1150px){.panels{grid-template-columns:5fr 2fr}}
+.panel{background:var(--paper);border:1px solid var(--line);border-radius:12px;padding:1.1rem 1.25rem 1.25rem;min-width:0}
+.panel h2{font-size:1.2rem;color:var(--deep);border-bottom:2px solid var(--deep);padding-bottom:.35rem;margin-bottom:.8rem}
+.panel h2+p{margin-top:0}
+.side h2:not(:first-child){margin-top:1.4rem}
+.hintline{font-size:.92rem;color:var(--muted);margin:0 0 .4rem}
+
+/* Dot plot */
+svg.plot{width:100%;height:auto;display:block;touch-action:none;user-select:none;-webkit-user-select:none}
+svg.plot text{font-family:var(--head);text-anchor:middle;fill:var(--ink)}
+svg.plot .tick{stroke:var(--ink);stroke-width:2}
+svg.plot .axis{stroke:var(--ink);stroke-width:3;stroke-linecap:round}
+svg.plot .tl{font-size:17px;fill:var(--muted)}
+svg.plot circle{stroke-width:2.5;cursor:grab;transition:cx .15s ease,cy .15s ease}
+svg.plot circle.drag{cursor:grabbing;stroke-width:4;transition:none}
+svg.plot circle:focus{outline:none;stroke:var(--sand);stroke-width:5}
+svg.plot .plain{fill:var(--sea-soft);stroke:var(--sea)}
+svg.plot .lo{fill:var(--lo-l);stroke:var(--lo)}
+svg.plot .hi{fill:var(--hi-l);stroke:var(--hi)}
+svg.plot .mid{fill:var(--sand);stroke:var(--deep)}
+svg.plot .medline{stroke:var(--deep);stroke-width:2.5;stroke-dasharray:8 6}
+svg.plot .medlab{font-weight:700;font-size:19px;fill:var(--deep)}
+svg.plot .meantri{fill:var(--mean)}
+svg.plot .meanlab{font-weight:700;font-size:19px;fill:var(--mean)}
+svg.plot .modebox{fill:none;stroke:var(--mode);stroke-width:3;stroke-dasharray:3 4}
+svg.plot .modelab{font-weight:700;font-size:17px;fill:var(--mode)}
+svg.plot .note{font-size:16px;fill:var(--muted)}
+svg.plot .medlab,svg.plot .meanlab,svg.plot .modelab{paint-order:stroke;stroke:#fff;stroke-width:6px;stroke-linejoin:round}
+
+.datarow{display:flex;gap:.5rem;flex-wrap:wrap;align-items:center;margin-top:.75rem}
+.datarow label{font-weight:700;color:var(--muted)}
+.datarow input{flex:1;min-width:14rem;padding:.45rem .6rem;border:1.5px solid var(--line);border-radius:8px;font-family:var(--head);font-size:1.05rem}
+.err{color:var(--bad);font-weight:700;font-size:.95rem;min-height:1.3rem;margin-top:.3rem}
+
+/* Average cards */
+.avs{display:flex;flex-direction:column;gap:.6rem}
+.av{display:grid;grid-template-columns:8px 1fr;gap:.75rem;border:1px solid var(--line);border-radius:10px;padding:.6rem .8rem .6rem 0;overflow:hidden}
+.av .bar-c{border-radius:0 4px 4px 0}
+.av .top{display:flex;justify-content:space-between;align-items:baseline;gap:.5rem}
+.av b{font-family:var(--head);font-size:1.1rem;color:var(--deep)}
+.av .val{font-family:var(--head);font-weight:700;font-size:1.45rem}
+.av p{margin:.15rem 0 0;font-size:.95rem;color:var(--muted)}
+.av.off{opacity:.45}
+.av.k-mean .val{color:var(--mean)} .av.k-mean .bar-c{background:var(--mean)}
+.av.k-median .val{color:var(--deep)} .av.k-median .bar-c{background:linear-gradient(var(--lo),var(--sand),var(--hi))}
+.av.k-mode .val{color:var(--mode)} .av.k-mode .bar-c{background:var(--mode)}
+.av.k-range .val{color:var(--muted)} .av.k-range .bar-c{background:var(--line)}
+
+.ask p{margin:0 0 .6rem;font-size:1.05rem}
+.ask .row .btn{min-width:6.5rem}
+.ask .btn.ok{background:var(--good);color:#fff;border-color:var(--good)}
+.ask .btn.no{background:#F6DCDC;color:var(--bad);border-color:var(--bad)}
+.fb{margin-top:.7rem;font-size:1rem;min-height:1.5rem}
+.fb.ok{color:var(--good);font-weight:700}
+.fb.no{color:var(--bad)}
+.thumb{margin:0;padding-left:1.2rem;font-size:.97rem}
+.thumb li{margin:.3rem 0}
+.thumb b{font-family:var(--head)}
+
+@media print{.bar,.datarow,.ask .row,.topbar{display:none!important}.panels{display:block}}
+</style>
+</head>
+<body>
+
+<header class="topbar">
+  <a class="brand" href="../../index.html">BGE Maths</a>
+  <nav class="crumbs" aria-label="Breadcrumb"><a href="../../index.html#S2-t2-statistics">Hub</a> › <a href="Topic%20page%20-%20Statistics.html">Statistics</a> › Which average?</nav>
+</header>
+
+<div class="wrap">
+  <div class="bar">
+    <div class="grp"><span class="lab">Data</span><div class="seg" id="sets" role="group" aria-label="Choose a data set"></div></div>
+    <div class="grp"><span class="lab">Show</span>
+      <div class="row">
+        <label class="tog"><input type="checkbox" id="shMean" checked><span class="sw" style="background:var(--mean)"></span>Mean</label>
+        <label class="tog"><input type="checkbox" id="shMedian" checked><span class="sw" style="background:var(--deep)"></span>Median</label>
+        <label class="tog"><input type="checkbox" id="shMode" checked><span class="sw" style="background:var(--mode)"></span>Mode</label>
+      </div></div>
+    <div class="grp"><span class="lab">Guess first</span>
+      <div class="row"><button class="btn alt" id="hideBtn" aria-pressed="false">Hide the averages</button></div></div>
+  </div>
+
+  <div class="story">
+    <h1 id="title"></h1>
+    <p id="story"></p>
+    <p class="try" id="try"></p>
+  </div>
+
+  <div class="panels">
+    <div class="panel">
+      <h2>Dot plot</h2>
+      <p class="hintline">Each dot is one value. Drag a dot to change it, or press Tab to choose a dot and use the arrow keys.</p>
+      <svg class="plot" id="plot" viewBox="0 0 1000 390" role="group" aria-label="Dot plot. Each dot can be moved with the arrow keys."></svg>
+      <div class="datarow">
+        <label for="dataIn">Data</label>
+        <input id="dataIn" autocomplete="off" spellcheck="false">
+        <button class="btn" id="apply">Use this data</button>
+        <button class="btn alt" id="reset">Reset</button>
+      </div>
+      <div class="err" id="err" role="status"></div>
+    </div>
+
+    <div class="panel side">
+      <h2>The averages</h2>
+      <div class="avs" id="avs" aria-live="polite"></div>
+
+      <div class="ask" id="ask">
+        <h2>Which average is fairest here?</h2>
+        <p id="askQ"></p>
+        <div class="row" id="askBtns">
+          <button class="btn alt" data-av="mean">Mean</button>
+          <button class="btn alt" data-av="median">Median</button>
+          <button class="btn alt" data-av="mode">Mode</button>
+        </div>
+        <div class="fb" id="askFb" role="status"></div>
+      </div>
+
+      <h2>Rule of thumb</h2>
+      <ul class="thumb">
+        <li><b>Mean</b>: when there are no very big or very small values. It is the only one that uses every value.</li>
+        <li><b>Median</b>: when one or two values are much bigger or smaller than the rest.</li>
+        <li><b>Mode</b>: when you want the most common one, e.g. a shoe size, or data that isn't numbers, like favourite colour.</li>
+      </ul>
+    </div>
+  </div>
+</div>
+
+<script>
+/* =====================================================================
+   EDIT HERE: the data sets
+   unit: [before, after] the number. min, max, step: the number line (leave out for automatic).
+   best: the fairest average; fb: what to say for each choice.
+   ===================================================================== */
+const SETS = [
+ {name:"Pocket money", title:"Pocket money", unit:["£",""], min:0, max:40, step:1,
+  data:[4,5,5,6,6,6,7,7,8,8,40],
+  story:"Eleven pupils say how much pocket money they get each week. Ten of them get between £4 and £8. One gets £40.",
+  try:"Drag the £40 dot down to £8. Which average moves a lot? Which hardly move at all?",
+  q:"A newspaper wants to report how much pocket money a typical pupil gets. Which average should it use?",
+  best:"median",
+  fb:{mean:"Not the best. The £40 drags the mean up to £9.27, which is more than 10 of the 11 pupils get. That isn't typical.",
+      median:"Yes! The median (£6) is the middle pupil. One very big value hardly moves it, so it shows what a typical pupil gets.",
+      mode:"Not bad: £6 is typical here. But the mode only looks at the most common value, and in another class there might be no mode, or two. The median is safer."}},
+ {name:"Shoe sizes", title:"Shoe sizes", unit:["size ",""], min:3, max:10, step:0.5,
+  data:[4,5,5,5.5,6,6,6,6,6,6.5,6.5,7,7,7,7.5,8,8,9],
+  story:"A shoe shop writes down the size of every pair of school shoes it sells to 18 pupils.",
+  try:"Look at the mean. Could you buy a shoe in that size? Then drag dots to make size 8 the most popular, and watch the mode jump.",
+  q:"The shop can order a big box of only one size. Which average should it use?",
+  best:"mode",
+  fb:{mean:"The mean is 6.44, and you can't buy a size 6.44 shoe! It doesn't tell the shop what to order.",
+      median:"The median is 6.25, which isn't a shoe size either. It doesn't say which size sells most.",
+      mode:"Yes! The mode is the size sold most often (size 6), so that is the box the shop should order."}},
+ {name:"Quiz scores", title:"Quiz scores out of 20", unit:["",""], min:0, max:20, step:1,
+  data:[8,10,11,12,12,13,13,13,14,14,15,16,18],
+  story:"Thirteen pupils sat a quiz marked out of 20. There are no very high or very low scores.",
+  try:"All three averages agree. Now one pupil missed the quiz and gets 0: drag the 8 down to 0. Which average changes?",
+  q:"The teacher wants one number for how the class did, using everybody's mark. Which average?",
+  best:"mean",
+  fb:{mean:"Yes! When there are no extreme values the mean is a good choice, and it is the only average that uses every mark.",
+      median:"The median works well here too (all three agree), but it only uses the middle mark. The mean uses everyone's mark.",
+      mode:"The mode happens to agree here, but it only counts the most common mark. Change two marks and it could jump about. The mean uses everyone's mark."}},
+ {name:"Your own data", title:"Your own data", unit:["",""],
+  data:[3,5,5,7,9,12],
+  story:"Type your own data in the box under the dot plot, with commas between, then press Use this data.",
+  try:"Collect some class data: hours of sleep, number of pets, minutes to get to school, … Which average is fairest for it?"}
+];
+
+/* ---------- Helpers ---------- */
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const r4=n=>Math.round(n*10000)/10000, r2=n=>Math.round(n*100)/100;
+const N=n=>{n=r4(n);const [i,f]=String(Math.abs(n)).split('.');return (n<0?'−':'')+i+(f?'.'+f:'');};
+const sum=a=>a.reduce((s,x)=>s+x,0);
+const sortN=a=>[...a].sort((x,y)=>x-y);
+const median=a=>{const s=sortN(a),n=s.length;return n%2?s[(n-1)/2]:(s[n/2-1]+s[n/2])/2;};
+function modes(a){const c=new Map();a.forEach(x=>c.set(x,(c.get(x)||0)+1));const m=Math.max(...c.values());return {m,vals:m<2?[]:[...c.keys()].filter(k=>c.get(k)===m).sort((x,y)=>x-y)};}
+const parseList=s=>(String(s).replace(/−/g,'-').match(/(?<![\d.])-?\d+(?:\.\d+)?/g)||[]).map(Number);
+function niceUp(x){if(x<=0)return 1;const p=10**Math.floor(Math.log10(x));for(const m of [1,2,5,10])if(m*p>=x-1e-9)return m*p;return 10*p;}
+const ORD=n=>n+(n%100>=11&&n%100<=13?'th':['th','st','nd','rd'][n%10]||'th');
+
+/* ---------- State ---------- */
+let S={set:0,dots:[],ax:null,hidden:false,drag:null,answered:null};
+const plot=document.getElementById('plot'),dataIn=document.getElementById('dataIn'),err=document.getElementById('err');
+const sh={mean:document.getElementById('shMean'),median:document.getElementById('shMedian'),mode:document.getElementById('shMode')};
+const set=()=>SETS[S.set];
+const fmt=v=>{const u=set().unit;let t=N(r2(v));if(u[0]==='£'&&!Number.isInteger(r2(v)))t=r2(v).toFixed(2);return u[0]+t+u[1];};
+const vals=()=>S.dots.map(d=>d.v);
+
+function autoAxis(a){
+  const step=a.every(Number.isInteger)?1:a.every(v=>Number.isInteger(v*2))?0.5:0.1;
+  let lo=Math.min(...a),hi=Math.max(...a);const pad=Math.max(step,(hi-lo)*0.08);
+  let mn=Math.floor((lo-pad)/step)*step,mx=Math.ceil((hi+pad)/step)*step;
+  if(mn<0&&lo>=0)mn=0;
+  return {min:r4(mn),max:r4(mx),step};
+}
+function loadData(a,keepAxis){
+  S.dots=a.map((v,i)=>({id:i,v}));
+  const s=set();
+  S.ax=s.min!==undefined?{min:Math.min(s.min,...a),max:Math.max(s.max,...a),step:s.step}:(keepAxis&&S.ax?S.ax:autoAxis(a));
+  if(s.min!==undefined&&!a.every(v=>Number.isInteger(r4(v/s.step)))) S.ax=autoAxis(a);
+  dataIn.value=a.map(N).join(', ');
+  render();
+}
+
+/* ---------- Drawing ---------- */
+const XL=55,XR=945,AY=290;
+const X=v=>XL+(v-S.ax.min)/(S.ax.max-S.ax.min)*(XR-XL);
+function render(focusId){
+  const a=vals(),n=a.length,ax=S.ax,show=k=>sh[k].checked&&!S.hidden;
+  const units=Math.round((ax.max-ax.min)/ax.step);
+  const r=Math.max(6,Math.min(14,(XR-XL)/units/2-1.5));
+  // stacks
+  const groups=new Map();[...S.dots].sort((p,q)=>p.id-q.id).forEach(d=>{const k=r4(d.v);if(!groups.has(k))groups.set(k,[]);groups.get(k).push(d);});
+  const maxStack=Math.max(...[...groups.values()].map(g=>g.length));
+  const dy=Math.min(2*r+3,215/maxStack);
+  const pos=new Map();groups.forEach(g=>g.forEach((d,k)=>pos.set(d.id,AY-r-4-k*dy)));
+  // median groups by rank
+  const ranked=[...S.dots].sort((p,q)=>p.v-q.v||p.id-q.id),rank=new Map(ranked.map((d,i)=>[d.id,i]));
+  const midA=n%2?(n-1)/2:n/2-1,midB=n%2?(n-1)/2:n/2;
+  const cls=d=>{if(!show('median'))return 'plain';const i=rank.get(d.id);return i<midA?'lo':i>midB?'hi':'mid';};
+  const mean=sum(a)/n,med=median(a),mo=modes(a);
+  let s='';
+  // mode boxes
+  if(show('mode')){
+    let lastLab=-1e9;
+    if(mo.vals.length) mo.vals.forEach(v=>{const top=AY-r-4-(mo.m-1)*dy;
+      s+=`<rect class="modebox" x="${X(v)-r-6}" y="${top-r-6}" width="${2*r+12}" height="${AY-top+r+2}" rx="10"/>`;
+      if(X(v)-lastLab>70){s+=`<text class="modelab" x="${X(v)}" y="${top-r-14}">Mode</text>`;lastLab=X(v);}});
+    else s+=`<text class="note" x="${(XL+XR)/2}" y="62">No mode: no value appears more than once.</text>`;
+  }
+  // median line
+  if(show('median')){const mx=X(med);s+=`<line class="medline" x1="${mx}" y1="40" x2="${mx}" y2="${AY}"/>`+
+    `<text class="medlab" x="${Math.min(Math.max(mx,110),890)}" y="26">Median ${esc(fmt(med))}</text>`;}
+  // axis
+  s+=`<line class="axis" x1="${XL-10}" y1="${AY}" x2="${XR+10}" y2="${AY}"/>`;
+  const lab=Math.max(ax.step,niceUp((ax.max-ax.min)/14)),labS=Math.round(lab/ax.step)||1;
+  for(let i=0;i<=units;i++){const v=r4(ax.min+i*ax.step),x=X(v),big=i%labS===0;
+    if(units<=80||big) s+=`<line class="tick" x1="${x}" y1="${AY}" x2="${x}" y2="${AY+(big?10:6)}"/>`;
+    if(big) s+=`<text class="tl" x="${x}" y="${AY+50}">${esc(set().unit[0]==='£'?'£'+N(v):N(v))}</text>`;}
+  // mean balance point
+  if(show('mean')){const mx=X(mean);
+    s+=`<polygon class="meantri" points="${mx},${AY+3} ${mx-15},${AY+32} ${mx+15},${AY+32}"/>`+
+       `<text class="meanlab" x="${Math.min(Math.max(mx,170),830)}" y="${AY+80}">Mean ${esc(fmt(mean))} (balance point)</text>`;}
+  // dots
+  ranked.forEach(d=>{
+    s+=`<circle class="${cls(d)}${S.drag===d.id?' drag':''}" data-id="${d.id}" cx="${X(d.v)}" cy="${pos.get(d.id)}" r="${r}" tabindex="0" role="slider" aria-valuemin="${ax.min}" aria-valuemax="${ax.max}" aria-valuenow="${d.v}" aria-label="Dot, value ${esc(fmt(d.v))}"/>`;});
+  plot.innerHTML=s;
+  if(focusId!==undefined){const c=plot.querySelector(`circle[data-id="${focusId}"]`);if(c)c.focus();}
+  renderCards(a,mean,med,mo);
+}
+
+function renderCards(a,mean,med,mo){
+  const n=a.length,s=sortN(a),hid=S.hidden;
+  const meanExact=Math.abs(mean*100-Math.round(mean*100))<1e-9;
+  const cards=[
+    ['mean','Mean',fmt(mean),`The balance point. Total ÷ how many = ${N(sum(a))} ÷ ${n} = ${meanExact?N(mean):N(r4(mean))+'…'}`],
+    ['median','Median',fmt(med),n%2?`The middle dot: the ${ORD((n+1)/2)} of ${n} in order. Half the dots are each side.`:`Halfway between the ${ORD(n/2)} and ${ORD(n/2+1)} of ${n} in order. Half the dots are each side.`],
+    ['mode','Mode',mo.vals.length?mo.vals.map(fmt).join(' and '):'none',mo.vals.length?`The tallest stack: ${mo.vals.length>1?'each appears':'appears'} ${mo.m} times.`:'No value appears more than once.'],
+    ['range','Range',fmt(s[n-1]-s[0]).replace(/^size /,''),`Biggest − smallest = ${N(s[n-1])} − ${N(s[0])}. How spread out the dots are.`]
+  ];
+  document.getElementById('avs').innerHTML=cards.map(([k,t,v,p])=>{
+    const off=k!=='range'&&!sh[k].checked, h=hid&&k!=='range';
+    return `<div class="av k-${k}${off?' off':''}"><span class="bar-c"></span><div><div class="top"><b>${t}</b><span class="val">${h?'?':esc(v)}</span></div><p>${h?'Make a guess first, then reveal.':esc(p)}</p></div></div>`;}).join('');
+}
+
+/* ---------- Dragging ---------- */
+function svgX(e){const pt=plot.createSVGPoint();pt.x=e.clientX;pt.y=e.clientY;return pt.matrixTransform(plot.getScreenCTM().inverse()).x;}
+function snap(v){const ax=S.ax;v=Math.round((v-ax.min)/ax.step)*ax.step+ax.min;return r4(Math.min(ax.max,Math.max(ax.min,v)));}
+function setVal(id,v,focus){const d=S.dots.find(q=>q.id===id);if(!d||d.v===v)return;d.v=v;dataIn.value=vals().map(N).join(', ');render(focus?id:undefined);}
+plot.addEventListener('pointerdown',e=>{const c=e.target.closest('circle[data-id]');if(!c)return;
+  S.drag=+c.dataset.id;plot.setPointerCapture(e.pointerId);e.preventDefault();c.classList.add('drag');});
+plot.addEventListener('pointermove',e=>{if(S.drag===null)return;
+  setVal(S.drag,snap(S.ax.min+(svgX(e)-XL)/(XR-XL)*(S.ax.max-S.ax.min)));});
+const endDrag=()=>{if(S.drag===null)return;const id=S.drag;S.drag=null;render(id);};
+plot.addEventListener('pointerup',endDrag);plot.addEventListener('pointercancel',endDrag);
+plot.addEventListener('keydown',e=>{const c=e.target.closest('circle[data-id]');if(!c)return;
+  const id=+c.dataset.id,d=S.dots.find(q=>q.id===id),st=S.ax.step;let v=null;
+  if(e.key==='ArrowRight'||e.key==='ArrowUp')v=d.v+st;else if(e.key==='ArrowLeft'||e.key==='ArrowDown')v=d.v-st;
+  else if(e.key==='Home')v=S.ax.min;else if(e.key==='End')v=S.ax.max;
+  if(v===null)return;e.preventDefault();setVal(id,snap(v),true);});
+
+/* ---------- Controls ---------- */
+const setsEl=document.getElementById('sets');
+setsEl.innerHTML=SETS.map((s,i)=>`<button data-set="${i}" aria-pressed="${i===0}">${esc(s.name)}</button>`).join('');
+setsEl.addEventListener('click',e=>{const b=e.target.closest('[data-set]');if(b)chooseSet(+b.dataset.set);});
+function chooseSet(i){
+  S.set=i;const s=set();
+  setsEl.querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',String(+b.dataset.set===i)));
+  document.getElementById('title').textContent=s.title;
+  document.getElementById('story').textContent=s.story;
+  document.getElementById('try').innerHTML=`<b>Try this:</b> ${esc(s.try)}`;
+  document.getElementById('ask').hidden=!s.q;
+  document.getElementById('askQ').textContent=s.q||'';
+  resetAsk();err.textContent='';S.ax=null;
+  loadData(s.data);
+  if(!s.q) dataIn.focus();
+}
+function resetAsk(){document.querySelectorAll('#askBtns .btn').forEach(b=>b.className='btn alt');const f=document.getElementById('askFb');f.textContent='';f.className='fb';}
+document.getElementById('askBtns').addEventListener('click',e=>{const b=e.target.closest('[data-av]');if(!b)return;
+  const s=set(),k=b.dataset.av,ok=k===s.best;resetAsk();
+  b.className='btn '+(ok?'ok':'no');
+  const f=document.getElementById('askFb');f.textContent=s.fb[k];f.className='fb '+(ok?'ok':'no');});
+document.getElementById('apply').onclick=()=>{
+  const a=parseList(dataIn.value);
+  if(a.length<2){err.textContent='Type at least 2 numbers, with commas between.';return;}
+  if(a.length>40){err.textContent='Use 40 numbers or fewer.';return;}
+  err.textContent='';S.ax=null;loadData(a);};
+dataIn.addEventListener('keydown',e=>{if(e.key==='Enter')document.getElementById('apply').click();});
+document.getElementById('reset').onclick=()=>chooseSet(S.set);
+Object.values(sh).forEach(c=>c.onchange=()=>render());
+const hideBtn=document.getElementById('hideBtn');
+hideBtn.onclick=()=>{S.hidden=!S.hidden;hideBtn.setAttribute('aria-pressed',String(S.hidden));
+  hideBtn.textContent=S.hidden?'Reveal the averages':'Hide the averages';hideBtn.className=S.hidden?'btn':'btn alt';render();};
+
+chooseSet(0);
+</script>
+<script>window.PUPIL_SITE={"root": "../../../..", "home": "s2/index.html", "homes": {"s1": "s1/index.html", "s2": "s2/index.html", "s3": "s3/index.html", "nat2": "nat2/index.html", "nat5": "nat5/index.html", "higher": "higher/index.html"}, "published": ["files/bge/2 S1/T1 01 Number Work/Multiplying and Dividing by multiples of 10 100 1000 MNU 3-03b/multiply-divide-by-10-100-1000 scaffold for every question_B.pdf", "files/bge/2 S1/T1 01 Number Work/Multiplying and Dividing by multiples of 10 100 1000 MNU 3-03b/multiply-divide-by-10-100-1000-table_G_E.pdf", "files/bge/2 S1/T1 01 Number Work/Topic page - Multiply and divide by 10 100 1000.html", "files/bge/2 S1/T1 03 Measurement Angles/Angles_Practice_MTH_3-17a_v2 (1).html", "files/bge/2 S1/T1 03 Measurement Angles/Making_180_Angles_Workbooklet.pdf", "files/bge/2 S1/T2 01 Integers/Integers teaching tool - counters and number line.html", "files/bge/2 S1/T2 01 Integers/Negative Numbers - Bridging Through Zero (MNU 3-04a).pdf", "files/bge/2 S1/T2 01 Integers/Topic page - Integers.html", "files/bge/2 S1/T2 02 Area and Perimeter/Area and perimeter teaching tool - shapes on a grid.html", "files/bge/2 S1/T2 02 Area and Perimeter/Compound area of rectangles worksheet MTH 3-11a.pdf", "files/bge/2 S1/T2 02 Area and Perimeter/Topic page - Area and Perimeter.html", "files/bge/2 S1/T2 03 Coordinates/Coordinates teaching tool - points on a grid.html", "files/bge/2 S1/T2 03 Coordinates/Topic page - Coordinates.html", "files/bge/3 S2/T2 01 Multiplying and Dividing Fractions/Fractions teaching tool - area model.html", "files/bge/3 S2/T2 01 Multiplying and Dividing Fractions/H) Fractions/Summary Sheets/Operations with fractions summary sheet pdf.pdf", "files/bge/3 S2/T2 01 Multiplying and Dividing Fractions/Topic page - Multiplying and Dividing Fractions.html", "files/bge/3 S2/T2 02 Scale Drawing and Bearings/Topic page - Scale Drawing and Bearings.html", "files/bge/3 S2/T2 03 Statistics/Statistics teaching tool - which average.html", "files/bge/3 S2/T2 03 Statistics/Topic page - Statistics.html", "files/bge/4 S3/T2 01 Powers, roots and scientific notation/Powers, roots and scientific notation teaching tool.html", "files/bge/4 S3/T2 01 Powers, roots and scientific notation/Topic page - Powers, roots and scientific notation.html", "files/bge/4 S3/T2 02 Pythagoras/Pythagoras teaching tool - squares on the sides.html", "files/bge/4 S3/T2 02 Pythagoras/Topic page - Pythagoras.html", "files/bge/4 S3/T3 01 Percentages and Probability/Reverse-Percentage-Change-Non-Calculator-Worksheet-B-A4 (1).pdf", "files/bge/4 S3/T3 01 Percentages and Probability/Reverse-Percentage-Change-Non-Calculator-Worksheet-C-A4.pdf", "files/bge/4 S3/T3 01 Percentages and Probability/Reverse-Percentage-Change-Non-Calculator-Worksheet-D-A4.pdf", "files/bge/5 Assessments/S1 Term 1/S1_Term1_Assessment_Preparation_Pack_MNU3-01a_3-03a_3-03b_MTH3-17a.pdf", "files/bge/5 Assessments/S1 Term 1/S1_Term1_Assessment_Reflection_MNU3-01a_3-03a_3-03b_MTH3-17a.pdf", "files/bge/5 Assessments/S1 Term 1/S1_Term1_Assessment_Reflection_Supported_MNU3-01a_3-03a_3-03b_MTH3-17a.pdf", "files/bge/5 Assessments/S1 Term 2/S1_Term2_Assessment_Preparation_Pack_MNU3-04a_3-11a_MTH3-11b_3-14a_3-18a_3-19a.pdf", "files/bge/5 Assessments/S1 Term 2/S1_Term2_Assessment_Preparation_Pack_Supported_MNU3-04a_3-11a_MTH3-11b_3-14a_3-18a_3-19a.pdf", "files/bge/5 Assessments/S1 Term 2/S1_Term2_Assessment_Reflection.pdf", "files/bge/5 Assessments/S1 Term 2/S1_Term2_Assessment_Reflection_Supported.pdf", "files/bge/5 Assessments/S1 Term 3/S1_Term3_Assessment_Preparation_Pack_FDP_Ratio_Circles_Volume_Money_MNU3-07a_3-08a_MTH4-16b_MNU3-11a_3-09a.pdf", "files/bge/5 Assessments/S1 Term 3/S1_Term3_Assessment_Reflection.pdf", "files/bge/5 Assessments/S1 Term 3/S1_Term3_Assessment_Reflection_Supported.pdf", "files/bge/5 Assessments/S1 Term 4/S1_End_of_Year_Assessment_Preparation_Pack_All_S1_Topics.pdf", "files/bge/5 Assessments/S1 Term 4/S1_End_of_Year_Assessment_Reflection.pdf", "files/bge/5 Assessments/S1 Term 4/S1_End_of_Year_Assessment_Reflection_Supported.pdf", "files/bge/5 Assessments/S2 Term 1/S2_Term1_Assessment_Prep_MTH3-05a_MTH3-06a_MTH3-13a.pdf", "files/bge/5 Assessments/S2 Term 1/S2_Term1_Assessment_Reflection.pdf", "files/bge/5 Assessments/S2 Term 2/S2_Term2_Assessment_Preparation_Pack_Fractions_Scale_Bearings_Statistics_MTH3-07bc_3-17bc_3-20b_3-21a.pdf", "files/bge/5 Assessments/S2 Term 2/S2_Term2_Assessment_Reflection.pdf", "files/bge/5 Assessments/S2 Term 2/S2_Term2_Assessment_Reflection_Supported.pdf", "files/bge/5 Assessments/S2 Term 3/S2_Term3_Third_Level_Assessment_Preparation_Pack_Whole_Course.pdf", "files/bge/5 Assessments/S2 Term 3/S2_Term3_Third_Level_Assessment_Reflection.pdf", "files/bge/5 Assessments/S2 Term 3/S2_Term3_Third_Level_Assessment_Reflection_Supported.pdf", "files/bge/5 Assessments/S2 Term 4/S2_Term4_Assessment_Preparation_Pack_Brackets_Finance_Straight_Line_MTH4-14ab_MNU4-09abc_MTH4-13abcd.pdf", "files/bge/5 Assessments/S2 Term 4/S2_Term4_Assessment_Reflection.pdf", "files/bge/5 Assessments/S2 Term 4/S2_Term4_Assessment_Reflection_Supported.pdf", "files/bge/5 Assessments/S3 Term 1/S3_Term1_Assessment_Preparation_Pack_Tolerance_Equations_Fractions_SDT_Areas_Volumes.pdf", "files/bge/5 Assessments/S3 Term 1/S3_Term1_Assessment_Reflection.pdf", "files/bge/5 Assessments/S3 Term 1/S3_Term1_Assessment_Reflection_Supported.pdf", "files/bge/5 Assessments/S3 Term 2/S3_Term2_Assessment_Preparation_Pack_Powers_SciNotation_Pythagoras_Trig_MTH4-06ab_MTH4-16a.pdf", "files/bge/5 Assessments/S3 Term 2/S3_Term2_Assessment_Reflection.pdf", "files/bge/5 Assessments/S3 Term 2/S3_Term2_Assessment_Reflection_Supported.pdf", "files/bge/5 Assessments/S3 Term 3/S3_Term3_Fourth_Level_Assessment_Preparation_Pack_Whole_Course.pdf", "files/bge/5 Assessments/S3 Term 3/S3_Term3_Fourth_Level_Assessment_Reflection.pdf", "files/bge/5 Assessments/S3 Term 3/S3_Term3_Fourth_Level_Assessment_Reflection_Supported.pdf", "files/bge/5 Assessments/S3 Term 4/S3_Term4_Assessment_Preparation_Pack_Circles_Factorising_Indices_Surds_MTH4-17a_4-16a_4-14b_4-06a.pdf", "files/bge/5 Assessments/S3 Term 4/S3_Term4_Assessment_Reflection.pdf", "files/bge/5 Assessments/S3 Term 4/S3_Term4_Assessment_Reflection_Supported.pdf", "files/higher/Assessments/2 December prelim/Practice/Higher_December_Prelim_Prep_Pack.pdf", "files/higher/Homework/Term 2 (2026-27)/Homework 1 - Differentiation.pdf", "files/higher/Homework/Term 2 (2026-27)/Homework 2 - Differentiation.pdf", "files/higher/Homework/Term 2 (2026-27)/Homework 3 - Polynomials.pdf", "files/higher/Homework/Term 2 (2026-27)/Homework 4 - Polynomials.pdf", "files/higher/Homework/Term 2 (2026-27)/Homework 5 - Quadratics.pdf", "files/higher/Homework/Term 2 (2026-27)/Homework 6 - Quadratics.pdf", "files/higher/Homework/Term 2 (2026-27)/Homework 7 - Integration.pdf", "files/higher/Revision/december-prelim-revision-pack.pdf", "files/higher/Revision/formulae-list-pupil.pdf", "files/higher/Revision/formulae-to-learn.pdf", "files/higher/Revision/revision-cards.pdf", "files/higher/topics/applications-of-calculus/applications-of-calculus-notes.pdf", "files/higher/topics/circle/circle-notes.pdf", "files/higher/topics/differentiation/differentiation-explorer.html", "files/higher/topics/differentiation/differentiation-notes.pdf", "files/higher/topics/functions-and-graphs/composite-inverse-functions-questions.pdf", "files/higher/topics/functions-and-graphs/functions-notes.pdf", "files/higher/topics/functions-and-graphs/trig-graph-transformations.pdf", "files/higher/topics/integration/integration-explorer.html", "files/higher/topics/integration/integration-notes.pdf", "files/higher/topics/logs-and-exponentials/logs-and-exponentials-notes.pdf", "files/higher/topics/polynomials/polynomials-notes.pdf", "files/higher/topics/quadratics/quadratics-explorer.html", "files/higher/topics/quadratics/quadratics-notes.pdf", "files/higher/topics/recurrence-relations/recurrence-relations-notes.pdf", "files/higher/topics/recurrence-relations/recurrence-relations-summary-sheet.pdf", "files/higher/topics/straight-line/straight-line-notes.pdf", "files/higher/topics/trig-equations/trig-equations-notes.pdf", "files/higher/topics/trig-expressions/degrees-radians-war-card-game.pdf", "files/higher/topics/trig-expressions/trig-expressions-notes.pdf", "files/higher/topics/vectors/vectors-notes.pdf", "files/nat2/1 Number and Number Processes/Number - Topic page.html", "files/nat2/1 Number and Number Processes/Numeracy Booklet/Number and Number Processes - Numeracy Booklet.pdf", "files/nat2/1 Number and Number Processes/Skill Booklets/Number and Number Processes - Skill Booklet 1 - Whole numbers.pdf", "files/nat2/1 Number and Number Processes/Skill Booklets/Number and Number Processes - Skill Booklet 2 - Adding and taking away.pdf", "files/nat2/1 Number and Number Processes/Skill Booklets/Number and Number Processes - Skill Booklet 3 - Groups and sharing.pdf", "files/nat2/1 Number and Number Processes/Skill Booklets/Number and Number Processes - Skill Booklet 4 - Halves and quarters.pdf", "files/nat2/1 Number and Number Processes/Skill Booklets/Number and Number Processes - Skill Booklet 5 - Which sum - make a decision.pdf", "files/nat2/2 Shape, Space and Data/Numeracy Booklet/Shape, Space and Data - Numeracy Booklet.pdf", "files/nat2/2 Shape, Space and Data/Shape, Space and Data - Topic page.html", "files/nat2/2 Shape, Space and Data/Skill Booklets/Shape, Space and Data - Skill Booklet 1 - 2D shapes.pdf", "files/nat2/2 Shape, Space and Data/Skill Booklets/Shape, Space and Data - Skill Booklet 2 - 3D shapes.pdf", "files/nat2/2 Shape, Space and Data/Skill Booklets/Shape, Space and Data - Skill Booklet 3 - Where is it - position.pdf", "files/nat2/2 Shape, Space and Data/Skill Booklets/Shape, Space and Data - Skill Booklet 4 - Bigger or smaller - size and weight.pdf", "files/nat2/2 Shape, Space and Data/Skill Booklets/Shape, Space and Data - Skill Booklet 5 - Patterns.pdf", "files/nat2/2 Shape, Space and Data/Skill Booklets/Shape, Space and Data - Skill Booklet 6 - Menus and bills.pdf", "files/nat2/2 Shape, Space and Data/Skill Booklets/Shape, Space and Data - Skill Booklet 7 - Making a bar graph.pdf", "files/nat2/2 Shape, Space and Data/Skill Booklets/Shape, Space and Data - Skill Booklet 8 - Most likely - chance.pdf", "files/nat2/3 Money/Money - Topic page.html", "files/nat2/3 Money/Numeracy Booklet/Money - Numeracy Booklet.pdf", "files/nat2/3 Money/Practice Worksheets/Money - Practice Worksheet 1 - Counting the Tin.pdf", "files/nat2/3 Money/Practice Worksheets/Money - Practice Worksheet 2 - Counting the Tin (2).pdf", "files/nat2/3 Money/Practice Worksheets/Money - Practice Worksheet 3 - Adding Up Lunch.pdf", "files/nat2/3 Money/Practice Worksheets/Money - Practice Worksheet 4 - Paying With Notes and Coins.pdf", "files/nat2/3 Money/Practice Worksheets/Money - Practice Worksheet 5 - Working Out Change.pdf", "files/nat2/3 Money/Practice Worksheets/Money - Practice Worksheet 6 - Travel Costs.pdf", "files/nat2/3 Money/Practice Worksheets/Money - Practice Worksheet 7 - Travel Costs (2).pdf", "files/nat2/4 Time/Numeracy Booklet/Time - Numeracy Booklet.pdf", "files/nat2/4 Time/Skill Booklets/Time - Skill Booklet 1 - Days and months.pdf", "files/nat2/4 Time/Skill Booklets/Time - Skill Booklet 2 - O'clock and half past.pdf", "files/nat2/4 Time/Skill Booklets/Time - Skill Booklet 3 - Quarter past and quarter to.pdf", "files/nat2/4 Time/Skill Booklets/Time - Skill Booklet 4 - Putting times in order.pdf", "files/nat2/4 Time/Skill Booklets/Time - Skill Booklet 5 - Calendars - counting days.pdf", "files/nat2/4 Time/Skill Booklets/Time - Skill Booklet 6 - How long does it take.pdf", "files/nat2/4 Time/Time - Topic page.html", "files/nat2/5 Measurement/Measurement - Topic page.html", "files/nat2/5 Measurement/Numeracy Booklet/Measurement - Numeracy Booklet.pdf", "files/nat2/5 Measurement/Skill Booklets/Measurement - Skill Booklet 1 - Choosing the right tool.pdf", "files/nat2/5 Measurement/Skill Booklets/Measurement - Skill Booklet 2 - Length.pdf", "files/nat2/5 Measurement/Skill Booklets/Measurement - Skill Booklet 3 - Weight.pdf", "files/nat2/5 Measurement/Skill Booklets/Measurement - Skill Booklet 4 - Capacity.pdf", "files/nat2/5 Measurement/Skill Booklets/Measurement - Skill Booklet 5 - Temperature.pdf", "files/nat5/Assessments/Practice Assessments/Nat5_December_Prelim_Prep_Pack.pdf", "files/nat5/Assessments/Practice Assessments/Nat5_Term1_Assessment_Prep_Pack.pdf", "files/nat5/Homework/Term 1/Term1_Homework_Pupil.pdf", "files/nat5/Homework/Term 2/Term2_Homework_Pupil.pdf", "files/nat5/Revision/december-prelim-revision-pack.pdf", "files/nat5/Revision/formulae-list-pupil.pdf", "files/nat5/Revision/revision-cards.pdf", "files/nat5/topics/algebraic-fractions/algebraic-fractions-explorer.html", "files/nat5/topics/algebraic-fractions/algebraic-fractions-notes.pdf", "files/nat5/topics/angles-and-circles/angles-and-circles-explorer.html", "files/nat5/topics/angles-and-circles/angles-and-circles-notes.pdf", "files/nat5/topics/arcs-sectors-and-volume/arcs-sectors-and-volume-explorer.html", "files/nat5/topics/arcs-sectors-and-volume/arcs-sectors-and-volume-notes.pdf", "files/nat5/topics/changing-the-subject/changing-the-subject-explorer.html", "files/nat5/topics/changing-the-subject/changing-the-subject-notes.pdf", "files/nat5/topics/equations-and-inequations/equations-and-inequations-explorer.html", "files/nat5/topics/equations-and-inequations/equations-and-inequations-notes.pdf", "files/nat5/topics/expanding-and-factorising/expanding-and-factorising-explorer.html", "files/nat5/topics/expanding-and-factorising/expanding-and-factorising-notes.pdf", "files/nat5/topics/fractions/fractions-explorer.html", "files/nat5/topics/fractions/fractions-notes.pdf", "files/nat5/topics/function-notation/function-notation-explorer.html", "files/nat5/topics/function-notation/function-notation-notes.pdf", "files/nat5/topics/percentages/percentages-explorer.html", "files/nat5/topics/percentages/percentages-notes.pdf", "files/nat5/topics/pythagoras/pythagoras-explorer.html", "files/nat5/topics/pythagoras/pythagoras-notes.pdf", "files/nat5/topics/quadratic-equations/quadratic-equations-notes.pdf", "files/nat5/topics/quadratic-functions/quadratic-functions-notes.pdf", "files/nat5/topics/similarity/similarity-explorer.html", "files/nat5/topics/similarity/similarity-notes.pdf", "files/nat5/topics/simultaneous-equations/balance-scales.html", "files/nat5/topics/simultaneous-equations/simultaneous-equations-explorer.html", "files/nat5/topics/simultaneous-equations/simultaneous-equations-notes.pdf", "files/nat5/topics/simultaneous-equations/simultaneous-equations-topic-page.html", "files/nat5/topics/statistics/statistics-explorer.html", "files/nat5/topics/statistics/statistics-notes.pdf", "files/nat5/topics/straight-line/straight-line-explorer.html", "files/nat5/topics/straight-line/straight-line-notes.pdf", "files/nat5/topics/surds-and-indices/surds-and-indices-explorer.html", "files/nat5/topics/surds-and-indices/surds-and-indices-notes.pdf", "files/nat5/topics/trig-graphs-and-equations/trig-graph-transformations.html", "files/nat5/topics/trig-graphs-and-equations/trig-graphs-and-equations-explorer.html", "files/nat5/topics/trig-graphs-and-equations/trig-graphs-and-equations-notes.pdf", "files/nat5/topics/trigonometry/trigonometry-explorer.html", "files/nat5/topics/trigonometry/trigonometry-notes.pdf", "files/nat5/topics/vectors/vectors-explorer.html", "files/nat5/topics/vectors/vectors-notes.pdf"]};</script><script src="../../../../assets/embed.js"></script>
+</body>
+</html>
