@@ -1,0 +1,965 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head><meta name="robots" content="noindex">
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Arcs, sectors and volume</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&family=Lexend:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#F3F6F5; --paper:#FFFFFF; --ink:#17262E; --muted:#55666E;
+  --sea:#1C6670; --sea-soft:#DCEDEC; --deep:#0E3A42; --sand:#F3C64F; --sand-soft:#FCEFC4; --line:#D3DCDB;
+  --good:#2E7D4F; --bad:#B23B3B; --mid:#8A6100; --neg:#B4532A; --neg-soft:#F8E1D6;
+  --head:"Lexend", "Segoe UI", system-ui, sans-serif;
+  --body:"Atkinson Hyperlegible", "Segoe UI", Verdana, system-ui, sans-serif;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}*{transition:none!important;animation:none!important}}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--body);font-size:1.0625rem;line-height:1.55}
+h1,h2,h3{font-family:var(--head);line-height:1.2;margin:0}
+a{color:var(--sea)}
+button,input,select{font:inherit}
+:focus-visible{outline:3px solid var(--sand);outline-offset:2px}
+[hidden]{display:none!important}
+
+/* Stacked fractions: written [top|bottom] in the data */
+.fr{display:inline-flex;flex-direction:column;vertical-align:middle;text-align:center;margin:0 .12em;font-size:.9em;line-height:1.25}
+.fr>span{padding:0 .2em;white-space:nowrap}
+.fr>span:first-child{border-bottom:2px solid currentColor;padding-bottom:.08em}
+.fr>span:last-child{padding-top:.08em}
+
+.topbar{background:var(--paper);border-bottom:1px solid var(--line);padding:.7rem 1.5rem;display:flex;align-items:center;gap:1rem;flex-wrap:wrap}
+.brand{font-family:var(--head);font-weight:700;font-size:1.15rem;color:var(--deep);text-decoration:none}
+.crumbs{color:var(--muted);font-size:.95rem}
+.crumbs a{color:var(--muted)}
+
+.layout{display:grid;grid-template-columns:minmax(300px,360px) 1fr;min-height:calc(100vh - 52px)}
+@media (max-width:900px){.layout{grid-template-columns:1fr}}
+
+/* Learning sequence */
+.sequence{background:var(--deep);color:#E8F1F0;padding:1.75rem 1.1rem 2rem}
+@media (min-width:901px){.sequence{position:sticky;top:0;height:100vh;overflow-y:auto}}
+.sequence h2{font-size:1.25rem;color:#fff;padding:0 .3rem}
+.sequence .hint{font-size:.92rem;color:#A9C4C3;margin:.35rem .3rem 1rem}
+.wk{font-family:var(--head);font-size:.8rem;font-weight:600;letter-spacing:.06em;text-transform:uppercase;color:#A9C4C3;margin:1rem .3rem .3rem}
+.wk:first-of-type{margin-top:0}
+.steps{list-style:none;margin:0;padding:0;position:relative}
+.steps::before{content:"";position:absolute;left:25px;top:20px;bottom:20px;width:2px;background:#2C5F67}
+.step{width:100%;text-align:left;background:transparent;border:2px solid transparent;color:#E8F1F0;border-radius:10px;
+  display:grid;grid-template-columns:32px 1fr;gap:.75rem;align-items:start;padding:.55rem .55rem;cursor:pointer;position:relative}
+.step:hover{background:#174C55}
+.step[aria-current="true"]{background:#174C55;border-color:var(--sand)}
+.num{width:32px;height:32px;border-radius:50%;background:var(--sand);color:var(--deep);font-family:var(--head);font-weight:700;display:grid;place-items:center;font-size:.8rem;position:relative}
+.step .txt{font-size:.98rem;line-height:1.4}
+.step .eg{display:block;color:#A9C4C3;font-size:.88rem;margin-top:.2rem}
+.whole{margin-top:1rem;border-top:1px solid #2C5F67;padding-top:1rem}
+.whole .num{background:#E8F1F0;font-size:1.1rem}
+
+/* Main */
+main{padding:1.75rem clamp(1rem,3vw,2.75rem) 3rem;max-width:1150px;min-width:0}
+.kicker{font-family:var(--head);font-weight:600;color:var(--sea);font-size:.95rem;margin:0 0 .3rem}
+.hero h1{font-size:clamp(1.5rem,3vw,2.2rem);color:var(--deep);max-width:30ch}
+.hero p.eg{color:var(--muted);margin:.5rem 0 0;font-size:1.05rem;max-width:65ch}
+.stepnav{display:flex;gap:.5rem;flex-wrap:wrap}
+.jump{display:flex;flex-wrap:wrap;gap:.5rem;margin:1rem 0 0;padding:0;list-style:none;align-items:center}
+.jump a{display:block;padding:.4rem .85rem;border:1.5px solid var(--line);border-radius:999px;background:var(--paper);text-decoration:none;color:var(--ink);font-size:.95rem}
+.jump a:hover{border-color:var(--sea);color:var(--sea)}
+
+section.block{margin-top:2.25rem;scroll-margin-top:1rem}
+.block-head{display:flex;align-items:baseline;justify-content:space-between;gap:1rem;flex-wrap:wrap;border-bottom:2px solid var(--deep);padding-bottom:.4rem;margin-bottom:1rem}
+.block-head h2{font-size:1.45rem;color:var(--deep)}
+.block-head p{margin:0;color:var(--muted);font-size:.95rem}
+
+.btn{border:0;border-radius:8px;padding:.55rem 1rem;cursor:pointer;font-weight:700;background:var(--sea);color:#fff}
+.btn:hover{background:var(--deep)}
+.btn.alt{background:var(--paper);color:var(--deep);border:1.5px solid var(--deep)}
+.btn.alt:hover{background:var(--sand-soft)}
+.btn:disabled{opacity:.35;cursor:not-allowed}
+
+/* Worked examples */
+.exs{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:1rem}
+.ex{background:var(--paper);border:1px solid var(--line);border-left:5px solid var(--sand);border-radius:8px;padding:1rem 1.1rem}
+.ex .exq{font-family:var(--head);font-size:1.25rem;font-weight:700;color:var(--deep);line-height:1.6}
+.ex .exq.long{font-family:var(--body);font-size:1.05rem;line-height:1.5}
+.ex ol{margin:.5rem 0;padding-left:1.3rem}
+.ex li{margin:.35rem 0;line-height:1.7}
+.ex .exa{font-family:var(--head);font-weight:700;font-size:1.15rem;color:var(--sea);line-height:1.7}
+.ex .note{background:var(--sand-soft);border-radius:6px;padding:.45rem .7rem;font-size:.95rem;margin-top:.5rem;line-height:1.7}
+
+/* Questions */
+.panel{background:var(--paper);border:1px solid var(--line);border-radius:10px;padding:1.25rem}
+.controls{display:flex;flex-wrap:wrap;gap:.6rem 1.25rem;align-items:center;margin-bottom:1rem}
+.chips{display:flex;flex-wrap:wrap;gap:.35rem;align-items:center}
+.chips span{font-size:.92rem;color:var(--muted);margin-right:.25rem}
+.chip{min-width:40px;height:34px;padding:0 .4rem;border-radius:999px;border:1.5px solid var(--line);background:var(--paper);cursor:pointer;font-family:var(--head);font-weight:600;color:var(--muted);font-size:.9rem}
+.chip[aria-pressed="true"]{background:var(--sand);border-color:var(--sand);color:var(--deep)}
+.controls label{font-size:.95rem;color:var(--muted)}
+.controls select{padding:.3rem .4rem;border-radius:6px;border:1.5px solid var(--line)}
+.btn-row{display:flex;gap:.5rem;flex-wrap:wrap;margin-left:auto}
+.qs{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:.75rem;counter-reset:q}
+.qs li{counter-increment:q;border:1px solid var(--line);border-radius:8px;padding:.8rem 1rem;display:flex;flex-direction:column;gap:.3rem;background:#FBFCFC}
+.qs.wordy{grid-template-columns:repeat(auto-fill,minmax(330px,1fr))}
+@media (max-width:560px){.qs.wordy{grid-template-columns:1fr}}
+.qs li::before{content:counter(q);font-family:var(--head);font-weight:700;color:var(--sea);font-size:.9rem}
+.qs .q{font-family:var(--head);font-size:1.3rem;font-weight:600;line-height:1.7;font-variant-numeric:tabular-nums}
+.qs .q.long{font-family:var(--body);font-size:1.05rem;font-weight:400;line-height:1.55}
+.qs .a{font-family:var(--head);font-size:1.2rem;color:var(--sea);font-weight:700;visibility:hidden;margin-top:auto;padding-top:.3rem;line-height:1.7}
+.qs.show .a{visibility:visible}
+.qs .from{font-size:.8rem;color:var(--muted)}
+#qPanel:fullscreen{background:var(--bg);padding:2rem;overflow:auto}
+#qPanel:fullscreen .qs .q,#qPanel:fullscreen .qs .a{font-size:2rem}
+#qPanel:fullscreen .qs .q.long{font-size:1.5rem}
+
+/* Scaffolds */
+.scaffold h3{font-size:1.15rem;color:var(--deep)}
+.scaffold .sub{color:var(--muted);margin:.25rem 0 1rem;font-size:.95rem}
+.feedback{font-weight:700;min-height:1.6rem;margin-top:.6rem;line-height:1.8}
+.feedback.ok{color:var(--good)}.feedback.no{color:var(--bad)}.feedback.mid{color:var(--mid)}
+.bd-q{font-family:var(--head);font-size:1.5rem;font-weight:700;color:var(--deep);line-height:1.7}
+.bd-q.long{font-family:var(--body);font-size:1.15rem;line-height:1.55;max-width:60ch;font-weight:400}
+.bd-steps{margin:.75rem 0;padding-left:1.4rem}
+.bd-steps li{margin:.35rem 0;line-height:1.8}
+.bd-answer{display:flex;gap:.5rem;flex-wrap:wrap;align-items:center;margin-top:.75rem}
+.bd-answer label{display:inline-flex;gap:.45rem;align-items:center;font-family:var(--head);font-weight:600;color:var(--deep)}
+.ans-in{width:min(17rem,100%);padding:.45rem .6rem;border:1.5px solid var(--line);border-radius:6px;font-family:var(--head);font-size:1.1rem}
+.typing{font-size:.88rem;color:var(--muted);margin:.4rem 0 0}
+.typing code{background:var(--sea-soft);border-radius:4px;padding:0 .3rem;font-family:var(--head);color:var(--deep)}
+.pre{background:var(--sea-soft);border-radius:8px;padding:.5rem .8rem;margin:.75rem 0 0;line-height:1.9}
+
+/* Diagrams */
+svg.fig{display:block;width:100%;max-width:250px;height:auto;margin:.4rem 0 .2rem}
+.qs svg.fig{max-width:190px}
+.fig .solid{fill:var(--sea-soft);stroke:var(--deep);stroke-width:2;stroke-linejoin:round}
+.fig .top{fill:#EEF6F5;stroke:var(--deep);stroke-width:2}
+.fig .sh{fill:var(--sand-soft);stroke:var(--deep);stroke-width:2;stroke-linejoin:round}
+.fig .ln{fill:none;stroke:var(--deep);stroke-width:2}
+.fig .dsh{fill:none;stroke:var(--deep);stroke-width:1.5;stroke-dasharray:5 4}
+.fig .faint{fill:none;stroke:#B8C6C5;stroke-width:1.5;stroke-dasharray:4 4}
+.fig .hl{fill:none;stroke:var(--neg);stroke-width:5;stroke-linecap:round}
+.fig .white{fill:var(--paper);stroke:var(--deep);stroke-width:2}
+.fig text{font-family:var(--head);font-size:15px;font-weight:600;fill:var(--ink);paint-order:stroke;stroke:var(--paper);stroke-width:5px;stroke-linejoin:round}
+.sc-wrap{display:grid;grid-template-columns:minmax(200px,260px) 1fr;gap:1.25rem;align-items:start}
+@media (max-width:700px){.sc-wrap{grid-template-columns:1fr}}
+.ex .fig{max-width:230px}
+
+/* Boxes */
+.sq{display:flex;flex-direction:column;gap:.8rem;margin-top:1rem}
+.sq-row{display:flex;flex-wrap:wrap;gap:.5rem .75rem;align-items:center;font-family:var(--head);font-size:1.1rem;color:var(--deep);line-height:1.9}
+.sq-row .lbl{font-family:var(--body);font-size:1rem;color:var(--ink);min-width:15rem}
+.sq input{padding:.35rem .5rem;border:1.5px solid var(--line);border-radius:6px;font-family:var(--head);font-size:1.05rem;width:8rem;text-align:center}
+.sq input.good,.ans-in.good{border-color:var(--good);background:#E3F2E8}
+.sq input.bad,.ans-in.bad{border-color:var(--bad);background:var(--neg-soft)}
+.formula{background:var(--sea-soft);border-radius:8px;padding:.45rem .8rem;margin:.6rem 0 0;font-family:var(--head);color:var(--deep);line-height:1.9}
+
+
+/* Flashcards */
+.fc-wrap{display:flex;flex-direction:column;align-items:center;gap:1rem}
+.fc-top{display:flex;flex-wrap:wrap;gap:.6rem 1rem;align-items:center;justify-content:space-between;width:100%}
+.fc-top label{color:var(--muted);font-size:.95rem}
+.fc-top select{padding:.3rem .4rem;border-radius:6px;border:1.5px solid var(--line);margin-left:.3rem}
+.fc-count{font-family:var(--head);color:var(--muted);font-size:.95rem}
+.fc-card{width:min(580px,100%);height:380px;perspective:1200px;cursor:pointer;border:0;background:none;padding:0}
+.fc-inner{position:relative;width:100%;height:100%;transition:transform .5s ease;transform-style:preserve-3d}
+.fc-card.flipped .fc-inner{transform:rotateY(180deg)}
+.fc-face{position:absolute;inset:0;backface-visibility:hidden;-webkit-backface-visibility:hidden;border-radius:14px;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:1.5rem;text-align:center}
+.fc-front{background:var(--paper);border:2px solid var(--deep);box-shadow:0 6px 0 var(--deep)}
+.fc-back{background:var(--sand);border:2px solid #C99C25;box-shadow:0 6px 0 #C99C25;transform:rotateY(180deg)}
+.fc-side{position:absolute;top:.8rem;left:1rem;font-size:.85rem;color:var(--muted)}
+.fc-back .fc-side{color:#6B5413}
+.fc-text{font-family:var(--head);font-weight:600;font-size:clamp(1.05rem,2.4vw,1.45rem);color:var(--deep);line-height:1.6;max-width:34ch}
+.fc-tap{position:absolute;bottom:.8rem;font-size:.85rem;color:var(--muted)}
+.fc-btns{display:flex;flex-wrap:wrap;gap:.5rem;justify-content:center}
+.btn.got{background:var(--good)}.btn.got:hover{background:#215C3A}
+.btn.notyet{background:var(--bad)}.btn.notyet:hover{background:#8A2D2D}
+.fc-end{text-align:center}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+.fc-end p{font-family:var(--head);font-size:1.4rem;color:var(--deep);margin:0 0 .75rem}
+
+/* Cards */
+.cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:1rem}
+.card{background:var(--paper);border:1px solid var(--line);border-radius:10px;padding:1rem 1.1rem;display:flex;flex-direction:column;gap:.4rem}
+.card h3{font-size:1.05rem;color:var(--deep)}
+.card p{margin:0;color:var(--muted);font-size:.95rem}
+.card p.task{color:var(--ink);line-height:1.8}
+.card a.open{margin-top:auto;font-weight:700;padding-top:.5rem}
+.card .kind{font-size:.78rem;font-weight:700;color:var(--sea);text-transform:uppercase;letter-spacing:.04em}
+.card details{margin-top:auto;font-size:.95rem;line-height:1.8}
+.card summary{cursor:pointer;font-weight:700;color:var(--sea)}
+.card.empty{background:transparent;border:2px dashed #BFCBCA;justify-content:center;min-height:120px}
+.card.empty h3{color:var(--muted)}
+.pattern{font-family:var(--head);font-variant-numeric:tabular-nums;margin:.2rem 0;line-height:2}
+
+/* Word scramble */
+.ws-top{display:flex;flex-wrap:wrap;gap:.6rem 1rem;align-items:center;margin-bottom:1rem}
+.ws-top .fc-count{margin-left:auto}
+.seg{display:inline-flex;border:1.5px solid var(--deep);border-radius:8px;overflow:hidden}
+.seg button{border:0;background:var(--paper);color:var(--deep);padding:.45rem .9rem;font-weight:700;cursor:pointer}
+.seg button[aria-pressed="true"]{background:var(--deep);color:#fff}
+.tog{display:inline-flex;gap:.4rem;align-items:center;font-size:.95rem;color:var(--muted);cursor:pointer}
+.tog input{width:1.1rem;height:1.1rem;accent-color:var(--sea)}
+.ws-one{text-align:center}
+.ws-tiles{display:flex;flex-wrap:wrap;justify-content:center;gap:.35rem;margin:.5rem 0 1rem}
+.ws-tiles .gap{width:1.2rem}
+.ws-tiles span.t{width:2.6rem;height:3rem;display:grid;place-items:center;background:var(--sand);border-radius:8px;font-family:var(--head);font-weight:700;font-size:1.6rem;color:var(--deep);box-shadow:0 3px 0 #C99C25}
+.ws-def{background:var(--sand-soft);border-radius:8px;padding:.6rem .9rem;max-width:52ch;margin:0 auto 1rem;text-align:left}
+.ws-def b{font-family:var(--head);color:var(--deep)}
+.ws-ans{display:flex;gap:.5rem;flex-wrap:wrap;justify-content:center;align-items:center}
+.ws-ans input{width:min(16rem,100%);padding:.45rem .6rem;border:1.5px solid var(--line);border-radius:6px;font-family:var(--head);font-size:1.1rem;text-transform:uppercase}
+.ws-list{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:.75rem;counter-reset:w}
+.ws-list li{counter-increment:w;border:1px solid var(--line);border-radius:8px;padding:.8rem 1rem;background:#FBFCFC}
+.ws-list li::before{content:counter(w);font-family:var(--head);font-weight:700;color:var(--sea);font-size:.9rem;display:block}
+.ws-list .scr{font-family:var(--head);font-weight:700;font-size:1.45rem;letter-spacing:.12em;color:var(--deep)}
+.ws-list .word{font-family:var(--head);font-weight:700;color:var(--sea);font-size:1.15rem;visibility:hidden}
+.ws-list.show .word{visibility:visible}
+.ws-list .d{font-size:.92rem;color:var(--muted);margin-top:.2rem}
+#vocab:fullscreen{background:var(--bg);padding:2rem;overflow:auto}
+#vocab:fullscreen .ws-list .scr{font-size:2rem}
+
+footer{color:var(--muted);font-size:.85rem;margin-top:3rem}
+</style>
+</head>
+<body>
+
+<header class="topbar">
+  <a class="brand" href="../../index.html#arcs-sectors-and-volume">National 5 Maths</a>
+  <nav class="crumbs" aria-label="Breadcrumb"><a href="../../index.html#arcs-sectors-and-volume">Hub</a> › Expressions and formulae › Arcs, sectors and volume</nav>
+</header>
+
+<div class="layout">
+  <aside class="sequence" aria-labelledby="seq-title">
+    <h2 id="seq-title">Learning sequence</h2>
+    <p class="hint">Choose a step to see examples, questions, help and links for that step.</p>
+    <div id="seqWrap"></div>
+    <div class="whole">
+      <button class="step" data-view="all"><span class="num">★</span><span class="txt">Whole topic<span class="eg">Mixed check in, flashcards, rich tasks</span></span></button>
+    </div>
+  </aside>
+
+  <main id="main">
+    <div class="hero">
+      <p class="kicker" id="kicker"></p>
+      <h1 id="title"></h1>
+      <p class="eg" id="heroEg"></p>
+      <ul class="jump" id="jump"></ul>
+    </div>
+
+    <section class="block" id="examples" data-for="step" aria-labelledby="ex-title">
+      <div class="block-head"><h2 id="ex-title">Worked examples</h2><p>Read these first, step by step.</p></div>
+      <div class="exs" id="exs"></div>
+    </section>
+
+    <section class="block" id="questions" aria-labelledby="q-title">
+      <div class="block-head"><h2 id="q-title">Questions</h2><p id="qSub"></p></div>
+      <div class="panel" id="qPanel">
+        <div class="controls">
+          <div class="chips" id="chips"><span>Steps</span></div>
+          <label>Questions
+            <select id="count"><option>4</option><option selected>6</option><option>8</option><option>10</option><option>12</option></select>
+          </label>
+          <div class="btn-row">
+            <button class="btn" id="newQs">New questions</button>
+            <button class="btn alt" id="showAns" aria-pressed="false">Show answers</button>
+            <button class="btn alt" id="fullBtn">Full screen</button>
+          </div>
+        </div>
+        <ol class="qs" id="qs"></ol>
+      </div>
+    </section>
+
+    <section class="block" id="scaffold" data-for="step" aria-labelledby="sc-title">
+      <div class="block-head"><h2 id="sc-title">Practise with a scaffold</h2><p>Use this while you're learning, then try without.</p></div>
+
+      <div class="panel scaffold">
+        <h3>Work it out box by box</h3>
+        <p class="sub">Fill in each box, then press Check. Keep the full calculator value in each box (or at least 2 decimal places), and only round at the end. You can type π or pi, e.g. <code>pi*12</code>.</p>
+        <div class="sc-wrap">
+          <div id="scFig"></div>
+          <div>
+            <div class="bd-q long" id="scQ"></div>
+            <div class="formula" id="scFormula"></div>
+          </div>
+        </div>
+        <div class="sq" id="bxBox"></div>
+        <ol class="bd-steps" id="scSteps"></ol>
+        <div class="bd-answer">
+          <label for="scIn">Your answer</label>
+          <input class="ans-in" id="scIn" autocomplete="off" spellcheck="false">
+          <button class="btn" id="scCheck">Check</button>
+          <button class="btn alt" id="scHint">Show a hint</button>
+          <button class="btn alt" id="scNew">New question</button>
+        </div>
+        <div class="feedback" id="scFb" role="status"></div>
+      </div>
+    </section>
+
+
+    <section class="block" id="flashcards" aria-labelledby="fc-title">
+      <div class="block-head"><h2 id="fc-title">Flashcards</h2><p>Read the question, say or jot your answer, then flip to check.</p></div>
+      <div class="panel fc-wrap">
+        <div class="fc-top">
+          <label>Deck <select id="fcDeck"></select></label>
+          <span class="fc-count" id="fcCount" aria-live="polite"></span>
+          <button class="btn alt" id="fcRestart">Shuffle and start again</button>
+        </div>
+        <button class="fc-card" id="fcCard" aria-label="Flashcard. Press to flip.">
+          <div class="fc-inner">
+            <div class="fc-face fc-front"><span class="fc-side">Question</span><div class="fc-text" id="fcFront"></div><span class="fc-tap">Press the card to flip</span></div>
+            <div class="fc-face fc-back"><span class="fc-side">Answer</span><div class="fc-text" id="fcBack"></div></div>
+          </div>
+        </button>
+        <div class="fc-btns" id="fcBtns">
+          <button class="btn alt" id="fcFlip">Flip</button>
+          <button class="btn notyet" id="fcNo" disabled>Not yet</button>
+          <button class="btn got" id="fcYes" disabled>Got it</button>
+        </div>
+        <div class="fc-end" id="fcEnd" hidden></div>
+      </div>
+    </section>
+
+    <section class="block" id="vocab" data-for="vocab" aria-labelledby="ws-title">
+      <div class="block-head"><h2 id="ws-title">Word scramble</h2><p>Unscramble the key words for this topic.</p></div>
+      <div class="panel">
+        <div class="ws-top">
+          <div class="seg" role="group" aria-label="Layout">
+            <button id="wsModeOne" aria-pressed="true">One at a time</button>
+            <button id="wsModeAll" aria-pressed="false">Whole list</button>
+          </div>
+          <label class="tog"><input type="checkbox" id="wsDefs"> Show the definitions</label>
+          <span class="fc-count" id="wsCount" aria-live="polite"></span>
+        </div>
+
+        <div class="ws-one" id="wsOne">
+          <div class="ws-tiles" id="wsTiles" aria-label="Scrambled letters"></div>
+          <div class="ws-def" id="wsDef" hidden></div>
+          <div class="ws-ans">
+            <label for="wsIn" class="sr">Your word</label>
+            <input id="wsIn" autocomplete="off" spellcheck="false" placeholder="Type the word">
+            <button class="btn" id="wsCheck">Check</button>
+            <button class="btn alt" id="wsDefBtn">Show the definition</button>
+            <button class="btn alt" id="wsReveal">Reveal</button>
+            <button class="btn alt" id="wsNext">Next word</button>
+          </div>
+          <div class="feedback" id="wsFb" role="status"></div>
+        </div>
+
+        <div id="wsAll" hidden>
+          <div class="controls">
+            <div class="btn-row" style="margin-left:0">
+              <button class="btn" id="wsReshuffle">New scramble</button>
+              <button class="btn alt" id="wsShowAll" aria-pressed="false">Show answers</button>
+              <button class="btn alt" id="wsFull">Full screen</button>
+            </div>
+          </div>
+          <ol class="ws-list" id="wsList"></ol>
+        </div>
+      </div>
+    </section>
+
+    <section class="block" id="links" data-for="step" aria-labelledby="ln-title">
+      <div class="block-head"><h2 id="ln-title">Useful links and files</h2><p>Websites open in a new tab.</p></div>
+      <div class="cards" id="linkCards"></div>
+    </section>
+
+    <section class="block" id="tasks" data-for="all" aria-labelledby="rt-title">
+      <div class="block-head"><h2 id="rt-title">Rich tasks</h2><p>Think hard, explain your reasoning.</p></div>
+      <div class="cards">
+        <div class="card"><span class="kind">Which is better?</span><h3>Pizza slices</h3>
+          <p class="task">A pizza 30 cm across is cut into 8 equal slices. A pizza 26 cm across is cut into 6 equal slices.</p>
+          <p>Which slice is bigger? Which slice has more crust (the arc)?</p>
+          <details><summary>Answer</summary>Areas: π × 15² ÷ 8 = 88.4 cm² and π × 13² ÷ 6 = 88.5 cm², almost exactly the same! Crust: π × 30 ÷ 8 = 11.8 cm and π × 26 ÷ 6 = 13.6 cm, so the smaller pizza's slice has more crust.</details></div>
+        <div class="card"><span class="kind">Spot the mistake</span><h3>What went wrong?</h3>
+          <p class="task">Amir finds the volume of a cone with radius 3 cm and height 7 cm:</p>
+          <div class="pattern">π × 3² × 7 = 197.9 cm³</div>
+          <p>Find his mistake and correct it. What would have made him spot it?</p>
+          <details><summary>Answer</summary>He forgot the ⅓: V = ⅓ × π × 3² × 7 = 66.0 cm³. A cone fits inside a cylinder with the same base and height, so it must be smaller than the cylinder's 197.9 cm³.</details></div>
+        <div class="card"><span class="kind">Investigate</span><h3>Fitting inside</h3>
+          <p class="task">A cone, a sphere and a cylinder all have radius r. The cone and cylinder have height 2r, so the sphere fits exactly inside the cylinder.</p>
+          <p>Write each volume in terms of π and r. What do you notice?</p>
+          <details><summary>Answer</summary>Cone ⅔πr³, sphere ⁴⁄₃πr³, cylinder 2πr³. They're in the ratio 1 : 2 : 3, so cone + sphere = cylinder. Archimedes was so proud of this he wanted it on his gravestone.</details></div>
+        <div class="card"><span class="kind">Real life</span><h3>Round the clock</h3>
+          <p class="task">The minute hand on a clock is 12 cm long. How far does its tip travel in 20 minutes? In 1 hour 45 minutes?</p>
+          <p>What area does the hand sweep in 20 minutes?</p>
+          <details><summary>Answer</summary>20 minutes is 120°: 120/360 × π × 24 = 25.1 cm. 1 h 45 min is 1.75 turns: 1.75 × π × 24 = 131.9 cm. Area in 20 minutes: 120/360 × π × 12² = 150.8 cm².</details></div>
+        <div class="card"><span class="kind">Challenge</span><h3>The best sector</h3>
+          <p class="task">You have a 30 cm piece of wire to bend into the perimeter of a sector. Try some different radii.</p>
+          <p>Which radius gives the biggest area?</p>
+          <details><summary>Answer</summary>The arc is 30 − 2r and the area is ½ × arc × r = r(15 − r). This is biggest when r = 7.5 cm (arc 15 cm), giving 56.25 cm². Try r = 5, 7, 7.5, 8, 10 to see it rise and fall.</details></div>
+      </div>
+    </section>
+
+    <section class="block" id="games" data-for="all" aria-labelledby="gm-title">
+      <div class="block-head"><h2 id="gm-title">Tools and files</h2><p>Practice for the whole topic.</p></div>
+      <div class="cards">
+        <div class="card"><span class="kind">Explorer</span><h3>Arcs, sectors and volume explorer</h3><p>Worked examples revealed one step at a time, and practice questions with worked solutions under every tab.</p>
+          <a class="open" href="arcs-sectors-and-volume-explorer.html" target="_blank" rel="noopener">Open explorer</a></div>
+        <div class="card"><span class="kind">Notes</span><h3>Arcs, sectors and volume: pupil notes</h3><p>Key facts, Examples 1–15 each with a “Your turn”, a test-yourself table and answers.</p>
+          <a class="open" href="arcs-sectors-and-volume-notes.pdf" target="_blank" rel="noopener">Open file</a></div>
+        <div class="card empty"><h3>Add a game</h3><p>Title, one line on how to play, and a link or file.</p></div>
+      </div>
+    </section>
+
+    <footer>National 5 · Expressions and formulae · Arcs, sectors and volume</footer>
+  </main>
+</div>
+
+
+<script>
+/* =====================================================================
+   EDIT HERE: steps, links and files (worked examples are further down,
+   under "Worked examples", because they use the question builders)
+   Step codes (1.1, 2.1 …) match the teacher sequence.
+   ===================================================================== */
+const SECTIONS = [
+  {label:"1 · Arc length",                                       steps:["1.1","1.2","1.3"]},
+  {label:"2 · Area of a sector",                                 steps:["2.1","2.2","2.3"]},
+  {label:"3 · Volume of prisms, cylinders, cones and pyramids",  steps:["3.1","3.2","3.3"]},
+  {label:"4 · Spheres, composite solids and working backwards",  steps:["4.1","4.2","4.3"]}
+];
+const STEPS = {
+  "1.1":{s:"I can find the length of an arc.", eg:"e.g. radius 10 cm, angle 54°: 9.4 cm"},
+  "1.2":{s:"I can find the perimeter of a sector.", eg:"perimeter = arc + two radii"},
+  "1.3":{s:"I can find the angle at the centre from the arc length.", eg:"e.g. arc 12 cm, radius 8 cm: 85.9°"},
+  "2.1":{s:"I can find the area of a sector.", eg:"e.g. radius 5 cm, angle 144°: 31.4 cm²"},
+  "2.2":{s:"I can find the angle at the centre from the sector area.", eg:"e.g. area 50 cm², radius 8 cm: 89.5°"},
+  "2.3":{s:"I can find shaded areas made from circles, sectors and other shapes.", eg:"shaded area = whole shape − the part removed"},
+  "3.1":{s:"I can find the volume of a prism and a cylinder.", eg:"e.g. cylinder V = πr²h"},
+  "3.2":{s:"I can find the volume of a cone.", eg:"V = [1|3]πr²h"},
+  "3.3":{s:"I can find the volume of a pyramid.", eg:"V = [1|3] × base area × height"},
+  "4.1":{s:"I can find the volume of a sphere and a hemisphere.", eg:"sphere V = [4|3]πr³"},
+  "4.2":{s:"I can find the volume of a composite solid.", eg:"e.g. a cone on top of a cylinder"},
+  "4.3":{s:"I can work backwards from a volume, and change cm³ to litres.", eg:"1000 cm³ = 1 litre"}
+};
+const CODES = SECTIONS.flatMap(s=>s.steps);
+
+const LINKS = [
+  {steps:CODES, title:"BBC Bitesize", text:"Search for “National 5 arcs and sectors” or “National 5 volume”.", url:"https://www.bbc.co.uk/bitesize"},
+  {steps:CODES, title:"Corbettmaths", text:"Videos and practice questions. Search for “arc length”, “sector area” or “volume”.", url:"https://corbettmaths.com/contents/"}
+];
+const FILES = [
+  {steps:["1.1"], kind:"Notes", title:"Pupil notes: Example 1", path:"arcs-sectors-and-volume-notes.pdf"},
+  {steps:["1.2"], kind:"Notes", title:"Pupil notes: Example 2", path:"arcs-sectors-and-volume-notes.pdf"},
+  {steps:["1.3"], kind:"Notes", title:"Pupil notes: Example 3", path:"arcs-sectors-and-volume-notes.pdf"},
+  {steps:["2.1"], kind:"Notes", title:"Pupil notes: Example 4", path:"arcs-sectors-and-volume-notes.pdf"},
+  {steps:["2.2"], kind:"Notes", title:"Pupil notes: Example 5", path:"arcs-sectors-and-volume-notes.pdf"},
+  {steps:["2.3"], kind:"Notes", title:"Pupil notes: Example 6", path:"arcs-sectors-and-volume-notes.pdf"},
+  {steps:["3.1"], kind:"Notes", title:"Pupil notes: Examples 7–8", path:"arcs-sectors-and-volume-notes.pdf"},
+  {steps:["3.2"], kind:"Notes", title:"Pupil notes: Example 9", path:"arcs-sectors-and-volume-notes.pdf"},
+  {steps:["3.3"], kind:"Notes", title:"Pupil notes: Example 10", path:"arcs-sectors-and-volume-notes.pdf"},
+  {steps:["4.1"], kind:"Notes", title:"Pupil notes: Examples 11–12", path:"arcs-sectors-and-volume-notes.pdf"},
+  {steps:["4.2"], kind:"Notes", title:"Pupil notes: Example 13", path:"arcs-sectors-and-volume-notes.pdf"},
+  {steps:["4.3"], kind:"Notes", title:"Pupil notes: Examples 14–15", path:"arcs-sectors-and-volume-notes.pdf"},
+  {steps:["1.1","1.2","1.3","2.1","2.2","2.3"], kind:"Explorer", title:"Explorer: Arcs and sectors tab", path:"arcs-sectors-and-volume-explorer.html"},
+  {steps:["3.1","3.2","3.3","4.1","4.2","4.3"], kind:"Explorer", title:"Explorer: Volume tab", path:"arcs-sectors-and-volume-explorer.html"}
+];
+
+const RULES = [
+  {q:"Arc length = ?",a:"[x|360] × πd\nA fraction of the circumference"},
+  {q:"Sector area = ?",a:"[x|360] × πr²\nA fraction of the circle's area"},
+  {q:"Perimeter of a sector = ?",a:"Arc length + two radii"},
+  {q:"How do you find the angle from the arc length?",a:"x = [arc|πd] × 360"},
+  {q:"Volume of a prism = ?",a:"Area of cross-section × length"},
+  {q:"Volume of a cylinder = ?",a:"πr²h"},
+  {q:"Volume of a cone = ?",a:"[1|3]πr²h\nA third of the cylinder"},
+  {q:"Volume of a pyramid = ?",a:"[1|3] × base area × height"},
+  {q:"Volume of a sphere = ?",a:"[4|3]πr³"},
+  {q:"Volume of a hemisphere = ?",a:"[2|3]πr³\nHalf a sphere"},
+  {q:"1 litre = ? cm³",a:"1000 cm³"},
+  {q:"The question gives the diameter. What do you do first?",a:"Halve it to get the radius\n(unless you need πd for an arc)."}
+];
+const WORDS = [
+  {q:"Arc",a:"Part of the circumference of a circle."},
+  {q:"Sector",a:"A slice of a circle between two radii, like a slice of pizza."},
+  {q:"Radius",a:"The distance from the centre of a circle to the edge."},
+  {q:"Diameter",a:"The distance across a circle through the centre: 2 × radius."},
+  {q:"Circumference",a:"The distance all the way round a circle: πd."},
+  {q:"Perimeter",a:"The total distance round the outside of a shape."},
+  {q:"Prism",a:"A solid with the same cross-section all the way along."},
+  {q:"Cylinder",a:"A prism with a circular cross-section."},
+  {q:"Cone",a:"A solid with a circular base that comes to a point."},
+  {q:"Pyramid",a:"A solid with a flat base and triangular sides meeting at a point."},
+  {q:"Hemisphere",a:"Half of a sphere."},
+  {q:"Volume",a:"The amount of space inside a solid, in cubic units, e.g. cm³."}
+];
+
+/* ---------- Helpers ---------- */
+const rnd=(a,b)=>Math.floor(Math.random()*(b-a+1))+a;
+const pick=a=>a[rnd(0,a.length-1)];
+const shuffle=a=>{a=[...a];for(let i=a.length-1;i>0;i--){const j=rnd(0,i);[a[i],a[j]]=[a[j],a[i]];}return a;};
+const N=v=>v<0?'−'+(-v):String(v);
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const M=s=>esc(s).replace(/\n/g,'<br>').replace(/\[([^\[\]|]*)\|([^\[\]]*)\]/g,'<span class="fr"><span>$1</span><span>$2</span></span>');
+const PI=Math.PI;
+function s3(v){const e=Math.floor(Math.log10(Math.abs(v)));if(e>=2){const p=Math.pow(10,e-2);const n=Math.round(v/p)*p;return n>=10000?String(n).replace(/\B(?=(\d{3})+(?!\d))/g,' '):String(n);}return v.toPrecision(3);}
+const show=(v,r)=>r==='1dp'?v.toFixed(1):r==='exact'?String(parseFloat(v.toFixed(6))):s3(v);
+const dots=v=>v.toFixed(3)+'…';
+const ansS=(v,r,u)=>`${show(v,r)}${u==='°'?'°':' '+u}`;
+
+/* ---------- Reading typed numbers (π allowed, units ignored) ---------- */
+function numIn(raw){
+  let s=String(raw).toLowerCase().replace(/[°²³]|\^[23]|degrees?|litres?|cm|mm|km|\bm\b|\bl\b/g,'').replace(/pi|π/g,'(p)')
+    .replace(/[−–]/g,'-').replace(/[×x·]/g,'*').replace(/÷/g,'/').replace(/,/g,'').replace(/\s+/g,'');
+  if(!s||!/^[\d.+\-*/()p^]+$/.test(s)) return NaN;
+  s=s.replace(/(\d|\))\(/g,'$1*(').replace(/\)(\d)/g,')*$1').replace(/\^/g,'**').replace(/p/g,String(PI));
+  try{const v=Function('"use strict";return ('+s+')')();return typeof v==='number'&&isFinite(v)?v:NaN;}catch(e){return NaN;}
+}
+function setFb(el,htmlMsg,state){el.innerHTML=htmlMsg;el.className='feedback'+(state?' '+state:'');}
+const roundWord=r=>r==='1dp'?'to 1 decimal place':r==='3sf'?'to 3 significant figures':'exactly';
+function judge(raw,g){
+  const p=numIn(raw);
+  if(!isFinite(p)) return ['no','Type a number, e.g. 9.4 (you can leave out the units).'];
+  const v=g.val,tol=g.r==='1dp'?0.05:g.r==='3sf'?0.5*Math.pow(10,Math.floor(Math.log10(Math.abs(v)))-2):1e-6;
+  if(Math.abs(p-v)<=tol+1e-9) return ['ok',`Correct: ${esc(g.a)}`];
+  for(const e of g.errs||[]) if(Math.abs(p-e.v)<=Math.max(tol,0.006*Math.abs(e.v))) return ['no','Not yet. '+esc(e.msg)];
+  if(Math.abs(p-v)<=Math.max(0.6,0.02*Math.abs(v))) return ['mid',`Close. Check your rounding: give the answer ${roundWord(g.r)}, and don't round until the end.`];
+  return ['no','Not yet. Check the formula and the numbers you put in, or show a hint.'];
+}
+
+/* ---------- Diagrams ---------- */
+const svg=(h,body,label)=>`<svg class="fig" viewBox="-20 0 280 ${h}" role="img" aria-label="${esc(label)}">${body}</svg>`;
+const tx=(x,y,s,a='middle')=>`<text x="${x.toFixed(1)}" y="${y.toFixed(1)}" text-anchor="${a}">${esc(s)}</text>`;
+const F={
+ sector(f){
+   const cx=130,cy=f.x>180?118:150,R=95,a0=(90-f.x/2)*PI/180,a1=(90+f.x/2)*PI/180,P=(a,r=R)=>[cx+r*Math.cos(a),cy-r*Math.sin(a)];
+   const [x0,y0]=P(a0),[x1,y1]=P(a1),lg=f.x>180?1:0,[b0,c0]=P(a0,20),[b1,c1]=P(a1,20);
+   let b=`<path d="M${cx},${cy} L${x0},${y0} A${R},${R} 0 ${lg} 0 ${x1},${y1} Z" class="${f.area?'sh':'solid'}"/>`;
+   if(f.hl) b+=`<path d="M${x0},${y0} A${R},${R} 0 ${lg} 0 ${x1},${y1}" class="hl"/>`;
+   b+=`<path d="M${b0},${c0} A20,20 0 ${lg} 0 ${b1},${c1}" class="ln" style="stroke-width:1.5"/>`;
+   b+=tx(cx,cy-(f.x<60?58:38),f.aL);
+   b+=tx((cx+x0)/2+16*Math.sin(a0),(cy+y0)/2+16*Math.cos(a0)+6,f.rL,f.x>180?'end':'start');
+   if(f.arcL) b+=tx(cx,cy-R-10,f.arcL);
+   return svg(f.x>180?232:170,b,`Sector with radius ${f.rL} and angle ${f.aL}`);
+ },
+ qseg(f){const O=[40,210],R=170;
+   return svg(230,`<path d="M${O[0]+R},${O[1]} A${R},${R} 0 0 0 ${O[0]},${O[1]-R} Z" class="sh"/><path d="M${O[0]},${O[1]} L${O[0]+R},${O[1]} L${O[0]},${O[1]-R} Z" class="white"/>`+
+     `<path d="M${O[0]+R},${O[1]} A${R},${R} 0 0 0 ${O[0]},${O[1]-R}" class="ln"/>`+tx(O[0]+R/2,O[1]+18,f.rL)+tx(O[0]-8,O[1]-R/2,f.rL,'end'),
+     `Quarter circle of radius ${f.rL} with a right-angled triangle removed; the shaded part is between the arc and the triangle`);},
+ qann(f){const O=[40,210],R=170,r=170*f.r/f.R;
+   return svg(230,`<path d="M${O[0]+R},${O[1]} A${R},${R} 0 0 0 ${O[0]},${O[1]-R} L${O[0]},${O[1]-r} A${r},${r} 0 0 1 ${O[0]+r},${O[1]} Z" class="sh"/>`+
+     `<path d="M${O[0]+r},${O[1]} A${r},${r} 0 0 0 ${O[0]},${O[1]-r} L${O[0]},${O[1]} Z" class="white"/>`+
+     tx(O[0]+r/2,O[1]+18,`${f.r} cm`)+tx(O[0]+(r+R)/2,O[1]+18,`${f.R-f.r} cm`)+tx(O[0]-8,O[1]-r/2,`${f.r} cm`,'end'),
+     `Two quarter circles with the same centre, radii ${f.r} cm and ${f.R} cm; the shaded part is between them`);},
+ sqq(f){const O=[40,210],S=170;
+   return svg(230,`<rect x="${O[0]}" y="${O[1]-S}" width="${S}" height="${S}" class="sh"/><path d="M${O[0]+S},${O[1]} A${S},${S} 0 0 0 ${O[0]},${O[1]-S} L${O[0]},${O[1]} Z" class="white"/>`+
+     tx(O[0]+S/2,O[1]+18,f.sL)+tx(O[0]+S+6,O[1]-S/2,f.sL,'start'),`Square of side ${f.sL} with a quarter circle removed from one corner; the shaded part is what's left`);},
+ cyl(f){const L=60,Rr=200,T=50,B=185,c=130;
+   let b=`<path d="M${L},${T} L${L},${B} A70,16 0 0 0 ${Rr},${B} L${Rr},${T}" class="solid"/><path d="M${L},${B} A70,16 0 0 1 ${Rr},${B}" class="dsh"/><ellipse cx="${c}" cy="${T}" rx="70" ry="16" class="top"/>`;
+   b+=f.dL?`<path d="M${L},${T} L${Rr},${T}" class="ln"/>`+tx(c,T-22,f.dL):`<path d="M${c},${T} L${Rr},${T}" class="ln"/><circle cx="${c}" cy="${T}" r="2.5"/>`+tx(c+35,T-22,f.rL);
+   b+=tx(Rr+8,(T+B)/2+5,f.hL,'start');
+   return svg(215,b,`Cylinder with ${f.dL?'diameter '+f.dL:'radius '+f.rL} and height ${f.hL}`);},
+ cone(f){const A=[130,30],B=190,c=130;
+   let b=`<path d="M55,${B} L${A[0]},${A[1]} L205,${B} A75,16 0 0 1 55,${B}" class="solid"/><path d="M55,${B} A75,16 0 0 0 205,${B}" class="dsh"/>`;
+   b+=`<path d="M${c},${A[1]} L${c},${B}" class="dsh"/><path d="M${c},${B-10} h10 v10" class="ln" style="stroke-width:1.2"/>`;
+   b+=f.dL?`<path d="M55,${B} L205,${B}" class="ln"/>`+tx(c,B+30,f.dL):`<path d="M${c},${B} L205,${B}" class="ln"/>`+tx(168,B+28,f.rL);
+   b+=tx(c+8,150,f.hL,'start');
+   return svg(230,b,`Cone with ${f.dL?'diameter '+f.dL:'radius '+f.rL} and perpendicular height ${f.hL}`);},
+ pyr(f){const A=[50,190],B=[170,190],C=[215,150],D=[95,150],E=[132,35],G=[132,170];
+   const p=a=>a.join(',');
+   let b=`<path d="M${p(A)} L${p(B)} L${p(E)} Z" class="solid"/><path d="M${p(B)} L${p(C)} L${p(E)} Z" class="top"/>`;
+   b+=`<path d="M${p(A)} L${p(D)} L${p(C)} M${p(D)} L${p(E)} M${p(E)} L${p(G)}" class="dsh"/>`;
+   b+=tx(110,212,f.aL)+tx(200,182,f.bL,'start')+tx(137,128,f.hL,'start');
+   return svg(225,b,`Pyramid with a ${f.aL} by ${f.bL} rectangular base and height ${f.hL}`);},
+ prism(f){const P1=[40,190],P2=[140,190],P3=[40,100],o=[90,-45],Q=a=>[a[0]+o[0],a[1]+o[1]],p=a=>a.join(',');
+   let b=`<path d="M${p(P3)} L${p(Q(P3))} L${p(Q(P2))} L${p(P2)} Z" class="solid"/><path d="M${p(P1)} L${p(P2)} L${p(P3)} Z" class="sh"/>`;
+   b+=`<path d="M${p(P1)} L${p(Q(P1))} L${p(Q(P2))} M${p(Q(P1))} L${p(Q(P3))}" class="dsh"/>`;
+   if(f.areaL) b+=tx(70,170,f.areaL);
+   else b+=tx(90,210,f.bL)+tx(32,150,f.hL,'end')+`<path d="M${P1[0]},${P1[1]-10} h10 v10" class="ln" style="stroke-width:1.2"/>`;
+   b+=tx(200,178,f.lL,'start');
+   return svg(220,b,f.areaL?`Prism with cross-section ${f.areaL} and length ${f.lL}`:`Triangular prism: right-angled triangle base ${f.bL}, height ${f.hL}, length ${f.lL}`);},
+ sphere(f){const c=[130,115],R=85;
+   let b=`<circle cx="${c[0]}" cy="${c[1]}" r="${R}" class="solid"/><path d="M${c[0]-R},${c[1]} A${R},18 0 0 1 ${c[0]+R},${c[1]}" class="dsh"/><path d="M${c[0]-R},${c[1]} A${R},18 0 0 0 ${c[0]+R},${c[1]}" class="ln"/>`;
+   b+=f.dL?`<path d="M${c[0]-R},${c[1]} L${c[0]+R},${c[1]}" class="ln"/>`+tx(c[0],c[1]-24,f.dL):`<path d="M${c[0]},${c[1]} L${c[0]+R},${c[1]}" class="ln"/><circle cx="${c[0]}" cy="${c[1]}" r="2.5"/>`+tx(c[0]+R/2,c[1]-24,f.rL);
+   return svg(215,b,`Sphere with ${f.dL?'diameter '+f.dL:'radius '+f.rL}`);},
+ hemi(f){const c=[130,160],R=90;
+   let b=`<path d="M${c[0]-R},${c[1]} A${R},${R} 0 0 1 ${c[0]+R},${c[1]} A${R},20 0 0 1 ${c[0]-R},${c[1]}" class="solid"/><path d="M${c[0]-R},${c[1]} A${R},20 0 0 1 ${c[0]+R},${c[1]}" class="dsh"/>`;
+   b+=f.dL?`<path d="M${c[0]-R},${c[1]} L${c[0]+R},${c[1]}" class="ln"/>`+tx(c[0],c[1]-28,f.dL):`<path d="M${c[0]},${c[1]} L${c[0]+R},${c[1]}" class="ln"/><circle cx="${c[0]}" cy="${c[1]}" r="2.5"/>`+tx(c[0]+R/2,c[1]-28,f.rL);
+   return svg(200,b,`Hemisphere with ${f.dL?'diameter '+f.dL:'radius '+f.rL}`);},
+ cylhemi(f){const L=70,Rr=190,T=110,B=200,c=130,R=60;
+   let b=`<path d="M${L},${T} A${R},${R} 0 0 1 ${Rr},${T} L${Rr},${B} A${R},14 0 0 1 ${L},${B} Z" class="solid"/><path d="M${L},${B} A${R},14 0 0 1 ${Rr},${B}" class="dsh"/><path d="M${L},${T} A${R},14 0 0 0 ${Rr},${T}" class="dsh"/>`;
+   b+=`<path d="M${c},${T} L${Rr},${T}" class="ln"/>`+tx(c+30,T-6,f.rL)+tx(Rr+8,(T+B)/2+5,f.hL,'start');
+   return svg(225,b,`Cylinder of radius ${f.rL} and height ${f.hL} with a hemisphere on top`);},
+ conecyl(f){const L=70,Rr=190,T=110,B=200,c=130;
+   let b=`<path d="M${L},${T} L${c},25 L${Rr},${T} L${Rr},${B} A60,14 0 0 1 ${L},${B} Z" class="solid"/><path d="M${L},${B} A60,14 0 0 1 ${Rr},${B}" class="dsh"/><path d="M${L},${T} A60,14 0 0 0 ${Rr},${T}" class="dsh"/>`;
+   b+=`<path d="M${c},25 L${c},${T}" class="dsh"/><path d="M${c},${T} L${Rr},${T}" class="ln"/>`+tx(c+30,T+18,f.rL)+`<path d="M48,25 L48,${T} M43,25 h10 M43,${T} h10" class="ln" style="stroke-width:1.2"/>`+tx(40,(25+T)/2+5,f.h1L,'end')+tx(Rr+8,(T+B)/2+5,f.h2L,'start');
+   return svg(225,b,`Cone of height ${f.h1L} on top of a cylinder of height ${f.h2L}, both radius ${f.rL}`);},
+ hemicone(f){const L=70,Rr=190,T=100,c=130,R=60;
+   let b=`<path d="M${L},${T} A${R},${R} 0 0 1 ${Rr},${T} L${c},215 Z" class="solid"/><path d="M${L},${T} A${R},14 0 0 0 ${Rr},${T}" class="dsh"/><path d="M${c},${T} L${c},215" class="dsh"/>`;
+   b+=`<path d="M${c},${T} L${Rr},${T}" class="ln"/>`+tx(c+30,T-6,f.rL)+`<path d="M208,${T} L208,215 M203,${T} h10 M203,215 h10" class="ln" style="stroke-width:1.2"/>`+tx(216,(T+215)/2+5,f.hL,'start');
+   return svg(225,b,`Hemisphere of radius ${f.rL} on top of a cone of height ${f.hL}`);},
+ cuboid(f){const p=a=>a.join(','),A=[40,190],B=[170,190],C=[170,90],D=[40,90],o=[60,-40],Q=a=>[a[0]+o[0],a[1]+o[1]];
+   let b=`<path d="M${p(A)} L${p(B)} L${p(C)} L${p(D)} Z" class="solid"/><path d="M${p(D)} L${p(Q(D))} L${p(Q(C))} L${p(C)} Z" class="top"/><path d="M${p(B)} L${p(Q(B))} L${p(Q(C))} L${p(C)} Z" class="solid"/>`;
+   b+=tx(105,212,f.lL)+tx(208,182,f.wL,'start')+tx(32,145,f.hL,'end');
+   return svg(225,b,`Cuboid tank ${f.lL} by ${f.wL} by ${f.hL}`);}
+};
+const drawFig=f=>f?F[f.t](f):'';
+
+/* ---------- Question builders (used by the generators and the worked examples) ---------- */
+const ANG=[20,30,36,40,45,50,54,60,70,72,75,80,100,110,120,135,140,150,160,200,210,225,240,250,270,300,320];
+const B={
+ arc(r,x,useD=false){const d=2*r,v=x/360*PI*d;
+   return {q:useD?`A circle has diameter ${d} cm. Find the length of an arc with an angle of ${x}° at the centre, to 1 decimal place.`:'Find the length of the arc, to 1 decimal place.',long:useD,
+     fig:useD?null:{t:'sector',x,rL:`${r} cm`,aL:`${x}°`,hl:true},val:v,r:'1dp',unit:'cm',formula:'Arc length = [x|360] × πd',
+     boxes:[{l:`1. Fraction of the circle: [${x}|360] =`,v:x/360,tol:.006},{l:`2. Circumference: π × ${d} =`,v:PI*d},{l:'3. Arc length = fraction × circumference =',v}],
+     errs:[{v:x/360*PI*r,msg:`Use the diameter: d = ${d} cm.`},{v:x/360*PI*r*r,msg:'That is the sector area (πr²). Arc length uses πd.'},{v:x/360*PI*d*2,msg:`The diameter is ${d} cm: don't double it again.`}],
+     steps:['Arc length = [x|360] × πd',`= [${x}|360] × π × ${d}`,`= ${dots(v)}`,`Answer: ${ansS(v,'1dp','cm')}`]};},
+ per(r,x){const d=2*r,arc=x/360*PI*d,v=arc+d;
+   return {q:'Find the perimeter of the sector, to 1 decimal place.',fig:{t:'sector',x,rL:`${r} cm`,aL:`${x}°`},val:v,r:'1dp',unit:'cm',formula:'Perimeter = arc + 2 radii',
+     boxes:[{l:'1. Arc length: [x|360] × πd =',v:arc},{l:`2. The two radii: ${r} + ${r} =`,v:d},{l:'3. Perimeter =',v}],
+     errs:[{v:arc,msg:'That is just the arc. Add the two straight edges (the radii).'},{v:arc+r,msg:'There are two radii: add both.'},{v:x/360*PI*r+d,msg:`The arc uses the diameter: d = ${d} cm.`}],
+     steps:['Perimeter = arc + two radii',`Arc = [${x}|360] × π × ${d} = ${dots(arc)}`,`Perimeter = ${dots(arc)} + ${d} = ${dots(v)}`,`Answer: ${ansS(v,'1dp','cm')}`]};},
+ angArc(r,L){const d=2*r,x=L/(PI*d)*360;
+   return {q:`The arc of this sector is ${L} cm long. Find x, to 1 decimal place.`,fig:{t:'sector',x,rL:`${r} cm`,aL:'x°',arcL:`${L} cm`,hl:true},val:x,r:'1dp',unit:'°',formula:'[x|360] × πd = arc, so x = [arc|πd] × 360',
+     boxes:[{l:`1. Circumference: π × ${d} =`,v:PI*d},{l:`2. Fraction of the circle: ${L} ÷ circumference =`,v:L/(PI*d),tol:.006},{l:'3. x = fraction × 360 =',v:x}],
+     errs:[{v:L/(PI*r)*360,msg:`Use the diameter, ${d} cm, in πd.`},{v:L/(PI*r*r)*360,msg:'An arc goes with the circumference, πd, not πr².'}],
+     steps:[`[x|360] × π × ${d} = ${L}`,`x = [${L}|π × ${d}] × 360`,`= ${dots(x)}`,`Answer: ${ansS(x,'1dp','°')}`]};},
+ area(r,x){const v=x/360*PI*r*r;
+   return {q:'Find the area of the sector, to 1 decimal place.',fig:{t:'sector',x,rL:`${r} cm`,aL:`${x}°`,area:true},val:v,r:'1dp',unit:'cm²',formula:'Sector area = [x|360] × πr²',
+     boxes:[{l:`1. Fraction of the circle: [${x}|360] =`,v:x/360,tol:.006},{l:`2. Area of the whole circle: π × ${r}² =`,v:PI*r*r},{l:'3. Sector area = fraction × circle area =',v}],
+     errs:[{v:x/360*PI*2*r,msg:'That is the arc length (πd). Area uses πr².'},{v:x/360*PI*4*r*r,msg:`Use the radius, ${r} cm, not the diameter.`},{v:x/360*PI*r,msg:'Square the radius: r² = r × r.'}],
+     steps:['Sector area = [x|360] × πr²',`= [${x}|360] × π × ${r}²`,`= ${dots(v)}`,`Answer: ${ansS(v,'1dp','cm²')}`]};},
+ angArea(r,A){const x=A/(PI*r*r)*360;
+   return {q:`A sector of a circle with radius ${r} cm has area ${A} cm². Find the angle at the centre, to 1 decimal place.`,long:true,fig:{t:'sector',x,rL:`${r} cm`,aL:'x°',area:true},val:x,r:'1dp',unit:'°',
+     formula:'[x|360] × πr² = area, so x = [area|πr²] × 360',
+     boxes:[{l:`1. Area of the whole circle: π × ${r}² =`,v:PI*r*r},{l:`2. Fraction of the circle: ${A} ÷ circle area =`,v:A/(PI*r*r),tol:.006},{l:'3. x = fraction × 360 =',v:x}],
+     errs:[{v:A/(PI*2*r)*360,msg:'Area goes with πr², not πd.'}],
+     steps:[`[x|360] × π × ${r}² = ${A}`,`x = [${A}|π × ${r}²] × 360`,`= ${dots(x)}`,`Answer: ${ansS(x,'1dp','°')}`]};},
+ seg(r){const q=PI*r*r/4,t=r*r/2,v=q-t;
+   return {q:'The diagram shows a quarter circle with a right-angled triangle removed. Find the shaded area, to 1 decimal place.',long:true,fig:{t:'qseg',rL:`${r} cm`},val:v,r:'1dp',unit:'cm²',formula:'Shaded area = quarter circle − triangle',
+     boxes:[{l:`1. Quarter circle: [1|4] × π × ${r}² =`,v:q},{l:`2. Triangle: [1|2] × ${r} × ${r} =`,v:t},{l:'3. Shaded area =',v}],
+     errs:[{v:q,msg:'Now take away the triangle.'},{v:PI*r*r-t,msg:'It is a quarter of a circle: divide πr² by 4.'},{v:q-r*r,msg:'The triangle is half of r × r.'}],
+     steps:[`Quarter circle = [1|4] × π × ${r}² = ${dots(q)}`,`Triangle = [1|2] × ${r} × ${r} = ${t}`,`Shaded = ${dots(q)} − ${t} = ${dots(v)}`,`Answer: ${ansS(v,'1dp','cm²')}`]};},
+ ann(R,r){const a=PI*R*R/4,b=PI*r*r/4,v=a-b;
+   return {q:'The diagram shows two quarter circles with the same centre. Find the shaded area, to 1 decimal place.',long:true,fig:{t:'qann',R,r},val:v,r:'1dp',unit:'cm²',formula:'Shaded area = big quarter circle − small quarter circle',
+     boxes:[{l:`1. Big quarter circle (radius ${R} cm) =`,v:a},{l:`2. Small quarter circle (radius ${r} cm) =`,v:b},{l:'3. Shaded area =',v}],
+     errs:[{v:PI*(R-r)*(R-r)/4,msg:`Find each quarter circle separately: the big radius is ${r} + ${R-r} = ${R} cm.`},{v:PI*(R*R-r*r),msg:'They are quarter circles: divide by 4.'},{v:a,msg:'Now take away the small quarter circle.'}],
+     steps:[`The big radius is ${r} + ${R-r} = ${R} cm.`,`Big quarter = [1|4] × π × ${R}² = ${dots(a)}`,`Small quarter = [1|4] × π × ${r}² = ${dots(b)}`,`Shaded = ${dots(v)}`,`Answer: ${ansS(v,'1dp','cm²')}`]};},
+ sqq(s){const a=s*s,b=PI*s*s/4,v=a-b;
+   return {q:'A quarter circle is cut from a square. Find the shaded area that is left, to 1 decimal place.',long:true,fig:{t:'sqq',sL:`${s} cm`},val:v,r:'1dp',unit:'cm²',formula:'Shaded area = square − quarter circle',
+     boxes:[{l:`1. Square: ${s} × ${s} =`,v:a},{l:`2. Quarter circle: [1|4] × π × ${s}² =`,v:b},{l:'3. Shaded area =',v}],
+     errs:[{v:a-PI*s*s,msg:'It is a quarter circle: divide πr² by 4.'},{v:b,msg:'That is the quarter circle. The shaded part is what is left of the square.'}],
+     steps:[`Square = ${a}`,`Quarter circle = [1|4] × π × ${s}² = ${dots(b)}`,`Shaded = ${a} − ${dots(b)} = ${dots(v)}`,`Answer: ${ansS(v,'1dp','cm²')}`]};},
+ cyl(r,h,useD=false){const base=PI*r*r,v=base*h;
+   return {q:'Find the volume of the cylinder, to 3 significant figures.',fig:{t:'cyl',[useD?'dL':'rL']:`${useD?2*r:r} cm`,hL:`${h} cm`},val:v,r:'3sf',unit:'cm³',formula:'V = πr²h',
+     boxes:[...(useD?[{l:'1. Radius = diameter ÷ 2 =',v:r}]:[]),{l:`${useD?2:1}. Area of the circular base: π × ${r}² =`,v:base},{l:`${useD?3:2}. Volume = base × height =`,v}],
+     errs:[{v:PI*4*r*r*h,msg:`Use the radius: ${useD?`${2*r} ÷ 2 = ${r}`:`${r}`} cm.`},{v:PI*r*h,msg:'Square the radius: r² = r × r.'},{v:2*PI*r*h,msg:'That is the curved surface area. Volume is πr²h.'}],
+     steps:['V = πr²h',...(useD?[`r = ${2*r} ÷ 2 = ${r} cm`]:[]),`= π × ${r}² × ${h}`,`= ${dots(v)}`,`Answer: ${ansS(v,'3sf','cm³')}`]};},
+ tri(b,hh,L){const a=b*hh/2,v=a*L;
+   return {q:'Find the volume of the triangular prism.',fig:{t:'prism',bL:`${b} cm`,hL:`${hh} cm`,lL:`${L} cm`},val:v,r:'exact',unit:'cm³',formula:'V = area of cross-section × length',
+     boxes:[{l:`1. Area of the triangle: [1|2] × ${b} × ${hh} =`,v:a},{l:'2. Volume = area × length =',v}],
+     errs:[{v:b*hh*L,msg:'The triangle is half of base × height.'}],
+     steps:['V = area of cross-section × length',`Triangle = [1|2] × ${b} × ${hh} = ${a}`,`V = ${a} × ${L} = ${v}`,`Answer: ${ansS(v,'exact','cm³')}`]};},
+ xprism(A,L){const v=A*L;
+   return {q:'The prism has the cross-section area shown. Find its volume.',fig:{t:'prism',areaL:`${A} cm²`,lL:`${L} cm`},val:v,r:'exact',unit:'cm³',formula:'V = area of cross-section × length',
+     boxes:[{l:'1. Volume = area of cross-section × length =',v}],errs:[],steps:['V = area of cross-section × length',`= ${A} × ${L}`,`Answer: ${ansS(v,'exact','cm³')}`]};},
+ cone(r,h,useD=false){const base=PI*r*r,v=base*h/3;
+   return {q:'Find the volume of the cone, to 3 significant figures.',fig:{t:'cone',[useD?'dL':'rL']:`${useD?2*r:r} cm`,hL:`${h} cm`},val:v,r:'3sf',unit:'cm³',formula:'V = [1|3]πr²h',
+     boxes:[{l:`1. Area of the base: π × ${r}² =`,v:base},{l:`2. Base × height: × ${h} =`,v:base*h},{l:'3. Divide by 3: V =',v}],
+     errs:[{v:base*h,msg:'You have forgotten the [1|3]. A cone is a third of a cylinder.'},{v:PI*4*r*r*h/3,msg:`Use the radius, ${r} cm.`},{v:PI*r*h/3,msg:'Square the radius.'}],
+     steps:['V = [1|3]πr²h',...(useD?[`r = ${2*r} ÷ 2 = ${r} cm`]:[]),`= [1|3] × π × ${r}² × ${h}`,`= ${dots(v)}`,`Answer: ${ansS(v,'3sf','cm³')}`]};},
+ pyr(a,b,h){const base=a*b,v=base*h/3;
+   return {q:`Find the volume of the ${a===b?'square':'rectangular'}-based pyramid${Number.isInteger(v)?'':', to 3 significant figures'}.`,fig:{t:'pyr',aL:`${a} cm`,bL:`${b} cm`,hL:`${h} cm`},val:v,r:Number.isInteger(v)?'exact':'3sf',unit:'cm³',formula:'V = [1|3] × base area × height',
+     boxes:[{l:`1. Base area: ${a} × ${b} =`,v:base},{l:`2. Base area × height: × ${h} =`,v:base*h},{l:'3. Divide by 3: V =',v}],
+     errs:[{v:base*h,msg:'You have forgotten the [1|3].'},{v:a*h/3,msg:'Use the area of the base, not one side.'}],
+     steps:['V = [1|3] × base area × height',`Base area = ${a} × ${b} = ${base}`,`V = [1|3] × ${base} × ${h} = ${Number.isInteger(v)?v:dots(v)}`,`Answer: ${ansS(v,Number.isInteger(v)?'exact':'3sf','cm³')}`]};},
+ sph(r,hemi,useD){const v=(hemi?2/3:4/3)*PI*r*r*r,nm=hemi?'hemisphere':'sphere';
+   return {q:`Find the volume of the ${nm}, to 3 significant figures.`,fig:{t:hemi?'hemi':'sphere',[useD?'dL':'rL']:`${useD?2*r:r} cm`},val:v,r:'3sf',unit:'cm³',formula:hemi?'V = [2|3]πr³ (half of [4|3]πr³)':'V = [4|3]πr³',
+     boxes:[...(useD?[{l:'1. Radius = diameter ÷ 2 =',v:r}]:[]),{l:`${useD?2:1}. r³ = ${r} × ${r} × ${r} =`,v:r*r*r},{l:`${useD?3:2}. [4|3] × π × r³ =`,v:4/3*PI*r*r*r},...(hemi?[{l:`${useD?4:3}. Half of that: V =`,v}]:[])],
+     errs:[{v:(hemi?2/3:4/3)*PI*r*r,msg:'Cube the radius: r³ = r × r × r.'},{v:(hemi?2/3:4/3)*PI*8*r*r*r,msg:`Use the radius, ${r} cm.`},...(hemi?[{v:4/3*PI*r*r*r,msg:'That is a whole sphere. A hemisphere is half.'}]:[])],
+     steps:[hemi?'V = [2|3]πr³':'V = [4|3]πr³',...(useD?[`r = ${2*r} ÷ 2 = ${r} cm`]:[]),`= ${hemi?'[2|3]':'[4|3]'} × π × ${r}³`,`= ${dots(v)}`,`Answer: ${ansS(v,'3sf','cm³')}`]};},
+ cylhemi(r,h){const a=PI*r*r*h,b=2/3*PI*r*r*r,v=a+b;
+   return {q:'The solid is a cylinder with a hemisphere on top. Find its volume, to 3 significant figures.',long:true,fig:{t:'cylhemi',rL:`${r} cm`,hL:`${h} cm`},val:v,r:'3sf',unit:'cm³',formula:'Cylinder πr²h + hemisphere [2|3]πr³',
+     boxes:[{l:`1. Cylinder: π × ${r}² × ${h} =`,v:a},{l:`2. Hemisphere: [2|3] × π × ${r}³ =`,v:b},{l:'3. Total volume =',v}],
+     errs:[{v:a+2*b,msg:'The top is a hemisphere: half a sphere.'},{v:a,msg:'Now add the hemisphere.'}],
+     steps:[`Cylinder = π × ${r}² × ${h} = ${dots(a)}`,`Hemisphere = [2|3] × π × ${r}³ = ${dots(b)}`,`Total = ${dots(v)}`,`Answer: ${ansS(v,'3sf','cm³')}`]};},
+ conecyl(r,h1,h2){const a=PI*r*r*h1/3,b=PI*r*r*h2,v=a+b;
+   return {q:'The solid is a cone on top of a cylinder. Find its volume, to 3 significant figures.',long:true,fig:{t:'conecyl',rL:`${r} cm`,h1L:`${h1} cm`,h2L:`${h2} cm`},val:v,r:'3sf',unit:'cm³',formula:'Cone [1|3]πr²h + cylinder πr²h',
+     boxes:[{l:`1. Cone: [1|3] × π × ${r}² × ${h1} =`,v:a},{l:`2. Cylinder: π × ${r}² × ${h2} =`,v:b},{l:'3. Total volume =',v}],
+     errs:[{v:PI*r*r*(h1+h2)/3+PI*r*r*(h1+h2),msg:'Use each part’s own height, not the total height.'},{v:3*a+b,msg:'The cone needs the [1|3].'}],
+     steps:[`Cone = [1|3] × π × ${r}² × ${h1} = ${dots(a)}`,`Cylinder = π × ${r}² × ${h2} = ${dots(b)}`,`Total = ${dots(v)}`,`Answer: ${ansS(v,'3sf','cm³')}`]};},
+ hemicone(r,h){const a=2/3*PI*r*r*r,b=PI*r*r*h/3,v=a+b;
+   return {q:'The solid is a hemisphere on top of a cone. Find its volume, to 3 significant figures.',long:true,fig:{t:'hemicone',rL:`${r} cm`,hL:`${h} cm`},val:v,r:'3sf',unit:'cm³',formula:'Hemisphere [2|3]πr³ + cone [1|3]πr²h',
+     boxes:[{l:`1. Hemisphere: [2|3] × π × ${r}³ =`,v:a},{l:`2. Cone: [1|3] × π × ${r}² × ${h} =`,v:b},{l:'3. Total volume =',v}],
+     errs:[{v:2*a+b,msg:'The top is a hemisphere: half a sphere.'},{v:a+3*b,msg:'The cone needs the [1|3].'}],
+     steps:[`Hemisphere = [2|3] × π × ${r}³ = ${dots(a)}`,`Cone = [1|3] × π × ${r}² × ${h} = ${dots(b)}`,`Total = ${dots(v)}`,`Answer: ${ansS(v,'3sf','cm³')}`]};},
+ backCyl(V,r){const base=PI*r*r,h=V/base;
+   return {q:`A cylinder has volume ${V} cm³ and radius ${r} cm. Find its height, to 3 significant figures.`,long:true,fig:{t:'cyl',rL:`${r} cm`,hL:'h'},val:h,r:'3sf',unit:'cm',formula:'V = πr²h, so h = [V|πr²]',
+     boxes:[{l:`1. Area of the base: π × ${r}² =`,v:base},{l:`2. h = ${V} ÷ base area =`,v:h}],
+     errs:[{v:V/(PI*r),msg:'Divide by πr²: square the radius.'},{v:V*base,msg:'Divide by πr², don’t multiply.'}],
+     steps:[`π × ${r}² × h = ${V}`,`h = [${V}|π × ${r}²]`,`= ${dots(h)}`,`Answer: ${ansS(h,'3sf','cm')}`]};},
+ backCone(V,r){const base=PI*r*r,h=3*V/base;
+   return {q:`A cone has volume ${V} cm³ and radius ${r} cm. Find its height, to 3 significant figures.`,long:true,fig:{t:'cone',rL:`${r} cm`,hL:'h'},val:h,r:'3sf',unit:'cm',formula:'V = [1|3]πr²h, so h = [3V|πr²]',
+     boxes:[{l:`1. Area of the base: π × ${r}² =`,v:base},{l:`2. 3 × ${V} =`,v:3*V},{l:'3. h = 3V ÷ base area =',v:h}],
+     errs:[{v:V/base,msg:'Remember the [1|3]: multiply the volume by 3 first.'}],
+     steps:[`[1|3] × π × ${r}² × h = ${V}`,`h = [3 × ${V}|π × ${r}²]`,`= ${dots(h)}`,`Answer: ${ansS(h,'3sf','cm')}`]};},
+ tank(l,w,h){const V=l*w*h,v=V/1000;
+   return {q:`A tank is a cuboid ${l} cm by ${w} cm by ${h} cm. How many litres does it hold?`,long:true,fig:{t:'cuboid',lL:`${l} cm`,wL:`${w} cm`,hL:`${h} cm`},val:v,r:'exact',unit:'litres',formula:'1 litre = 1000 cm³',
+     boxes:[{l:`1. Volume: ${l} × ${w} × ${h} =`,v:V},{l:'2. Litres: ÷ 1000 =',v}],
+     errs:[{v:V,msg:'That is in cm³. Divide by 1000 to get litres.'},{v:V/100,msg:'1 litre = 1000 cm³: divide by 1000.'}],
+     steps:[`V = ${l} × ${w} × ${h} = ${V} cm³`,`${V} ÷ 1000 = ${v}`,`Answer: ${v} litres`]};},
+ cylTank(d,hm){const r=d/2,hc=Math.round(hm*100),V=PI*r*r*hc,v=V/1000;
+   return {q:`A cylindrical tank has diameter ${d} cm and height ${hm} m. How many litres does it hold, to 3 significant figures?`,long:true,fig:{t:'cyl',dL:`${d} cm`,hL:`${hm} m`},val:v,r:'3sf',unit:'litres',formula:'Same units first: 1 m = 100 cm. 1 litre = 1000 cm³.',
+     boxes:[{l:`1. Height in cm: ${hm} m =`,v:hc},{l:`2. Volume: π × ${r}² × ${hc} =`,v:V},{l:'3. Litres: ÷ 1000 =',v}],
+     errs:[{v:PI*r*r*hm/1000,msg:'Change the height to centimetres first: 1 m = 100 cm.'},{v:V,msg:'That is in cm³. Divide by 1000 for litres.'},{v:PI*d*d*hc/1000,msg:`Use the radius, ${r} cm.`}],
+     steps:[`Height = ${hm} m = ${hc} cm`,`V = π × ${r}² × ${hc} = ${dots(V)} cm³`,`${dots(V)} ÷ 1000 = ${dots(v)}`,`Answer: ${ansS(v,'3sf','litres')}`]};}
+};
+const fin=g=>({...g,a:ansS(g.val,g.r,g.unit)});
+const GEN = {
+ "1.1":()=>fin(B.arc(rnd(3,15),pick(ANG),Math.random()<.3)),
+ "1.2":()=>fin(B.per(rnd(3,15),pick(ANG))),
+ "1.3":()=>{for(;;){const r=rnd(4,15),L=rnd(Math.ceil(PI*r*.25),Math.floor(PI*r*1.7));const x=L/(2*PI*r)*360;if(x>25&&x<330)return fin(B.angArc(r,L));}},
+ "2.1":()=>fin(B.area(rnd(3,14),pick(ANG))),
+ "2.2":()=>{for(;;){const r=rnd(4,12),A=rnd(Math.ceil(PI*r*r*.12),Math.floor(PI*r*r*.85));const x=A/(PI*r*r)*360;if(x>30&&x<320)return fin(B.angArea(r,A));}},
+ "2.3":()=>{const t=rnd(0,2);if(t===0)return fin(B.seg(rnd(4,12)));if(t===1){const R=rnd(8,14);return fin(B.ann(R,rnd(3,R-3)));}return fin(B.sqq(rnd(4,12)));},
+ "3.1":()=>{const t=Math.random();if(t<.55)return fin(B.cyl(rnd(2,12),rnd(3,20),Math.random()<.35));if(t<.8)return fin(B.tri(rnd(3,12),rnd(3,12),rnd(5,25)));return fin(B.xprism(rnd(12,60),rnd(5,25)));},
+ "3.2":()=>fin(B.cone(rnd(2,12),rnd(3,20),Math.random()<.3)),
+ "3.3":()=>{const a=rnd(3,12),b=Math.random()<.5?a:rnd(3,12);return fin(B.pyr(a,b,rnd(4,18)));},
+ "4.1":()=>fin(B.sph(rnd(2,15),Math.random()<.45,Math.random()<.3)),
+ "4.2":()=>{const t=rnd(0,2),r=rnd(2,8);if(t===0)return fin(B.cylhemi(r,rnd(4,15)));if(t===1)return fin(B.conecyl(r,rnd(3,12),rnd(4,15)));return fin(B.hemicone(r,rnd(6,18)));},
+ "4.3":()=>{const t=rnd(0,3);if(t===0)return fin(B.backCyl(rnd(10,60)*50,rnd(3,12)));if(t===1)return fin(B.backCone(rnd(4,40)*50,rnd(3,10)));
+   if(t===2)return fin(B.tank(rnd(3,12)*10,rnd(2,8)*10,rnd(2,8)*10));return fin(B.cylTank(rnd(4,12)*10,pick([0.8,1,1.2,1.5,1.8,2])));}
+};
+function makeQs(steps,n){
+  const out=[],seen=new Set(),order=shuffle(steps);let i=0,guard=0;
+  while(out.length<n&&guard++<400){const st=order[i++%order.length];const g=GEN[st]();if(seen.has(g.q+g.a))continue;seen.add(g.q+g.a);out.push({...g,st});}
+  return out;
+}
+
+
+/* Worked examples (from the pupil notes and the teacher sequence). Each line uses a question builder:
+   B.arc(radius, angle), B.area(radius, angle), B.cyl(radius, height), B.cone(radius, height) and so on. */
+const ex=(g,note)=>({q:g.q,fig:g.fig,long:g.long,steps:g.steps.filter(s=>!s.startsWith('Answer:')),a:ansS(g.val,g.r,g.unit),note});
+const WE = {
+ "1.1":[ex(B.arc(10,54),'Arc length is a fraction of the circumference, πd. Use the diameter: 2 × 10 = 20.'),ex(B.arc(7,200))],
+ "1.2":[ex(B.per(6,120),'Don\'t stop at the arc: the perimeter also includes the two straight edges.')],
+ "1.3":[ex(B.angArc(8,12),'Keep the full value of π × 16 in your calculator: don\'t round it before dividing.')],
+ "2.1":[ex(B.area(5,144),'Area uses πr² (the radius, squared).'),ex(B.area(11,75))],
+ "2.2":[ex(B.angArea(8,50))],
+ "2.3":[ex(B.seg(8),'Work out each part, then subtract. Only round at the end.')],
+ "3.1":[ex(B.cyl(5,6),'A cylinder is a prism: base area × height.'),ex(B.xprism(24,10))],
+ "3.2":[ex(B.cone(3,7),'Use the perpendicular height, not the slant height.')],
+ "3.3":[ex(B.pyr(5,5,6),'Use the area of the base, whatever shape it is.')],
+ "4.1":[ex(B.sph(3,false,false)),ex(B.sph(5,true,true),'The diameter is 10 cm, so r = 5 cm.')],
+ "4.2":[ex(B.conecyl(3,4,10),'Use each part\'s own height.')],
+ "4.3":[ex(B.backCyl(500,4),'Substitute what you know, then solve for h.'),ex(B.tank(50,40,30))]
+};
+
+/* ---------- Sidebar ---------- */
+const seqWrap=document.getElementById('seqWrap');
+seqWrap.innerHTML=SECTIONS.map(w=>`<p class="wk">${esc(w.label)}</p><ol class="steps">`+
+  w.steps.map(c=>`<li><button class="step" data-view="${c}"><span class="num">${c}</span>
+    <span class="txt">${esc(STEPS[c].s)}<span class="eg">${M(STEPS[c].eg)}</span></span></button></li>`).join('')+'</ol>').join('');
+document.querySelector('.sequence').addEventListener('click',e=>{
+  const b=e.target.closest('[data-view]'); if(!b) return;
+  location.hash = b.dataset.view==='all' ? 'whole-topic' : 'step-'+b.dataset.view;
+});
+
+/* ---------- Views ---------- */
+let view='all';
+const qSel=new Set(CODES);
+function showView(v){
+  view=v;
+  const isStep=v!=='all',at=CODES.indexOf(v);
+  document.querySelectorAll('.step').forEach(b=>b.setAttribute('aria-current',String(b.dataset.view===v)));
+  document.querySelectorAll('[data-for]').forEach(s=>s.hidden = s.dataset.for==='vocab' ? !(v==='all'||v==='1.1') : (s.dataset.for==='step')!==isStep);
+  const jumps=isStep
+    ? [['examples','Worked examples'],['questions','Questions'],['scaffold','Scaffold'],['flashcards','Flashcards'],...(v==='1.1'?[['vocab','Word scramble']]:[]),['links','Links and files']]
+    : [['questions','Check in'],['flashcards','Flashcards'],['vocab','Word scramble'],['tasks','Rich tasks'],['games','Tools and files']];
+  document.getElementById('jump').innerHTML=jumps.map(([id,t])=>`<li><a href="#${id}" data-jump>${t}</a></li>`).join('')+
+    (isStep?`<li class="stepnav">${at>0?`<button class="btn alt" data-go="${CODES[at-1]}">← Step ${CODES[at-1]}</button>`:''}${at<CODES.length-1?`<button class="btn" data-go="${CODES[at+1]}">Step ${CODES[at+1]} →</button>`:''}</li>`:'');
+  const kicker=document.getElementById('kicker'),title=document.getElementById('title'),heroEg=document.getElementById('heroEg');
+  if(isStep){
+    const sec=SECTIONS.find(s=>s.steps.includes(v));
+    kicker.textContent=`Step ${v} · Section ${sec.label}`;
+    title.textContent=STEPS[v].s; heroEg.innerHTML=M(STEPS[v].eg);
+    renderExamples(v); renderScaffold(v); renderLinks(v);
+    document.getElementById('q-title').textContent='Questions';
+    document.getElementById('qSub').textContent=`New questions for step ${v} every time. Give each answer in its simplest form.`;
+  } else {
+    kicker.textContent='National 5 · Expressions and formulae';
+    title.textContent='Arcs, sectors and volume';
+    heroEg.innerHTML=M('Arcs and sectors are fractions of a circle: [x|360] of the circumference or the area. Then the volume of prisms, cylinders, cones, pyramids and spheres, and solids made from them.');
+    document.getElementById('q-title').textContent='Check in';
+    document.getElementById('qSub').textContent='Mixed questions. Choose which steps to include.';
+  }
+  document.getElementById('chips').hidden=isStep;
+  buildDeckMenu(v);
+  newChecks();
+}
+document.getElementById('jump').addEventListener('click',e=>{
+  const g=e.target.closest('[data-go]'); if(g) location.hash='step-'+g.dataset.go;
+  const j=e.target.closest('[data-jump]'); if(j){e.preventDefault();document.getElementById(j.getAttribute('href').slice(1)).scrollIntoView();}
+});
+function fromHash(){
+  const m=location.hash.match(/^#step-(\d\.\d)$/);
+  const v=m&&STEPS[m[1]]?m[1]:'all';
+  showView(v);
+  if(m||location.hash==='#whole-topic') window.scrollTo(0,0);
+}
+window.addEventListener('hashchange',fromHash);
+
+/* ---------- Worked examples ---------- */
+function renderExamples(c){
+  document.getElementById('exs').innerHTML=(WE[c]||[]).map(ex=>`
+    <div class="ex">
+      ${drawFig(ex.fig)}<div class="exq long">${M(ex.q)}</div>
+      <ol>${ex.steps.map(s=>`<li>${M(s)}</li>`).join('')}</ol>
+      <div class="exa">Answer: ${M(ex.a)}</div>
+      ${ex.note?`<div class="note">${M(ex.note)}</div>`:''}
+    </div>`).join('');
+}
+
+/* ---------- Questions ---------- */
+const chips=document.getElementById('chips'),qsEl=document.getElementById('qs');
+CODES.forEach(c=>{const b=document.createElement('button');
+  b.className='chip';b.textContent=c;b.setAttribute('aria-pressed','true');b.setAttribute('aria-label',`Include step ${c}`);
+  b.onclick=()=>{qSel.has(c)?qSel.delete(c):qSel.add(c);b.setAttribute('aria-pressed',qSel.has(c));newChecks();};
+  chips.appendChild(b);});
+function newChecks(){
+  const steps=view==='all'?CODES.filter(c=>qSel.has(c)):[view];
+  if(!steps.length){qsEl.innerHTML='<li style="grid-column:1/-1">Choose at least one step to make questions.</li>';return;}
+  const out=makeQs(steps,+document.getElementById('count').value);
+  qsEl.classList.toggle('wordy',true);
+  qsEl.innerHTML=out.map(g=>`<li>${drawFig(g.fig)}<span class="q long">${M(g.q)}</span><span class="a">${esc(g.a)}</span>${view==='all'?`<span class="from">Step ${g.st}</span>`:''}</li>`).join('');
+}
+document.getElementById('newQs').onclick=newChecks;
+document.getElementById('count').onchange=newChecks;
+const showBtn=document.getElementById('showAns');
+showBtn.onclick=()=>{const on=qsEl.classList.toggle('show');showBtn.setAttribute('aria-pressed',on);showBtn.textContent=on?'Hide answers':'Show answers';};
+document.getElementById('fullBtn').onclick=()=>{const el=document.getElementById('qPanel');document.fullscreenElement?document.exitFullscreen():el.requestFullscreen&&el.requestFullscreen();};
+
+/* ---------- Scaffold ---------- */
+const $=id=>document.getElementById(id);
+const mark=(el,ok)=>{el.classList.remove('good','bad');if(ok!==null)el.classList.add(ok?'good':'bad');};
+let sc=null,scHints=0;
+function renderScaffold(){newScaffold();}
+function newScaffold(){
+  sc=GEN[view==='all'?'1.1':view]();scHints=0;
+  $('scFig').innerHTML=drawFig(sc.fig);$('scQ').innerHTML=M(sc.q);$('scFormula').innerHTML=M(sc.formula||'');
+  $('bxBox').innerHTML=sc.boxes.map((b,i)=>`<div class="sq-row"><span class="lbl">${M(b.l)}</span><input data-b="${i}" autocomplete="off" spellcheck="false" inputmode="decimal" aria-label="Box ${i+1}"></div>`).join('');
+  $('scSteps').innerHTML='';$('scHint').disabled=false;$('scHint').textContent='Show a hint';
+  $('scIn').value='';mark($('scIn'),null);setFb($('scFb'),'');
+}
+$('scHint').onclick=()=>{
+  if(scHints<sc.steps.length){const li=document.createElement('li');li.innerHTML=M(sc.steps[scHints++]);$('scSteps').appendChild(li);}
+  if(scHints>=sc.steps.length){$('scHint').disabled=true;$('scHint').textContent='No more hints';}
+};
+$('scNew').onclick=newScaffold;
+$('bxBox').addEventListener('keydown',e=>{if(e.key==='Enter')$('scCheck').click();});
+$('scIn').addEventListener('keydown',e=>{if(e.key==='Enter')$('scCheck').click();});
+$('scCheck').onclick=()=>{
+  for(const inp of $('bxBox').querySelectorAll('input')){
+    const b=sc.boxes[+inp.dataset.b],v=inp.value.trim();
+    if(!v){mark(inp,null);if(!$('scIn').value.trim()){setFb($('scFb'),'Good so far. Fill in the next box.','mid');return;}continue;}
+    const p=numIn(v),ok=Math.abs(p-b.v)<=(b.tol??Math.max(.06,.006*Math.abs(b.v)));
+    mark(inp,ok);
+    if(!ok){setFb($('scFb'),isFinite(p)?'Not yet: check this box. Use the formula above.':'Type a number in this box, e.g. 62.83 or pi*20.','no');return;}
+  }
+  const i=$('scIn');mark(i,null);
+  if(!i.value.trim()){setFb($('scFb'),'The boxes are right. Now round your answer and type it in.','mid');return;}
+  const [st,msg]=judge(i.value,sc);mark(i,st!=='no');setFb($('scFb'),msg,st);
+};
+
+
+/* ---------- Links and files ---------- */
+function renderLinks(c){
+  const web=LINKS.filter(l=>l.steps.includes(c)).map(l=>`<div class="card"><span class="kind">${esc(l.kind||'Website')}</span><h3>${esc(l.title)}</h3><p>${esc(l.text)}</p><a class="open" href="${esc(l.url)}" target="_blank" rel="noopener">Open ${esc(l.title)}</a></div>`);
+  const files=FILES.filter(f=>f.steps.includes(c)).map(f=>`<div class="card"><span class="kind">${esc(f.kind)}</span><h3>${esc(f.title)}</h3><a class="open" href="${esc(encodeURI(f.path))}" target="_blank" rel="noopener">Open file</a></div>`);
+  document.getElementById('linkCards').innerHTML=[...web,...files].join('')+`<div class="card empty"><h3>Add a link</h3><p>Title, one line on what it's for, and the web address.</p></div>`;
+}
+
+/* ---------- Flashcards ---------- */
+const fcCard=$('fcCard'),fcFront=$('fcFront'),fcBack=$('fcBack'),fcCount=$('fcCount'),fcYes=$('fcYes'),fcNo=$('fcNo'),
+      fcBtns=$('fcBtns'),fcEnd=$('fcEnd'),fcDeck=$('fcDeck');
+let fc={deck:[],i:0,known:0,again:[],flipped:false};
+function buildDeckMenu(v){
+  const opts=v==='all'
+    ? [['mixed','Mixed questions (all steps)'],['rules','Rules'],['words','Key words']]
+    : [['step',`Step ${v} questions`],['rules','Rules'],...(v==='1.1'?[['words','Key words']]:[])];
+  fcDeck.innerHTML=opts.map(([k,t])=>`<option value="${k}">${t}</option>`).join('');
+  fcStart(makeDeck(fcDeck.value));
+}
+function makeDeck(type){
+  if(type==='rules') return shuffle(RULES);
+  if(type==='words') return shuffle(WORDS);
+  const steps=type==='step'?[view]:CODES;
+  return makeQs(steps,10).map(g=>({q:g.q.replace(/^The diagram shows[^.]*\. |^The solid is [^.]*\. /,''),a:g.a,fig:g.fig}));
+}
+function fcStart(cards){fc={deck:cards,i:0,known:0,again:[],flipped:false};fcEnd.hidden=true;fcCard.hidden=false;fcBtns.hidden=false;fcShow();}
+function fcSetFlip(on){fc.flipped=on;fcCard.classList.toggle('flipped',on);fcYes.disabled=fcNo.disabled=!on;}
+function fcShow(){
+  if(fc.i>=fc.deck.length){fcFinish();return;}
+  const c=fc.deck[fc.i]; fcSetFlip(false); fcFront.innerHTML=(c.fig?drawFig(c.fig).replace('class="fig"','class="fig" style="max-width:150px;margin:0 auto"'):'')+M(c.q);
+  setTimeout(()=>{fcBack.innerHTML=M(c.a);},250);
+  fcCount.textContent=`Card ${fc.i+1} of ${fc.deck.length}`;
+}
+function fcFinish(){
+  fcCard.hidden=true;fcBtns.hidden=true;fcEnd.hidden=false;fcCount.textContent='';
+  const left=fc.again.length;
+  fcEnd.innerHTML=`<p>You knew ${fc.known} out of ${fc.deck.length}.</p>`+(left?`<button class="btn" id="fcAgain">Practise the ${left} card${left>1?'s':''} again</button>`:`<button class="btn" id="fcAgain">Start a new round</button>`);
+  $('fcAgain').onclick=()=>fcStart(left?shuffle(fc.again):makeDeck(fcDeck.value));
+}
+function fcMark(knew){if(!fc.flipped)return;knew?fc.known++:fc.again.push(fc.deck[fc.i]);fc.i++;fcShow();}
+fcCard.onclick=()=>fcSetFlip(!fc.flipped);
+$('fcFlip').onclick=()=>fcSetFlip(!fc.flipped);
+fcYes.onclick=()=>fcMark(true); fcNo.onclick=()=>fcMark(false);
+$('fcRestart').onclick=()=>fcStart(makeDeck(fcDeck.value));
+fcDeck.onchange=()=>fcStart(makeDeck(fcDeck.value));
+
+/* ---------- Word scramble (uses WORDS) ---------- */
+const wsDefs=$('wsDefs'),wsTiles=$('wsTiles'),wsDef=$('wsDef'),wsIn=$('wsIn'),wsFb=$('wsFb'),wsCount=$('wsCount'),wsDefBtn=$('wsDefBtn'),wsList=$('wsList');
+function scramble(word){
+  return word.toUpperCase().split(' ').map(w=>{
+    if(w.length<2) return w; let s,g=0; do{s=shuffle([...w]).join('');}while(s===w&&g++<50); return s;}).join(' ');
+}
+let ws={order:[],i:0,solved:0,defOn:false};
+function wsStart(){ws={order:shuffle(WORDS),i:0,solved:0,defOn:false};wsShow();wsBuildList();}
+function wsShow(){
+  const w=ws.order[ws.i];
+  wsTiles.innerHTML=scramble(w.q).split('').map(c=>c===' '?'<span class="gap"></span>':`<span class="t">${esc(c)}</span>`).join('');
+  wsDef.innerHTML=`<b>Definition:</b> ${M(w.a)}`;
+  ws.defOn=wsDefs.checked; wsDefSync();
+  wsIn.value=''; wsFb.textContent=''; wsFb.className='feedback';
+  wsCount.textContent=`Word ${ws.i+1} of ${ws.order.length} · ${ws.solved} solved`;
+}
+function wsDefSync(){wsDef.hidden=!ws.defOn;wsDefBtn.textContent=ws.defOn?'Hide the definition':'Show the definition';}
+const norm=s=>s.toUpperCase().replace(/[^A-Z]/g,'');
+$('wsCheck').onclick=()=>{
+  const w=ws.order[ws.i];
+  if(!wsIn.value.trim()){wsFb.textContent='Type your word first.';wsFb.className='feedback no';return;}
+  if(norm(wsIn.value)===norm(w.q)){
+    if(!wsFb.classList.contains('ok')) ws.solved++;
+    wsFb.textContent=`Correct: ${w.q.toUpperCase()}`;wsFb.className='feedback ok';
+    ws.defOn=true;wsDefSync();
+    wsCount.textContent=`Word ${ws.i+1} of ${ws.order.length} · ${ws.solved} solved`;
+  } else {wsFb.textContent='Not yet. Try the definition for a clue.';wsFb.className='feedback no';}
+};
+wsIn.addEventListener('keydown',e=>{if(e.key==='Enter')$('wsCheck').click();});
+wsDefBtn.onclick=()=>{ws.defOn=!ws.defOn;wsDefSync();};
+$('wsReveal').onclick=()=>{const w=ws.order[ws.i];wsFb.textContent=`The word is ${w.q.toUpperCase()}`;wsFb.className='feedback';ws.defOn=true;wsDefSync();};
+$('wsNext').onclick=()=>{ws.i=(ws.i+1)%ws.order.length;if(ws.i===0){ws.order=shuffle(WORDS);ws.solved=0;}wsShow();};
+function wsBuildList(){
+  wsList.innerHTML=shuffle(WORDS).map(w=>`<li><div class="scr">${esc(scramble(w.q))}</div><div class="word">${esc(w.q.toUpperCase())}</div>${wsDefs.checked?`<div class="d">${M(w.a)}</div>`:''}</li>`).join('');
+}
+wsDefs.onchange=()=>{ws.defOn=wsDefs.checked;wsDefSync();
+  wsList.querySelectorAll('li').forEach(li=>{const word=li.querySelector('.word').textContent,w=WORDS.find(x=>x.q.toUpperCase()===word);
+    let d=li.querySelector('.d'); if(wsDefs.checked&&!d){d=document.createElement('div');d.className='d';d.innerHTML=M(w.a);li.appendChild(d);} if(!wsDefs.checked&&d) d.remove();});};
+const modeOne=$('wsModeOne'),modeAll=$('wsModeAll');
+function wsMode(all){modeOne.setAttribute('aria-pressed',!all);modeAll.setAttribute('aria-pressed',all);
+  $('wsOne').hidden=all;$('wsAll').hidden=!all;wsCount.hidden=all;}
+modeOne.onclick=()=>wsMode(false); modeAll.onclick=()=>wsMode(true);
+$('wsReshuffle').onclick=wsBuildList;
+const wsShowAll=$('wsShowAll');
+wsShowAll.onclick=()=>{const on=wsList.classList.toggle('show');wsShowAll.setAttribute('aria-pressed',on);wsShowAll.textContent=on?'Hide answers':'Show answers';};
+$('wsFull').onclick=()=>{const el=$('vocab');document.fullscreenElement?document.exitFullscreen():el.requestFullscreen&&el.requestFullscreen();};
+wsStart();
+
+// Fractions written [top|bottom] in the fixed text (rich tasks)
+document.querySelectorAll('.m').forEach(el=>{el.innerHTML=el.innerHTML.replace(/\[([^\[\]|]*)\|([^\[\]]*)\]/g,'<span class="fr"><span>$1</span><span>$2</span></span>');});
+
+fromHash();
+</script>
+<script>window.PUPIL_SITE={"root": "../../../..", "home": "nat5/index.html", "homes": {"s1": "s1/index.html", "s2": "s2/index.html", "s3": "s3/index.html", "nat1": "nat1/index.html", "nat2": "nat2/index.html", "nat5": "nat5/index.html", "higher": "higher/index.html"}, "published": ["files/bge/2 S1/T1 01 Number Work/Multiplying and Dividing by multiples of 10 100 1000 MNU 3-03b/multiply-divide-by-10-100-1000 scaffold for every question_B.pdf", "files/bge/2 S1/T1 01 Number Work/Multiplying and Dividing by multiples of 10 100 1000 MNU 3-03b/multiply-divide-by-10-100-1000-table_G_E.pdf", "files/bge/2 S1/T1 01 Number Work/Topic page - Multiply and divide by 10 100 1000.html", "files/bge/2 S1/T1 03 Measurement Angles/Angles_Practice_MTH_3-17a_v2 (1).html", "files/bge/2 S1/T1 03 Measurement Angles/Making_180_Angles_Workbooklet.pdf", "files/bge/2 S1/T2 01 Integers/Integers teaching tool - counters and number line.html", "files/bge/2 S1/T2 01 Integers/Negative Numbers - Bridging Through Zero (MNU 3-04a).pdf", "files/bge/2 S1/T2 01 Integers/Topic page - Integers.html", "files/bge/2 S1/T2 02 Area and Perimeter/Area and perimeter teaching tool - shapes on a grid.html", "files/bge/2 S1/T2 02 Area and Perimeter/Compound area of rectangles worksheet MTH 3-11a.pdf", "files/bge/2 S1/T2 02 Area and Perimeter/Topic page - Area and Perimeter.html", "files/bge/2 S1/T2 03 Coordinates/Coordinates teaching tool - points on a grid.html", "files/bge/2 S1/T2 03 Coordinates/Topic page - Coordinates.html", "files/bge/2 S1/T2 04 Algebra/Algebra teaching tool - algebra tiles.html", "files/bge/2 S1/T2 04 Algebra/Topic page - Algebra.html", "files/bge/3 S2/T2 01 Multiplying and Dividing Fractions/Fractions teaching tool - area model.html", "files/bge/3 S2/T2 01 Multiplying and Dividing Fractions/H) Fractions/Summary Sheets/Operations with fractions summary sheet pdf.pdf", "files/bge/3 S2/T2 01 Multiplying and Dividing Fractions/Topic page - Multiplying and Dividing Fractions.html", "files/bge/3 S2/T2 02 Scale Drawing and Bearings/Topic page - Scale Drawing and Bearings.html", "files/bge/3 S2/T2 03 Statistics/Statistics teaching tool - which average.html", "files/bge/3 S2/T2 03 Statistics/Topic page - Statistics.html", "files/bge/4 S3/T2 01 Powers, roots and scientific notation/Powers, roots and scientific notation teaching tool.html", "files/bge/4 S3/T2 01 Powers, roots and scientific notation/Topic page - Powers, roots and scientific notation.html", "files/bge/4 S3/T2 02 Pythagoras/Pythagoras teaching tool - squares on the sides.html", "files/bge/4 S3/T2 02 Pythagoras/Topic page - Pythagoras.html", "files/bge/4 S3/T2 03 SOHCAHTOA/SOHCAHTOA teaching tool - label and solve.html", "files/bge/4 S3/T2 03 SOHCAHTOA/Topic page - SOHCAHTOA.html", "files/bge/4 S3/T3 01 Percentages and Probability/Reverse-Percentage-Change-Non-Calculator-Worksheet-B-A4 (1).pdf", "files/bge/4 S3/T3 01 Percentages and Probability/Reverse-Percentage-Change-Non-Calculator-Worksheet-C-A4.pdf", "files/bge/4 S3/T3 01 Percentages and Probability/Reverse-Percentage-Change-Non-Calculator-Worksheet-D-A4.pdf", "files/bge/5 Assessments/S1 Term 1/S1_Term1_Assessment_Preparation_Pack_MNU3-01a_3-03a_3-03b_MTH3-17a.pdf", "files/bge/5 Assessments/S1 Term 1/S1_Term1_Assessment_Reflection_MNU3-01a_3-03a_3-03b_MTH3-17a.pdf", "files/bge/5 Assessments/S1 Term 1/S1_Term1_Assessment_Reflection_Supported_MNU3-01a_3-03a_3-03b_MTH3-17a.pdf", "files/bge/5 Assessments/S1 Term 2/S1_Term2_Assessment_Preparation_Pack_MNU3-04a_3-11a_MTH3-11b_3-14a_3-18a_3-19a.pdf", "files/bge/5 Assessments/S1 Term 2/S1_Term2_Assessment_Preparation_Pack_Supported_MNU3-04a_3-11a_MTH3-11b_3-14a_3-18a_3-19a.pdf", "files/bge/5 Assessments/S1 Term 2/S1_Term2_Assessment_Reflection.pdf", "files/bge/5 Assessments/S1 Term 2/S1_Term2_Assessment_Reflection_Supported.pdf", "files/bge/5 Assessments/S1 Term 3/S1_Term3_Assessment_Preparation_Pack_FDP_Ratio_Circles_Volume_Money_MNU3-07a_3-08a_MTH4-16b_MNU3-11a_3-09a.pdf", "files/bge/5 Assessments/S1 Term 3/S1_Term3_Assessment_Reflection.pdf", "files/bge/5 Assessments/S1 Term 3/S1_Term3_Assessment_Reflection_Supported.pdf", "files/bge/5 Assessments/S1 Term 4/S1_End_of_Year_Assessment_Preparation_Pack_All_S1_Topics.pdf", "files/bge/5 Assessments/S1 Term 4/S1_End_of_Year_Assessment_Reflection.pdf", "files/bge/5 Assessments/S1 Term 4/S1_End_of_Year_Assessment_Reflection_Supported.pdf", "files/bge/5 Assessments/S2 Term 1/S2_Term1_Assessment_Prep_MTH3-05a_MTH3-06a_MTH3-13a.pdf", "files/bge/5 Assessments/S2 Term 1/S2_Term1_Assessment_Reflection.pdf", "files/bge/5 Assessments/S2 Term 2/S2_Term2_Assessment_Preparation_Pack_Fractions_Scale_Bearings_Statistics_MTH3-07bc_3-17bc_3-20b_3-21a.pdf", "files/bge/5 Assessments/S2 Term 2/S2_Term2_Assessment_Reflection.pdf", "files/bge/5 Assessments/S2 Term 2/S2_Term2_Assessment_Reflection_Supported.pdf", "files/bge/5 Assessments/S2 Term 3/S2_Term3_Third_Level_Assessment_Preparation_Pack_Whole_Course.pdf", "files/bge/5 Assessments/S2 Term 3/S2_Term3_Third_Level_Assessment_Reflection.pdf", "files/bge/5 Assessments/S2 Term 3/S2_Term3_Third_Level_Assessment_Reflection_Supported.pdf", "files/bge/5 Assessments/S2 Term 4/S2_Term4_Assessment_Preparation_Pack_Brackets_Finance_Straight_Line_MTH4-14ab_MNU4-09abc_MTH4-13abcd.pdf", "files/bge/5 Assessments/S2 Term 4/S2_Term4_Assessment_Reflection.pdf", "files/bge/5 Assessments/S2 Term 4/S2_Term4_Assessment_Reflection_Supported.pdf", "files/bge/5 Assessments/S3 Term 1/S3_Term1_Assessment_Preparation_Pack_Tolerance_Equations_Fractions_SDT_Areas_Volumes.pdf", "files/bge/5 Assessments/S3 Term 1/S3_Term1_Assessment_Reflection.pdf", "files/bge/5 Assessments/S3 Term 1/S3_Term1_Assessment_Reflection_Supported.pdf", "files/bge/5 Assessments/S3 Term 2/S3_Term2_Assessment_Preparation_Pack_Powers_SciNotation_Pythagoras_Trig_MTH4-06ab_MTH4-16a.pdf", "files/bge/5 Assessments/S3 Term 2/S3_Term2_Assessment_Reflection.pdf", "files/bge/5 Assessments/S3 Term 2/S3_Term2_Assessment_Reflection_Supported.pdf", "files/bge/5 Assessments/S3 Term 3/S3_Term3_Fourth_Level_Assessment_Preparation_Pack_Whole_Course.pdf", "files/bge/5 Assessments/S3 Term 3/S3_Term3_Fourth_Level_Assessment_Reflection.pdf", "files/bge/5 Assessments/S3 Term 3/S3_Term3_Fourth_Level_Assessment_Reflection_Supported.pdf", "files/bge/5 Assessments/S3 Term 4/S3_Term4_Assessment_Preparation_Pack_Circles_Factorising_Indices_Surds_MTH4-17a_4-16a_4-14b_4-06a.pdf", "files/bge/5 Assessments/S3 Term 4/S3_Term4_Assessment_Reflection.pdf", "files/bge/5 Assessments/S3 Term 4/S3_Term4_Assessment_Reflection_Supported.pdf", "files/higher/Assessments/2 December prelim/Practice/Higher_December_Prelim_Prep_Pack.pdf", "files/higher/Homework/Term 2 (2026-27)/Homework 1 - Differentiation.pdf", "files/higher/Homework/Term 2 (2026-27)/Homework 2 - Differentiation.pdf", "files/higher/Homework/Term 2 (2026-27)/Homework 3 - Polynomials.pdf", "files/higher/Homework/Term 2 (2026-27)/Homework 4 - Polynomials.pdf", "files/higher/Homework/Term 2 (2026-27)/Homework 5 - Quadratics.pdf", "files/higher/Homework/Term 2 (2026-27)/Homework 6 - Quadratics.pdf", "files/higher/Homework/Term 2 (2026-27)/Homework 7 - Integration.pdf", "files/higher/Revision/december-prelim-revision-pack.pdf", "files/higher/Revision/formulae-list-pupil.pdf", "files/higher/Revision/formulae-to-learn.pdf", "files/higher/Revision/revision-cards.pdf", "files/higher/topics/applications-of-calculus/applications-of-calculus-notes.pdf", "files/higher/topics/circle/circle-notes.pdf", "files/higher/topics/differentiation/differentiation-explorer.html", "files/higher/topics/differentiation/differentiation-notes.pdf", "files/higher/topics/functions-and-graphs/composite-inverse-functions-questions.pdf", "files/higher/topics/functions-and-graphs/functions-notes.pdf", "files/higher/topics/functions-and-graphs/trig-graph-transformations.pdf", "files/higher/topics/integration/integration-explorer.html", "files/higher/topics/integration/integration-notes.pdf", "files/higher/topics/logs-and-exponentials/logs-and-exponentials-notes.pdf", "files/higher/topics/polynomials/polynomials-notes.pdf", "files/higher/topics/quadratics/quadratics-explorer.html", "files/higher/topics/quadratics/quadratics-notes.pdf", "files/higher/topics/recurrence-relations/recurrence-relations-notes.pdf", "files/higher/topics/recurrence-relations/recurrence-relations-summary-sheet.pdf", "files/higher/topics/straight-line/straight-line-notes.pdf", "files/higher/topics/trig-equations/trig-equations-notes.pdf", "files/higher/topics/trig-expressions/degrees-radians-war-card-game.pdf", "files/higher/topics/trig-expressions/trig-expressions-notes.pdf", "files/higher/topics/vectors/vectors-notes.pdf", "files/nat1/Home support/Nat 1 - Help at home.html", "files/nat1/Home support/Stage 1 - Matching and sorting - practice.html", "files/nat1/Home support/Stage 1 - Matching and sorting - worksheet.html", "files/nat1/Home support/Stage 1 - Matching and sorting - worksheet.pdf", "files/nat1/Home support/Stage 10 - Numbers in order to 10 - practice.html", "files/nat1/Home support/Stage 10 - Numbers in order to 10 - worksheet.html", "files/nat1/Home support/Stage 10 - Numbers in order to 10 - worksheet.pdf", "files/nat1/Home support/Stage 11 - One more one less - practice.html", "files/nat1/Home support/Stage 11 - One more one less - worksheet.html", "files/nat1/Home support/Stage 11 - One more one less - worksheet.pdf", "files/nat1/Home support/Stage 12 - Numbers to 20 - practice.html", "files/nat1/Home support/Stage 12 - Numbers to 20 - worksheet.html", "files/nat1/Home support/Stage 12 - Numbers to 20 - worksheet.pdf", "files/nat1/Home support/Stage 13 - Adding and taking away to 10 - practice.html", "files/nat1/Home support/Stage 13 - Adding and taking away to 10 - worksheet.html", "files/nat1/Home support/Stage 13 - Adding and taking away to 10 - worksheet.pdf", "files/nat1/Home support/Stage 14 - Sharing and halves - practice.html", "files/nat1/Home support/Stage 14 - Sharing and halves - worksheet.html", "files/nat1/Home support/Stage 14 - Sharing and halves - worksheet.pdf", "files/nat1/Home support/Stage 15 - Coins 1p to 10p - practice.html", "files/nat1/Home support/Stage 15 - Coins 1p to 10p - worksheet.html", "files/nat1/Home support/Stage 15 - Coins 1p to 10p - worksheet.pdf", "files/nat1/Home support/Stage 16 - My day and oclock - practice.html", "files/nat1/Home support/Stage 16 - My day and oclock - worksheet.html", "files/nat1/Home support/Stage 16 - My day and oclock - worksheet.pdf", "files/nat1/Home support/Stage 17 - Adding and taking away to 20 - practice.html", "files/nat1/Home support/Stage 17 - Adding and taking away to 20 - worksheet.html", "files/nat1/Home support/Stage 17 - Adding and taking away to 20 - worksheet.pdf", "files/nat1/Home support/Stage 18 - Doubles halves and sharing - practice.html", "files/nat1/Home support/Stage 18 - Doubles halves and sharing - worksheet.html", "files/nat1/Home support/Stage 18 - Doubles halves and sharing - worksheet.pdf", "files/nat1/Home support/Stage 19 - Paying with coins - practice.html", "files/nat1/Home support/Stage 19 - Paying with coins - worksheet.html", "files/nat1/Home support/Stage 19 - Paying with coins - worksheet.pdf", "files/nat1/Home support/Stage 2 - One for each - practice.html", "files/nat1/Home support/Stage 2 - One for each - worksheet.html", "files/nat1/Home support/Stage 2 - One for each - worksheet.pdf", "files/nat1/Home support/Stage 20 - Half past and calendars - practice.html", "files/nat1/Home support/Stage 20 - Half past and calendars - worksheet.html", "files/nat1/Home support/Stage 20 - Half past and calendars - worksheet.pdf", "files/nat1/Home support/Stage 21 - Numbers in real life - practice.html", "files/nat1/Home support/Stage 21 - Numbers in real life - worksheet.html", "files/nat1/Home support/Stage 21 - Numbers in real life - worksheet.pdf", "files/nat1/Home support/Stage 22 - Solving reallife number problems - practice.html", "files/nat1/Home support/Stage 22 - Solving reallife number problems - worksheet.html", "files/nat1/Home support/Stage 22 - Solving reallife number problems - worksheet.pdf", "files/nat1/Home support/Stage 23 - Using a calculator - practice.html", "files/nat1/Home support/Stage 23 - Using a calculator - worksheet.html", "files/nat1/Home support/Stage 23 - Using a calculator - worksheet.pdf", "files/nat1/Home support/Stage 24 - Number in everyday tasks - practice.html", "files/nat1/Home support/Stage 24 - Number in everyday tasks - worksheet.html", "files/nat1/Home support/Stage 24 - Number in everyday tasks - worksheet.pdf", "files/nat1/Home support/Stage 25 - Paying and getting change - practice.html", "files/nat1/Home support/Stage 25 - Paying and getting change - worksheet.html", "files/nat1/Home support/Stage 25 - Paying and getting change - worksheet.pdf", "files/nat1/Home support/Stage 26 - Timetables and how long - practice.html", "files/nat1/Home support/Stage 26 - Timetables and how long - worksheet.html", "files/nat1/Home support/Stage 26 - Timetables and how long - worksheet.pdf", "files/nat1/Home support/Stage 27 - Measuring in real life - practice.html", "files/nat1/Home support/Stage 27 - Measuring in real life - worksheet.html", "files/nat1/Home support/Stage 27 - Measuring in real life - worksheet.pdf", "files/nat1/Home support/Stage 28 - Shapes around us - practice.html", "files/nat1/Home support/Stage 28 - Shapes around us - worksheet.html", "files/nat1/Home support/Stage 28 - Shapes around us - worksheet.pdf", "files/nat1/Home support/Stage 29 - Sorting and finding information - practice.html", "files/nat1/Home support/Stage 29 - Sorting and finding information - worksheet.html", "files/nat1/Home support/Stage 29 - Sorting and finding information - worksheet.pdf", "files/nat1/Home support/Stage 3 - Saying the numbers to 5 - practice.html", "files/nat1/Home support/Stage 3 - Saying the numbers to 5 - worksheet.html", "files/nat1/Home support/Stage 3 - Saying the numbers to 5 - worksheet.pdf", "files/nat1/Home support/Stage 30 - Money up to 5 - practice.html", "files/nat1/Home support/Stage 30 - Money up to 5 - worksheet.html", "files/nat1/Home support/Stage 30 - Money up to 5 - worksheet.pdf", "files/nat1/Home support/Stage 31 - Full empty and half full - practice.html", "files/nat1/Home support/Stage 31 - Full empty and half full - worksheet.html", "files/nat1/Home support/Stage 31 - Full empty and half full - worksheet.pdf", "files/nat1/Home support/Stage 32 - Time in my day - practice.html", "files/nat1/Home support/Stage 32 - Time in my day - worksheet.html", "files/nat1/Home support/Stage 32 - Time in my day - worksheet.pdf", "files/nat1/Home support/Stage 33 - Shape position and charts - practice.html", "files/nat1/Home support/Stage 33 - Shape position and charts - worksheet.html", "files/nat1/Home support/Stage 33 - Shape position and charts - worksheet.pdf", "files/nat1/Home support/Stage 34 - Numbers to 100 - practice.html", "files/nat1/Home support/Stage 34 - Numbers to 100 - worksheet.html", "files/nat1/Home support/Stage 34 - Numbers to 100 - worksheet.pdf", "files/nat1/Home support/Stage 35 - Numbers to 500 - practice.html", "files/nat1/Home support/Stage 35 - Numbers to 500 - worksheet.html", "files/nat1/Home support/Stage 35 - Numbers to 500 - worksheet.pdf", "files/nat1/Home support/Stage 36 - Numbers to 1000 - practice.html", "files/nat1/Home support/Stage 36 - Numbers to 1000 - worksheet.html", "files/nat1/Home support/Stage 36 - Numbers to 1000 - worksheet.pdf", "files/nat1/Home support/Stage 37 - Big numbers - practice.html", "files/nat1/Home support/Stage 37 - Big numbers - worksheet.html", "files/nat1/Home support/Stage 37 - Big numbers - worksheet.pdf", "files/nat1/Home support/Stage 38 - Counting back from 5 - practice.html", "files/nat1/Home support/Stage 38 - Counting back from 5 - worksheet.html", "files/nat1/Home support/Stage 38 - Counting back from 5 - worksheet.pdf", "files/nat1/Home support/Stage 39 - Counting back from 10 - practice.html", "files/nat1/Home support/Stage 39 - Counting back from 10 - worksheet.html", "files/nat1/Home support/Stage 39 - Counting back from 10 - worksheet.pdf", "files/nat1/Home support/Stage 4 - Saying the numbers to 10 - practice.html", "files/nat1/Home support/Stage 4 - Saying the numbers to 10 - worksheet.html", "files/nat1/Home support/Stage 4 - Saying the numbers to 10 - worksheet.pdf", "files/nat1/Home support/Stage 40 - Counting back from 20 - practice.html", "files/nat1/Home support/Stage 40 - Counting back from 20 - worksheet.html", "files/nat1/Home support/Stage 40 - Counting back from 20 - worksheet.pdf", "files/nat1/Home support/Stage 41 - Counting back from 100 - practice.html", "files/nat1/Home support/Stage 41 - Counting back from 100 - worksheet.html", "files/nat1/Home support/Stage 41 - Counting back from 100 - worksheet.pdf", "files/nat1/Home support/Stage 5 - Seeing how many - practice.html", "files/nat1/Home support/Stage 5 - Seeing how many - worksheet.html", "files/nat1/Home support/Stage 5 - Seeing how many - worksheet.pdf", "files/nat1/Home support/Stage 6 - Numbers 0 to 5 - practice.html", "files/nat1/Home support/Stage 6 - Numbers 0 to 5 - worksheet.html", "files/nat1/Home support/Stage 6 - Numbers 0 to 5 - worksheet.pdf", "files/nat1/Home support/Stage 7 - Counting things to 5 - practice.html", "files/nat1/Home support/Stage 7 - Counting things to 5 - worksheet.html", "files/nat1/Home support/Stage 7 - Counting things to 5 - worksheet.pdf", "files/nat1/Home support/Stage 8 - Counting things to 10 - practice.html", "files/nat1/Home support/Stage 8 - Counting things to 10 - worksheet.html", "files/nat1/Home support/Stage 8 - Counting things to 10 - worksheet.pdf", "files/nat1/Home support/Stage 9 - More fewer the same - practice.html", "files/nat1/Home support/Stage 9 - More fewer the same - worksheet.html", "files/nat1/Home support/Stage 9 - More fewer the same - worksheet.pdf", "files/nat2/1 Number and Number Processes/Number - Topic page.html", "files/nat2/1 Number and Number Processes/Numeracy Booklet/Number and Number Processes - Numeracy Booklet.pdf", "files/nat2/1 Number and Number Processes/Skill Booklets/Number and Number Processes - Skill Booklet 1 - Whole numbers.pdf", "files/nat2/1 Number and Number Processes/Skill Booklets/Number and Number Processes - Skill Booklet 2 - Adding and taking away.pdf", "files/nat2/1 Number and Number Processes/Skill Booklets/Number and Number Processes - Skill Booklet 3 - Groups and sharing.pdf", "files/nat2/1 Number and Number Processes/Skill Booklets/Number and Number Processes - Skill Booklet 4 - Halves and quarters.pdf", "files/nat2/1 Number and Number Processes/Skill Booklets/Number and Number Processes - Skill Booklet 5 - Which sum - make a decision.pdf", "files/nat2/2 Shape, Space and Data/Numeracy Booklet/Shape, Space and Data - Numeracy Booklet.pdf", "files/nat2/2 Shape, Space and Data/Shape, Space and Data - Topic page.html", "files/nat2/2 Shape, Space and Data/Skill Booklets/Shape, Space and Data - Skill Booklet 1 - 2D shapes.pdf", "files/nat2/2 Shape, Space and Data/Skill Booklets/Shape, Space and Data - Skill Booklet 2 - 3D shapes.pdf", "files/nat2/2 Shape, Space and Data/Skill Booklets/Shape, Space and Data - Skill Booklet 3 - Where is it - position.pdf", "files/nat2/2 Shape, Space and Data/Skill Booklets/Shape, Space and Data - Skill Booklet 4 - Bigger or smaller - size and weight.pdf", "files/nat2/2 Shape, Space and Data/Skill Booklets/Shape, Space and Data - Skill Booklet 5 - Patterns.pdf", "files/nat2/2 Shape, Space and Data/Skill Booklets/Shape, Space and Data - Skill Booklet 6 - Menus and bills.pdf", "files/nat2/2 Shape, Space and Data/Skill Booklets/Shape, Space and Data - Skill Booklet 7 - Making a bar graph.pdf", "files/nat2/2 Shape, Space and Data/Skill Booklets/Shape, Space and Data - Skill Booklet 8 - Most likely - chance.pdf", "files/nat2/3 Money/Money - Topic page.html", "files/nat2/3 Money/Numeracy Booklet/Money - Numeracy Booklet.pdf", "files/nat2/3 Money/Practice Worksheets/Money - Practice Worksheet 1 - Counting the Tin.pdf", "files/nat2/3 Money/Practice Worksheets/Money - Practice Worksheet 2 - Counting the Tin (2).pdf", "files/nat2/3 Money/Practice Worksheets/Money - Practice Worksheet 3 - Adding Up Lunch.pdf", "files/nat2/3 Money/Practice Worksheets/Money - Practice Worksheet 4 - Paying With Notes and Coins.pdf", "files/nat2/3 Money/Practice Worksheets/Money - Practice Worksheet 5 - Working Out Change.pdf", "files/nat2/3 Money/Practice Worksheets/Money - Practice Worksheet 6 - Travel Costs.pdf", "files/nat2/3 Money/Practice Worksheets/Money - Practice Worksheet 7 - Travel Costs (2).pdf", "files/nat2/4 Time/Numeracy Booklet/Time - Numeracy Booklet.pdf", "files/nat2/4 Time/Skill Booklets/Time - Skill Booklet 1 - Days and months.pdf", "files/nat2/4 Time/Skill Booklets/Time - Skill Booklet 2 - O'clock and half past.pdf", "files/nat2/4 Time/Skill Booklets/Time - Skill Booklet 3 - Quarter past and quarter to.pdf", "files/nat2/4 Time/Skill Booklets/Time - Skill Booklet 4 - Putting times in order.pdf", "files/nat2/4 Time/Skill Booklets/Time - Skill Booklet 5 - Calendars - counting days.pdf", "files/nat2/4 Time/Skill Booklets/Time - Skill Booklet 6 - How long does it take.pdf", "files/nat2/4 Time/Time - Topic page.html", "files/nat2/5 Measurement/Measurement - Topic page.html", "files/nat2/5 Measurement/Numeracy Booklet/Measurement - Numeracy Booklet.pdf", "files/nat2/5 Measurement/Skill Booklets/Measurement - Skill Booklet 1 - Choosing the right tool.pdf", "files/nat2/5 Measurement/Skill Booklets/Measurement - Skill Booklet 2 - Length.pdf", "files/nat2/5 Measurement/Skill Booklets/Measurement - Skill Booklet 3 - Weight.pdf", "files/nat2/5 Measurement/Skill Booklets/Measurement - Skill Booklet 4 - Capacity.pdf", "files/nat2/5 Measurement/Skill Booklets/Measurement - Skill Booklet 5 - Temperature.pdf", "files/nat5/Assessments/Practice Assessments/Nat5_December_Prelim_Prep_Pack.pdf", "files/nat5/Assessments/Practice Assessments/Nat5_Term1_Assessment_Prep_Pack.pdf", "files/nat5/Homework/Term 1/Term1_Homework_Pupil.pdf", "files/nat5/Homework/Term 2/Term2_Homework_Pupil.pdf", "files/nat5/Revision/december-prelim-revision-pack.pdf", "files/nat5/Revision/formulae-list-pupil.pdf", "files/nat5/Revision/revision-cards.pdf", "files/nat5/topics/algebraic-fractions/algebraic-fractions-explorer.html", "files/nat5/topics/algebraic-fractions/algebraic-fractions-notes.pdf", "files/nat5/topics/algebraic-fractions/algebraic-fractions-topic-page.html", "files/nat5/topics/angles-and-circles/angles-and-circles-explorer.html", "files/nat5/topics/angles-and-circles/angles-and-circles-notes.pdf", "files/nat5/topics/arcs-sectors-and-volume/arcs-sectors-and-volume-explorer.html", "files/nat5/topics/arcs-sectors-and-volume/arcs-sectors-and-volume-notes.pdf", "files/nat5/topics/arcs-sectors-and-volume/arcs-sectors-and-volume-topic-page.html", "files/nat5/topics/changing-the-subject/changing-the-subject-explorer.html", "files/nat5/topics/changing-the-subject/changing-the-subject-notes.pdf", "files/nat5/topics/equations-and-inequations/equations-and-inequations-explorer.html", "files/nat5/topics/equations-and-inequations/equations-and-inequations-notes.pdf", "files/nat5/topics/expanding-and-factorising/expanding-and-factorising-explorer.html", "files/nat5/topics/expanding-and-factorising/expanding-and-factorising-notes.pdf", "files/nat5/topics/expanding-and-factorising/expanding-and-factorising-topic-page.html", "files/nat5/topics/fractions/fractions-explorer.html", "files/nat5/topics/fractions/fractions-notes.pdf", "files/nat5/topics/function-notation/function-notation-explorer.html", "files/nat5/topics/function-notation/function-notation-notes.pdf", "files/nat5/topics/percentages/percentages-explorer.html", "files/nat5/topics/percentages/percentages-notes.pdf", "files/nat5/topics/pythagoras/pythagoras-explorer.html", "files/nat5/topics/pythagoras/pythagoras-notes.pdf", "files/nat5/topics/quadratic-equations/quadratic-equations-notes.pdf", "files/nat5/topics/quadratic-functions/quadratic-functions-notes.pdf", "files/nat5/topics/similarity/similarity-explorer.html", "files/nat5/topics/similarity/similarity-notes.pdf", "files/nat5/topics/simultaneous-equations/balance-scales.html", "files/nat5/topics/simultaneous-equations/simultaneous-equations-explorer.html", "files/nat5/topics/simultaneous-equations/simultaneous-equations-notes.pdf", "files/nat5/topics/simultaneous-equations/simultaneous-equations-topic-page.html", "files/nat5/topics/statistics/statistics-explorer.html", "files/nat5/topics/statistics/statistics-notes.pdf", "files/nat5/topics/straight-line/straight-line-explorer.html", "files/nat5/topics/straight-line/straight-line-notes.pdf", "files/nat5/topics/surds-and-indices/surds-and-indices-explorer.html", "files/nat5/topics/surds-and-indices/surds-and-indices-notes.pdf", "files/nat5/topics/surds-and-indices/surds-and-indices-topic-page.html", "files/nat5/topics/trig-graphs-and-equations/trig-graph-transformations.html", "files/nat5/topics/trig-graphs-and-equations/trig-graphs-and-equations-explorer.html", "files/nat5/topics/trig-graphs-and-equations/trig-graphs-and-equations-notes.pdf", "files/nat5/topics/trigonometry/trigonometry-explorer.html", "files/nat5/topics/trigonometry/trigonometry-notes.pdf", "files/nat5/topics/vectors/vectors-explorer.html", "files/nat5/topics/vectors/vectors-notes.pdf"]};</script><script src="../../../../assets/embed.js"></script>
+</body>
+</html>
