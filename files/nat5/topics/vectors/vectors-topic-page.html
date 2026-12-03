@@ -1,0 +1,984 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head><meta name="robots" content="noindex">
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Vectors</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&family=Lexend:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#F3F6F5; --paper:#FFFFFF; --ink:#17262E; --muted:#55666E;
+  --sea:#1C6670; --sea-soft:#DCEDEC; --deep:#0E3A42; --sand:#F3C64F; --sand-soft:#FCEFC4; --line:#D3DCDB;
+  --good:#2E7D4F; --bad:#B23B3B; --mid:#8A6100; --neg:#B4532A; --neg-soft:#F8E1D6;
+  --head:"Lexend", "Segoe UI", system-ui, sans-serif;
+  --body:"Atkinson Hyperlegible", "Segoe UI", Verdana, system-ui, sans-serif;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}*{transition:none!important;animation:none!important}}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--body);font-size:1.0625rem;line-height:1.55}
+h1,h2,h3{font-family:var(--head);line-height:1.2;margin:0}
+a{color:var(--sea)}
+button,input,select{font:inherit}
+:focus-visible{outline:3px solid var(--sand);outline-offset:2px}
+[hidden]{display:none!important}
+
+/* Stacked fractions: written [top|bottom] in the data */
+.fr{display:inline-flex;flex-direction:column;vertical-align:middle;text-align:center;margin:0 .12em;font-size:.9em;line-height:1.25}
+.fr>span{padding:0 .2em;white-space:nowrap}
+.fr>span:first-child{border-bottom:2px solid currentColor;padding-bottom:.08em}
+.fr>span:last-child{padding-top:.08em}
+
+.topbar{background:var(--paper);border-bottom:1px solid var(--line);padding:.7rem 1.5rem;display:flex;align-items:center;gap:1rem;flex-wrap:wrap}
+.brand{font-family:var(--head);font-weight:700;font-size:1.15rem;color:var(--deep);text-decoration:none}
+.crumbs{color:var(--muted);font-size:.95rem}
+.crumbs a{color:var(--muted)}
+
+.layout{display:grid;grid-template-columns:minmax(300px,360px) 1fr;min-height:calc(100vh - 52px)}
+@media (max-width:900px){.layout{grid-template-columns:1fr}}
+
+/* Learning sequence */
+.sequence{background:var(--deep);color:#E8F1F0;padding:1.75rem 1.1rem 2rem}
+@media (min-width:901px){.sequence{position:sticky;top:0;height:100vh;overflow-y:auto}}
+.sequence h2{font-size:1.25rem;color:#fff;padding:0 .3rem}
+.sequence .hint{font-size:.92rem;color:#A9C4C3;margin:.35rem .3rem 1rem}
+.wk{font-family:var(--head);font-size:.8rem;font-weight:600;letter-spacing:.06em;text-transform:uppercase;color:#A9C4C3;margin:1rem .3rem .3rem}
+.wk:first-of-type{margin-top:0}
+.steps{list-style:none;margin:0;padding:0;position:relative}
+.steps::before{content:"";position:absolute;left:25px;top:20px;bottom:20px;width:2px;background:#2C5F67}
+.step{width:100%;text-align:left;background:transparent;border:2px solid transparent;color:#E8F1F0;border-radius:10px;
+  display:grid;grid-template-columns:32px 1fr;gap:.75rem;align-items:start;padding:.55rem .55rem;cursor:pointer;position:relative}
+.step:hover{background:#174C55}
+.step[aria-current="true"]{background:#174C55;border-color:var(--sand)}
+.num{width:32px;height:32px;border-radius:50%;background:var(--sand);color:var(--deep);font-family:var(--head);font-weight:700;display:grid;place-items:center;font-size:.8rem;position:relative}
+.step .txt{font-size:.98rem;line-height:1.4}
+.step .eg{display:block;color:#A9C4C3;font-size:.88rem;margin-top:.2rem}
+.whole{margin-top:1rem;border-top:1px solid #2C5F67;padding-top:1rem}
+.whole .num{background:#E8F1F0;font-size:1.1rem}
+
+/* Main */
+main{padding:1.75rem clamp(1rem,3vw,2.75rem) 3rem;max-width:1150px;min-width:0}
+.kicker{font-family:var(--head);font-weight:600;color:var(--sea);font-size:.95rem;margin:0 0 .3rem}
+.hero h1{font-size:clamp(1.5rem,3vw,2.2rem);color:var(--deep);max-width:30ch}
+.hero p.eg{color:var(--muted);margin:.5rem 0 0;font-size:1.05rem;max-width:65ch}
+.stepnav{display:flex;gap:.5rem;flex-wrap:wrap}
+.jump{display:flex;flex-wrap:wrap;gap:.5rem;margin:1rem 0 0;padding:0;list-style:none;align-items:center}
+.jump a{display:block;padding:.4rem .85rem;border:1.5px solid var(--line);border-radius:999px;background:var(--paper);text-decoration:none;color:var(--ink);font-size:.95rem}
+.jump a:hover{border-color:var(--sea);color:var(--sea)}
+
+section.block{margin-top:2.25rem;scroll-margin-top:1rem}
+.block-head{display:flex;align-items:baseline;justify-content:space-between;gap:1rem;flex-wrap:wrap;border-bottom:2px solid var(--deep);padding-bottom:.4rem;margin-bottom:1rem}
+.block-head h2{font-size:1.45rem;color:var(--deep)}
+.block-head p{margin:0;color:var(--muted);font-size:.95rem}
+
+.btn{border:0;border-radius:8px;padding:.55rem 1rem;cursor:pointer;font-weight:700;background:var(--sea);color:#fff}
+.btn:hover{background:var(--deep)}
+.btn.alt{background:var(--paper);color:var(--deep);border:1.5px solid var(--deep)}
+.btn.alt:hover{background:var(--sand-soft)}
+.btn:disabled{opacity:.35;cursor:not-allowed}
+
+/* Worked examples */
+.exs{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:1rem}
+.ex{background:var(--paper);border:1px solid var(--line);border-left:5px solid var(--sand);border-radius:8px;padding:1rem 1.1rem}
+.ex .exq{font-family:var(--head);font-size:1.25rem;font-weight:700;color:var(--deep);line-height:1.6}
+.ex .exq.long{font-family:var(--body);font-size:1.05rem;line-height:1.5}
+.ex ol{margin:.5rem 0;padding-left:1.3rem}
+.ex li{margin:.35rem 0;line-height:1.7}
+.ex .exa{font-family:var(--head);font-weight:700;font-size:1.15rem;color:var(--sea);line-height:1.7}
+.ex .note{background:var(--sand-soft);border-radius:6px;padding:.45rem .7rem;font-size:.95rem;margin-top:.5rem;line-height:1.7}
+
+/* Questions */
+.panel{background:var(--paper);border:1px solid var(--line);border-radius:10px;padding:1.25rem}
+.controls{display:flex;flex-wrap:wrap;gap:.6rem 1.25rem;align-items:center;margin-bottom:1rem}
+.chips{display:flex;flex-wrap:wrap;gap:.35rem;align-items:center}
+.chips span{font-size:.92rem;color:var(--muted);margin-right:.25rem}
+.chip{min-width:40px;height:34px;padding:0 .4rem;border-radius:999px;border:1.5px solid var(--line);background:var(--paper);cursor:pointer;font-family:var(--head);font-weight:600;color:var(--muted);font-size:.9rem}
+.chip[aria-pressed="true"]{background:var(--sand);border-color:var(--sand);color:var(--deep)}
+.controls label{font-size:.95rem;color:var(--muted)}
+.controls select{padding:.3rem .4rem;border-radius:6px;border:1.5px solid var(--line)}
+.btn-row{display:flex;gap:.5rem;flex-wrap:wrap;margin-left:auto}
+.qs{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:.75rem;counter-reset:q}
+.qs li{counter-increment:q;border:1px solid var(--line);border-radius:8px;padding:.8rem 1rem;display:flex;flex-direction:column;gap:.3rem;background:#FBFCFC}
+.qs.wordy{grid-template-columns:repeat(auto-fill,minmax(330px,1fr))}
+@media (max-width:560px){.qs.wordy{grid-template-columns:1fr}}
+.qs li::before{content:counter(q);font-family:var(--head);font-weight:700;color:var(--sea);font-size:.9rem}
+.qs .q{font-family:var(--head);font-size:1.3rem;font-weight:600;line-height:1.7;font-variant-numeric:tabular-nums}
+.qs .q.long{font-family:var(--body);font-size:1.05rem;font-weight:400;line-height:1.55}
+.qs .a{font-family:var(--head);font-size:1.2rem;color:var(--sea);font-weight:700;visibility:hidden;margin-top:auto;padding-top:.3rem;line-height:1.7}
+.qs.show .a{visibility:visible}
+.qs .from{font-size:.8rem;color:var(--muted)}
+#qPanel:fullscreen{background:var(--bg);padding:2rem;overflow:auto}
+#qPanel:fullscreen .qs .q,#qPanel:fullscreen .qs .a{font-size:2rem}
+#qPanel:fullscreen .qs .q.long{font-size:1.5rem}
+
+/* Scaffolds */
+.scaffold h3{font-size:1.15rem;color:var(--deep)}
+.scaffold .sub{color:var(--muted);margin:.25rem 0 1rem;font-size:.95rem}
+.feedback{font-weight:700;min-height:1.6rem;margin-top:.6rem;line-height:1.8}
+.feedback.ok{color:var(--good)}.feedback.no{color:var(--bad)}.feedback.mid{color:var(--mid)}
+.bd-q{font-family:var(--head);font-size:1.5rem;font-weight:700;color:var(--deep);line-height:1.7}
+.bd-q.long{font-family:var(--body);font-size:1.15rem;line-height:1.55;max-width:60ch;font-weight:400}
+.bd-steps{margin:.75rem 0;padding-left:1.4rem}
+.bd-steps li{margin:.35rem 0;line-height:1.8}
+.bd-answer{display:flex;gap:.5rem;flex-wrap:wrap;align-items:center;margin-top:.75rem}
+.bd-answer label{display:inline-flex;gap:.45rem;align-items:center;font-family:var(--head);font-weight:600;color:var(--deep)}
+.ans-in{width:min(17rem,100%);padding:.45rem .6rem;border:1.5px solid var(--line);border-radius:6px;font-family:var(--head);font-size:1.1rem}
+.typing{font-size:.88rem;color:var(--muted);margin:.4rem 0 0}
+.typing code{background:var(--sea-soft);border-radius:4px;padding:0 .3rem;font-family:var(--head);color:var(--deep)}
+.pre{background:var(--sea-soft);border-radius:8px;padding:.5rem .8rem;margin:.75rem 0 0;line-height:1.9}
+
+/* Vector notation */
+.cv{display:inline-flex;flex-direction:column;align-items:center;justify-content:center;vertical-align:middle;padding:.05em .4em;margin:0 .15em;border-left:2px solid currentColor;border-right:2px solid currentColor;border-radius:.7em;line-height:1.2;font-size:.95em}
+.vb{font-weight:800;font-family:var(--body)}
+.ar{position:relative;display:inline-block;padding-top:.28em;line-height:1.1}
+.ar::before{content:"";position:absolute;left:.05em;right:.12em;top:.12em;border-top:1.5px solid currentColor}
+.ar::after{content:"";position:absolute;right:.08em;top:-.02em;width:.28em;height:.28em;border:solid currentColor;border-width:1.5px 1.5px 0 0;transform:rotate(45deg)}
+.cvin{padding:.3em .5em;gap:.3rem;border-width:3px}
+.cvin input,.coord input,.one input{width:4.2rem;padding:.3rem .35rem;border:1.5px solid var(--line);border-radius:6px;font-family:var(--head);font-size:1.05rem;text-align:center}
+.one input{width:13rem;text-align:left}
+.coord{font-family:var(--head);font-size:1.4rem;display:inline-flex;align-items:center;gap:.25rem}
+.ansrow{display:flex;flex-wrap:wrap;gap:.6rem 1rem;align-items:center;font-family:var(--head);font-size:1.15rem;color:var(--deep);margin-top:.75rem}
+.ansrow input.good{border-color:var(--good);background:#E3F2E8}
+.ansrow input.bad{border-color:var(--bad);background:var(--neg-soft)}
+
+/* Diagrams */
+svg.fig{display:block;width:100%;max-width:260px;height:auto;margin:.4rem 0 .2rem}
+.qs svg.fig{max-width:200px}
+.fig .gl{stroke:#E1E8E7;stroke-width:1}
+.fig .ax{stroke:var(--muted);stroke-width:1.5}
+.fig .sh{fill:var(--sea-soft);stroke:var(--deep);stroke-width:2;stroke-linejoin:round}
+.fig .ln{fill:none;stroke:var(--deep);stroke-width:2}
+.fig .dsh{fill:none;stroke:var(--deep);stroke-width:1.5;stroke-dasharray:5 4}
+.fig .va{stroke:var(--sea);stroke-width:3;fill:none}
+.fig .vb2{stroke:#7A4FA0;stroke-width:3;fill:none}
+.fig .vr{stroke:var(--neg);stroke-width:3;fill:none;stroke-dasharray:7 5}
+.fig .pt{fill:var(--deep)}
+.fig text{font-family:var(--head);font-size:15px;font-weight:700;fill:var(--ink);paint-order:stroke;stroke:var(--paper);stroke-width:5px;stroke-linejoin:round}
+.fig text.v{font-family:var(--body);font-weight:800;font-size:17px}
+.sc-wrap{display:grid;grid-template-columns:minmax(220px,280px) 1fr;gap:1.25rem;align-items:start}
+@media (max-width:700px){.sc-wrap{grid-template-columns:1fr}}
+
+/* Route boxes */
+.sq{display:flex;flex-direction:column;gap:.7rem;margin-top:1rem}
+.sq-row{display:flex;flex-wrap:wrap;gap:.5rem .75rem;align-items:center;font-family:var(--head);font-size:1.1rem;color:var(--deep);line-height:1.9}
+.sq-row .lbl{font-family:var(--body);font-size:1rem;color:var(--ink);min-width:13rem}
+.sq input{padding:.35rem .5rem;border:1.5px solid var(--line);border-radius:6px;font-family:var(--head);font-size:1.05rem;width:8rem;text-align:center}
+.sq input.good{border-color:var(--good);background:#E3F2E8}
+.sq input.bad{border-color:var(--bad);background:var(--neg-soft)}
+
+
+/* Flashcards */
+.fc-wrap{display:flex;flex-direction:column;align-items:center;gap:1rem}
+.fc-top{display:flex;flex-wrap:wrap;gap:.6rem 1rem;align-items:center;justify-content:space-between;width:100%}
+.fc-top label{color:var(--muted);font-size:.95rem}
+.fc-top select{padding:.3rem .4rem;border-radius:6px;border:1.5px solid var(--line);margin-left:.3rem}
+.fc-count{font-family:var(--head);color:var(--muted);font-size:.95rem}
+.fc-card{width:min(580px,100%);height:380px;perspective:1200px;cursor:pointer;border:0;background:none;padding:0}
+.fc-inner{position:relative;width:100%;height:100%;transition:transform .5s ease;transform-style:preserve-3d}
+.fc-card.flipped .fc-inner{transform:rotateY(180deg)}
+.fc-face{position:absolute;inset:0;backface-visibility:hidden;-webkit-backface-visibility:hidden;border-radius:14px;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:1.5rem;text-align:center}
+.fc-front{background:var(--paper);border:2px solid var(--deep);box-shadow:0 6px 0 var(--deep)}
+.fc-back{background:var(--sand);border:2px solid #C99C25;box-shadow:0 6px 0 #C99C25;transform:rotateY(180deg)}
+.fc-side{position:absolute;top:.8rem;left:1rem;font-size:.85rem;color:var(--muted)}
+.fc-back .fc-side{color:#6B5413}
+.fc-text{font-family:var(--head);font-weight:600;font-size:clamp(1.05rem,2.4vw,1.45rem);color:var(--deep);line-height:1.6;max-width:34ch}
+.fc-tap{position:absolute;bottom:.8rem;font-size:.85rem;color:var(--muted)}
+.fc-btns{display:flex;flex-wrap:wrap;gap:.5rem;justify-content:center}
+.btn.got{background:var(--good)}.btn.got:hover{background:#215C3A}
+.btn.notyet{background:var(--bad)}.btn.notyet:hover{background:#8A2D2D}
+.fc-end{text-align:center}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+.fc-end p{font-family:var(--head);font-size:1.4rem;color:var(--deep);margin:0 0 .75rem}
+
+/* Cards */
+.cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:1rem}
+.card{background:var(--paper);border:1px solid var(--line);border-radius:10px;padding:1rem 1.1rem;display:flex;flex-direction:column;gap:.4rem}
+.card h3{font-size:1.05rem;color:var(--deep)}
+.card p{margin:0;color:var(--muted);font-size:.95rem}
+.card p.task{color:var(--ink);line-height:1.8}
+.card a.open{margin-top:auto;font-weight:700;padding-top:.5rem}
+.card .kind{font-size:.78rem;font-weight:700;color:var(--sea);text-transform:uppercase;letter-spacing:.04em}
+.card details{margin-top:auto;font-size:.95rem;line-height:1.8}
+.card summary{cursor:pointer;font-weight:700;color:var(--sea)}
+.card.empty{background:transparent;border:2px dashed #BFCBCA;justify-content:center;min-height:120px}
+.card.empty h3{color:var(--muted)}
+.pattern{font-family:var(--head);font-variant-numeric:tabular-nums;margin:.2rem 0;line-height:2}
+
+/* Word scramble */
+.ws-top{display:flex;flex-wrap:wrap;gap:.6rem 1rem;align-items:center;margin-bottom:1rem}
+.ws-top .fc-count{margin-left:auto}
+.seg{display:inline-flex;border:1.5px solid var(--deep);border-radius:8px;overflow:hidden}
+.seg button{border:0;background:var(--paper);color:var(--deep);padding:.45rem .9rem;font-weight:700;cursor:pointer}
+.seg button[aria-pressed="true"]{background:var(--deep);color:#fff}
+.tog{display:inline-flex;gap:.4rem;align-items:center;font-size:.95rem;color:var(--muted);cursor:pointer}
+.tog input{width:1.1rem;height:1.1rem;accent-color:var(--sea)}
+.ws-one{text-align:center}
+.ws-tiles{display:flex;flex-wrap:wrap;justify-content:center;gap:.35rem;margin:.5rem 0 1rem}
+.ws-tiles .gap{width:1.2rem}
+.ws-tiles span.t{width:2.6rem;height:3rem;display:grid;place-items:center;background:var(--sand);border-radius:8px;font-family:var(--head);font-weight:700;font-size:1.6rem;color:var(--deep);box-shadow:0 3px 0 #C99C25}
+.ws-def{background:var(--sand-soft);border-radius:8px;padding:.6rem .9rem;max-width:52ch;margin:0 auto 1rem;text-align:left}
+.ws-def b{font-family:var(--head);color:var(--deep)}
+.ws-ans{display:flex;gap:.5rem;flex-wrap:wrap;justify-content:center;align-items:center}
+.ws-ans input{width:min(16rem,100%);padding:.45rem .6rem;border:1.5px solid var(--line);border-radius:6px;font-family:var(--head);font-size:1.1rem;text-transform:uppercase}
+.ws-list{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:.75rem;counter-reset:w}
+.ws-list li{counter-increment:w;border:1px solid var(--line);border-radius:8px;padding:.8rem 1rem;background:#FBFCFC}
+.ws-list li::before{content:counter(w);font-family:var(--head);font-weight:700;color:var(--sea);font-size:.9rem;display:block}
+.ws-list .scr{font-family:var(--head);font-weight:700;font-size:1.45rem;letter-spacing:.12em;color:var(--deep)}
+.ws-list .word{font-family:var(--head);font-weight:700;color:var(--sea);font-size:1.15rem;visibility:hidden}
+.ws-list.show .word{visibility:visible}
+.ws-list .d{font-size:.92rem;color:var(--muted);margin-top:.2rem}
+#vocab:fullscreen{background:var(--bg);padding:2rem;overflow:auto}
+#vocab:fullscreen .ws-list .scr{font-size:2rem}
+
+footer{color:var(--muted);font-size:.85rem;margin-top:3rem}
+</style>
+</head>
+<body>
+
+<header class="topbar">
+  <a class="brand" href="../../index.html#vectors">National 5 Maths</a>
+  <nav class="crumbs" aria-label="Breadcrumb"><a href="../../index.html#vectors">Hub</a> › Relationships › Vectors</nav>
+</header>
+
+<div class="layout">
+  <aside class="sequence" aria-labelledby="seq-title">
+    <h2 id="seq-title">Learning sequence</h2>
+    <p class="hint">Choose a step to see examples, questions, help and links for that step.</p>
+    <div id="seqWrap"></div>
+    <div class="whole">
+      <button class="step" data-view="all"><span class="num">★</span><span class="txt">Whole topic<span class="eg">Mixed check in, flashcards, rich tasks</span></span></button>
+    </div>
+  </aside>
+
+  <main id="main">
+    <div class="hero">
+      <p class="kicker" id="kicker"></p>
+      <h1 id="title"></h1>
+      <p class="eg" id="heroEg"></p>
+      <ul class="jump" id="jump"></ul>
+    </div>
+
+    <section class="block" id="examples" data-for="step" aria-labelledby="ex-title">
+      <div class="block-head"><h2 id="ex-title">Worked examples</h2><p>Read these first, step by step.</p></div>
+      <div class="exs" id="exs"></div>
+    </section>
+
+    <section class="block" id="questions" aria-labelledby="q-title">
+      <div class="block-head"><h2 id="q-title">Questions</h2><p id="qSub"></p></div>
+      <div class="panel" id="qPanel">
+        <div class="controls">
+          <div class="chips" id="chips"><span>Steps</span></div>
+          <label>Questions
+            <select id="count"><option>4</option><option selected>6</option><option>8</option><option>10</option><option>12</option></select>
+          </label>
+          <div class="btn-row">
+            <button class="btn" id="newQs">New questions</button>
+            <button class="btn alt" id="showAns" aria-pressed="false">Show answers</button>
+            <button class="btn alt" id="fullBtn">Full screen</button>
+          </div>
+        </div>
+        <ol class="qs" id="qs"></ol>
+      </div>
+    </section>
+
+    <section class="block" id="scaffold" data-for="step" aria-labelledby="sc-title">
+      <div class="block-head"><h2 id="sc-title">Practise with a scaffold</h2><p>Use this while you're learning, then try without.</p></div>
+
+      <div class="panel scaffold">
+        <h3 id="scTitle"></h3>
+        <p class="sub" id="scSub"></p>
+        <div class="sc-wrap">
+          <div id="scFig"></div>
+          <div>
+            <div class="bd-q long" id="scQ"></div>
+            <div class="sq" id="bxBox"></div>
+            <div class="ansrow" id="scAns"></div>
+          </div>
+        </div>
+        <ol class="bd-steps" id="scSteps"></ol>
+        <div class="bd-answer">
+          <button class="btn" id="scCheck">Check</button>
+          <button class="btn alt" id="scHint">Show a hint</button>
+          <button class="btn alt" id="scNew">New question</button>
+        </div>
+        <p class="typing" id="scTyping"></p>
+        <div class="feedback" id="scFb" role="status"></div>
+      </div>
+    </section>
+
+
+    <section class="block" id="flashcards" aria-labelledby="fc-title">
+      <div class="block-head"><h2 id="fc-title">Flashcards</h2><p>Read the question, say or jot your answer, then flip to check.</p></div>
+      <div class="panel fc-wrap">
+        <div class="fc-top">
+          <label>Deck <select id="fcDeck"></select></label>
+          <span class="fc-count" id="fcCount" aria-live="polite"></span>
+          <button class="btn alt" id="fcRestart">Shuffle and start again</button>
+        </div>
+        <button class="fc-card" id="fcCard" aria-label="Flashcard. Press to flip.">
+          <div class="fc-inner">
+            <div class="fc-face fc-front"><span class="fc-side">Question</span><div class="fc-text" id="fcFront"></div><span class="fc-tap">Press the card to flip</span></div>
+            <div class="fc-face fc-back"><span class="fc-side">Answer</span><div class="fc-text" id="fcBack"></div></div>
+          </div>
+        </button>
+        <div class="fc-btns" id="fcBtns">
+          <button class="btn alt" id="fcFlip">Flip</button>
+          <button class="btn notyet" id="fcNo" disabled>Not yet</button>
+          <button class="btn got" id="fcYes" disabled>Got it</button>
+        </div>
+        <div class="fc-end" id="fcEnd" hidden></div>
+      </div>
+    </section>
+
+    <section class="block" id="vocab" data-for="vocab" aria-labelledby="ws-title">
+      <div class="block-head"><h2 id="ws-title">Word scramble</h2><p>Unscramble the key words for this topic.</p></div>
+      <div class="panel">
+        <div class="ws-top">
+          <div class="seg" role="group" aria-label="Layout">
+            <button id="wsModeOne" aria-pressed="true">One at a time</button>
+            <button id="wsModeAll" aria-pressed="false">Whole list</button>
+          </div>
+          <label class="tog"><input type="checkbox" id="wsDefs"> Show the definitions</label>
+          <span class="fc-count" id="wsCount" aria-live="polite"></span>
+        </div>
+
+        <div class="ws-one" id="wsOne">
+          <div class="ws-tiles" id="wsTiles" aria-label="Scrambled letters"></div>
+          <div class="ws-def" id="wsDef" hidden></div>
+          <div class="ws-ans">
+            <label for="wsIn" class="sr">Your word</label>
+            <input id="wsIn" autocomplete="off" spellcheck="false" placeholder="Type the word">
+            <button class="btn" id="wsCheck">Check</button>
+            <button class="btn alt" id="wsDefBtn">Show the definition</button>
+            <button class="btn alt" id="wsReveal">Reveal</button>
+            <button class="btn alt" id="wsNext">Next word</button>
+          </div>
+          <div class="feedback" id="wsFb" role="status"></div>
+        </div>
+
+        <div id="wsAll" hidden>
+          <div class="controls">
+            <div class="btn-row" style="margin-left:0">
+              <button class="btn" id="wsReshuffle">New scramble</button>
+              <button class="btn alt" id="wsShowAll" aria-pressed="false">Show answers</button>
+              <button class="btn alt" id="wsFull">Full screen</button>
+            </div>
+          </div>
+          <ol class="ws-list" id="wsList"></ol>
+        </div>
+      </div>
+    </section>
+
+    <section class="block" id="links" data-for="step" aria-labelledby="ln-title">
+      <div class="block-head"><h2 id="ln-title">Useful links and files</h2><p>Websites open in a new tab.</p></div>
+      <div class="cards" id="linkCards"></div>
+    </section>
+
+    <section class="block" id="tasks" data-for="all" aria-labelledby="rt-title">
+      <div class="block-head"><h2 id="rt-title">Rich tasks</h2><p>Think hard, explain your reasoning.</p></div>
+      <div class="cards">
+        <div class="card"><span class="kind">Spot the mistake</span><h3>What went wrong?</h3>
+          <p class="task m">Lewis says the magnitude of {{−9,12}} is √{−81 + 144} = √{63} = 7.9.</p>
+          <p>Find his mistake and correct it.</p>
+          <details><summary>Answer</summary><span class="m">(−9)² = 81, not −81. The magnitude is √{81 + 144} = √{225} = 15.</span></details></div>
+        <div class="card"><span class="kind">Always, sometimes, never</span><h3>Adding lengths</h3>
+          <p class="task m">|*a* + *b*| = |*a*| + |*b*|</p>
+          <p>Try some vectors. When is it true? When is |*a* + *b*| smallest?</p>
+          <details><summary>Answer</summary><span class="m">Only sometimes: when *a* and *b* point in the same direction, e.g. {{1,2}} and {{2,4}}. Usually |*a* + *b*| is smaller (the triangle's third side is shorter than the other two together). It's smallest when they point in opposite directions.</span></details></div>
+        <div class="card"><span class="kind">Investigate</span><h3>Same length, different direction</h3>
+          <p class="task m">{{3,4}} has magnitude 5. Find as many other vectors with magnitude 5 as you can, with whole-number components.</p>
+          <p>How many are there? Plot them. What shape do their ends make?</p>
+          <details><summary>Answer</summary><span class="m">12: {{±3,±4}}, {{±4,±3}}, {{±5,0}} and {{0,±5}}. Their ends lie on a circle of radius 5 round the start.</span></details></div>
+        <div class="card"><span class="kind">Prove it</span><h3>The middle of a quadrilateral</h3>
+          <p class="task m">In any quadrilateral, join the midpoints of the four sides. Use vectors to show the shape you get is always a parallelogram.</p>
+          <p>Hint: call the corners' position vectors *a*, *b*, *c*, *d*.</p>
+          <details><summary>Answer</summary><span class="m">The midpoints are [1|2](*a* + *b*), [1|2](*b* + *c*), [1|2](*c* + *d*), [1|2](*d* + *a*). Two opposite sides are both [1|2](*c* − *a*) and the other two are both [1|2](*d* − *b*). Equal vectors, so it's a parallelogram.</span></details></div>
+        <div class="card"><span class="kind">Challenge</span><h3>Fly in the box</h3>
+          <p class="task">A fly is at one corner of a box 6 cm by 4 cm by 3 cm. It flies straight to the opposite corner.</p>
+          <p>How far does it fly? Then: an ant walks there across the surfaces. What's its shortest route?</p>
+          <details><summary>Answer</summary><span class="m">Fly: |{{6,4,3}}| = √{36 + 16 + 9} = √{61} = 7.8 cm. Ant: unfold the box. The shortest is √{6² + (4 + 3)²} = √{85} = 9.2 cm.</span></details></div>
+      </div>
+    </section>
+
+    <section class="block" id="games" data-for="all" aria-labelledby="gm-title">
+      <div class="block-head"><h2 id="gm-title">Tools and files</h2><p>Practice for the whole topic.</p></div>
+      <div class="cards">
+        <div class="card"><span class="kind">Explorer</span><h3>Vectors explorer</h3><p>Drag vectors on a grid, worked examples revealed one step at a time, and practice questions with worked solutions.</p>
+          <a class="open" href="vectors-explorer.html" target="_blank" rel="noopener">Open explorer</a></div>
+        <div class="card"><span class="kind">Notes</span><h3>Vectors: pupil notes</h3><p>Key facts, Examples 1–11 each with a “Your turn”, a test-yourself table and answers.</p>
+          <a class="open" href="vectors-notes.pdf" target="_blank" rel="noopener">Open file</a></div>
+        <div class="card empty"><h3>Add a game</h3><p>Title, one line on how to play, and a link or file.</p></div>
+      </div>
+    </section>
+
+    <footer>National 5 · Relationships · Vectors</footer>
+  </main>
+</div>
+
+
+<script>
+/* =====================================================================
+   EDIT HERE: steps, links and files (worked examples are further down,
+   under "Worked examples", because they use the question builders)
+   Writing maths: {{3,−2}} is a column vector, *a* a bold vector, →{AB} the vector AB, [1|2] a fraction.
+   ===================================================================== */
+const SECTIONS = [
+  {label:"1 · Components and calculations", steps:["1.1","1.2"]},
+  {label:"2 · Magnitude",                    steps:["2.1","2.2"]},
+  {label:"3 · Vector pathways",              steps:["3.1","3.2","3.3"]},
+  {label:"4 · Three dimensions",             steps:["4.1","4.2"]}
+];
+const STEPS = {
+  "1.1":{s:"I can add and subtract vectors and multiply them by a number.", eg:"e.g. *a* = {{1,4}}, *b* = {{3,−2}}: *a* + *b* = {{4,2}}"},
+  "1.2":{s:"I can find the vector between two points.", eg:"→{AB} = *b* − *a*: end minus start"},
+  "2.1":{s:"I can find the magnitude of a vector.", eg:"e.g. |{{8,15}}| = 17"},
+  "2.2":{s:"I can find the magnitude of a resultant.", eg:"add the vectors first, then find the magnitude"},
+  "3.1":{s:"I can find vector pathways in a parallelogram.", eg:"e.g. →{OB} = *a* + *c*"},
+  "3.2":{s:"I can use midpoints and ratios in vector pathways.", eg:"e.g. →{AM} = [1|2]*p* + [1|2]*q*"},
+  "3.3":{s:"I can find vector pathways in other shapes.", eg:"e.g. trapeziums and regular hexagons"},
+  "4.1":{s:"I can write down 3D coordinates.", eg:"(x, y, z): along, across, up"},
+  "4.2":{s:"I can work with 3D vectors and their magnitude.", eg:"e.g. |{{2,3,6}}| = 7"}
+};
+const CODES = SECTIONS.flatMap(s=>s.steps);
+
+const LINKS = [
+  {steps:["1.1","1.2","2.1","2.2"], title:"GeoGebra", text:"Draw vectors on a grid and see them add nose to tail.", url:"https://www.geogebra.org/classic"},
+  {steps:CODES, title:"BBC Bitesize", text:"Search for “National 5 vectors” for revision notes and a test.", url:"https://www.bbc.co.uk/bitesize"},
+  {steps:CODES, title:"Corbettmaths", text:"Videos and practice questions. Search for “vectors”.", url:"https://corbettmaths.com/contents/"}
+];
+const FILES = [
+  {steps:["1.1"], kind:"Notes", title:"Pupil notes: Example 1", path:"vectors-notes.pdf"},
+  {steps:["1.2"], kind:"Notes", title:"Pupil notes: Example 2", path:"vectors-notes.pdf"},
+  {steps:["2.1"], kind:"Notes", title:"Pupil notes: Examples 3–4", path:"vectors-notes.pdf"},
+  {steps:["2.2"], kind:"Notes", title:"Pupil notes: Example 5", path:"vectors-notes.pdf"},
+  {steps:["3.1"], kind:"Notes", title:"Pupil notes: Example 6", path:"vectors-notes.pdf"},
+  {steps:["3.2"], kind:"Notes", title:"Pupil notes: Example 7", path:"vectors-notes.pdf"},
+  {steps:["3.3"], kind:"Notes", title:"Pupil notes: Example 8", path:"vectors-notes.pdf"},
+  {steps:["4.1"], kind:"Notes", title:"Pupil notes: Example 9", path:"vectors-notes.pdf"},
+  {steps:["4.2"], kind:"Notes", title:"Pupil notes: Examples 10–11", path:"vectors-notes.pdf"},
+  {steps:["1.1","1.2"], kind:"Explorer", title:"Explorer: Explore tab (drag vectors)", path:"vectors-explorer.html"},
+  {steps:["1.1","1.2","2.1","2.2"], kind:"Explorer", title:"Explorer: Components and magnitude tab", path:"vectors-explorer.html"},
+  {steps:["3.1","3.2","3.3"], kind:"Explorer", title:"Explorer: Vector pathways tab", path:"vectors-explorer.html"},
+  {steps:["4.1","4.2"], kind:"Explorer", title:"Explorer: 3D tab", path:"vectors-explorer.html"}
+];
+
+const RULES = [
+  {q:"How do you add {{2,5}} + {{3,−1}}?",a:"Add each component:\n{{5,4}}"},
+  {q:"3{{2,−4}} = ?",a:"{{6,−12}}\nMultiply every component"},
+  {q:"→{AB} = ?",a:"*b* − *a*\nEnd minus start"},
+  {q:"|{{x,y}}| = ?",a:"√{x² + y²}\nPythagoras"},
+  {q:"|{{x,y,z}}| = ?",a:"√{x² + y² + z²}"},
+  {q:"(−5)² = ?",a:"25\nA negative squared is positive"},
+  {q:"What is the resultant of two vectors?",a:"Their sum.\nAdd the vectors, then find the magnitude."},
+  {q:"→{BA} compared with →{AB}?",a:"→{BA} = −→{AB}\nSame length, opposite direction"},
+  {q:"M is the midpoint of AB. →{AM} = ?",a:"[1|2]→{AB}"},
+  {q:"PR : RQ = 1 : 3. What fraction of →{PQ} is →{PR}?",a:"[1|4]\n1 part out of 1 + 3 = 4"},
+  {q:"In a parallelogram OABC, which vectors are equal?",a:"Opposite sides:\n→{OA} = →{CB} and →{OC} = →{AB}"},
+  {q:"3D coordinates (x, y, z) mean?",a:"Along, across, up"}
+];
+const WORDS = [
+  {q:"Vector",a:"A quantity with size and direction, e.g. a force or a movement."},
+  {q:"Scalar",a:"A quantity with size only, e.g. 5 kg. Multiplying a vector by a scalar stretches it."},
+  {q:"Component",a:"The x, y (or z) part of a vector: how far across, up and out."},
+  {q:"Magnitude",a:"The length (size) of a vector, found with Pythagoras."},
+  {q:"Resultant",a:"The single vector you get by adding vectors together."},
+  {q:"Parallel",a:"Same direction. Parallel vectors are multiples of each other."},
+  {q:"Midpoint",a:"The point exactly halfway along a line."},
+  {q:"Ratio",a:"How a line is split, e.g. 1 : 3 means 1 part and 3 parts."},
+  {q:"Parallelogram",a:"A quadrilateral with opposite sides parallel and equal."},
+  {q:"Hexagon",a:"A six-sided shape. In a regular hexagon all sides and angles are equal."},
+  {q:"Coordinates",a:"The position of a point, e.g. (5, 2, 3) in 3D."},
+  {q:"Origin",a:"The point (0, 0) or (0, 0, 0) where the axes meet."}
+];
+
+/* ---------- Helpers ---------- */
+const rnd=(a,b)=>Math.floor(Math.random()*(b-a+1))+a;
+const pick=a=>a[rnd(0,a.length-1)];
+const shuffle=a=>{a=[...a];for(let i=a.length-1;i>0;i--){const j=rnd(0,i);[a[i],a[j]]=[a[j],a[i]];}return a;};
+const nz=(a,b)=>{let v;do v=rnd(a,b);while(!v);return v;};
+const N=v=>v<0?'−'+(-v):String(v);
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const gcd=(a,b)=>b?gcd(b,a%b):Math.abs(a);
+// Maths text → HTML: [top|bottom] fraction, {{3,−2}} column vector, *a* bold vector, →{AB} vector AB, √{n} root
+const M=s=>esc(s).replace(/\n/g,'<br>')
+  .replace(/\{\{([^{}]*)\}\}/g,(_,c)=>'<span class="cv">'+c.split(',').map(x=>`<span>${x.trim()}</span>`).join('')+'</span>')
+  .replace(/\[([^\[\]|]*)\|([^\[\]]*)\]/g,'<span class="fr"><span>$1</span><span>$2</span></span>')
+  .replace(/→\{([^{}]*)\}/g,'<span class="ar">$1</span>')
+  .replace(/√\{([^{}]*)\}/g,'√<span style="border-top:1.5px solid currentColor;padding:0 .1em">$1</span>')
+  .replace(/\*([a-z])\*/g,'<b class="vb">$1</b>');
+const cv=c=>`{{${c.map(N).join(',')}}}`;
+const V=l=>`*${l}*`;
+const AR=s=>`→{${s}}`;
+// Linear combination of vectors: {a:1,c:-1} → "*a* − *c*"; coefficients may be fractions [n,d]
+function lc(terms){
+  let out='';
+  for(const [l,c] of terms){
+    const [n,d]=Array.isArray(c)?c:[c,1];if(!n)continue;const g=gcd(n,d),nn=n/g,dd=d/g;
+    const mag=dd===1?(Math.abs(nn)===1?'':String(Math.abs(nn))):`[${Math.abs(nn)}|${dd}]`;
+    out+=out?(nn<0?' − ':' + ')+mag+V(l):(nn<0?'−':'')+mag+V(l);
+  }
+  return out||'0';
+}
+const lcPlain=terms=>terms.map(([l,c])=>{const [n,d]=Array.isArray(c)?c:[c,1];return `+(${n}/${d})*${l}`;}).join('')||'0';
+const mag=c=>Math.sqrt(c.reduce((s,v)=>s+v*v,0));
+const isInt=v=>Math.abs(v-Math.round(v))<1e-9;
+const magS=c=>{const s=c.reduce((t,v)=>t+v*v,0),m=Math.sqrt(s);return isInt(m)?String(Math.round(m)):`√{${s}} = ${m.toFixed(1)}`;};
+const sqS=v=>v<0?`(${N(v)})²`:`${v}²`;
+
+/* ---------- Reading typed answers ---------- */
+const nrm=s=>String(s).toLowerCase().replace(/½/g,'(1/2)').replace(/¼/g,'(1/4)').replace(/¾/g,'(3/4)').replace(/⅓/g,'(1/3)').replace(/⅔/g,'(2/3)')
+  .replace(/sqrt/g,'√').replace(/[*→]/g,m=>m==='*'?'*':'').replace(/[−–—]/g,'-').replace(/[×·]/g,'*').replace(/÷/g,'/').replace(/²/g,'^2').replace(/\s+/g,'')
+  .replace(/(\d+)\/(\d+)(?=[a-z(])/g,'($1/$2)');   // 1/2p means (1/2)p here
+function parse(src){
+  const s=nrm(src),toks=s.match(/\d+(\.\d+)?|\.\d+|[a-z]|[-+*/^()√]/g)||[];
+  if(!s||toks.join('')!==s) throw new Error('bad');
+  let i=0;const peek=()=>toks[i],next=()=>toks[i++];
+  const expr=()=>{let f=term();while(peek()==='+'||peek()==='-'){const op=next(),g=term(),h=f;f=op==='+'?e=>h(e)+g(e):e=>h(e)-g(e);}return f;};
+  const term=()=>{let f=imp();while(peek()==='*'||peek()==='/'){const op=next(),g=imp(),h=f;f=op==='*'?e=>h(e)*g(e):e=>h(e)/g(e);}return f;};
+  const imp=()=>{let f=unary();while(peek()!==undefined&&/^[a-z(√]$/.test(peek())){const g=power(),h=f;f=e=>h(e)*g(e);}return f;};
+  const unary=()=>{if(peek()==='-'){next();const g=unary();return e=>-g(e);}if(peek()==='+'){next();return unary();}return power();};
+  const power=()=>{const f=atom();if(peek()==='^'){next();let neg=false;if(peek()==='-'){next();neg=true;}const g=atom();return e=>Math.pow(f(e),neg?-g(e):g(e));}return f;};
+  const atom=()=>{const t=next();if(t===undefined) throw new Error('bad');
+    if(t==='('){const f=expr();if(next()!==')') throw new Error('bad');return f;}
+    if(t==='√'){const g=atom();return e=>Math.sqrt(g(e));}
+    if(/^[\d.]/.test(t)){const v=+t;return ()=>v;}
+    if(/^[a-z]$/.test(t)) return e=>e[t];
+    throw new Error('bad');};
+  const f=expr(); if(i!==toks.length) throw new Error('bad'); return f;
+}
+function equiv(u,v){
+  const f=parse(u),g=parse(v);
+  for(let t=0;t<6;t++){const e={};for(const c of 'abcdefghijklmnopqrstuvwxyz')e[c]=Math.random()*10-5;const a=f(e),b=g(e);
+    if(!isFinite(a)||!isFinite(b)||Math.abs(a-b)>1e-7*Math.max(1,Math.abs(a))) return false;}
+  return true;
+}
+function numVal(s){try{const v=parse(String(s).replace(/[a-z]+\s*$/i,''))({});return isFinite(v)?v:NaN;}catch(e){return NaN;}}
+function setFb(el,htmlMsg,state){el.innerHTML=htmlMsg;el.className='feedback'+(state?' '+state:'');}
+const plainV=s=>s.replace(/\*([a-z])\*/g,'$1').replace(/\[(\d+)\|(\d+)\]/g,'($1/$2)').replace(/−/g,'-');
+// Check a set of answer inputs: returns [state, message, per-input marks]
+function judge(vals,g){
+  const marks=[],nums=[];let filled=true;
+  g.ans.forEach((a,i)=>{const raw=String(vals[i]||'').trim();if(!raw){filled=false;marks.push(null);return;}
+    if(a.e!==undefined){let ok=false;try{ok=equiv(raw,a.e);}catch(e){marks.push(false);return;}marks.push(ok);return;}
+    const p=numVal(raw);nums.push(p);const tol=a.r==='1dp'?0.05:1e-9;marks.push(Math.abs(p-a.v)<=tol+1e-9);});
+  if(!filled) return ['no','Fill in every box first.',marks];
+  if(marks.every(Boolean)) return ['ok',`Correct: ${M(g.a)}`,marks];
+  const raws=vals.map(v=>String(v).trim());
+  for(const e of g.errs||[]){
+    if(e.vals&&e.vals.every((v,i)=>Math.abs(numVal(raws[i])-v)<=(g.ans[i].r==='1dp'?0.05:1e-9)+1e-9)) return ['no','Not yet. '+M(e.msg),marks];
+    if(e.e){try{if(equiv(raws[0],e.e))return ['no','Not yet. '+M(e.msg),marks];}catch(x){}}
+  }
+  const a0=g.ans[0];
+  if(g.ans.length===1&&a0.r==='1dp'&&Math.abs(numVal(raws[0])-a0.v)<0.5) return ['mid','Close. Give the answer to 1 decimal place, and only round at the end.',marks];
+  if(g.ans.length===1&&a0.e!==undefined){try{parse(raws[0]);}catch(x){return ['no',"I can't read that. Type it like a + c, 1/2p + 1/2q, or v - 2u.",marks];}}
+  return ['no',g.ans.length>1?'Not yet. The red boxes need another look.':'Not yet. Check your route, or show a hint.',marks];
+}
+
+/* ---------- Diagrams ---------- */
+let figN=0;
+const svgW=(w,h,body,label)=>{const id='ah'+(figN++);return `<svg class="fig" viewBox="0 0 ${w} ${h}" role="img" aria-label="${esc(label)}"><defs>`+
+  ['va','vb2','vr','ln'].map(c=>`<marker id="${id}${c}" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="${c==='va'?'var(--sea)':c==='vb2'?'#7A4FA0':c==='vr'?'var(--neg)':'var(--deep)'}"/></marker>`).join('')+
+  `</defs>${body.replace(/MARK\((\w+)\)/g,(_,c)=>`url(#${id}${c})`)}</svg>`;};
+const tx=(x,y,s,a='middle',cls='')=>`<text x="${(+x).toFixed(1)}" y="${(+y).toFixed(1)}" text-anchor="${a}"${cls?` class="${cls}"`:''}>${esc(s)}</text>`;
+const arrow=(p,q,cls)=>`<path d="M${p[0].toFixed(1)},${p[1].toFixed(1)} L${q[0].toFixed(1)},${q[1].toFixed(1)}" class="${cls}" marker-end="MARK(${cls==='ln'?'ln':cls})"/>`;
+// label beside the middle of p→q, on its left-hand side
+const side=(p,q,s,d=14,cls='v')=>{const mx=(p[0]+q[0])/2,my=(p[1]+q[1])/2,dx=q[0]-p[0],dy=q[1]-p[1],L=Math.hypot(dx,dy)||1;return tx(mx+dy/L*d,my-dx/L*d+5,s,'middle',cls);};
+const F={
+ grid(f){
+   const pts=[...f.arrows.flatMap(a=>[a.from,a.to]),...(f.pts||[]).map(p=>p.p),...(f.axes?[[0,0]]:[])];
+   let x0=Math.min(...pts.map(p=>p[0]))-1,x1=Math.max(...pts.map(p=>p[0]))+1,y0=Math.min(...pts.map(p=>p[1]))-1,y1=Math.max(...pts.map(p=>p[1]))+1;
+   const c=Math.min(26,250/(x1-x0),250/(y1-y0)),W=(x1-x0)*c+20,H=(y1-y0)*c+20,X=x=>10+(x-x0)*c,Y=y=>10+(y1-y)*c,P=p=>[X(p[0]),Y(p[1])];
+   let b='';for(let x=x0;x<=x1;x++)b+=`<line x1="${X(x)}" x2="${X(x)}" y1="${Y(y0)}" y2="${Y(y1)}" class="gl"/>`;for(let y=y0;y<=y1;y++)b+=`<line x1="${X(x0)}" x2="${X(x1)}" y1="${Y(y)}" y2="${Y(y)}" class="gl"/>`;
+   if(f.axes)b+=`<line x1="${X(x0)}" x2="${X(x1)}" y1="${Y(0)}" y2="${Y(0)}" class="ax"/><line x1="${X(0)}" x2="${X(0)}" y1="${Y(y0)}" y2="${Y(y1)}" class="ax"/>`;
+   for(const a of f.arrows){b+=arrow(P(a.from),P(a.to),a.cls||'va');if(a.lab)b+=side(P(a.from),P(a.to),a.lab,14,a.plain?'':'v');}
+   for(const p of f.pts||[]){const [x,y]=P(p.p);b+=`<circle cx="${x}" cy="${y}" r="4" class="pt"/>`+tx(x+8,y-8,p.lab,'start');}
+   return svgW(W,H,b,f.label||'Vectors drawn on a squared grid');},
+ para(f){const O=[40,175],A=[190,175],C=[95,65],B=[245,65],pt={O,A,B,C};
+   let b=`<path d="M${O} L${A} L${B} L${C} Z" class="sh"/>`+arrow(O,A,'va')+arrow(O,C,'vb2')+tx(115,198,(f.n||'ac')[0],'middle','v')+side(O,C,(f.n||'ac')[1],14);
+   if(f.mid){const m=pt[f.mid[0]].map((v,i)=>(v+pt[f.mid[1]][i])/2);pt.M=m;b+=`<circle cx="${m[0]}" cy="${m[1]}" r="4" class="pt"/>`+tx(m[0]+10,m[1]+5,'M','start');}
+   if(f.ask)b+=arrow(pt[f.ask[0]],pt[f.ask[1]],'vr');
+   b+=tx(O[0]-8,O[1]+16,'O','end')+tx(A[0]+4,A[1]+18,'A','start')+tx(B[0]+6,B[1]-6,'B','start')+tx(C[0]-8,C[1]-6,'C','end');
+   return svgW(280,210,b,'Parallelogram OABC with OA = a and OC = c');},
+ tri(f){const A=[40,180],B=[230,180],C=[110,40],pt={A,B,C};pt.M=[(B[0]+C[0])/2,(B[1]+C[1])/2];pt.N=[(A[0]+B[0])/2,(A[1]+B[1])/2];
+   let b=`<path d="M${A} L${B} L${C} Z" class="sh"/>`+arrow(A,B,'va')+arrow(A,C,'vb2')+tx(135,200,(f.n||'pq')[0],'middle','v')+side(A,C,(f.n||'pq')[1],14);
+   for(const k of f.show||[]){b+=`<circle cx="${pt[k][0]}" cy="${pt[k][1]}" r="4" class="pt"/>`+tx(pt[k][0]+(k==='M'?10:0),pt[k][1]+(k==='M'?0:20),k,k==='M'?'start':'middle');}
+   if(f.ask)b+=arrow(pt[f.ask[0]],pt[f.ask[1]],'vr');
+   b+=tx(A[0]-8,A[1]+5,'A','end')+tx(B[0]+8,B[1]+5,'B','start')+tx(C[0],C[1]-10,'C');
+   return svgW(270,210,b,'Triangle ABC with AB = p and AC = q');},
+ opq(f){const O=[40,180],P=[110,35],Q=[245,150],R=[P[0]+(Q[0]-P[0])*f.m/(f.m+f.n),P[1]+(Q[1]-P[1])*f.m/(f.m+f.n)];
+   let b=`<path d="M${O} L${P} L${Q} Z" class="sh"/>`+arrow(O,P,'va')+arrow(O,Q,'vb2')+side(O,P,'p',-14)+side(O,Q,'q',-14);
+   b+=`<circle cx="${R[0]}" cy="${R[1]}" r="4" class="pt"/>`+tx(R[0]+8,R[1]-8,'R','start')+(f.ask?arrow(O,R,'vr'):'');
+   b+=tx(O[0]-8,O[1]+5,'O','end')+tx(P[0],P[1]-10,'P')+tx(Q[0]+8,Q[1]+5,'Q','start');
+   return svgW(280,210,b,`Triangle OPQ with OP = p, OQ = q and R on PQ with PR : RQ = ${f.m} : ${f.n}`);},
+ trap(f){const u=55,P=[70,180],Q=[P[0]+u,180],R=[Q[0]+60,70],S=[R[0]-f.k*u,70],pt={P,Q,R,S};
+   let b=`<path d="M${P} L${Q} L${R} L${S} Z" class="sh"/>`+arrow(P,Q,'va')+arrow(Q,R,'vb2')+arrow(S,R,'ln')+tx((P[0]+Q[0])/2,200,'u','middle','v')+side(Q,R,'v',-14)+tx((S[0]+R[0])/2,58,`${f.k}u`,'middle','v');
+   if(f.ask)b+=arrow(pt[f.ask[0]],pt[f.ask[1]],'vr');
+   b+=tx(P[0]-8,P[1]+5,'P','end')+tx(Q[0]+8,Q[1]+5,'Q','start')+tx(R[0]+8,R[1],'R','start')+tx(S[0]-8,S[1],'S','end');
+   return svgW(280,210,b,`Trapezium PQRS with PQ = u, QR = v and SR = ${f.k}u`);},
+ hex(f){const c=[140,108],r=78,L='ABCDEF',pt={};
+   [...L].forEach((k,i)=>{const a=(240-60*i)*Math.PI/180;pt[k]=[c[0]+r*Math.cos(a),c[1]-r*Math.sin(a)];});
+   let b=`<path d="M${[...L].map(k=>pt[k].map(v=>v.toFixed(1))).join(' L')} Z" class="sh"/>`+arrow(pt.A,pt.B,'va')+arrow(pt.B,pt.C,'vb2')+side(pt.A,pt.B,'u',-14)+side(pt.B,pt.C,'v',-14);
+   if(f.ask)b+=arrow(pt[f.ask[0]],pt[f.ask[1]],'vr');
+   for(const k of L){const d=[pt[k][0]-c[0],pt[k][1]-c[1]],n=Math.hypot(...d);b+=tx(pt[k][0]+d[0]/n*16,pt[k][1]+d[1]/n*16+5,k);}
+   return svgW(280,220,b,'Regular hexagon ABCDEF with AB = u and BC = v');},
+ cub(f){const s=Math.min(150/f.L,90/f.H,22),O=[45,195],x=[f.L*s,0],y=[f.W*s*.75,-f.W*s*.55],z=[0,-f.H*s];
+   const add=(...v)=>v.reduce((a,b)=>[a[0]+b[0],a[1]+b[1]]),pt={O,A:add(O,x),B:add(O,x,y),C:add(O,y),D:add(O,z),E:add(O,x,z),F:add(O,x,y,z),G:add(O,y,z)};
+   const q=k=>pt[k].map(v=>v.toFixed(1)).join(',');
+   let b=`<path d="M${q('O')} L${q('A')} L${q('E')} L${q('D')} Z M${q('A')} L${q('B')} L${q('F')} L${q('E')} Z M${q('D')} L${q('E')} L${q('F')} L${q('G')} Z" class="sh"/>`;
+   b+=`<path d="M${q('O')} L${q('C')} L${q('B')} M${q('C')} L${q('G')}" class="dsh"/>`;
+   for(const [k,dx,dy,a] of [['O',-8,14,'end'],['A',6,16,'start'],['B',8,8,'start'],['C',-8,-6,'end'],['D',-8,0,'end'],['E',4,-8,'start'],['F',8,-4,'start'],['G',-6,-8,'end']])b+=tx(pt[k][0]+dx,pt[k][1]+dy,k,a);
+   b+=tx((pt.O[0]+pt.A[0])/2,pt.O[1]+20,String(f.L))+tx((pt.A[0]+pt.B[0])/2+10,(pt.A[1]+pt.B[1])/2+14,String(f.W),'start')+tx(pt.A[0]+8,(pt.A[1]+pt.E[1])/2+5,String(f.H),'start');
+   if(f.mid){const m=[(pt[f.mid[0]][0]+pt[f.mid[1]][0])/2,(pt[f.mid[0]][1]+pt[f.mid[1]][1])/2];b+=`<circle cx="${m[0]}" cy="${m[1]}" r="4" class="pt" style="fill:var(--neg)"/>`+tx(m[0],m[1]-10,'M');}
+   b+=arrow([14,62],[46,62],'ln')+tx(52,67,'x','start')+arrow([14,62],[32,48],'ln')+tx(36,45,'y','start')+arrow([14,62],[14,30],'ln')+tx(14,23,'z');
+   return svgW(280,230,b,`Cuboid OABCDEFG, ${f.L} by ${f.W} by ${f.H}, with O at the origin`);}
+};
+const drawFig=f=>f?F[f.t](f):'';
+
+/* ---------- Question builders ---------- */
+const comb=(k,a,m,b)=>a.map((v,i)=>k*v+m*b[i]);
+const exprS=(k,m,la='a',lb='b')=>lc([[la,k],[lb,m]]);
+const vecAns=c=>c.map((v,i)=>({l:'xyz'[i],v}));
+const Bd={
+ combo(a,b,k,m){const r=comb(k,a,m,b),e=exprS(k,m);
+   const errs=[];if(m<0)errs.push({vals:comb(k,a,-m,b),msg:'Watch the minus sign: subtract each component of the second vector.'});
+   if(k!==1&&k!==0)errs.push({vals:comb(1,a,m,b),msg:`Multiply every component of ${V('a')} by ${k} first.`});
+   if(Math.abs(m)!==1)errs.push({vals:comb(k,a,Math.sign(m),b),msg:`Multiply every component of ${V('b')} by ${Math.abs(m)} first.`});
+   const ka=a.map(v=>k*v),mb=b.map(v=>m*v);
+   return {q:`${V('a')} = ${cv(a)} and ${V('b')} = ${cv(b)}.\nFind ${e}.`,ans:vecAns(r),a:cv(r),errs,
+     sfig:a.length===2?{t:'grid',arrows:[{from:[0,0],to:ka,lab:k===1?'a':`${k}a`},{from:ka,to:r,lab:m===1?'b':m===-1?'−b':`${m}b`,cls:'vb2'}]}:null,after:{from:[0,0],to:r,cls:'vr'},
+     steps:[...(k!==1?[`${lc([['a',k]])} = ${cv(ka)}`]:[]),...(m!==1?[`${lc([['b',m]])} = ${cv(mb)}`]:[]),`Add the components: ${ka.map((v,i)=>`${N(v)} ${mb[i]<0?'−':'+'} ${Math.abs(mb[i])} = ${N(r[i])}`).join(', ')}`,`Answer: ${e} = ${cv(r)}`]};},
+ AB(A,B,rev){const [P,Q]=rev?[B,A]:[A,B],[p,q]=rev?['B','A']:['A','B'],r=Q.map((v,i)=>v-P[i]);
+   return {q:`${'A'} is (${A.map(N).join(', ')}) and ${'B'} is (${B.map(N).join(', ')}).\nFind ${AR(p+q)}.`,ans:vecAns(r),a:cv(r),
+     errs:[{vals:r.map(v=>-v),msg:`End minus start: ${AR(p+q)} = ${q} − ${p}.`}],
+     sfig:A.length===2?{t:'grid',axes:true,arrows:[{from:P,to:Q,cls:'vr',lab:p+q,plain:true}],pts:[{p:A,lab:'A'},{p:B,lab:'B'}]}:null,
+     steps:[`${AR(p+q)} = ${q} − ${p} (end minus start)`,`= ${cv(Q)} − ${cv(P)}`,`= ${cv(r)}`]};},
+ mag(c){const s=c.reduce((t,v)=>t+v*v,0),m=Math.sqrt(s),r=isInt(m)?'int':'1dp';
+   return {q:`Find the magnitude of ${cv(c)}${r==='1dp'?', to 1 decimal place':''}.`,ans:[{l:'Magnitude =',v:m,r}],a:magS(c),
+     errs:[{vals:[s],msg:'Don\'t forget the square root at the end.'},{vals:[c.reduce((t,v)=>t+Math.abs(v),0)],msg:'Magnitude is a length: use Pythagoras, √{x² + y²}, not x + y.'},...(c.some(v=>v<0)?[{vals:[Math.sqrt(Math.abs(c.reduce((t,v)=>t+(v<0?-v*v:v*v),0)))],msg:'A negative number squared is positive: (−3)² = 9.'}]:[])],
+     sfig:c.length===2?{t:'grid',arrows:[{from:[0,0],to:[c[0],0],cls:'ln',lab:String(Math.abs(c[0])),plain:true},{from:[c[0],0],to:c,cls:'ln',lab:String(Math.abs(c[1])),plain:true},{from:[0,0],to:c,cls:'va'}]}:null,
+     steps:[`|${cv(c)}| = √{${c.map(sqS).join(' + ')}}`,`= √{${c.map(v=>v*v).join(' + ')}} = √{${s}}`,`= ${isInt(m)?Math.round(m):m.toFixed(1)}`]};},
+ magCombo(a,b,k,m){const r=comb(k,a,m,b),g=Bd.mag(r),e=exprS(k,m);
+   return {...g,q:`${V('a')} = ${cv(a)} and ${V('b')} = ${cv(b)}.\nFind |${e}|${g.ans[0].r==='1dp'?', to 1 decimal place':''}.`,
+     errs:[...g.errs,{vals:[Math.abs(k)*mag(a)+Math.abs(m)*mag(b)],msg:'Find the vector first, then its magnitude. You can\'t add magnitudes.'}],
+     steps:[`First find ${e} = ${cv(r)}`,...g.steps]};},
+ force(u,w,unit){const r=comb(1,u,1,w),g=Bd.mag(r);
+   return {...g,q:`Two forces, ${cv(u)} and ${cv(w)} newtons, act on an object.\nFind the magnitude of the resultant force${g.ans[0].r==='1dp'?', to 1 decimal place':''}.`,a:g.a+' N',
+     sfig:{t:'grid',arrows:[{from:[0,0],to:u},{from:u,to:r,cls:'vb2'},{from:[0,0],to:r,cls:'vr',lab:'resultant',plain:true}]},
+     errs:[...g.errs,{vals:[mag(u)+mag(w)],msg:'The resultant is the sum of the vectors. Add the vectors first, then find the magnitude.'}],
+     steps:[`Resultant = ${cv(u)} + ${cv(w)} = ${cv(r)}`,...g.steps.map(s=>s.startsWith('=')&&s===g.steps[g.steps.length-1]?s+' N':s)]};},
+ path(fig,ask,legs,e,intro){   // legs: [[from,to,expr]]
+   const ans=lc(e);
+   return {q:`${intro}\nExpress ${AR(ask)} in terms of ${[...new Set(e.map(t=>t[0]))].sort().map(V).join(' and ')}.`,fig:{...fig,ask:[ask[0],ask[1]]},ans:[{l:`${AR(ask)} =`,e:lcPlain(e)}],a:ans,
+     boxes:legs.map(([p,q,x])=>({l:`${AR(p+q)} =`,e:lcPlain(x)})),route:legs.map(l=>l[0]).concat(legs[legs.length-1][1]).join(' → '),
+     errs:[{e:lcPlain(e.map(([l,c])=>[l,Array.isArray(c)?[-c[0],c[1]]:-c])),msg:'That goes the wrong way. Check the direction: going against an arrow makes it negative.'}],
+     steps:[`Find a route along vectors you know: ${legs.map(l=>l[0]).concat(legs[legs.length-1][1]).join(' → ')}`,...legs.map(([p,q,x])=>`${AR(p+q)} = ${lc(x)}`),`${AR(ask)} = ${legs.map(l=>'('+lc(l[2])+')').join(' + ')} = ${ans}`]};},
+ coord(L,W,H,k){const P={O:[0,0,0],A:[L,0,0],B:[L,W,0],C:[0,W,0],D:[0,0,H],E:[L,0,H],F:[L,W,H],G:[0,W,H]};
+   let p,q,mid=null;
+   if(k.length===2){mid=k;p=P[k[0]].map((v,i)=>(v+P[k[1]][i])/2);q=`M is the midpoint of ${k}. Write down the coordinates of M.`;}
+   else {p=P[k];q=`Write down the coordinates of ${k}.`;}
+   return {q:`The cuboid has O at the origin, A(${L}, 0, 0), C(0, ${W}, 0) and D(0, 0, ${H}).\n${q}`,fig:{t:'cub',L,W,H,mid},ans:p.map((v,i)=>({l:'xyz'[i],v})),a:`(${p.join(', ')})`,coord:true,
+     errs:[{vals:[p[0],p[2],p[1]],msg:'(x, y, z) is along, across, up: check the order.'}],
+     steps:['(x, y, z): x is along OA, y is across OC, z is up OD.',`Along: ${p[0]}`,`Across: ${p[1]}`,`Up: ${p[2]}`,`Answer: (${p.join(', ')})`]};},
+ mag3(a,b,k,m){const r=comb(k,a,m,b),s=r.reduce((t,v)=>t+v*v,0),mm=Math.sqrt(s),e=exprS(k,m);
+   return {q:`${V('a')} = ${cv(a)} and ${V('b')} = ${cv(b)}.\nFind ${e} and its magnitude${isInt(mm)?'':' (to 1 decimal place)'}.`,ans:[...vecAns(r),{l:'Magnitude =',v:mm,r:isInt(mm)?'int':'1dp'}],a:`${cv(r)}, magnitude ${magS(r)}`,
+     errs:[{vals:[...r,Math.sqrt(r[0]*r[0]+r[1]*r[1])],msg:'In 3D, include the z component: √{x² + y² + z²}.'},{vals:[...r,s],msg:'Don\'t forget the square root.'}],
+     steps:[`${e} = ${cv(r)}`,`Magnitude = √{${r.map(sqS).join(' + ')}} = √{${s}}`,`= ${isInt(mm)?Math.round(mm):mm.toFixed(1)}`]};},
+ dist3(P,Q){const r=Q.map((v,i)=>v-P[i]),s=r.reduce((t,v)=>t+v*v,0),mm=Math.sqrt(s);
+   return {q:`P is (${P.map(N).join(', ')}) and Q is (${Q.map(N).join(', ')}).\nFind |${AR('PQ')}|${isInt(mm)?'':', to 1 decimal place'}.`,ans:[{l:'Magnitude =',v:mm,r:isInt(mm)?'int':'1dp'}],a:magS(r),
+     errs:[{vals:[s],msg:'Don\'t forget the square root.'},{vals:[Math.sqrt(r[0]*r[0]+r[1]*r[1])],msg:'Include the z component.'}],
+     steps:[`${AR('PQ')} = Q − P = ${cv(r)}`,`|${AR('PQ')}| = √{${r.map(sqS).join(' + ')}} = √{${s}}`,`= ${isInt(mm)?Math.round(mm):mm.toFixed(1)}`]};}
+};
+const PARA={intro:'OABC is a parallelogram. →{OA} = *a* and →{OC} = *c*.',
+  OB:[['O','A',[['a',1]]],['A','B',[['c',1]]]],AC:[['A','O',[['a',-1]]],['O','C',[['c',1]]]],CA:[['C','O',[['c',-1]]],['O','A',[['a',1]]]],
+  BO:[['B','A',[['c',-1]]],['A','O',[['a',-1]]]],CB:[['C','B',[['a',1]]]],BA:[['B','A',[['c',-1]]]]};
+const sumE=legs=>{const t={};for(const [,,x] of legs)for(const [l,c] of x){const [n,d]=Array.isArray(c)?c:[c,1];t[l]=(t[l]||0)+n/d;}
+  return Object.entries(t).filter(([,v])=>Math.abs(v)>1e-9).map(([l,v])=>{for(const d of [1,2,3,4,5,6]){if(isInt(v*d))return [l,[Math.round(v*d),d]];}return [l,v];});};
+const TRAPQ=k=>({PS:[['P','Q',[['u',1]]],['Q','R',[['v',1]]],['R','S',[['u',-k]]]],QS:[['Q','R',[['v',1]]],['R','S',[['u',-k]]]],SQ:[['S','R',[['u',k]]],['R','Q',[['v',-1]]]],PR:[['P','Q',[['u',1]]],['Q','R',[['v',1]]]],RP:[['R','Q',[['v',-1]]],['Q','P',[['u',-1]]]]});
+const HEXQ={CD:[['C','B',[['v',-1]]],['B','A',[['u',-1]]],['A','D',[['v',2]]]],AC:[['A','B',[['u',1]]],['B','C',[['v',1]]]],AE:[['A','D',[['v',2]]],['D','E',[['u',-1]]]],
+  BD:[['B','A',[['u',-1]]],['A','D',[['v',2]]]],EA:[['E','D',[['u',1]]],['D','A',[['v',-2]]]],DB:[['D','A',[['v',-2]]],['A','B',[['u',1]]]]};
+const small=()=>pick([-5,-4,-3,-2,-1,1,2,3,4,5]);
+const TRIPLES=[[3,4],[5,12],[8,15],[6,8],[7,24],[9,12],[12,16],[20,21]];
+const QUADS=[[1,2,2],[2,3,6],[1,4,8],[4,4,7],[2,6,9],[3,4,12],[2,10,11],[6,6,7]];
+const sgn=v=>Math.random()<.5?-v:v;
+const GEN = {
+ "1.1":()=>{const a=[small(),small()],b=[small(),small()],[k,m]=pick([[1,1],[1,-1],[2,1],[1,-2],[3,-1],[2,-1],[1,3],[2,3],[0,0]]);
+   if(!k){const s=pick([2,3,4,-2]),r=a.map(v=>s*v);return {q:`${V('a')} = ${cv(a)}.\nFind ${lc([['a',s]])}.`,ans:vecAns(r),a:cv(r),errs:[],
+     sfig:{t:'grid',arrows:[{from:[0,0],to:a,lab:'a'},{from:[0,0],to:r,cls:'vr'}]},steps:[`Multiply each component by ${N(s)}: ${a.map(v=>`${N(s)} × ${v<0?'('+N(v)+')':v} = ${N(s*v)}`).join(', ')}`,`Answer: ${cv(r)}`]};}
+   return Bd.combo(a,b,k,m);},
+ "1.2":()=>{let A,B;do{A=[rnd(-5,6),rnd(-5,6)];B=[rnd(-5,6),rnd(-5,6)];}while(A[0]===B[0]&&A[1]===B[1]);return Bd.AB(A,B,Math.random()<.2);},
+ "2.1":()=>{if(Math.random()<.55){const t=shuffle(pick(TRIPLES));return Bd.mag([sgn(t[0]),sgn(t[1])]);}
+   if(Math.random()<.5)return Bd.mag([nz(-9,9),nz(-9,9)]);
+   return Bd.magCombo([small(),small()],[small(),small()],...pick([[1,1],[2,1],[1,-1],[3,-1],[1,2]]));},
+ "2.2":()=>{if(Math.random()<.5){const t=shuffle(pick(TRIPLES.slice(0,5))),r=[sgn(t[0]),sgn(t[1])],u=[rnd(-4,6),rnd(-4,6)];return Bd.force(u,r.map((v,i)=>v-u[i]));}
+   return Bd.force([rnd(-3,8),rnd(-3,8)],[rnd(-3,8),rnd(-3,8)]);},
+ "3.1":()=>{const ask=pick(['OB','AC','CA','BO','OB','AC','CB','BA']),n=pick(['ac','ac','pq','ab','uv','xy']),rn=l=>l==='a'?n[0]:n[1];
+   const legs=PARA[ask].map(([p,q,x])=>[p,q,x.map(([l,c])=>[rn(l),c])]);
+   return Bd.path({t:'para',n},ask,legs,sumE(legs),`OABC is a parallelogram. →{OA} = *${n[0]}* and →{OC} = *${n[1]}*.`);},
+ "3.2":()=>{
+   if(Math.random()<.5){const ask=pick(['BC','CB','AM','BM','CN','AN']),pq=(p,q)=>[['p',p],['q',q]];
+     const L={BC:[['B','A',[['p',-1]]],['A','C',[['q',1]]]],CB:[['C','A',[['q',-1]]],['A','B',[['p',1]]]],AM:[['A','B',[['p',1]]],['B','M',[['p',[-1,2]],['q',[1,2]]]]],
+       BM:[['B','M',[['p',[-1,2]],['q',[1,2]]]]],CN:[['C','A',[['q',-1]]],['A','N',[['p',[1,2]]]]],AN:[['A','N',[['p',[1,2]]]]]}[ask];
+     const show=ask.includes('M')?['M']:ask.includes('N')?['N']:[];
+     const intro=`In triangle ABC, →{AB} = *p* and →{AC} = *q*.`+(show.includes('M')?' M is the midpoint of BC.':show.includes('N')?' N is the midpoint of AB.':'');
+     const n=pick(['pq','pq','ab','uv','ac']),rn=l=>l==='p'?n[0]:n[1],L2=L.map(([a,b,x])=>[a,b,x.map(([l,c])=>[rn(l),c])]);
+     return Bd.path({t:'tri',show,n},ask,L2,sumE(L2),intro.replace('*p*',`*${n[0]}*`).replace('*q*',`*${n[1]}*`));}
+   const [m,n]=pick([[1,1],[1,2],[2,1],[1,3],[3,1],[2,3],[3,2]]),f=[m,m+n];
+   const L=[['O','P',[['p',1]]],['P','R',[['p',[-m,m+n]],['q',[m,m+n]]]]];
+   return Bd.path({t:'opq',m,n},'OR',L,sumE(L),`In triangle OPQ, →{OP} = *p* and →{OQ} = *q*. R lies on PQ with PR : RQ = ${m} : ${n}.`);},
+ "3.3":()=>{if(Math.random()<.5){const k=pick([2,3]),ask=pick(['PS','QS','SQ','PR','RP']),L=TRAPQ(k)[ask];
+     return Bd.path({t:'trap',k},ask,L,sumE(L),`In the trapezium PQRS, →{PQ} = *u*, →{QR} = *v* and →{SR} = ${k}*u*.`);}
+   const ask=pick(['CD','AC','AE','BD','EA','DB']),legs=HEXQ[ask];
+   return Bd.path({t:'hex'},ask,legs,sumE(legs),'ABCDEF is a regular hexagon. →{AB} = *u*, →{BC} = *v* and →{AD} = 2*v*. Opposite sides are parallel and equal.');},
+ "4.1":()=>{const L=rnd(3,9),W=rnd(2,6),H=rnd(2,6);return Bd.coord(L,W,H,Math.random()<.25?pick(['EF','FG','DG','BF','AE','GF']):pick(['B','E','F','G','B','F','G']));},
+ "4.2":()=>{if(Math.random()<.5){const t=pick(QUADS),P=[rnd(-3,4),rnd(-3,4),rnd(-3,4)],r=shuffle(t).map(sgn);return Bd.dist3(P,P.map((v,i)=>v+r[i]));}
+   const a=[small(),small(),small()],b=[rnd(-4,4),rnd(-4,4),rnd(-4,4)];return Bd.mag3(a,b,...pick([[1,1],[1,-1],[2,1],[1,2],[3,-1],[2,-1]]));}
+};
+function makeQs(steps,n){
+  const out=[],seen=new Set(),order=shuffle(steps);let i=0,guard=0;
+  while(out.length<n&&guard++<400){const st=order[i++%order.length];const g=GEN[st]();if(seen.has(g.q))continue;seen.add(g.q);out.push({...g,st});}
+  return out;
+}
+
+
+/* Worked examples (from the pupil notes and the teacher sequence), made with the question builders */
+const ex=(g,note)=>({q:g.q,fig:g.fig||g.sfig,long:true,steps:g.steps.filter(s=>!s.startsWith('Answer:')),a:g.a,note});
+const WE = {
+ "1.1":[ex(Bd.combo([3,-2],[-1,5],2,1),'Work with each component (top and bottom) separately.'),ex(Bd.combo([1,4],[3,-2],2,-1),'Subtracting a negative: 8 − (−2) = 10.')],
+ "1.2":[ex(Bd.AB([2,5],[7,-1]),'End minus start: →{AB} = B − A.')],
+ "2.1":[ex(Bd.mag([5,-12]),'Magnitude is length: Pythagoras on the components.'),ex(Bd.magCombo([2,1],[1,-4],3,-1),'Find the vector first, then its magnitude.')],
+ "2.2":[ex(Bd.force([3,4],[5,-2]),'The resultant is the sum of the vectors.')],
+ "3.1":[ex(Bd.path({t:'para'},'OB',PARA.OB,sumE(PARA.OB),PARA.intro)),ex(Bd.path({t:'para'},'AC',PARA.AC,sumE(PARA.AC),PARA.intro),'Going against an arrow makes it negative: →{AO} = −*a*.')],
+ "3.2":[ex(GEN_AM(),'Halfway along a vector means half of it.'),ex(Bd.path({t:'opq',m:1,n:3},'OR',[['O','P',[['p',1]]],['P','R',[['p',[-1,4]],['q',[1,4]]]]],[['p',[3,4]],['q',[1,4]]],'In triangle OPQ, →{OP} = *p* and →{OQ} = *q*. R lies on PQ with PR : RQ = 1 : 3.'),'A 1 : 3 ratio splits PQ into 4 parts, so →{PR} = [1|4]→{PQ}, not [1|3].')],
+ "3.3":[ex(Bd.path({t:'trap',k:2},'PS',TRAPQ(2).PS,sumE(TRAPQ(2).PS),'In the trapezium PQRS, →{PQ} = *u*, →{QR} = *v* and →{SR} = 2*u*.'),'→{RS} = −→{SR} = −2*u*.')],
+ "4.1":[ex(Bd.coord(6,4,3,'F'),'(x, y, z): along, across, up.')],
+ "4.2":[ex(Bd.mag3([2,-1,3],[0,4,-2],1,2),'In 3D: √{x² + y² + z²}.'),ex(Bd.dist3([1,2,-1],[4,-2,11]),'The magnitude of →{PQ} is the distance from P to Q.')]
+};
+function GEN_AM(){const L=[['A','B',[['p',1]]],['B','M',[['p',[-1,2]],['q',[1,2]]]]];return Bd.path({t:'tri',show:['M']},'AM',L,sumE(L),'In triangle ABC, →{AB} = *p* and →{AC} = *q*. M is the midpoint of BC.');}
+
+/* ---------- Sidebar ---------- */
+const seqWrap=document.getElementById('seqWrap');
+seqWrap.innerHTML=SECTIONS.map(w=>`<p class="wk">${esc(w.label)}</p><ol class="steps">`+
+  w.steps.map(c=>`<li><button class="step" data-view="${c}"><span class="num">${c}</span>
+    <span class="txt">${esc(STEPS[c].s)}<span class="eg">${M(STEPS[c].eg)}</span></span></button></li>`).join('')+'</ol>').join('');
+document.querySelector('.sequence').addEventListener('click',e=>{
+  const b=e.target.closest('[data-view]'); if(!b) return;
+  location.hash = b.dataset.view==='all' ? 'whole-topic' : 'step-'+b.dataset.view;
+});
+
+/* ---------- Views ---------- */
+let view='all';
+const qSel=new Set(CODES);
+function showView(v){
+  view=v;
+  const isStep=v!=='all',at=CODES.indexOf(v);
+  document.querySelectorAll('.step').forEach(b=>b.setAttribute('aria-current',String(b.dataset.view===v)));
+  document.querySelectorAll('[data-for]').forEach(s=>s.hidden = s.dataset.for==='vocab' ? !(v==='all'||v==='1.1') : (s.dataset.for==='step')!==isStep);
+  const jumps=isStep
+    ? [['examples','Worked examples'],['questions','Questions'],['scaffold','Scaffold'],['flashcards','Flashcards'],...(v==='1.1'?[['vocab','Word scramble']]:[]),['links','Links and files']]
+    : [['questions','Check in'],['flashcards','Flashcards'],['vocab','Word scramble'],['tasks','Rich tasks'],['games','Tools and files']];
+  document.getElementById('jump').innerHTML=jumps.map(([id,t])=>`<li><a href="#${id}" data-jump>${t}</a></li>`).join('')+
+    (isStep?`<li class="stepnav">${at>0?`<button class="btn alt" data-go="${CODES[at-1]}">← Step ${CODES[at-1]}</button>`:''}${at<CODES.length-1?`<button class="btn" data-go="${CODES[at+1]}">Step ${CODES[at+1]} →</button>`:''}</li>`:'');
+  const kicker=document.getElementById('kicker'),title=document.getElementById('title'),heroEg=document.getElementById('heroEg');
+  if(isStep){
+    const sec=SECTIONS.find(s=>s.steps.includes(v));
+    kicker.textContent=`Step ${v} · Section ${sec.label}`;
+    title.textContent=STEPS[v].s; heroEg.innerHTML=M(STEPS[v].eg);
+    renderExamples(v); renderScaffold(v); renderLinks(v);
+    document.getElementById('q-title').textContent='Questions';
+    document.getElementById('qSub').textContent=`New questions for step ${v} every time. Give each answer in its simplest form.`;
+  } else {
+    kicker.textContent='National 5 · Relationships';
+    title.textContent='Vectors';
+    heroEg.textContent='A vector has size and direction. Work with components, find magnitudes with Pythagoras, find routes round shapes, and extend it all to three dimensions.';
+    document.getElementById('q-title').textContent='Check in';
+    document.getElementById('qSub').textContent='Mixed questions. Choose which steps to include.';
+  }
+  document.getElementById('chips').hidden=isStep;
+  buildDeckMenu(v);
+  newChecks();
+}
+document.getElementById('jump').addEventListener('click',e=>{
+  const g=e.target.closest('[data-go]'); if(g) location.hash='step-'+g.dataset.go;
+  const j=e.target.closest('[data-jump]'); if(j){e.preventDefault();document.getElementById(j.getAttribute('href').slice(1)).scrollIntoView();}
+});
+function fromHash(){
+  const m=location.hash.match(/^#step-(\d\.\d)$/);
+  const v=m&&STEPS[m[1]]?m[1]:'all';
+  showView(v);
+  if(m||location.hash==='#whole-topic') window.scrollTo(0,0);
+}
+window.addEventListener('hashchange',fromHash);
+
+/* ---------- Worked examples ---------- */
+function renderExamples(c){
+  document.getElementById('exs').innerHTML=(WE[c]||[]).map(ex=>`
+    <div class="ex">
+      ${drawFig(ex.fig)}<div class="exq long">${M(ex.q)}</div>
+      <ol>${ex.steps.map(s=>`<li>${M(s)}</li>`).join('')}</ol>
+      <div class="exa">Answer: ${M(ex.a)}</div>
+      ${ex.note?`<div class="note">${M(ex.note)}</div>`:''}
+    </div>`).join('');
+}
+
+/* ---------- Questions ---------- */
+const chips=document.getElementById('chips'),qsEl=document.getElementById('qs');
+CODES.forEach(c=>{const b=document.createElement('button');
+  b.className='chip';b.textContent=c;b.setAttribute('aria-pressed','true');b.setAttribute('aria-label',`Include step ${c}`);
+  b.onclick=()=>{qSel.has(c)?qSel.delete(c):qSel.add(c);b.setAttribute('aria-pressed',qSel.has(c));newChecks();};
+  chips.appendChild(b);});
+function newChecks(){
+  const steps=view==='all'?CODES.filter(c=>qSel.has(c)):[view];
+  if(!steps.length){qsEl.innerHTML='<li style="grid-column:1/-1">Choose at least one step to make questions.</li>';return;}
+  const out=makeQs(steps,+document.getElementById('count').value);
+  qsEl.classList.toggle('wordy',true);
+  qsEl.innerHTML=out.map(g=>`<li>${drawFig(g.fig)}<span class="q long">${M(g.q)}</span><span class="a">${M(g.a)}${g.unit?' '+esc(g.unit):''}</span>${view==='all'?`<span class="from">Step ${g.st}</span>`:''}</li>`).join('');
+}
+document.getElementById('newQs').onclick=newChecks;
+document.getElementById('count').onchange=newChecks;
+const showBtn=document.getElementById('showAns');
+showBtn.onclick=()=>{const on=qsEl.classList.toggle('show');showBtn.setAttribute('aria-pressed',on);showBtn.textContent=on?'Hide answers':'Show answers';};
+document.getElementById('fullBtn').onclick=()=>{const el=document.getElementById('qPanel');document.fullscreenElement?document.exitFullscreen():el.requestFullscreen&&el.requestFullscreen();};
+
+/* ---------- Scaffold ---------- */
+const $=id=>document.getElementById(id);
+const mark=(el,ok)=>{el.classList.remove('good','bad');if(ok!==null&&ok!==undefined)el.classList.add(ok?'good':'bad');};
+let sc=null,scHints=0;
+function renderScaffold(){newScaffold();}
+function ansHTML(g){
+  const comps=g.ans.map((a,i)=>[a,i]).filter(([a])=>a.l.length===1),rest=g.ans.map((a,i)=>[a,i]).filter(([a])=>a.l.length>1);let h='';
+  if(comps.length) h+=g.coord?`<span class="coord">(${comps.map(([a,i])=>`<input data-a="${i}" inputmode="decimal" autocomplete="off" aria-label="${a.l} coordinate">`).join(',')})</span>`
+    :`<span>Answer:</span><span class="cv cvin">${comps.map(([a,i])=>`<input data-a="${i}" inputmode="decimal" autocomplete="off" aria-label="${a.l} component">`).join('')}</span>`;
+  for(const [a,i] of rest) h+=`<span class="one">${M(a.l)} <input data-a="${i}" autocomplete="off" spellcheck="false" aria-label="Answer"></span>`;
+  return h;
+}
+function newScaffold(){
+  sc=GEN[view==='all'?'1.1':view]();scHints=0;
+  const path=!!sc.boxes,coord=!!sc.coord;
+  $('scTitle').textContent=path?'Find a route':coord?'Along, across, up':'Work it out on the grid';
+  $('scSub').textContent=path?`Go along vectors you know: ${sc.route}. Write each step, then add them up.`:coord?'Read the coordinates in the order x (along OA), y (across OC), z (up OD).':'Count squares on the grid to check your components. Right is positive x, up is positive y.';
+  $('scFig').innerHTML=drawFig(sc.fig||sc.sfig);$('scQ').innerHTML=M(sc.q);
+  $('bxBox').innerHTML=(sc.boxes||[]).map((b,i)=>`<div class="sq-row"><span class="lbl">${M(b.l)}</span><input data-b="${i}" autocomplete="off" spellcheck="false" aria-label="Step ${i+1}"></div>`).join('');
+  $('scAns').innerHTML=ansHTML(sc);
+  $('scTyping').innerHTML=path?'Type vectors as letters, e.g. <code>a + c</code>, <code>-a + c</code>, <code>1/2p + 1/2q</code>, <code>v - 2u</code>.':sc.ans.some(a=>a.r)?'You can type a square root, e.g. <code>sqrt(74)</code>, or a decimal.':'Type a number in each box. Use - for negative.';
+  $('scSteps').innerHTML='';$('scHint').disabled=false;$('scHint').textContent='Show a hint';setFb($('scFb'),'');
+}
+$('scHint').onclick=()=>{
+  if(scHints<sc.steps.length){const li=document.createElement('li');li.innerHTML=M(sc.steps[scHints++]);$('scSteps').appendChild(li);}
+  if(scHints>=sc.steps.length){$('scHint').disabled=true;$('scHint').textContent='No more hints';}
+};
+$('scNew').onclick=newScaffold;
+document.querySelector('#scaffold .panel').addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.tagName==='INPUT')$('scCheck').click();});
+$('scCheck').onclick=()=>{
+  for(const inp of $('bxBox').querySelectorAll('input')){
+    const b=sc.boxes[+inp.dataset.b],v=inp.value.trim();if(!v){mark(inp,null);continue;}
+    let ok=false;try{ok=equiv(v,b.e);}catch(e){}mark(inp,ok);
+    if(!ok){setFb($('scFb'),'Not yet: check that step. Going with an arrow is +, going against it is −.','no');return;}
+  }
+  const ins=[...$('scAns').querySelectorAll('input')],vals=[];ins.forEach(i=>vals[+i.dataset.a]=i.value);
+  const [st,msg,marks]=judge(vals,sc);ins.forEach(i=>mark(i,marks[+i.dataset.a]));setFb($('scFb'),msg,st);
+  if(st==='ok'&&sc.sfig&&sc.after){$('scFig').innerHTML=drawFig({...sc.sfig,arrows:[...sc.sfig.arrows,sc.after]});}
+};
+
+/* ---------- Links and files ---------- */
+function renderLinks(c){
+  const web=LINKS.filter(l=>l.steps.includes(c)).map(l=>`<div class="card"><span class="kind">${esc(l.kind||'Website')}</span><h3>${esc(l.title)}</h3><p>${esc(l.text)}</p><a class="open" href="${esc(l.url)}" target="_blank" rel="noopener">Open ${esc(l.title)}</a></div>`);
+  const files=FILES.filter(f=>f.steps.includes(c)).map(f=>`<div class="card"><span class="kind">${esc(f.kind)}</span><h3>${esc(f.title)}</h3><a class="open" href="${esc(encodeURI(f.path))}" target="_blank" rel="noopener">Open file</a></div>`);
+  document.getElementById('linkCards').innerHTML=[...web,...files].join('')+`<div class="card empty"><h3>Add a link</h3><p>Title, one line on what it's for, and the web address.</p></div>`;
+}
+
+/* ---------- Flashcards ---------- */
+const fcCard=$('fcCard'),fcFront=$('fcFront'),fcBack=$('fcBack'),fcCount=$('fcCount'),fcYes=$('fcYes'),fcNo=$('fcNo'),
+      fcBtns=$('fcBtns'),fcEnd=$('fcEnd'),fcDeck=$('fcDeck');
+let fc={deck:[],i:0,known:0,again:[],flipped:false};
+function buildDeckMenu(v){
+  const opts=v==='all'
+    ? [['mixed','Mixed questions (all steps)'],['rules','Rules'],['words','Key words']]
+    : [['step',`Step ${v} questions`],['rules','Rules'],...(v==='1.1'?[['words','Key words']]:[])];
+  fcDeck.innerHTML=opts.map(([k,t])=>`<option value="${k}">${t}</option>`).join('');
+  fcStart(makeDeck(fcDeck.value));
+}
+function makeDeck(type){
+  if(type==='rules') return shuffle(RULES);
+  if(type==='words') return shuffle(WORDS);
+  const steps=type==='step'?[view]:CODES;
+  return makeQs(steps,10).map(g=>({q:g.q,a:g.a,fig:g.fig}));
+}
+function fcStart(cards){fc={deck:cards,i:0,known:0,again:[],flipped:false};fcEnd.hidden=true;fcCard.hidden=false;fcBtns.hidden=false;fcShow();}
+function fcSetFlip(on){fc.flipped=on;fcCard.classList.toggle('flipped',on);fcYes.disabled=fcNo.disabled=!on;}
+function fcShow(){
+  if(fc.i>=fc.deck.length){fcFinish();return;}
+  const c=fc.deck[fc.i]; fcSetFlip(false); fcFront.innerHTML=(c.fig?drawFig(c.fig).replace('class="fig"','class="fig" style="max-width:170px;margin:0 auto"'):'')+M(c.q);
+  setTimeout(()=>{fcBack.innerHTML=M(c.a);},250);
+  fcCount.textContent=`Card ${fc.i+1} of ${fc.deck.length}`;
+}
+function fcFinish(){
+  fcCard.hidden=true;fcBtns.hidden=true;fcEnd.hidden=false;fcCount.textContent='';
+  const left=fc.again.length;
+  fcEnd.innerHTML=`<p>You knew ${fc.known} out of ${fc.deck.length}.</p>`+(left?`<button class="btn" id="fcAgain">Practise the ${left} card${left>1?'s':''} again</button>`:`<button class="btn" id="fcAgain">Start a new round</button>`);
+  $('fcAgain').onclick=()=>fcStart(left?shuffle(fc.again):makeDeck(fcDeck.value));
+}
+function fcMark(knew){if(!fc.flipped)return;knew?fc.known++:fc.again.push(fc.deck[fc.i]);fc.i++;fcShow();}
+fcCard.onclick=()=>fcSetFlip(!fc.flipped);
+$('fcFlip').onclick=()=>fcSetFlip(!fc.flipped);
+fcYes.onclick=()=>fcMark(true); fcNo.onclick=()=>fcMark(false);
+$('fcRestart').onclick=()=>fcStart(makeDeck(fcDeck.value));
+fcDeck.onchange=()=>fcStart(makeDeck(fcDeck.value));
+
+/* ---------- Word scramble (uses WORDS) ---------- */
+const wsDefs=$('wsDefs'),wsTiles=$('wsTiles'),wsDef=$('wsDef'),wsIn=$('wsIn'),wsFb=$('wsFb'),wsCount=$('wsCount'),wsDefBtn=$('wsDefBtn'),wsList=$('wsList');
+function scramble(word){
+  return word.toUpperCase().split(' ').map(w=>{
+    if(w.length<2) return w; let s,g=0; do{s=shuffle([...w]).join('');}while(s===w&&g++<50); return s;}).join(' ');
+}
+let ws={order:[],i:0,solved:0,defOn:false};
+function wsStart(){ws={order:shuffle(WORDS),i:0,solved:0,defOn:false};wsShow();wsBuildList();}
+function wsShow(){
+  const w=ws.order[ws.i];
+  wsTiles.innerHTML=scramble(w.q).split('').map(c=>c===' '?'<span class="gap"></span>':`<span class="t">${esc(c)}</span>`).join('');
+  wsDef.innerHTML=`<b>Definition:</b> ${M(w.a)}`;
+  ws.defOn=wsDefs.checked; wsDefSync();
+  wsIn.value=''; wsFb.textContent=''; wsFb.className='feedback';
+  wsCount.textContent=`Word ${ws.i+1} of ${ws.order.length} · ${ws.solved} solved`;
+}
+function wsDefSync(){wsDef.hidden=!ws.defOn;wsDefBtn.textContent=ws.defOn?'Hide the definition':'Show the definition';}
+const norm=s=>s.toUpperCase().replace(/[^A-Z]/g,'');
+$('wsCheck').onclick=()=>{
+  const w=ws.order[ws.i];
+  if(!wsIn.value.trim()){wsFb.textContent='Type your word first.';wsFb.className='feedback no';return;}
+  if(norm(wsIn.value)===norm(w.q)){
+    if(!wsFb.classList.contains('ok')) ws.solved++;
+    wsFb.textContent=`Correct: ${w.q.toUpperCase()}`;wsFb.className='feedback ok';
+    ws.defOn=true;wsDefSync();
+    wsCount.textContent=`Word ${ws.i+1} of ${ws.order.length} · ${ws.solved} solved`;
+  } else {wsFb.textContent='Not yet. Try the definition for a clue.';wsFb.className='feedback no';}
+};
+wsIn.addEventListener('keydown',e=>{if(e.key==='Enter')$('wsCheck').click();});
+wsDefBtn.onclick=()=>{ws.defOn=!ws.defOn;wsDefSync();};
+$('wsReveal').onclick=()=>{const w=ws.order[ws.i];wsFb.textContent=`The word is ${w.q.toUpperCase()}`;wsFb.className='feedback';ws.defOn=true;wsDefSync();};
+$('wsNext').onclick=()=>{ws.i=(ws.i+1)%ws.order.length;if(ws.i===0){ws.order=shuffle(WORDS);ws.solved=0;}wsShow();};
+function wsBuildList(){
+  wsList.innerHTML=shuffle(WORDS).map(w=>`<li><div class="scr">${esc(scramble(w.q))}</div><div class="word">${esc(w.q.toUpperCase())}</div>${wsDefs.checked?`<div class="d">${M(w.a)}</div>`:''}</li>`).join('');
+}
+wsDefs.onchange=()=>{ws.defOn=wsDefs.checked;wsDefSync();
+  wsList.querySelectorAll('li').forEach(li=>{const word=li.querySelector('.word').textContent,w=WORDS.find(x=>x.q.toUpperCase()===word);
+    let d=li.querySelector('.d'); if(wsDefs.checked&&!d){d=document.createElement('div');d.className='d';d.innerHTML=M(w.a);li.appendChild(d);} if(!wsDefs.checked&&d) d.remove();});};
+const modeOne=$('wsModeOne'),modeAll=$('wsModeAll');
+function wsMode(all){modeOne.setAttribute('aria-pressed',!all);modeAll.setAttribute('aria-pressed',all);
+  $('wsOne').hidden=all;$('wsAll').hidden=!all;wsCount.hidden=all;}
+modeOne.onclick=()=>wsMode(false); modeAll.onclick=()=>wsMode(true);
+$('wsReshuffle').onclick=wsBuildList;
+const wsShowAll=$('wsShowAll');
+wsShowAll.onclick=()=>{const on=wsList.classList.toggle('show');wsShowAll.setAttribute('aria-pressed',on);wsShowAll.textContent=on?'Hide answers':'Show answers';};
+$('wsFull').onclick=()=>{const el=$('vocab');document.fullscreenElement?document.exitFullscreen():el.requestFullscreen&&el.requestFullscreen();};
+wsStart();
+
+// Fractions written [top|bottom] in the fixed text (rich tasks)
+document.querySelectorAll('.m').forEach(el=>{el.innerHTML=M(el.textContent);});
+
+fromHash();
+</script>
+<script>window.PUPIL_SITE={"root": "../../../..", "home": "nat5/index.html", "homes": {"s1": "s1/index.html", "s2": "s2/index.html", "s3": "s3/index.html", "nat1": "nat1/index.html", "nat2": "nat2/index.html", "nat5": "nat5/index.html", "higher": "higher/index.html"}, "published": ["files/bge/2 S1/T1 01 Number Work/Multiplying and Dividing by multiples of 10 100 1000 MNU 3-03b/multiply-divide-by-10-100-1000 scaffold for every question_B.pdf", "files/bge/2 S1/T1 01 Number Work/Multiplying and Dividing by multiples of 10 100 1000 MNU 3-03b/multiply-divide-by-10-100-1000-table_G_E.pdf", "files/bge/2 S1/T1 01 Number Work/Topic page - Multiply and divide by 10 100 1000.html", "files/bge/2 S1/T1 03 Measurement Angles/Angles_Practice_MTH_3-17a_v2 (1).html", "files/bge/2 S1/T1 03 Measurement Angles/Making_180_Angles_Workbooklet.pdf", "files/bge/2 S1/T2 01 Integers/Integers teaching tool - counters and number line.html", "files/bge/2 S1/T2 01 Integers/Negative Numbers - Bridging Through Zero (MNU 3-04a).pdf", "files/bge/2 S1/T2 01 Integers/Topic page - Integers.html", "files/bge/2 S1/T2 02 Area and Perimeter/Area and perimeter teaching tool - shapes on a grid.html", "files/bge/2 S1/T2 02 Area and Perimeter/Compound area of rectangles worksheet MTH 3-11a.pdf", "files/bge/2 S1/T2 02 Area and Perimeter/Topic page - Area and Perimeter.html", "files/bge/2 S1/T2 03 Coordinates/Coordinates teaching tool - points on a grid.html", "files/bge/2 S1/T2 03 Coordinates/Topic page - Coordinates.html", "files/bge/2 S1/T2 04 Algebra/Algebra teaching tool - algebra tiles.html", "files/bge/2 S1/T2 04 Algebra/Topic page - Algebra.html", "files/bge/3 S2/T2 01 Multiplying and Dividing Fractions/Fractions teaching tool - area model.html", "files/bge/3 S2/T2 01 Multiplying and Dividing Fractions/H) Fractions/Summary Sheets/Operations with fractions summary sheet pdf.pdf", "files/bge/3 S2/T2 01 Multiplying and Dividing Fractions/Topic page - Multiplying and Dividing Fractions.html", "files/bge/3 S2/T2 02 Scale Drawing and Bearings/Topic page - Scale Drawing and Bearings.html", "files/bge/3 S2/T2 03 Statistics/Statistics teaching tool - which average.html", "files/bge/3 S2/T2 03 Statistics/Topic page - Statistics.html", "files/bge/4 S3/T2 01 Powers, roots and scientific notation/Powers, roots and scientific notation teaching tool.html", "files/bge/4 S3/T2 01 Powers, roots and scientific notation/Topic page - Powers, roots and scientific notation.html", "files/bge/4 S3/T2 02 Pythagoras/Pythagoras teaching tool - squares on the sides.html", "files/bge/4 S3/T2 02 Pythagoras/Topic page - Pythagoras.html", "files/bge/4 S3/T2 03 SOHCAHTOA/SOHCAHTOA teaching tool - label and solve.html", "files/bge/4 S3/T2 03 SOHCAHTOA/Topic page - SOHCAHTOA.html", "files/bge/4 S3/T3 01 Percentages and Probability/Reverse-Percentage-Change-Non-Calculator-Worksheet-B-A4 (1).pdf", "files/bge/4 S3/T3 01 Percentages and Probability/Reverse-Percentage-Change-Non-Calculator-Worksheet-C-A4.pdf", "files/bge/4 S3/T3 01 Percentages and Probability/Reverse-Percentage-Change-Non-Calculator-Worksheet-D-A4.pdf", "files/bge/5 Assessments/S1 Term 1/S1_Term1_Assessment_Preparation_Pack_MNU3-01a_3-03a_3-03b_MTH3-17a.pdf", "files/bge/5 Assessments/S1 Term 1/S1_Term1_Assessment_Reflection_MNU3-01a_3-03a_3-03b_MTH3-17a.pdf", "files/bge/5 Assessments/S1 Term 1/S1_Term1_Assessment_Reflection_Supported_MNU3-01a_3-03a_3-03b_MTH3-17a.pdf", "files/bge/5 Assessments/S1 Term 2/S1_Term2_Assessment_Preparation_Pack_MNU3-04a_3-11a_MTH3-11b_3-14a_3-18a_3-19a.pdf", "files/bge/5 Assessments/S1 Term 2/S1_Term2_Assessment_Preparation_Pack_Supported_MNU3-04a_3-11a_MTH3-11b_3-14a_3-18a_3-19a.pdf", "files/bge/5 Assessments/S1 Term 2/S1_Term2_Assessment_Reflection.pdf", "files/bge/5 Assessments/S1 Term 2/S1_Term2_Assessment_Reflection_Supported.pdf", "files/bge/5 Assessments/S1 Term 3/S1_Term3_Assessment_Preparation_Pack_FDP_Ratio_Circles_Volume_Money_MNU3-07a_3-08a_MTH4-16b_MNU3-11a_3-09a.pdf", "files/bge/5 Assessments/S1 Term 3/S1_Term3_Assessment_Reflection.pdf", "files/bge/5 Assessments/S1 Term 3/S1_Term3_Assessment_Reflection_Supported.pdf", "files/bge/5 Assessments/S1 Term 4/S1_End_of_Year_Assessment_Preparation_Pack_All_S1_Topics.pdf", "files/bge/5 Assessments/S1 Term 4/S1_End_of_Year_Assessment_Reflection.pdf", "files/bge/5 Assessments/S1 Term 4/S1_End_of_Year_Assessment_Reflection_Supported.pdf", "files/bge/5 Assessments/S2 Term 1/S2_Term1_Assessment_Prep_MTH3-05a_MTH3-06a_MTH3-13a.pdf", "files/bge/5 Assessments/S2 Term 1/S2_Term1_Assessment_Reflection.pdf", "files/bge/5 Assessments/S2 Term 2/S2_Term2_Assessment_Preparation_Pack_Fractions_Scale_Bearings_Statistics_MTH3-07bc_3-17bc_3-20b_3-21a.pdf", "files/bge/5 Assessments/S2 Term 2/S2_Term2_Assessment_Reflection.pdf", "files/bge/5 Assessments/S2 Term 2/S2_Term2_Assessment_Reflection_Supported.pdf", "files/bge/5 Assessments/S2 Term 3/S2_Term3_Third_Level_Assessment_Preparation_Pack_Whole_Course.pdf", "files/bge/5 Assessments/S2 Term 3/S2_Term3_Third_Level_Assessment_Reflection.pdf", "files/bge/5 Assessments/S2 Term 3/S2_Term3_Third_Level_Assessment_Reflection_Supported.pdf", "files/bge/5 Assessments/S2 Term 4/S2_Term4_Assessment_Preparation_Pack_Brackets_Finance_Straight_Line_MTH4-14ab_MNU4-09abc_MTH4-13abcd.pdf", "files/bge/5 Assessments/S2 Term 4/S2_Term4_Assessment_Reflection.pdf", "files/bge/5 Assessments/S2 Term 4/S2_Term4_Assessment_Reflection_Supported.pdf", "files/bge/5 Assessments/S3 Term 1/S3_Term1_Assessment_Preparation_Pack_Tolerance_Equations_Fractions_SDT_Areas_Volumes.pdf", "files/bge/5 Assessments/S3 Term 1/S3_Term1_Assessment_Reflection.pdf", "files/bge/5 Assessments/S3 Term 1/S3_Term1_Assessment_Reflection_Supported.pdf", "files/bge/5 Assessments/S3 Term 2/S3_Term2_Assessment_Preparation_Pack_Powers_SciNotation_Pythagoras_Trig_MTH4-06ab_MTH4-16a.pdf", "files/bge/5 Assessments/S3 Term 2/S3_Term2_Assessment_Reflection.pdf", "files/bge/5 Assessments/S3 Term 2/S3_Term2_Assessment_Reflection_Supported.pdf", "files/bge/5 Assessments/S3 Term 3/S3_Term3_Fourth_Level_Assessment_Preparation_Pack_Whole_Course.pdf", "files/bge/5 Assessments/S3 Term 3/S3_Term3_Fourth_Level_Assessment_Reflection.pdf", "files/bge/5 Assessments/S3 Term 3/S3_Term3_Fourth_Level_Assessment_Reflection_Supported.pdf", "files/bge/5 Assessments/S3 Term 4/S3_Term4_Assessment_Preparation_Pack_Circles_Factorising_Indices_Surds_MTH4-17a_4-16a_4-14b_4-06a.pdf", "files/bge/5 Assessments/S3 Term 4/S3_Term4_Assessment_Reflection.pdf", "files/bge/5 Assessments/S3 Term 4/S3_Term4_Assessment_Reflection_Supported.pdf", "files/higher/Assessments/2 December prelim/Practice/Higher_December_Prelim_Prep_Pack.pdf", "files/higher/Homework/Term 2 (2026-27)/Homework 1 - Differentiation.pdf", "files/higher/Homework/Term 2 (2026-27)/Homework 2 - Differentiation.pdf", "files/higher/Homework/Term 2 (2026-27)/Homework 3 - Polynomials.pdf", "files/higher/Homework/Term 2 (2026-27)/Homework 4 - Polynomials.pdf", "files/higher/Homework/Term 2 (2026-27)/Homework 5 - Quadratics.pdf", "files/higher/Homework/Term 2 (2026-27)/Homework 6 - Quadratics.pdf", "files/higher/Homework/Term 2 (2026-27)/Homework 7 - Integration.pdf", "files/higher/Revision/december-prelim-revision-pack.pdf", "files/higher/Revision/formulae-list-pupil.pdf", "files/higher/Revision/formulae-to-learn.pdf", "files/higher/Revision/revision-cards.pdf", "files/higher/topics/applications-of-calculus/applications-of-calculus-notes.pdf", "files/higher/topics/circle/circle-notes.pdf", "files/higher/topics/differentiation/differentiation-explorer.html", "files/higher/topics/differentiation/differentiation-notes.pdf", "files/higher/topics/functions-and-graphs/composite-inverse-functions-questions.pdf", "files/higher/topics/functions-and-graphs/functions-notes.pdf", "files/higher/topics/functions-and-graphs/trig-graph-transformations.pdf", "files/higher/topics/integration/integration-explorer.html", "files/higher/topics/integration/integration-notes.pdf", "files/higher/topics/logs-and-exponentials/logs-and-exponentials-notes.pdf", "files/higher/topics/polynomials/polynomials-notes.pdf", "files/higher/topics/quadratics/quadratics-explorer.html", "files/higher/topics/quadratics/quadratics-notes.pdf", "files/higher/topics/recurrence-relations/recurrence-relations-notes.pdf", "files/higher/topics/recurrence-relations/recurrence-relations-summary-sheet.pdf", "files/higher/topics/straight-line/straight-line-notes.pdf", "files/higher/topics/trig-equations/trig-equations-notes.pdf", "files/higher/topics/trig-expressions/degrees-radians-war-card-game.pdf", "files/higher/topics/trig-expressions/trig-expressions-notes.pdf", "files/higher/topics/vectors/vectors-notes.pdf", "files/nat1/Home support/Nat 1 - Help at home.html", "files/nat1/Home support/Stage 1 - Matching and sorting - practice.html", "files/nat1/Home support/Stage 1 - Matching and sorting - worksheet.html", "files/nat1/Home support/Stage 1 - Matching and sorting - worksheet.pdf", "files/nat1/Home support/Stage 10 - Numbers in order to 10 - practice.html", "files/nat1/Home support/Stage 10 - Numbers in order to 10 - worksheet.html", "files/nat1/Home support/Stage 10 - Numbers in order to 10 - worksheet.pdf", "files/nat1/Home support/Stage 11 - One more one less - practice.html", "files/nat1/Home support/Stage 11 - One more one less - worksheet.html", "files/nat1/Home support/Stage 11 - One more one less - worksheet.pdf", "files/nat1/Home support/Stage 12 - Numbers to 20 - practice.html", "files/nat1/Home support/Stage 12 - Numbers to 20 - worksheet.html", "files/nat1/Home support/Stage 12 - Numbers to 20 - worksheet.pdf", "files/nat1/Home support/Stage 13 - Adding and taking away to 10 - practice.html", "files/nat1/Home support/Stage 13 - Adding and taking away to 10 - worksheet.html", "files/nat1/Home support/Stage 13 - Adding and taking away to 10 - worksheet.pdf", "files/nat1/Home support/Stage 14 - Sharing and halves - practice.html", "files/nat1/Home support/Stage 14 - Sharing and halves - worksheet.html", "files/nat1/Home support/Stage 14 - Sharing and halves - worksheet.pdf", "files/nat1/Home support/Stage 15 - Coins 1p to 10p - practice.html", "files/nat1/Home support/Stage 15 - Coins 1p to 10p - worksheet.html", "files/nat1/Home support/Stage 15 - Coins 1p to 10p - worksheet.pdf", "files/nat1/Home support/Stage 16 - My day and oclock - practice.html", "files/nat1/Home support/Stage 16 - My day and oclock - worksheet.html", "files/nat1/Home support/Stage 16 - My day and oclock - worksheet.pdf", "files/nat1/Home support/Stage 17 - Adding and taking away to 20 - practice.html", "files/nat1/Home support/Stage 17 - Adding and taking away to 20 - worksheet.html", "files/nat1/Home support/Stage 17 - Adding and taking away to 20 - worksheet.pdf", "files/nat1/Home support/Stage 18 - Doubles halves and sharing - practice.html", "files/nat1/Home support/Stage 18 - Doubles halves and sharing - worksheet.html", "files/nat1/Home support/Stage 18 - Doubles halves and sharing - worksheet.pdf", "files/nat1/Home support/Stage 19 - Paying with coins - practice.html", "files/nat1/Home support/Stage 19 - Paying with coins - worksheet.html", "files/nat1/Home support/Stage 19 - Paying with coins - worksheet.pdf", "files/nat1/Home support/Stage 2 - One for each - practice.html", "files/nat1/Home support/Stage 2 - One for each - worksheet.html", "files/nat1/Home support/Stage 2 - One for each - worksheet.pdf", "files/nat1/Home support/Stage 20 - Half past and calendars - practice.html", "files/nat1/Home support/Stage 20 - Half past and calendars - worksheet.html", "files/nat1/Home support/Stage 20 - Half past and calendars - worksheet.pdf", "files/nat1/Home support/Stage 21 - Numbers in real life - practice.html", "files/nat1/Home support/Stage 21 - Numbers in real life - worksheet.html", "files/nat1/Home support/Stage 21 - Numbers in real life - worksheet.pdf", "files/nat1/Home support/Stage 22 - Solving reallife number problems - practice.html", "files/nat1/Home support/Stage 22 - Solving reallife number problems - worksheet.html", "files/nat1/Home support/Stage 22 - Solving reallife number problems - worksheet.pdf", "files/nat1/Home support/Stage 23 - Using a calculator - practice.html", "files/nat1/Home support/Stage 23 - Using a calculator - worksheet.html", "files/nat1/Home support/Stage 23 - Using a calculator - worksheet.pdf", "files/nat1/Home support/Stage 24 - Number in everyday tasks - practice.html", "files/nat1/Home support/Stage 24 - Number in everyday tasks - worksheet.html", "files/nat1/Home support/Stage 24 - Number in everyday tasks - worksheet.pdf", "files/nat1/Home support/Stage 25 - Paying and getting change - practice.html", "files/nat1/Home support/Stage 25 - Paying and getting change - worksheet.html", "files/nat1/Home support/Stage 25 - Paying and getting change - worksheet.pdf", "files/nat1/Home support/Stage 26 - Timetables and how long - practice.html", "files/nat1/Home support/Stage 26 - Timetables and how long - worksheet.html", "files/nat1/Home support/Stage 26 - Timetables and how long - worksheet.pdf", "files/nat1/Home support/Stage 27 - Measuring in real life - practice.html", "files/nat1/Home support/Stage 27 - Measuring in real life - worksheet.html", "files/nat1/Home support/Stage 27 - Measuring in real life - worksheet.pdf", "files/nat1/Home support/Stage 28 - Shapes around us - practice.html", "files/nat1/Home support/Stage 28 - Shapes around us - worksheet.html", "files/nat1/Home support/Stage 28 - Shapes around us - worksheet.pdf", "files/nat1/Home support/Stage 29 - Sorting and finding information - practice.html", "files/nat1/Home support/Stage 29 - Sorting and finding information - worksheet.html", "files/nat1/Home support/Stage 29 - Sorting and finding information - worksheet.pdf", "files/nat1/Home support/Stage 3 - Saying the numbers to 5 - practice.html", "files/nat1/Home support/Stage 3 - Saying the numbers to 5 - worksheet.html", "files/nat1/Home support/Stage 3 - Saying the numbers to 5 - worksheet.pdf", "files/nat1/Home support/Stage 30 - Money up to 5 - practice.html", "files/nat1/Home support/Stage 30 - Money up to 5 - worksheet.html", "files/nat1/Home support/Stage 30 - Money up to 5 - worksheet.pdf", "files/nat1/Home support/Stage 31 - Full empty and half full - practice.html", "files/nat1/Home support/Stage 31 - Full empty and half full - worksheet.html", "files/nat1/Home support/Stage 31 - Full empty and half full - worksheet.pdf", "files/nat1/Home support/Stage 32 - Time in my day - practice.html", "files/nat1/Home support/Stage 32 - Time in my day - worksheet.html", "files/nat1/Home support/Stage 32 - Time in my day - worksheet.pdf", "files/nat1/Home support/Stage 33 - Shape position and charts - practice.html", "files/nat1/Home support/Stage 33 - Shape position and charts - worksheet.html", "files/nat1/Home support/Stage 33 - Shape position and charts - worksheet.pdf", "files/nat1/Home support/Stage 34 - Numbers to 100 - practice.html", "files/nat1/Home support/Stage 34 - Numbers to 100 - worksheet.html", "files/nat1/Home support/Stage 34 - Numbers to 100 - worksheet.pdf", "files/nat1/Home support/Stage 35 - Numbers to 500 - practice.html", "files/nat1/Home support/Stage 35 - Numbers to 500 - worksheet.html", "files/nat1/Home support/Stage 35 - Numbers to 500 - worksheet.pdf", "files/nat1/Home support/Stage 36 - Numbers to 1000 - practice.html", "files/nat1/Home support/Stage 36 - Numbers to 1000 - worksheet.html", "files/nat1/Home support/Stage 36 - Numbers to 1000 - worksheet.pdf", "files/nat1/Home support/Stage 37 - Big numbers - practice.html", "files/nat1/Home support/Stage 37 - Big numbers - worksheet.html", "files/nat1/Home support/Stage 37 - Big numbers - worksheet.pdf", "files/nat1/Home support/Stage 38 - Counting back from 5 - practice.html", "files/nat1/Home support/Stage 38 - Counting back from 5 - worksheet.html", "files/nat1/Home support/Stage 38 - Counting back from 5 - worksheet.pdf", "files/nat1/Home support/Stage 39 - Counting back from 10 - practice.html", "files/nat1/Home support/Stage 39 - Counting back from 10 - worksheet.html", "files/nat1/Home support/Stage 39 - Counting back from 10 - worksheet.pdf", "files/nat1/Home support/Stage 4 - Saying the numbers to 10 - practice.html", "files/nat1/Home support/Stage 4 - Saying the numbers to 10 - worksheet.html", "files/nat1/Home support/Stage 4 - Saying the numbers to 10 - worksheet.pdf", "files/nat1/Home support/Stage 40 - Counting back from 20 - practice.html", "files/nat1/Home support/Stage 40 - Counting back from 20 - worksheet.html", "files/nat1/Home support/Stage 40 - Counting back from 20 - worksheet.pdf", "files/nat1/Home support/Stage 41 - Counting back from 100 - practice.html", "files/nat1/Home support/Stage 41 - Counting back from 100 - worksheet.html", "files/nat1/Home support/Stage 41 - Counting back from 100 - worksheet.pdf", "files/nat1/Home support/Stage 5 - Seeing how many - practice.html", "files/nat1/Home support/Stage 5 - Seeing how many - worksheet.html", "files/nat1/Home support/Stage 5 - Seeing how many - worksheet.pdf", "files/nat1/Home support/Stage 6 - Numbers 0 to 5 - practice.html", "files/nat1/Home support/Stage 6 - Numbers 0 to 5 - worksheet.html", "files/nat1/Home support/Stage 6 - Numbers 0 to 5 - worksheet.pdf", "files/nat1/Home support/Stage 7 - Counting things to 5 - practice.html", "files/nat1/Home support/Stage 7 - Counting things to 5 - worksheet.html", "files/nat1/Home support/Stage 7 - Counting things to 5 - worksheet.pdf", "files/nat1/Home support/Stage 8 - Counting things to 10 - practice.html", "files/nat1/Home support/Stage 8 - Counting things to 10 - worksheet.html", "files/nat1/Home support/Stage 8 - Counting things to 10 - worksheet.pdf", "files/nat1/Home support/Stage 9 - More fewer the same - practice.html", "files/nat1/Home support/Stage 9 - More fewer the same - worksheet.html", "files/nat1/Home support/Stage 9 - More fewer the same - worksheet.pdf", "files/nat2/1 Number and Number Processes/Number - Topic page.html", "files/nat2/1 Number and Number Processes/Numeracy Booklet/Number and Number Processes - Numeracy Booklet.pdf", "files/nat2/1 Number and Number Processes/Skill Booklets/Number and Number Processes - Skill Booklet 1 - Whole numbers.pdf", "files/nat2/1 Number and Number Processes/Skill Booklets/Number and Number Processes - Skill Booklet 2 - Adding and taking away.pdf", "files/nat2/1 Number and Number Processes/Skill Booklets/Number and Number Processes - Skill Booklet 3 - Groups and sharing.pdf", "files/nat2/1 Number and Number Processes/Skill Booklets/Number and Number Processes - Skill Booklet 4 - Halves and quarters.pdf", "files/nat2/1 Number and Number Processes/Skill Booklets/Number and Number Processes - Skill Booklet 5 - Which sum - make a decision.pdf", "files/nat2/2 Shape, Space and Data/Numeracy Booklet/Shape, Space and Data - Numeracy Booklet.pdf", "files/nat2/2 Shape, Space and Data/Shape, Space and Data - Topic page.html", "files/nat2/2 Shape, Space and Data/Skill Booklets/Shape, Space and Data - Skill Booklet 1 - 2D shapes.pdf", "files/nat2/2 Shape, Space and Data/Skill Booklets/Shape, Space and Data - Skill Booklet 2 - 3D shapes.pdf", "files/nat2/2 Shape, Space and Data/Skill Booklets/Shape, Space and Data - Skill Booklet 3 - Where is it - position.pdf", "files/nat2/2 Shape, Space and Data/Skill Booklets/Shape, Space and Data - Skill Booklet 4 - Bigger or smaller - size and weight.pdf", "files/nat2/2 Shape, Space and Data/Skill Booklets/Shape, Space and Data - Skill Booklet 5 - Patterns.pdf", "files/nat2/2 Shape, Space and Data/Skill Booklets/Shape, Space and Data - Skill Booklet 6 - Menus and bills.pdf", "files/nat2/2 Shape, Space and Data/Skill Booklets/Shape, Space and Data - Skill Booklet 7 - Making a bar graph.pdf", "files/nat2/2 Shape, Space and Data/Skill Booklets/Shape, Space and Data - Skill Booklet 8 - Most likely - chance.pdf", "files/nat2/3 Money/Money - Topic page.html", "files/nat2/3 Money/Numeracy Booklet/Money - Numeracy Booklet.pdf", "files/nat2/3 Money/Practice Worksheets/Money - Practice Worksheet 1 - Counting the Tin.pdf", "files/nat2/3 Money/Practice Worksheets/Money - Practice Worksheet 2 - Counting the Tin (2).pdf", "files/nat2/3 Money/Practice Worksheets/Money - Practice Worksheet 3 - Adding Up Lunch.pdf", "files/nat2/3 Money/Practice Worksheets/Money - Practice Worksheet 4 - Paying With Notes and Coins.pdf", "files/nat2/3 Money/Practice Worksheets/Money - Practice Worksheet 5 - Working Out Change.pdf", "files/nat2/3 Money/Practice Worksheets/Money - Practice Worksheet 6 - Travel Costs.pdf", "files/nat2/3 Money/Practice Worksheets/Money - Practice Worksheet 7 - Travel Costs (2).pdf", "files/nat2/4 Time/Numeracy Booklet/Time - Numeracy Booklet.pdf", "files/nat2/4 Time/Skill Booklets/Time - Skill Booklet 1 - Days and months.pdf", "files/nat2/4 Time/Skill Booklets/Time - Skill Booklet 2 - O'clock and half past.pdf", "files/nat2/4 Time/Skill Booklets/Time - Skill Booklet 3 - Quarter past and quarter to.pdf", "files/nat2/4 Time/Skill Booklets/Time - Skill Booklet 4 - Putting times in order.pdf", "files/nat2/4 Time/Skill Booklets/Time - Skill Booklet 5 - Calendars - counting days.pdf", "files/nat2/4 Time/Skill Booklets/Time - Skill Booklet 6 - How long does it take.pdf", "files/nat2/4 Time/Time - Topic page.html", "files/nat2/5 Measurement/Measurement - Topic page.html", "files/nat2/5 Measurement/Numeracy Booklet/Measurement - Numeracy Booklet.pdf", "files/nat2/5 Measurement/Skill Booklets/Measurement - Skill Booklet 1 - Choosing the right tool.pdf", "files/nat2/5 Measurement/Skill Booklets/Measurement - Skill Booklet 2 - Length.pdf", "files/nat2/5 Measurement/Skill Booklets/Measurement - Skill Booklet 3 - Weight.pdf", "files/nat2/5 Measurement/Skill Booklets/Measurement - Skill Booklet 4 - Capacity.pdf", "files/nat2/5 Measurement/Skill Booklets/Measurement - Skill Booklet 5 - Temperature.pdf", "files/nat5/Assessments/Practice Assessments/Nat5_December_Prelim_Prep_Pack.pdf", "files/nat5/Assessments/Practice Assessments/Nat5_Term1_Assessment_Prep_Pack.pdf", "files/nat5/Homework/Term 1/Term1_Homework_Pupil.pdf", "files/nat5/Homework/Term 2/Term2_Homework_Pupil.pdf", "files/nat5/Revision/december-prelim-revision-pack.pdf", "files/nat5/Revision/formulae-list-pupil.pdf", "files/nat5/Revision/revision-cards.pdf", "files/nat5/topics/algebraic-fractions/algebraic-fractions-explorer.html", "files/nat5/topics/algebraic-fractions/algebraic-fractions-notes.pdf", "files/nat5/topics/algebraic-fractions/algebraic-fractions-topic-page.html", "files/nat5/topics/angles-and-circles/angles-and-circles-explorer.html", "files/nat5/topics/angles-and-circles/angles-and-circles-notes.pdf", "files/nat5/topics/arcs-sectors-and-volume/arcs-sectors-and-volume-explorer.html", "files/nat5/topics/arcs-sectors-and-volume/arcs-sectors-and-volume-notes.pdf", "files/nat5/topics/arcs-sectors-and-volume/arcs-sectors-and-volume-topic-page.html", "files/nat5/topics/changing-the-subject/changing-the-subject-explorer.html", "files/nat5/topics/changing-the-subject/changing-the-subject-notes.pdf", "files/nat5/topics/equations-and-inequations/equations-and-inequations-explorer.html", "files/nat5/topics/equations-and-inequations/equations-and-inequations-notes.pdf", "files/nat5/topics/expanding-and-factorising/expanding-and-factorising-explorer.html", "files/nat5/topics/expanding-and-factorising/expanding-and-factorising-notes.pdf", "files/nat5/topics/expanding-and-factorising/expanding-and-factorising-topic-page.html", "files/nat5/topics/fractions/fractions-explorer.html", "files/nat5/topics/fractions/fractions-notes.pdf", "files/nat5/topics/function-notation/function-notation-explorer.html", "files/nat5/topics/function-notation/function-notation-notes.pdf", "files/nat5/topics/percentages/percentages-explorer.html", "files/nat5/topics/percentages/percentages-notes.pdf", "files/nat5/topics/pythagoras/pythagoras-explorer.html", "files/nat5/topics/pythagoras/pythagoras-notes.pdf", "files/nat5/topics/quadratic-equations/quadratic-equations-notes.pdf", "files/nat5/topics/quadratic-functions/quadratic-functions-notes.pdf", "files/nat5/topics/similarity/similarity-explorer.html", "files/nat5/topics/similarity/similarity-notes.pdf", "files/nat5/topics/simultaneous-equations/balance-scales.html", "files/nat5/topics/simultaneous-equations/simultaneous-equations-explorer.html", "files/nat5/topics/simultaneous-equations/simultaneous-equations-notes.pdf", "files/nat5/topics/simultaneous-equations/simultaneous-equations-topic-page.html", "files/nat5/topics/statistics/statistics-explorer.html", "files/nat5/topics/statistics/statistics-notes.pdf", "files/nat5/topics/straight-line/straight-line-explorer.html", "files/nat5/topics/straight-line/straight-line-notes.pdf", "files/nat5/topics/surds-and-indices/surds-and-indices-explorer.html", "files/nat5/topics/surds-and-indices/surds-and-indices-notes.pdf", "files/nat5/topics/surds-and-indices/surds-and-indices-topic-page.html", "files/nat5/topics/trig-graphs-and-equations/trig-graph-transformations.html", "files/nat5/topics/trig-graphs-and-equations/trig-graphs-and-equations-explorer.html", "files/nat5/topics/trig-graphs-and-equations/trig-graphs-and-equations-notes.pdf", "files/nat5/topics/trigonometry/trigonometry-explorer.html", "files/nat5/topics/trigonometry/trigonometry-notes.pdf", "files/nat5/topics/vectors/vectors-explorer.html", "files/nat5/topics/vectors/vectors-notes.pdf", "files/nat5/topics/vectors/vectors-topic-page.html"]};</script><script src="../../../../assets/embed.js"></script>
+</body>
+</html>
