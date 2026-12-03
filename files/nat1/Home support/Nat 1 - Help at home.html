@@ -1,0 +1,526 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head><meta name="robots" content="noindex">
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>National 1 Maths: help at home</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&family=Lexend:wght@400;600;700&display=swap" rel="stylesheet">
+<!--
+  National 1 Maths: help at home. For PARENTS and carers, not pupils.
+  One section per stage of the Numeracy Progression Pathway (Stages 1-41).
+  Content is rewritten from the teacher's own LSA activity guides and the Stage Overview Guide.
+  No Twinkl or other third-party material is used on this page or its printables.
+
+  To add a stage: copy one entry in STAGES (in the script at the bottom) and fill it in.
+  Link straight to a stage with #stage-2 etc. (use that address for a QR code).
+-->
+<style>
+:root{
+  --bg:#FFF8E6; --card:#FFFFFF; --ink:#151515; --soft:#4a4a4a; --line:#222;
+  --brand:#5B3F8C; --brand-soft:#ECE4F7; --good:#17703A; --good-soft:#DDF3E3; --hi:#FFE57A;
+  --head:"Lexend","Segoe UI",system-ui,sans-serif;
+  --body:"Atkinson Hyperlegible","Segoe UI",Verdana,system-ui,sans-serif;
+  font-size:18px;
+}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font-family:var(--body);line-height:1.55}
+h1,h2,h3{font-family:var(--head);line-height:1.2;margin:0}
+a{color:var(--brand)}
+:focus-visible{outline:4px solid var(--brand);outline-offset:3px}
+[hidden]{display:none!important}
+
+header{background:var(--brand);color:#fff;padding:1.4rem 16px 1.6rem}
+header .in{max-width:960px;margin:0 auto}
+header .kicker{font-family:var(--head);font-weight:600;opacity:.85;font-size:.95rem;letter-spacing:.02em}
+header h1{font-size:2rem;margin:.2rem 0 .5rem}
+header p{margin:0;max-width:44rem;font-size:1.1rem}
+
+.wrap{max-width:960px;margin:0 auto;padding:1.4rem 16px 4rem}
+
+/* stage chooser */
+.chooser h2{font-size:1.3rem;margin-bottom:.3rem}
+.chooser p{margin:0 0 .9rem;color:var(--soft)}
+.stages{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:.8rem}
+.stagebtn{width:100%;height:100%;display:flex;align-items:center;gap:.8rem;padding:.8rem 1rem;text-align:left;
+  background:var(--card);border:3px solid var(--line);border-radius:16px;font:inherit;color:inherit;cursor:pointer}
+.stagebtn:hover{background:#FFF1B3}
+.stagebtn[aria-current="true"]{background:var(--brand);color:#fff;border-color:var(--brand)}
+.stagebtn .n{flex:none;width:2.6rem;height:2.6rem;border-radius:50%;background:var(--brand-soft);color:var(--brand);
+  font-family:var(--head);font-weight:700;font-size:1.2rem;display:grid;place-items:center}
+.stagebtn[aria-current="true"] .n{background:#fff}
+.stagebtn .nm{font-family:var(--head);font-weight:600;line-height:1.25}
+.later{margin:.9rem 0 0;color:var(--soft);font-size:.95rem}
+
+/* general tips */
+details.tips{margin:1.6rem 0 0;background:var(--card);border:2px solid var(--line);border-radius:16px;padding:.2rem 1.1rem}
+details.tips summary{cursor:pointer;font-family:var(--head);font-weight:700;font-size:1.1rem;padding:.7rem 0}
+details.tips ul{margin:0 0 1rem;padding-left:1.3rem}
+details.tips li{margin:.35rem 0}
+
+/* stage panel */
+.stage{margin-top:2rem}
+.stagehead{display:flex;align-items:center;gap:1rem;flex-wrap:wrap;border-bottom:4px solid var(--brand);padding-bottom:.8rem}
+.stagehead .big{width:4rem;height:4rem;border-radius:50%;background:var(--brand);color:#fff;font-family:var(--head);
+  font-weight:700;font-size:1.9rem;display:grid;place-items:center;flex:none}
+.stagehead h2{font-size:1.8rem}
+.stagehead .lvl{color:var(--soft);font-size:.95rem;margin-top:.15rem}
+
+.goal{margin:1.2rem 0 0;background:var(--brand-soft);border-radius:16px;padding:1rem 1.2rem}
+.goal h3{font-size:1.1rem;margin-bottom:.3rem}
+.goal .ican{font-family:var(--head);font-weight:600;font-size:1.25rem;margin:0 0 .4rem}
+.goal p{margin:0}
+
+section.part{margin-top:1.8rem}
+section.part > h3{font-size:1.35rem;margin-bottom:.7rem}
+
+.acts{display:grid;grid-template-columns:repeat(auto-fill,minmax(270px,1fr));gap:1rem}
+.act{background:var(--card);border:2px solid var(--line);border-radius:16px;padding:1rem 1.1rem;display:flex;flex-direction:column}
+.act h4{font-family:var(--head);font-size:1.15rem;margin:0 0 .15rem;display:flex;gap:.5rem;align-items:center}
+.act h4 .ic{font-size:1.5rem}
+.act .need{color:var(--soft);font-size:.95rem;margin:0 0 .5rem}
+.act ol{margin:0;padding-left:1.25rem}
+.act li{margin:.25rem 0}
+.act .say{margin-top:auto;padding-top:.7rem}
+.act .say span{display:inline-block;background:var(--hi);border-radius:10px;padding:.2rem .6rem;font-weight:700}
+
+.two{display:grid;grid-template-columns:1fr 1fr;gap:1rem}
+@media (max-width:700px){.two{grid-template-columns:1fr}}
+.box{background:var(--card);border:2px solid var(--line);border-radius:16px;padding:1rem 1.2rem}
+.box h3{font-size:1.15rem;margin-bottom:.5rem}
+.box ul{margin:0;padding-left:1.2rem}
+.box li{margin:.3rem 0}
+.words{display:flex;flex-wrap:wrap;gap:.5rem;list-style:none;padding:0!important}
+.words li{background:var(--hi);border-radius:10px;padding:.2rem .7rem;font-weight:700;margin:0!important}
+.ready{background:var(--good-soft);border-color:var(--good)}
+.ready h3{color:var(--good)}
+
+.print{display:flex;gap:1rem;align-items:center;flex-wrap:wrap;background:var(--card);border:3px dashed var(--line);border-radius:16px;padding:1rem 1.2rem}
+.print .doc{font-size:2.4rem}
+.print .txt{flex:1 1 280px}
+.print .txt strong{font-family:var(--head);font-size:1.1rem}
+.print .txt p{margin:.2rem 0 0;color:var(--soft)}
+.btn{display:inline-flex;align-items:center;gap:.4rem;min-height:48px;padding:.4rem 1.1rem;border:3px solid var(--line);border-radius:12px;
+  background:var(--brand);color:#fff;text-decoration:none;font-family:var(--head);font-weight:600;cursor:pointer;font-size:1rem}
+.btn.ghost{background:var(--card);color:var(--ink)}
+.btn:hover{filter:brightness(1.1)}
+.none{color:var(--soft);margin:0}
+
+.links ul{margin:0;padding-left:1.2rem}
+.links li{margin:.4rem 0}
+
+.nav{display:flex;justify-content:space-between;gap:1rem;flex-wrap:wrap;margin-top:2rem}
+
+footer{max-width:960px;margin:0 auto;padding:0 16px 3rem;color:var(--soft);font-size:.9rem}
+
+@media print{
+  header{background:none;color:#000;padding:0 0 .5rem}
+  .chooser,details.tips,.nav,.print .btn{display:none!important}
+  body{background:#fff;font-size:12pt}
+  .act,.box{break-inside:avoid}
+}
+</style>
+</head>
+<body>
+
+<header>
+  <div class="in">
+    <div class="kicker">National 1 Maths</div>
+    <h1>Help at home</h1>
+    <p>Simple things you can do at home to help your child with numbers. You don't need any special equipment: socks, spoons, stairs and snack time are perfect.</p>
+  </div>
+</header>
+
+<main class="wrap">
+  <div class="chooser">
+    <h2>Which stage is your child working on?</h2>
+    <p>Your child's teacher will tell you the stage number. Choose it below.</p>
+    <ul class="stages" id="stages"></ul>
+    <p class="later">There are 41 stages, from matching and sorting up to National 1 and National 2. More stages will be added here.</p>
+  </div>
+
+  <details class="tips">
+    <summary>Five tips that help at every stage</summary>
+    <ul>
+      <li><strong>Little and often.</strong> Five minutes every day helps much more than one long session a week.</li>
+      <li><strong>Use real things.</strong> Everyday objects your child likes work better than worksheets.</li>
+      <li><strong>Show, then help, then step back.</strong> Do it once yourself, help a little the next time, then let your child try.</li>
+      <li><strong>Say what you're doing.</strong> "Same", "one for you", "one, two, three": the words matter as much as the doing.</li>
+      <li><strong>Make it a game, not a test.</strong> Stop while it's still fun. It's fine to do the same activity again and again; repetition is how it sticks.</li>
+    </ul>
+  </details>
+
+  <div id="stage"></div>
+</main>
+
+<footer>
+  If you're not sure which stage to use, or something isn't working, please get in touch with your child's maths teacher.
+</footer>
+
+<script>
+/* ===== DATA: one entry per stage. Edit here. ===== */
+const STAGES = [
+  {
+    n: 1, name: "Matching and sorting", icon: "🧦", level: "Early Level",
+    ican: "I can find things that are the same and put things into groups.",
+    why: "Before children can count, they need to notice when things are the same and when things go together. This is where all number work starts.",
+    acts: [
+      { icon:"🧦", title:"Sock pairs", need:"A basket of clean socks",
+        steps:["Mix up the socks.","Hold up one sock and ask: \"Can you find the same one?\"","Hold the two socks side by side to check, then put the pair to one side."],
+        say:"Same! These two are the same." },
+      { icon:"🥄", title:"Sort the cutlery", need:"Forks and spoons from the dishwasher or drawer",
+        steps:["Start with just forks and spoons (add knives later).","Show your child where the spoons go, then where the forks go.","Let them sort the rest, one at a time. Then use them to set the table."],
+        say:"All the spoons together." },
+      { icon:"🫙", title:"Lids on tubs", need:"2 or 3 plastic tubs or jars with their lids",
+        steps:["Take the lids off and mix them up.","Ask your child to find the lid that fits each tub.","Start with tubs that are very different sizes."],
+        say:"Does it fit? Yes, that's the right one." },
+      { icon:"🛒", title:"Put the shopping away", need:"Your shopping, after a shop",
+        steps:["Pick two easy groups, such as tins and fruit.","Your child puts each item in the right group.","Then help put them away where they belong."],
+        say:"Tins here, fruit here." },
+      { icon:"🐘", title:"Big and small", need:"Pairs of things, one big and one small (a big spoon and a teaspoon, a big ball and a small ball)",
+        steps:["Show one big and one small thing side by side.","Mix up the rest.","Your child puts each one in the big pile or the small pile."],
+        say:"That one is big. That one is small." }
+    ],
+    words: ["same","different","match","pair","goes with","big","small"],
+    ready: [
+      "matches two things that are the same, without help",
+      "sorts a small pile of things into groups by one thing, like colour or size",
+      "can do this on different days, and with different people"
+    ],
+    printable: null,
+    links: []
+  },
+  {
+    n: 2, name: "One for each", icon: "🥤", level: "Early Level",
+    ican: "I can give one thing to each person or place.",
+    why: "When we count, every object gets one number, no more and no less. Giving \"one each\" is the skill underneath that.",
+    acts: [
+      { icon:"🥤", title:"One cup each", need:"Cups and plates at a mealtime",
+        steps:["Put out the plates (start with 2 or 3).","Give your child the right number of cups.","They put one cup by each plate."],
+        say:"One for you, one for me." },
+      { icon:"🥚", title:"Egg box fill-up", need:"An empty egg box and small things like pasta, grapes or pom-poms",
+        steps:["Show how to put one thing in one hole.","Your child fills each hole with one thing.","Check together: is there one in every hole? Any with two?"],
+        say:"One in each." },
+      { icon:"🧺", title:"Peg it out", need:"Pegs and some socks or cloths",
+        steps:["Hang a few socks over a chair back or washing line.","Your child puts one peg on each sock.","Start with 2 or 3 socks, then add more."],
+        say:"One peg on each sock." },
+      { icon:"🧁", title:"Muffin tin drop", need:"A muffin tin and some balls, satsumas or rolled-up socks",
+        steps:["Your child drops one thing into each cup.","Let them enjoy the drop!","Fill every cup, then tip them out and go again."],
+        say:"One in each cup." },
+      { icon:"🧸", title:"Feed the toys", need:"Teddies or toy animals, and a snack piece or toy food for each",
+        steps:["Line up the toys.","Your child gives each toy one piece of food.","Ask: has everyone got one?"],
+        say:"One for teddy, one for dog…" }
+    ],
+    words: ["one each","one for you","every","all got one","one more"],
+    ready: [
+      "gives one thing to each person or place, without missing any out",
+      "doesn't give anyone two",
+      "can do it with up to 5 people or places"
+    ],
+    printable: { file:"Stage 2 - One for each - worksheet.pdf", title:"One for each: activity sheets",
+      about:"3 pages to print: one thing on each plate, fill the egg box, and cut-and-stick cups. Use with real objects like pasta or buttons." },
+    play: { file:"Stage 2 - One for each - practice.html", title:"One for each: on-screen game",
+      about:"Your child taps each teddy, plate or animal to give it one thing. 6 short turns, from 2 up to 5. It reads the words out loud." },
+    tip: "If your child misses one out or puts two in one place, don't just fix it. Go along together, touching each one, so they can spot it themselves.",
+    links: []
+  },
+  {
+    n: 3, name: "Saying the numbers to 5", icon: "🖐️", level: "Early Level",
+    ican: "I can say the numbers 1, 2, 3, 4, 5 in the right order.",
+    why: "Children learn the order of the number words like a song. It needs to be secure before they use it to count real objects.",
+    acts: [
+      { icon:"🪜", title:"Count the stairs", need:"Any stairs or steps",
+        steps:["Count out loud together, one number for each step.","Stop at 5 and start again.","Do it every time you use the stairs."],
+        say:"One, two, three, four, five!" },
+      { icon:"🎵", title:"Counting songs", need:"Nothing",
+        steps:["Sing a counting rhyme your child knows, such as \"Five little ducks\" or \"1, 2, 3, 4, 5, once I caught a fish alive\".","Use the same song every day.","Add actions with your fingers."],
+        say:"Let's sing our counting song." },
+      { icon:"👏", title:"Clap and count", need:"Nothing",
+        steps:["Clap once for each number as you say it.","Try stamping, jumping or marching to 5 too.","Keep the rhythm slow and steady."],
+        say:"Clap, one. Clap, two…" },
+      { icon:"✋", title:"Five fingers", need:"Your hand",
+        steps:["Hold up one finger at a time as you count to 5.","Let your child copy you with their own hand.","Finish with a high five!"],
+        say:"One, two, three, four, five, high five!" },
+      { icon:"🙈", title:"Hide and seek", need:"Somewhere to hide",
+        steps:["Count to 5 together before you go and find someone.","Cover your eyes and count slowly.","Then shout \"Ready or not!\""],
+        say:"One, two, three, four, five, here I come!" }
+    ],
+    words: ["one","two","three","four","five","count","next"],
+    tip: "Say the numbers together at first, then let your voice go quieter as your child takes over. If they get the order wrong, just say it the right way again and carry on. Stay at 5 until it's secure: going higher too soon can muddle the order.",
+    ready: [
+      "says 1 to 5 in the right order",
+      "can do it on three different days",
+      "it's fine if you start them off at first"
+    ],
+    printable: null,
+    links: [
+      { title:"Numberblocks (CBeebies)", url:"https://www.bbc.co.uk/cbeebies/shows/numberblocks", about:"Short cartoons about counting and numbers." }
+    ]
+  },
+  {
+    n: 4, name: "Saying the numbers to 10", icon: "🔟", level: "Early Level",
+    ican: "I can say the numbers 1 to 10 in the right order.",
+    why: "This uses the same skill as counting to 5. The numbers 6 to 10 are new words to learn in order, so they need their own practice.",
+    acts: [
+      { icon:"🪜", title:"Count the stairs to 10", need:"Any stairs or steps",
+        steps:["Count out loud together, one number for each step.","Keep going all the way to 10.","Count the stairs every day."],
+        say:"…eight, nine, ten! We're at the top!" },
+      { icon:"🎵", title:"Counting songs to 10", need:"Nothing",
+        steps:["Sing a counting song that goes to 10, such as \"Ten in the bed\" or \"Ten green bottles\".","Sing the same song again and again.","Hold up a finger for each number."],
+        say:"Let's sing it again!" },
+      { icon:"⚽", title:"Bounce and count", need:"A ball",
+        steps:["Say one number each time the ball bounces.","Count up to 10.","Try clapping or jumping to 10 too."],
+        say:"Bounce, one. Bounce, two…" },
+      { icon:"🙌", title:"Ten fingers", need:"Your hands",
+        steps:["Count to 5 on one hand.","Then carry on to 10 on the other hand.","Let your child copy you."],
+        say:"Five on this hand, then six, seven, eight, nine, ten." },
+      { icon:"🚂", title:"Number train", need:"A toy car or train",
+        steps:["Push the toy along the floor in little moves.","Say one number for each move, up to 10.","Then it's your child's turn to drive."],
+        say:"Choo choo, one, two, three…" }
+    ],
+    words: ["six","seven","eight","nine","ten","count on","what comes next?"],
+    tip: "If 1 to 5 is fine but 6 to 10 is wobbly, practise just \"six, seven, eight, nine, ten\" on its own for a few days, then join the two halves together.",
+    ready: [
+      "says 1 to 10 in order, with no more than one small slip",
+      "does this on different days, not just once"
+    ],
+    printable: null,
+    links: [
+      { title:"Numberblocks (CBeebies)", url:"https://www.bbc.co.uk/cbeebies/shows/numberblocks", about:"Short cartoons about counting and numbers." }
+    ]
+  },
+  {
+    n: 5, name: "Seeing how many", icon: "🎲", level: "Early Level",
+    ican: "I can look at 1, 2 or 3 things and say how many, without counting.",
+    why: "Being able to \"just see\" small amounts makes counting quicker and easier later on. It works best when each number always looks the same, like the spots on a dice.",
+    acts: [
+      { icon:"🎲", title:"Dice spots", need:"A big dice (or the dot cards from the printable)",
+        steps:["Cover the 4, 5 and 6 sides with stickers, or just use the 1, 2 and 3 cards.","Roll it and ask \"How many spots?\"","Your child says it straight away. No need to count."],
+        say:"How many? Two! You saw it." },
+      { icon:"🧺", title:"Peek under the towel", need:"1, 2 or 3 small toys and a tea towel",
+        steps:["Hide 1, 2 or 3 toys under the towel.","Lift it for a moment, then cover them again.","Ask: \"How many did you see?\" Then lift it to check."],
+        say:"Quick look… how many?" },
+      { icon:"✌️", title:"Finger flash", need:"Your hand",
+        steps:["Quickly show 1, 2 or 3 fingers.","Your child shows you the same with their fingers.","Then swap: they flash, you say how many."],
+        say:"Show me the same." },
+      { icon:"🍇", title:"Snack patterns", need:"Grapes, raisins or crackers",
+        steps:["Put out 1, 2 or 3 pieces in the same pattern every time, like the spots on a dice.","Ask \"How many?\" before your child eats them.","Change the number each time."],
+        say:"Three! One, two, three. Yum!" },
+      { icon:"🁢", title:"Domino hunt", need:"A set of dominoes, if you have one",
+        steps:["Spread out the dominoes face up.","Find a side with 1 spot, 2 spots, 3 spots.","Put them in a row: 1, 2, 3."],
+        say:"Can you find two spots?" }
+    ],
+    words: ["how many?","one","two","three","quick look","same"],
+    tip: "Always use the same pattern for each number, like a dice. If your child counts the dots, that's fine. Just show them again quickly so they get used to seeing it all at once.",
+    ready: [
+      "says 1, 2 or 3 straight away when they see it",
+      "doesn't need to count with fingers",
+      "gets it right most of the time"
+    ],
+    printable: { file:"Stage 5 - Seeing how many - worksheet.pdf", title:"Seeing how many: dot cards and activity sheet",
+      about:"2 pages: dot cards 1 to 3 to cut out, and a \"how many?\" page to circle the answer." },
+    play: { file:"Stage 5 - Seeing how many - practice.html", title:"How many spots? on-screen game",
+      about:"Spots appear for a moment and your child picks 1, 2 or 3. You can show them again as often as you like." },
+    links: [
+      { title:"Numberblocks (CBeebies)", url:"https://www.bbc.co.uk/cbeebies/shows/numberblocks", about:"Short cartoons about counting and numbers." }
+    ]
+  },
+  {
+    n: 6, name: "Numbers 0 to 5", icon: "5️⃣", level: "Early Level",
+    ican: "I can find and name the numbers 0, 1, 2, 3, 4 and 5.",
+    why: "Your child is learning what the written numbers look like. First they match them, then they find the one you say, and then they say the name themselves.",
+    acts: [
+      { icon:"🔍", title:"Number hunt", need:"Your home, or a walk outside",
+        steps:["Look for numbers on doors, the microwave, the TV remote, buses and car number plates.","Point and say the number.","Ask: \"Can you find a 3?\""],
+        say:"Look, a 2! There's a number 2." },
+      { icon:"🃏", title:"Find the pair", need:"Two sets of number cards 0 to 5 (from the printable)",
+        steps:["Lay out a few cards.","Hold up one card. Your child finds the same number.","Start with just 2 or 3 cards."],
+        say:"Find the same number." },
+      { icon:"☝️", title:"Which one is…?", need:"Number cards",
+        steps:["Put 2 or 3 different cards in front of your child.","Ask: \"Which one is 4?\"","When that's easy, hold up a card and ask \"What number is this?\""],
+        say:"Which one is four?" },
+      { icon:"✍️", title:"Draw it in the sand", need:"A tray of flour, sand, salt or shaving foam",
+        steps:["Draw a number with your finger and say its name.","Your child copies it.","Smooth it out and try another."],
+        say:"This is three. You make a three." },
+      { icon:"🛗", title:"Lift buttons and door numbers", need:"A lift, phone keypad or house numbers",
+        steps:["Let your child find and press the number you say.","Read out the house numbers as you walk along.","Point to each one as you say it."],
+        say:"Press number 2." }
+    ],
+    words: ["number","zero","which one?","find","same","what's this number?"],
+    tip: "Go in this order: matching (find the same), then finding (\"which one is 4?\"), then naming (\"what number is this?\"). Use clear, plain numbers like the ones on the printable cards.",
+    ready: [
+      "finds each number 0 to 5 when you say it",
+      "says the name of each number 0 to 5 when you show it on its own"
+    ],
+    printable: { file:"Stage 6 - Numbers 0 to 5 - worksheet.pdf", title:"Numbers 0 to 5: number cards and colouring page",
+      about:"2 pages: big number cards 0 to 5 to cut out (print twice for pairs), and a find-and-colour page." },
+    play: { file:"Stage 6 - Numbers 0 to 5 - practice.html", title:"Find the number: on-screen game",
+      about:"First your child finds the same number, then finds the number they hear. It reads every number out loud." },
+    links: []
+  },
+  {
+    n: 7, name: "Counting things to 5", icon: "🦆", level: "Early Level",
+    ican: "I can count up to 5 things, touching each one once, and say how many there are.",
+    why: "Your child is putting counting together: saying the numbers in order (Stages 3 and 4) while touching one thing at a time (Stage 2). The big new idea is that the last number you say tells you how many there are.",
+    acts: [
+      { icon:"🍽️", title:"Two plates", need:"Two plates and up to 5 small things (grapes, raisins, toy cars)",
+        steps:["Put the things on one plate.","Your child moves them one at a time to the other plate, saying a number each time.","Ask: \"So how many are there?\""],
+        say:"One, two, three, four. Four! There are four." },
+      { icon:"🛁", title:"Bath toys", need:"Bath toys and the bath",
+        steps:["Drop the toys in one at a time and count.","Ask: \"How many in the bath?\"","Count them out again at the end."],
+        say:"Splash, one! Splash, two!" },
+      { icon:"👟", title:"Shoes by the door", need:"Shoes",
+        steps:["Count the shoes by the door, touching each one.","Ask: \"How many shoes?\"","Line them up first if they're in a muddle."],
+        say:"How many shoes? Five shoes!" },
+      { icon:"🧸", title:"Teddy's tea party", need:"Some teddies and toy cups or plates",
+        steps:["Count the teddies, touching each one.","Ask: \"How many teddies?\"","Then get the same number of cups."],
+        say:"Three teddies, so we need three cups." },
+      { icon:"🧱", title:"Build a tower", need:"Bricks or blocks",
+        steps:["Count each brick as it goes on the tower, up to 5.","Ask: \"How many bricks in your tower?\"","Knock it down and build again!"],
+        say:"One, two, three… how many bricks?" }
+    ],
+    words: ["count","touch","how many?","altogether","the last number"],
+    tip: "After counting, always ask \"How many?\". If your child counts all over again, show them: \"The last number we said was 4, so there are 4.\" Moving things from one place to another as you count stops them missing one out.",
+    ready: [
+      "counts up to 5 things, touching each one once",
+      "answers \"how many?\" with the last number they said, without counting again"
+    ],
+    printable: { file:"Stage 7 - Counting things to 5 - worksheet.pdf", title:"Counting things to 5: counting mat and activity sheet",
+      about:"2 pages: a \"to count / counted\" mat to use with real objects, and a count-and-circle page." },
+    play: { file:"Stage 7 - Counting things to 5 - practice.html", title:"Count them: on-screen game",
+      about:"Your child taps each thing to move it across and count it, then says how many altogether." },
+    links: [
+      { title:"Numberblocks (CBeebies)", url:"https://www.bbc.co.uk/cbeebies/shows/numberblocks", about:"Short cartoons about counting and numbers." }
+    ]
+  },
+  {
+    n: 8, name: "Counting things to 10", icon: "🔟", level: "Early Level",
+    ican: "I can count up to 10 things and say how many there are.",
+    why: "This is the same as Stage 7, with bigger numbers. Your child will also learn to count out a number of things from a bigger pile, like \"get me 6 spoons\".",
+    acts: [
+      { icon:"🍇", title:"Can you give me…?", need:"A bowl of grapes, pasta or Lego (more than 10)",
+        steps:["Ask your child to give you a number, like 6.","They count them out one at a time onto a plate.","Count them together to check."],
+        say:"Can you give me six, please?" },
+      { icon:"🥚", title:"Fill the ten-frame", need:"The ten-frame from the printable, and small things to put on it",
+        steps:["Put one thing in each box, counting as you go.","Fill the top row first, then the bottom row.","Ask: \"How many?\" A full ten-frame is 10."],
+        say:"Top row is full, that's five. Six, seven…" },
+      { icon:"🚗", title:"Car park", need:"Toy cars and a drawn car park (or a shoebox)",
+        steps:["Park the cars one at a time, counting each one.","Ask: \"How many cars are parked?\"","Drive some away and count again."],
+        say:"Seven cars in the car park!" },
+      { icon:"🎳", title:"Skittles", need:"Empty plastic bottles and a soft ball",
+        steps:["Set up 10 bottles.","Roll the ball and knock some over.","Count how many fell down, then how many are still standing."],
+        say:"How many did you knock down?" },
+      { icon:"👕", title:"Washing count", need:"Socks or pegs from the washing",
+        steps:["Count the socks as you hang them up or fold them.","Ask: \"How many socks?\"","Count pegs into a tub too."],
+        say:"Eight socks. That's four pairs!" }
+    ],
+    words: ["six","seven","eight","nine","ten","count out","how many?","altogether"],
+    tip: "Go up one number at a time: get 6 really secure, then 7, and so on. Do lots of practice at each new number before moving on. Keep moving things from one place to another as you count.",
+    ready: [
+      "counts up to 10 things accurately and says how many",
+      "can count out a number from a bigger pile (\"give me 8\")"
+    ],
+    printable: { file:"Stage 8 - Counting things to 10 - worksheet.pdf", title:"Counting things to 10: ten-frame and activity sheet",
+      about:"2 pages: a big ten-frame to use with real objects, and a count-and-circle page up to 10." },
+    play: { file:"Stage 8 - Counting things to 10 - practice.html", title:"Count them: on-screen game to 10",
+      about:"Your child taps each thing to move it onto a ten-frame and count it, then says how many altogether." },
+    links: [
+      { title:"Numberblocks (CBeebies)", url:"https://www.bbc.co.uk/cbeebies/shows/numberblocks", about:"Short cartoons about counting and numbers." }
+    ]
+  }
+];
+
+/* ===== PAGE ===== */
+const $ = s => document.querySelector(s);
+const esc = s => String(s).replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+
+function chooser(cur){
+  $("#stages").innerHTML = STAGES.map(s =>
+    `<li><button class="stagebtn" data-n="${s.n}" ${s.n===cur?'aria-current="true"':''}>
+       <span class="n">${s.n}</span><span class="nm">${esc(s.name)}</span></button></li>`).join("");
+  document.querySelectorAll(".stagebtn").forEach(b => b.onclick = () => { location.hash = "stage-" + b.dataset.n; });
+}
+
+function show(n){
+  const s = STAGES.find(x => x.n === n);
+  chooser(s ? n : null);
+  if(!s){ $("#stage").innerHTML = ""; return; }
+  const i = STAGES.indexOf(s), prev = STAGES[i-1], next = STAGES[i+1];
+  $("#stage").innerHTML = `
+  <article class="stage" aria-labelledby="sh">
+    <div class="stagehead">
+      <div class="big">${s.n}</div>
+      <div><h2 id="sh">Stage ${s.n}: ${esc(s.name)}</h2><div class="lvl">${esc(s.level)}</div></div>
+    </div>
+
+    <div class="goal">
+      <h3>What your child is learning</h3>
+      <p class="ican">"${esc(s.ican)}"</p>
+      <p>${esc(s.why)}</p>
+    </div>
+
+    <section class="part">
+      <h3>Things to try at home</h3>
+      <div class="acts">${s.acts.map(a => `
+        <div class="act">
+          <h4><span class="ic" aria-hidden="true">${a.icon}</span>${esc(a.title)}</h4>
+          <p class="need">You need: ${esc(a.need)}</p>
+          <ol>${a.steps.map(t => `<li>${esc(t)}</li>`).join("")}</ol>
+          <div class="say">Say: <span>${esc(a.say)}</span></div>
+        </div>`).join("")}
+      </div>
+    </section>
+
+    ${s.tip ? `<section class="part"><div class="box"><h3>💡 A tip for this stage</h3><p style="margin:0">${esc(s.tip)}</p></div></section>` : ""}
+
+    <section class="part two">
+      <div class="box"><h3>Words to use</h3><ul class="words">${s.words.map(w => `<li>${esc(w)}</li>`).join("")}</ul></div>
+      <div class="box ready"><h3>✔ Ready for the next stage when your child…</h3><ul>${s.ready.map(r => `<li>${esc(r)}</li>`).join("")}</ul></div>
+    </section>
+
+    ${s.play ? `
+    <section class="part">
+      <h3>Play on screen</h3>
+      <div class="print" style="border-style:solid">
+        <div class="doc" aria-hidden="true">📱</div>
+        <div class="txt"><strong>${esc(s.play.title)}</strong><p>${esc(s.play.about)} Best done sitting together.</p></div>
+        <a class="btn" href="${encodeURI(s.play.file)}">Play</a>
+      </div>
+    </section>` : ""}
+
+    <section class="part">
+      <h3>Print at home</h3>
+      ${s.printable ? `
+      <div class="print">
+        <div class="doc" aria-hidden="true">🖨️</div>
+        <div class="txt"><strong>${esc(s.printable.title)}</strong><p>${esc(s.printable.about)}</p></div>
+        <a class="btn" href="${encodeURI(s.printable.file)}" target="_blank" rel="noopener">Open and print</a>
+      </div>` : `<p class="none">No printable for this stage yet. The activities above don't need one.</p>`}
+    </section>
+
+    ${s.links.length ? `
+    <section class="part links">
+      <h3>Good free websites</h3>
+      <ul>${s.links.map(l => `<li><a href="${esc(l.url)}" target="_blank" rel="noopener">${esc(l.title)}</a>: ${esc(l.about)}</li>`).join("")}</ul>
+    </section>` : ""}
+
+    <div class="nav">
+      ${prev ? `<a class="btn ghost" href="#stage-${prev.n}">← Stage ${prev.n}: ${esc(prev.name)}</a>` : "<span></span>"}
+      ${next ? `<a class="btn" href="#stage-${next.n}">Stage ${next.n}: ${esc(next.name)} →</a>` : ""}
+    </div>
+  </article>`;
+}
+
+function route(){
+  const m = location.hash.match(/stage-(\d+)/);
+  show(m ? +m[1] : null);
+  if(m) document.getElementById("stage").scrollIntoView({behavior:"smooth", block:"start"});
+}
+window.addEventListener("hashchange", route);
+route();
+</script>
+<script>window.PUPIL_SITE={"root": "../../..", "home": "nat1/index.html", "homes": {"s1": "s1/index.html", "s2": "s2/index.html", "s3": "s3/index.html", "nat1": "nat1/index.html", "nat2": "nat2/index.html", "nat5": "nat5/index.html", "higher": "higher/index.html"}, "published": ["files/bge/2 S1/T1 01 Number Work/Multiplying and Dividing by multiples of 10 100 1000 MNU 3-03b/multiply-divide-by-10-100-1000 scaffold for every question_B.pdf", "files/bge/2 S1/T1 01 Number Work/Multiplying and Dividing by multiples of 10 100 1000 MNU 3-03b/multiply-divide-by-10-100-1000-table_G_E.pdf", "files/bge/2 S1/T1 01 Number Work/Topic page - Multiply and divide by 10 100 1000.html", "files/bge/2 S1/T1 03 Measurement Angles/Angles_Practice_MTH_3-17a_v2 (1).html", "files/bge/2 S1/T1 03 Measurement Angles/Making_180_Angles_Workbooklet.pdf", "files/bge/2 S1/T2 01 Integers/Integers teaching tool - counters and number line.html", "files/bge/2 S1/T2 01 Integers/Negative Numbers - Bridging Through Zero (MNU 3-04a).pdf", "files/bge/2 S1/T2 01 Integers/Topic page - Integers.html", "files/bge/2 S1/T2 02 Area and Perimeter/Area and perimeter teaching tool - shapes on a grid.html", "files/bge/2 S1/T2 02 Area and Perimeter/Compound area of rectangles worksheet MTH 3-11a.pdf", "files/bge/2 S1/T2 02 Area and Perimeter/Topic page - Area and Perimeter.html", "files/bge/2 S1/T2 03 Coordinates/Coordinates teaching tool - points on a grid.html", "files/bge/2 S1/T2 03 Coordinates/Topic page - Coordinates.html", "files/bge/2 S1/T2 04 Algebra/Algebra teaching tool - algebra tiles.html", "files/bge/2 S1/T2 04 Algebra/Topic page - Algebra.html", "files/bge/3 S2/T2 01 Multiplying and Dividing Fractions/Fractions teaching tool - area model.html", "files/bge/3 S2/T2 01 Multiplying and Dividing Fractions/H) Fractions/Summary Sheets/Operations with fractions summary sheet pdf.pdf", "files/bge/3 S2/T2 01 Multiplying and Dividing Fractions/Topic page - Multiplying and Dividing Fractions.html", "files/bge/3 S2/T2 02 Scale Drawing and Bearings/Topic page - Scale Drawing and Bearings.html", "files/bge/3 S2/T2 03 Statistics/Statistics teaching tool - which average.html", "files/bge/3 S2/T2 03 Statistics/Topic page - Statistics.html", "files/bge/4 S3/T2 01 Powers, roots and scientific notation/Powers, roots and scientific notation teaching tool.html", "files/bge/4 S3/T2 01 Powers, roots and scientific notation/Topic page - Powers, roots and scientific notation.html", "files/bge/4 S3/T2 02 Pythagoras/Pythagoras teaching tool - squares on the sides.html", "files/bge/4 S3/T2 02 Pythagoras/Topic page - Pythagoras.html", "files/bge/4 S3/T2 03 SOHCAHTOA/SOHCAHTOA teaching tool - label and solve.html", "files/bge/4 S3/T2 03 SOHCAHTOA/Topic page - SOHCAHTOA.html", "files/bge/4 S3/T3 01 Percentages and Probability/Reverse-Percentage-Change-Non-Calculator-Worksheet-B-A4 (1).pdf", "files/bge/4 S3/T3 01 Percentages and Probability/Reverse-Percentage-Change-Non-Calculator-Worksheet-C-A4.pdf", "files/bge/4 S3/T3 01 Percentages and Probability/Reverse-Percentage-Change-Non-Calculator-Worksheet-D-A4.pdf", "files/bge/5 Assessments/S1 Term 1/S1_Term1_Assessment_Preparation_Pack_MNU3-01a_3-03a_3-03b_MTH3-17a.pdf", "files/bge/5 Assessments/S1 Term 1/S1_Term1_Assessment_Reflection_MNU3-01a_3-03a_3-03b_MTH3-17a.pdf", "files/bge/5 Assessments/S1 Term 1/S1_Term1_Assessment_Reflection_Supported_MNU3-01a_3-03a_3-03b_MTH3-17a.pdf", "files/bge/5 Assessments/S1 Term 2/S1_Term2_Assessment_Preparation_Pack_MNU3-04a_3-11a_MTH3-11b_3-14a_3-18a_3-19a.pdf", "files/bge/5 Assessments/S1 Term 2/S1_Term2_Assessment_Preparation_Pack_Supported_MNU3-04a_3-11a_MTH3-11b_3-14a_3-18a_3-19a.pdf", "files/bge/5 Assessments/S1 Term 2/S1_Term2_Assessment_Reflection.pdf", "files/bge/5 Assessments/S1 Term 2/S1_Term2_Assessment_Reflection_Supported.pdf", "files/bge/5 Assessments/S1 Term 3/S1_Term3_Assessment_Preparation_Pack_FDP_Ratio_Circles_Volume_Money_MNU3-07a_3-08a_MTH4-16b_MNU3-11a_3-09a.pdf", "files/bge/5 Assessments/S1 Term 3/S1_Term3_Assessment_Reflection.pdf", "files/bge/5 Assessments/S1 Term 3/S1_Term3_Assessment_Reflection_Supported.pdf", "files/bge/5 Assessments/S1 Term 4/S1_End_of_Year_Assessment_Preparation_Pack_All_S1_Topics.pdf", "files/bge/5 Assessments/S1 Term 4/S1_End_of_Year_Assessment_Reflection.pdf", "files/bge/5 Assessments/S1 Term 4/S1_End_of_Year_Assessment_Reflection_Supported.pdf", "files/bge/5 Assessments/S2 Term 1/S2_Term1_Assessment_Prep_MTH3-05a_MTH3-06a_MTH3-13a.pdf", "files/bge/5 Assessments/S2 Term 1/S2_Term1_Assessment_Reflection.pdf", "files/bge/5 Assessments/S2 Term 2/S2_Term2_Assessment_Preparation_Pack_Fractions_Scale_Bearings_Statistics_MTH3-07bc_3-17bc_3-20b_3-21a.pdf", "files/bge/5 Assessments/S2 Term 2/S2_Term2_Assessment_Reflection.pdf", "files/bge/5 Assessments/S2 Term 2/S2_Term2_Assessment_Reflection_Supported.pdf", "files/bge/5 Assessments/S2 Term 3/S2_Term3_Third_Level_Assessment_Preparation_Pack_Whole_Course.pdf", "files/bge/5 Assessments/S2 Term 3/S2_Term3_Third_Level_Assessment_Reflection.pdf", "files/bge/5 Assessments/S2 Term 3/S2_Term3_Third_Level_Assessment_Reflection_Supported.pdf", "files/bge/5 Assessments/S2 Term 4/S2_Term4_Assessment_Preparation_Pack_Brackets_Finance_Straight_Line_MTH4-14ab_MNU4-09abc_MTH4-13abcd.pdf", "files/bge/5 Assessments/S2 Term 4/S2_Term4_Assessment_Reflection.pdf", "files/bge/5 Assessments/S2 Term 4/S2_Term4_Assessment_Reflection_Supported.pdf", "files/bge/5 Assessments/S3 Term 1/S3_Term1_Assessment_Preparation_Pack_Tolerance_Equations_Fractions_SDT_Areas_Volumes.pdf", "files/bge/5 Assessments/S3 Term 1/S3_Term1_Assessment_Reflection.pdf", "files/bge/5 Assessments/S3 Term 1/S3_Term1_Assessment_Reflection_Supported.pdf", "files/bge/5 Assessments/S3 Term 2/S3_Term2_Assessment_Preparation_Pack_Powers_SciNotation_Pythagoras_Trig_MTH4-06ab_MTH4-16a.pdf", "files/bge/5 Assessments/S3 Term 2/S3_Term2_Assessment_Reflection.pdf", "files/bge/5 Assessments/S3 Term 2/S3_Term2_Assessment_Reflection_Supported.pdf", "files/bge/5 Assessments/S3 Term 3/S3_Term3_Fourth_Level_Assessment_Preparation_Pack_Whole_Course.pdf", "files/bge/5 Assessments/S3 Term 3/S3_Term3_Fourth_Level_Assessment_Reflection.pdf", "files/bge/5 Assessments/S3 Term 3/S3_Term3_Fourth_Level_Assessment_Reflection_Supported.pdf", "files/bge/5 Assessments/S3 Term 4/S3_Term4_Assessment_Preparation_Pack_Circles_Factorising_Indices_Surds_MTH4-17a_4-16a_4-14b_4-06a.pdf", "files/bge/5 Assessments/S3 Term 4/S3_Term4_Assessment_Reflection.pdf", "files/bge/5 Assessments/S3 Term 4/S3_Term4_Assessment_Reflection_Supported.pdf", "files/higher/Assessments/2 December prelim/Practice/Higher_December_Prelim_Prep_Pack.pdf", "files/higher/Homework/Term 2 (2026-27)/Homework 1 - Differentiation.pdf", "files/higher/Homework/Term 2 (2026-27)/Homework 2 - Differentiation.pdf", "files/higher/Homework/Term 2 (2026-27)/Homework 3 - Polynomials.pdf", "files/higher/Homework/Term 2 (2026-27)/Homework 4 - Polynomials.pdf", "files/higher/Homework/Term 2 (2026-27)/Homework 5 - Quadratics.pdf", "files/higher/Homework/Term 2 (2026-27)/Homework 6 - Quadratics.pdf", "files/higher/Homework/Term 2 (2026-27)/Homework 7 - Integration.pdf", "files/higher/Revision/december-prelim-revision-pack.pdf", "files/higher/Revision/formulae-list-pupil.pdf", "files/higher/Revision/formulae-to-learn.pdf", "files/higher/Revision/revision-cards.pdf", "files/higher/topics/applications-of-calculus/applications-of-calculus-notes.pdf", "files/higher/topics/circle/circle-notes.pdf", "files/higher/topics/differentiation/differentiation-explorer.html", "files/higher/topics/differentiation/differentiation-notes.pdf", "files/higher/topics/functions-and-graphs/composite-inverse-functions-questions.pdf", "files/higher/topics/functions-and-graphs/functions-notes.pdf", "files/higher/topics/functions-and-graphs/trig-graph-transformations.pdf", "files/higher/topics/integration/integration-explorer.html", "files/higher/topics/integration/integration-notes.pdf", "files/higher/topics/logs-and-exponentials/logs-and-exponentials-notes.pdf", "files/higher/topics/polynomials/polynomials-notes.pdf", "files/higher/topics/quadratics/quadratics-explorer.html", "files/higher/topics/quadratics/quadratics-notes.pdf", "files/higher/topics/recurrence-relations/recurrence-relations-notes.pdf", "files/higher/topics/recurrence-relations/recurrence-relations-summary-sheet.pdf", "files/higher/topics/straight-line/straight-line-notes.pdf", "files/higher/topics/trig-equations/trig-equations-notes.pdf", "files/higher/topics/trig-expressions/degrees-radians-war-card-game.pdf", "files/higher/topics/trig-expressions/trig-expressions-notes.pdf", "files/higher/topics/vectors/vectors-notes.pdf", "files/nat1/Home support/Nat 1 - Help at home.html", "files/nat1/Home support/Stage 2 - One for each - practice.html", "files/nat1/Home support/Stage 2 - One for each - worksheet.html", "files/nat1/Home support/Stage 2 - One for each - worksheet.pdf", "files/nat1/Home support/Stage 5 - Seeing how many - practice.html", "files/nat1/Home support/Stage 5 - Seeing how many - worksheet.html", "files/nat1/Home support/Stage 5 - Seeing how many - worksheet.pdf", "files/nat1/Home support/Stage 6 - Numbers 0 to 5 - practice.html", "files/nat1/Home support/Stage 6 - Numbers 0 to 5 - worksheet.html", "files/nat1/Home support/Stage 6 - Numbers 0 to 5 - worksheet.pdf", "files/nat1/Home support/Stage 7 - Counting things to 5 - practice.html", "files/nat1/Home support/Stage 7 - Counting things to 5 - worksheet.html", "files/nat1/Home support/Stage 7 - Counting things to 5 - worksheet.pdf", "files/nat1/Home support/Stage 8 - Counting things to 10 - practice.html", "files/nat1/Home support/Stage 8 - Counting things to 10 - worksheet.html", "files/nat1/Home support/Stage 8 - Counting things to 10 - worksheet.pdf", "files/nat2/1 Number and Number Processes/Number - Topic page.html", "files/nat2/1 Number and Number Processes/Numeracy Booklet/Number and Number Processes - Numeracy Booklet.pdf", "files/nat2/1 Number and Number Processes/Skill Booklets/Number and Number Processes - Skill Booklet 1 - Whole numbers.pdf", "files/nat2/1 Number and Number Processes/Skill Booklets/Number and Number Processes - Skill Booklet 2 - Adding and taking away.pdf", "files/nat2/1 Number and Number Processes/Skill Booklets/Number and Number Processes - Skill Booklet 3 - Groups and sharing.pdf", "files/nat2/1 Number and Number Processes/Skill Booklets/Number and Number Processes - Skill Booklet 4 - Halves and quarters.pdf", "files/nat2/1 Number and Number Processes/Skill Booklets/Number and Number Processes - Skill Booklet 5 - Which sum - make a decision.pdf", "files/nat2/2 Shape, Space and Data/Numeracy Booklet/Shape, Space and Data - Numeracy Booklet.pdf", "files/nat2/2 Shape, Space and Data/Shape, Space and Data - Topic page.html", "files/nat2/2 Shape, Space and Data/Skill Booklets/Shape, Space and Data - Skill Booklet 1 - 2D shapes.pdf", "files/nat2/2 Shape, Space and Data/Skill Booklets/Shape, Space and Data - Skill Booklet 2 - 3D shapes.pdf", "files/nat2/2 Shape, Space and Data/Skill Booklets/Shape, Space and Data - Skill Booklet 3 - Where is it - position.pdf", "files/nat2/2 Shape, Space and Data/Skill Booklets/Shape, Space and Data - Skill Booklet 4 - Bigger or smaller - size and weight.pdf", "files/nat2/2 Shape, Space and Data/Skill Booklets/Shape, Space and Data - Skill Booklet 5 - Patterns.pdf", "files/nat2/2 Shape, Space and Data/Skill Booklets/Shape, Space and Data - Skill Booklet 6 - Menus and bills.pdf", "files/nat2/2 Shape, Space and Data/Skill Booklets/Shape, Space and Data - Skill Booklet 7 - Making a bar graph.pdf", "files/nat2/2 Shape, Space and Data/Skill Booklets/Shape, Space and Data - Skill Booklet 8 - Most likely - chance.pdf", "files/nat2/3 Money/Money - Topic page.html", "files/nat2/3 Money/Numeracy Booklet/Money - Numeracy Booklet.pdf", "files/nat2/3 Money/Practice Worksheets/Money - Practice Worksheet 1 - Counting the Tin.pdf", "files/nat2/3 Money/Practice Worksheets/Money - Practice Worksheet 2 - Counting the Tin (2).pdf", "files/nat2/3 Money/Practice Worksheets/Money - Practice Worksheet 3 - Adding Up Lunch.pdf", "files/nat2/3 Money/Practice Worksheets/Money - Practice Worksheet 4 - Paying With Notes and Coins.pdf", "files/nat2/3 Money/Practice Worksheets/Money - Practice Worksheet 5 - Working Out Change.pdf", "files/nat2/3 Money/Practice Worksheets/Money - Practice Worksheet 6 - Travel Costs.pdf", "files/nat2/3 Money/Practice Worksheets/Money - Practice Worksheet 7 - Travel Costs (2).pdf", "files/nat2/4 Time/Numeracy Booklet/Time - Numeracy Booklet.pdf", "files/nat2/4 Time/Skill Booklets/Time - Skill Booklet 1 - Days and months.pdf", "files/nat2/4 Time/Skill Booklets/Time - Skill Booklet 2 - O'clock and half past.pdf", "files/nat2/4 Time/Skill Booklets/Time - Skill Booklet 3 - Quarter past and quarter to.pdf", "files/nat2/4 Time/Skill Booklets/Time - Skill Booklet 4 - Putting times in order.pdf", "files/nat2/4 Time/Skill Booklets/Time - Skill Booklet 5 - Calendars - counting days.pdf", "files/nat2/4 Time/Skill Booklets/Time - Skill Booklet 6 - How long does it take.pdf", "files/nat2/4 Time/Time - Topic page.html", "files/nat2/5 Measurement/Measurement - Topic page.html", "files/nat2/5 Measurement/Numeracy Booklet/Measurement - Numeracy Booklet.pdf", "files/nat2/5 Measurement/Skill Booklets/Measurement - Skill Booklet 1 - Choosing the right tool.pdf", "files/nat2/5 Measurement/Skill Booklets/Measurement - Skill Booklet 2 - Length.pdf", "files/nat2/5 Measurement/Skill Booklets/Measurement - Skill Booklet 3 - Weight.pdf", "files/nat2/5 Measurement/Skill Booklets/Measurement - Skill Booklet 4 - Capacity.pdf", "files/nat2/5 Measurement/Skill Booklets/Measurement - Skill Booklet 5 - Temperature.pdf", "files/nat5/Assessments/Practice Assessments/Nat5_December_Prelim_Prep_Pack.pdf", "files/nat5/Assessments/Practice Assessments/Nat5_Term1_Assessment_Prep_Pack.pdf", "files/nat5/Homework/Term 1/Term1_Homework_Pupil.pdf", "files/nat5/Homework/Term 2/Term2_Homework_Pupil.pdf", "files/nat5/Revision/december-prelim-revision-pack.pdf", "files/nat5/Revision/formulae-list-pupil.pdf", "files/nat5/Revision/revision-cards.pdf", "files/nat5/topics/algebraic-fractions/algebraic-fractions-explorer.html", "files/nat5/topics/algebraic-fractions/algebraic-fractions-notes.pdf", "files/nat5/topics/algebraic-fractions/algebraic-fractions-topic-page.html", "files/nat5/topics/angles-and-circles/angles-and-circles-explorer.html", "files/nat5/topics/angles-and-circles/angles-and-circles-notes.pdf", "files/nat5/topics/arcs-sectors-and-volume/arcs-sectors-and-volume-explorer.html", "files/nat5/topics/arcs-sectors-and-volume/arcs-sectors-and-volume-notes.pdf", "files/nat5/topics/changing-the-subject/changing-the-subject-explorer.html", "files/nat5/topics/changing-the-subject/changing-the-subject-notes.pdf", "files/nat5/topics/equations-and-inequations/equations-and-inequations-explorer.html", "files/nat5/topics/equations-and-inequations/equations-and-inequations-notes.pdf", "files/nat5/topics/expanding-and-factorising/expanding-and-factorising-explorer.html", "files/nat5/topics/expanding-and-factorising/expanding-and-factorising-notes.pdf", "files/nat5/topics/expanding-and-factorising/expanding-and-factorising-topic-page.html", "files/nat5/topics/fractions/fractions-explorer.html", "files/nat5/topics/fractions/fractions-notes.pdf", "files/nat5/topics/function-notation/function-notation-explorer.html", "files/nat5/topics/function-notation/function-notation-notes.pdf", "files/nat5/topics/percentages/percentages-explorer.html", "files/nat5/topics/percentages/percentages-notes.pdf", "files/nat5/topics/pythagoras/pythagoras-explorer.html", "files/nat5/topics/pythagoras/pythagoras-notes.pdf", "files/nat5/topics/quadratic-equations/quadratic-equations-notes.pdf", "files/nat5/topics/quadratic-functions/quadratic-functions-notes.pdf", "files/nat5/topics/similarity/similarity-explorer.html", "files/nat5/topics/similarity/similarity-notes.pdf", "files/nat5/topics/simultaneous-equations/balance-scales.html", "files/nat5/topics/simultaneous-equations/simultaneous-equations-explorer.html", "files/nat5/topics/simultaneous-equations/simultaneous-equations-notes.pdf", "files/nat5/topics/simultaneous-equations/simultaneous-equations-topic-page.html", "files/nat5/topics/statistics/statistics-explorer.html", "files/nat5/topics/statistics/statistics-notes.pdf", "files/nat5/topics/straight-line/straight-line-explorer.html", "files/nat5/topics/straight-line/straight-line-notes.pdf", "files/nat5/topics/surds-and-indices/surds-and-indices-explorer.html", "files/nat5/topics/surds-and-indices/surds-and-indices-notes.pdf", "files/nat5/topics/trig-graphs-and-equations/trig-graph-transformations.html", "files/nat5/topics/trig-graphs-and-equations/trig-graphs-and-equations-explorer.html", "files/nat5/topics/trig-graphs-and-equations/trig-graphs-and-equations-notes.pdf", "files/nat5/topics/trigonometry/trigonometry-explorer.html", "files/nat5/topics/trigonometry/trigonometry-notes.pdf", "files/nat5/topics/vectors/vectors-explorer.html", "files/nat5/topics/vectors/vectors-notes.pdf"]};</script><script src="../../../assets/embed.js"></script>
+</body>
+</html>
