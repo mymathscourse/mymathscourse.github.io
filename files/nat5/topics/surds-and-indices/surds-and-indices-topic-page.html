@@ -1,0 +1,1083 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head><meta name="robots" content="noindex">
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Surds and indices</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&family=Lexend:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#F3F6F5; --paper:#FFFFFF; --ink:#17262E; --muted:#55666E;
+  --sea:#1C6670; --sea-soft:#DCEDEC; --deep:#0E3A42; --sand:#F3C64F; --sand-soft:#FCEFC4; --line:#D3DCDB;
+  --good:#2E7D4F; --bad:#B23B3B; --mid:#8A6100; --neg:#B4532A; --neg-soft:#F8E1D6;
+  --head:"Lexend", "Segoe UI", system-ui, sans-serif;
+  --body:"Atkinson Hyperlegible", "Segoe UI", Verdana, system-ui, sans-serif;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}*{transition:none!important;animation:none!important}}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--body);font-size:1.0625rem;line-height:1.55}
+h1,h2,h3{font-family:var(--head);line-height:1.2;margin:0}
+a{color:var(--sea)}
+button,input,select{font:inherit}
+:focus-visible{outline:3px solid var(--sand);outline-offset:2px}
+[hidden]{display:none!important}
+
+/* Stacked fractions: written [top|bottom] in the data */
+.fr{display:inline-flex;flex-direction:column;vertical-align:middle;text-align:center;margin:0 .12em;font-size:.9em;line-height:1.25}
+.fr>span{padding:0 .2em;white-space:nowrap}
+.fr>span:first-child{border-bottom:2px solid currentColor;padding-bottom:.08em}
+.fr>span:last-child{padding-top:.08em}
+
+.topbar{background:var(--paper);border-bottom:1px solid var(--line);padding:.7rem 1.5rem;display:flex;align-items:center;gap:1rem;flex-wrap:wrap}
+.brand{font-family:var(--head);font-weight:700;font-size:1.15rem;color:var(--deep);text-decoration:none}
+.crumbs{color:var(--muted);font-size:.95rem}
+.crumbs a{color:var(--muted)}
+
+.layout{display:grid;grid-template-columns:minmax(300px,360px) 1fr;min-height:calc(100vh - 52px)}
+@media (max-width:900px){.layout{grid-template-columns:1fr}}
+
+/* Learning sequence */
+.sequence{background:var(--deep);color:#E8F1F0;padding:1.75rem 1.1rem 2rem}
+@media (min-width:901px){.sequence{position:sticky;top:0;height:100vh;overflow-y:auto}}
+.sequence h2{font-size:1.25rem;color:#fff;padding:0 .3rem}
+.sequence .hint{font-size:.92rem;color:#A9C4C3;margin:.35rem .3rem 1rem}
+.wk{font-family:var(--head);font-size:.8rem;font-weight:600;letter-spacing:.06em;text-transform:uppercase;color:#A9C4C3;margin:1rem .3rem .3rem}
+.wk:first-of-type{margin-top:0}
+.steps{list-style:none;margin:0;padding:0;position:relative}
+.steps::before{content:"";position:absolute;left:25px;top:20px;bottom:20px;width:2px;background:#2C5F67}
+.step{width:100%;text-align:left;background:transparent;border:2px solid transparent;color:#E8F1F0;border-radius:10px;
+  display:grid;grid-template-columns:32px 1fr;gap:.75rem;align-items:start;padding:.55rem .55rem;cursor:pointer;position:relative}
+.step:hover{background:#174C55}
+.step[aria-current="true"]{background:#174C55;border-color:var(--sand)}
+.num{width:32px;height:32px;border-radius:50%;background:var(--sand);color:var(--deep);font-family:var(--head);font-weight:700;display:grid;place-items:center;font-size:.8rem;position:relative}
+.step .txt{font-size:.98rem;line-height:1.4}
+.step .eg{display:block;color:#A9C4C3;font-size:.88rem;margin-top:.2rem}
+.whole{margin-top:1rem;border-top:1px solid #2C5F67;padding-top:1rem}
+.whole .num{background:#E8F1F0;font-size:1.1rem}
+
+/* Main */
+main{padding:1.75rem clamp(1rem,3vw,2.75rem) 3rem;max-width:1150px;min-width:0}
+.kicker{font-family:var(--head);font-weight:600;color:var(--sea);font-size:.95rem;margin:0 0 .3rem}
+.hero h1{font-size:clamp(1.5rem,3vw,2.2rem);color:var(--deep);max-width:30ch}
+.hero p.eg{color:var(--muted);margin:.5rem 0 0;font-size:1.05rem;max-width:65ch}
+.stepnav{display:flex;gap:.5rem;flex-wrap:wrap}
+.jump{display:flex;flex-wrap:wrap;gap:.5rem;margin:1rem 0 0;padding:0;list-style:none;align-items:center}
+.jump a{display:block;padding:.4rem .85rem;border:1.5px solid var(--line);border-radius:999px;background:var(--paper);text-decoration:none;color:var(--ink);font-size:.95rem}
+.jump a:hover{border-color:var(--sea);color:var(--sea)}
+
+section.block{margin-top:2.25rem;scroll-margin-top:1rem}
+.block-head{display:flex;align-items:baseline;justify-content:space-between;gap:1rem;flex-wrap:wrap;border-bottom:2px solid var(--deep);padding-bottom:.4rem;margin-bottom:1rem}
+.block-head h2{font-size:1.45rem;color:var(--deep)}
+.block-head p{margin:0;color:var(--muted);font-size:.95rem}
+
+.btn{border:0;border-radius:8px;padding:.55rem 1rem;cursor:pointer;font-weight:700;background:var(--sea);color:#fff}
+.btn:hover{background:var(--deep)}
+.btn.alt{background:var(--paper);color:var(--deep);border:1.5px solid var(--deep)}
+.btn.alt:hover{background:var(--sand-soft)}
+.btn:disabled{opacity:.35;cursor:not-allowed}
+
+/* Worked examples */
+.exs{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:1rem}
+.ex{background:var(--paper);border:1px solid var(--line);border-left:5px solid var(--sand);border-radius:8px;padding:1rem 1.1rem}
+.ex .exq{font-family:var(--head);font-size:1.25rem;font-weight:700;color:var(--deep);line-height:1.6}
+.ex .exq.long{font-family:var(--body);font-size:1.05rem;line-height:1.5}
+.ex ol{margin:.5rem 0;padding-left:1.3rem}
+.ex li{margin:.35rem 0;line-height:1.7}
+.ex .exa{font-family:var(--head);font-weight:700;font-size:1.15rem;color:var(--sea);line-height:1.7}
+.ex .note{background:var(--sand-soft);border-radius:6px;padding:.45rem .7rem;font-size:.95rem;margin-top:.5rem;line-height:1.7}
+
+/* Questions */
+.panel{background:var(--paper);border:1px solid var(--line);border-radius:10px;padding:1.25rem}
+.controls{display:flex;flex-wrap:wrap;gap:.6rem 1.25rem;align-items:center;margin-bottom:1rem}
+.chips{display:flex;flex-wrap:wrap;gap:.35rem;align-items:center}
+.chips span{font-size:.92rem;color:var(--muted);margin-right:.25rem}
+.chip{min-width:40px;height:34px;padding:0 .4rem;border-radius:999px;border:1.5px solid var(--line);background:var(--paper);cursor:pointer;font-family:var(--head);font-weight:600;color:var(--muted);font-size:.9rem}
+.chip[aria-pressed="true"]{background:var(--sand);border-color:var(--sand);color:var(--deep)}
+.controls label{font-size:.95rem;color:var(--muted)}
+.controls select{padding:.3rem .4rem;border-radius:6px;border:1.5px solid var(--line)}
+.btn-row{display:flex;gap:.5rem;flex-wrap:wrap;margin-left:auto}
+.qs{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:.75rem;counter-reset:q}
+.qs li{counter-increment:q;border:1px solid var(--line);border-radius:8px;padding:.8rem 1rem;display:flex;flex-direction:column;gap:.3rem;background:#FBFCFC}
+.qs.wordy{grid-template-columns:repeat(auto-fill,minmax(330px,1fr))}
+@media (max-width:560px){.qs.wordy{grid-template-columns:1fr}}
+.qs li::before{content:counter(q);font-family:var(--head);font-weight:700;color:var(--sea);font-size:.9rem}
+.qs .q{font-family:var(--head);font-size:1.3rem;font-weight:600;line-height:1.7;font-variant-numeric:tabular-nums}
+.qs .q.long{font-family:var(--body);font-size:1.05rem;font-weight:400;line-height:1.55}
+.qs .a{font-family:var(--head);font-size:1.2rem;color:var(--sea);font-weight:700;visibility:hidden;margin-top:auto;padding-top:.3rem;line-height:1.7}
+.qs.show .a{visibility:visible}
+.qs .from{font-size:.8rem;color:var(--muted)}
+#qPanel:fullscreen{background:var(--bg);padding:2rem;overflow:auto}
+#qPanel:fullscreen .qs .q,#qPanel:fullscreen .qs .a{font-size:2rem}
+#qPanel:fullscreen .qs .q.long{font-size:1.5rem}
+
+/* Scaffolds */
+.scaffold h3{font-size:1.15rem;color:var(--deep)}
+.scaffold .sub{color:var(--muted);margin:.25rem 0 1rem;font-size:.95rem}
+.feedback{font-weight:700;min-height:1.6rem;margin-top:.6rem;line-height:1.8}
+.feedback.ok{color:var(--good)}.feedback.no{color:var(--bad)}.feedback.mid{color:var(--mid)}
+.bd-q{font-family:var(--head);font-size:1.5rem;font-weight:700;color:var(--deep);line-height:1.7}
+.bd-q.long{font-family:var(--body);font-size:1.15rem;line-height:1.55;max-width:60ch;font-weight:400}
+.bd-steps{margin:.75rem 0;padding-left:1.4rem}
+.bd-steps li{margin:.35rem 0;line-height:1.8}
+.bd-answer{display:flex;gap:.5rem;flex-wrap:wrap;align-items:center;margin-top:.75rem}
+.bd-answer label{display:inline-flex;gap:.45rem;align-items:center;font-family:var(--head);font-weight:600;color:var(--deep)}
+.ans-in{width:min(17rem,100%);padding:.45rem .6rem;border:1.5px solid var(--line);border-radius:6px;font-family:var(--head);font-size:1.1rem}
+.typing{font-size:.88rem;color:var(--muted);margin:.4rem 0 0}
+.typing code{background:var(--sea-soft);border-radius:4px;padding:0 .3rem;font-family:var(--head);color:var(--deep)}
+.pre{background:var(--sea-soft);border-radius:8px;padding:.5rem .8rem;margin:.75rem 0 0;line-height:1.9}
+
+/* Roots and powers */
+.rad{border-top:2px solid currentColor;padding:0 .12em;margin-left:.04em}
+sup{font-size:.7em;line-height:0}
+sup .fr{font-size:.85em;vertical-align:.35em}
+.root-btn{min-width:2.6rem;font-family:var(--head);font-weight:700}
+
+/* Grid method */
+table.grid{border-collapse:collapse;margin:1rem 0;font-family:var(--head)}
+table.grid th,table.grid td{border:2px solid var(--deep);padding:.35rem;text-align:center;min-width:6rem;height:3.4rem}
+table.grid th{background:var(--sand-soft);color:var(--deep);font-size:1.25rem}
+table.grid th.corner{background:var(--deep);color:#fff}
+.grid-wrap{overflow-x:auto}
+
+/* Square finder */
+.pairs{margin:1rem 0 .25rem}
+.pairs p{margin:0 0 .5rem;color:var(--muted);font-size:.95rem;line-height:1.8}
+.pair-btns{display:flex;flex-wrap:wrap;gap:.4rem;margin-bottom:.5rem}
+.pair{border:2px solid var(--deep);border-radius:8px;background:var(--paper);padding:.4rem .7rem;font-family:var(--head);font-weight:700;color:var(--deep);cursor:pointer;min-width:2.8rem}
+.pair[aria-pressed="true"]{background:var(--sand)}
+.pair.good{background:#E3F2E8;border-color:var(--good);color:var(--good)}
+.pair.mid{background:var(--sand-soft);border-color:var(--mid);color:var(--mid)}
+.pair.bad{background:var(--neg-soft);border-color:var(--bad);color:var(--bad)}
+.pair-out{font-weight:700;min-height:1.6rem;margin-top:.5rem;line-height:1.9}
+
+/* Boxes */
+.sq{display:flex;flex-direction:column;gap:.8rem;margin-top:1rem}
+.sq-row{display:flex;flex-wrap:wrap;gap:.5rem .75rem;align-items:center;font-family:var(--head);font-size:1.15rem;color:var(--deep);line-height:1.9}
+.sq-row .lbl{font-family:var(--body);font-size:1rem;color:var(--ink);min-width:16rem}
+.sq input,.grid input{padding:.35rem .5rem;border:1.5px solid var(--line);border-radius:6px;font-family:var(--head);font-size:1.05rem;width:7.5rem;text-align:center}
+.sq input.good,.grid input.good,.ans-in.good{border-color:var(--good);background:#E3F2E8}
+.sq input.bad,.grid input.bad,.ans-in.bad{border-color:var(--bad);background:var(--neg-soft)}
+
+
+/* Flashcards */
+.fc-wrap{display:flex;flex-direction:column;align-items:center;gap:1rem}
+.fc-top{display:flex;flex-wrap:wrap;gap:.6rem 1rem;align-items:center;justify-content:space-between;width:100%}
+.fc-top label{color:var(--muted);font-size:.95rem}
+.fc-top select{padding:.3rem .4rem;border-radius:6px;border:1.5px solid var(--line);margin-left:.3rem}
+.fc-count{font-family:var(--head);color:var(--muted);font-size:.95rem}
+.fc-card{width:min(580px,100%);height:280px;perspective:1200px;cursor:pointer;border:0;background:none;padding:0}
+.fc-inner{position:relative;width:100%;height:100%;transition:transform .5s ease;transform-style:preserve-3d}
+.fc-card.flipped .fc-inner{transform:rotateY(180deg)}
+.fc-face{position:absolute;inset:0;backface-visibility:hidden;-webkit-backface-visibility:hidden;border-radius:14px;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:1.5rem;text-align:center}
+.fc-front{background:var(--paper);border:2px solid var(--deep);box-shadow:0 6px 0 var(--deep)}
+.fc-back{background:var(--sand);border:2px solid #C99C25;box-shadow:0 6px 0 #C99C25;transform:rotateY(180deg)}
+.fc-side{position:absolute;top:.8rem;left:1rem;font-size:.85rem;color:var(--muted)}
+.fc-back .fc-side{color:#6B5413}
+.fc-text{font-family:var(--head);font-weight:600;font-size:clamp(1.05rem,2.4vw,1.45rem);color:var(--deep);line-height:1.6;max-width:34ch}
+.fc-tap{position:absolute;bottom:.8rem;font-size:.85rem;color:var(--muted)}
+.fc-btns{display:flex;flex-wrap:wrap;gap:.5rem;justify-content:center}
+.btn.got{background:var(--good)}.btn.got:hover{background:#215C3A}
+.btn.notyet{background:var(--bad)}.btn.notyet:hover{background:#8A2D2D}
+.fc-end{text-align:center}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+.fc-end p{font-family:var(--head);font-size:1.4rem;color:var(--deep);margin:0 0 .75rem}
+
+/* Cards */
+.cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:1rem}
+.card{background:var(--paper);border:1px solid var(--line);border-radius:10px;padding:1rem 1.1rem;display:flex;flex-direction:column;gap:.4rem}
+.card h3{font-size:1.05rem;color:var(--deep)}
+.card p{margin:0;color:var(--muted);font-size:.95rem}
+.card p.task{color:var(--ink);line-height:1.8}
+.card a.open{margin-top:auto;font-weight:700;padding-top:.5rem}
+.card .kind{font-size:.78rem;font-weight:700;color:var(--sea);text-transform:uppercase;letter-spacing:.04em}
+.card details{margin-top:auto;font-size:.95rem;line-height:1.8}
+.card summary{cursor:pointer;font-weight:700;color:var(--sea)}
+.card.empty{background:transparent;border:2px dashed #BFCBCA;justify-content:center;min-height:120px}
+.card.empty h3{color:var(--muted)}
+.pattern{font-family:var(--head);font-variant-numeric:tabular-nums;margin:.2rem 0;line-height:2}
+
+/* Word scramble */
+.ws-top{display:flex;flex-wrap:wrap;gap:.6rem 1rem;align-items:center;margin-bottom:1rem}
+.ws-top .fc-count{margin-left:auto}
+.seg{display:inline-flex;border:1.5px solid var(--deep);border-radius:8px;overflow:hidden}
+.seg button{border:0;background:var(--paper);color:var(--deep);padding:.45rem .9rem;font-weight:700;cursor:pointer}
+.seg button[aria-pressed="true"]{background:var(--deep);color:#fff}
+.tog{display:inline-flex;gap:.4rem;align-items:center;font-size:.95rem;color:var(--muted);cursor:pointer}
+.tog input{width:1.1rem;height:1.1rem;accent-color:var(--sea)}
+.ws-one{text-align:center}
+.ws-tiles{display:flex;flex-wrap:wrap;justify-content:center;gap:.35rem;margin:.5rem 0 1rem}
+.ws-tiles .gap{width:1.2rem}
+.ws-tiles span.t{width:2.6rem;height:3rem;display:grid;place-items:center;background:var(--sand);border-radius:8px;font-family:var(--head);font-weight:700;font-size:1.6rem;color:var(--deep);box-shadow:0 3px 0 #C99C25}
+.ws-def{background:var(--sand-soft);border-radius:8px;padding:.6rem .9rem;max-width:52ch;margin:0 auto 1rem;text-align:left}
+.ws-def b{font-family:var(--head);color:var(--deep)}
+.ws-ans{display:flex;gap:.5rem;flex-wrap:wrap;justify-content:center;align-items:center}
+.ws-ans input{width:min(16rem,100%);padding:.45rem .6rem;border:1.5px solid var(--line);border-radius:6px;font-family:var(--head);font-size:1.1rem;text-transform:uppercase}
+.ws-list{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:.75rem;counter-reset:w}
+.ws-list li{counter-increment:w;border:1px solid var(--line);border-radius:8px;padding:.8rem 1rem;background:#FBFCFC}
+.ws-list li::before{content:counter(w);font-family:var(--head);font-weight:700;color:var(--sea);font-size:.9rem;display:block}
+.ws-list .scr{font-family:var(--head);font-weight:700;font-size:1.45rem;letter-spacing:.12em;color:var(--deep)}
+.ws-list .word{font-family:var(--head);font-weight:700;color:var(--sea);font-size:1.15rem;visibility:hidden}
+.ws-list.show .word{visibility:visible}
+.ws-list .d{font-size:.92rem;color:var(--muted);margin-top:.2rem}
+#vocab:fullscreen{background:var(--bg);padding:2rem;overflow:auto}
+#vocab:fullscreen .ws-list .scr{font-size:2rem}
+
+footer{color:var(--muted);font-size:.85rem;margin-top:3rem}
+</style>
+</head>
+<body>
+
+<header class="topbar">
+  <a class="brand" href="../../index.html#surds-and-indices">National 5 Maths</a>
+  <nav class="crumbs" aria-label="Breadcrumb"><a href="../../index.html#surds-and-indices">Hub</a> › Expressions and formulae › Surds, indices and scientific notation</nav>
+</header>
+
+<div class="layout">
+  <aside class="sequence" aria-labelledby="seq-title">
+    <h2 id="seq-title">Learning sequence</h2>
+    <p class="hint">Choose a step to see examples, questions, help and links for that step.</p>
+    <div id="seqWrap"></div>
+    <div class="whole">
+      <button class="step" data-view="all"><span class="num">★</span><span class="txt">Whole topic<span class="eg">Mixed check in, flashcards, rich tasks</span></span></button>
+    </div>
+  </aside>
+
+  <main id="main">
+    <div class="hero">
+      <p class="kicker" id="kicker"></p>
+      <h1 id="title"></h1>
+      <p class="eg" id="heroEg"></p>
+      <ul class="jump" id="jump"></ul>
+    </div>
+
+    <section class="block" id="examples" data-for="step" aria-labelledby="ex-title">
+      <div class="block-head"><h2 id="ex-title">Worked examples</h2><p>Read these first, step by step.</p></div>
+      <div class="exs" id="exs"></div>
+    </section>
+
+    <section class="block" id="questions" aria-labelledby="q-title">
+      <div class="block-head"><h2 id="q-title">Questions</h2><p id="qSub"></p></div>
+      <div class="panel" id="qPanel">
+        <div class="controls">
+          <div class="chips" id="chips"><span>Steps</span></div>
+          <label>Questions
+            <select id="count"><option>4</option><option selected>6</option><option>8</option><option>10</option><option>12</option></select>
+          </label>
+          <div class="btn-row">
+            <button class="btn" id="newQs">New questions</button>
+            <button class="btn alt" id="showAns" aria-pressed="false">Show answers</button>
+            <button class="btn alt" id="fullBtn">Full screen</button>
+          </div>
+        </div>
+        <ol class="qs" id="qs"></ol>
+      </div>
+    </section>
+
+    <section class="block" id="scaffold" data-for="step" aria-labelledby="sc-title">
+      <div class="block-head"><h2 id="sc-title">Practise with a scaffold</h2><p>Use this while you're learning, then try without.</p></div>
+
+      <div class="panel scaffold">
+        <h3 id="scTitle"></h3>
+        <p class="sub" id="scSub"></p>
+        <div class="bd-q" id="scQ"></div>
+
+        <!-- Square finder -->
+        <div class="pairs" id="roBox">
+          <div class="pair-btns" id="roRads"></div>
+          <p id="roTxt"></p>
+          <div class="pair-btns" id="roSq"></div>
+          <div class="pair-out" id="roOut" role="status"></div>
+        </div>
+
+        <!-- Grid -->
+        <div class="grid-wrap" id="grBox"><table class="grid" id="grTab"></table></div>
+
+        <!-- Boxes -->
+        <div class="sq" id="bxBox"></div>
+
+        <ol class="bd-steps" id="scSteps"></ol>
+        <div class="bd-answer">
+          <label for="scIn">Your answer</label>
+          <input class="ans-in" id="scIn" autocomplete="off" spellcheck="false">
+          <button class="btn alt root-btn" id="scRoot" title="Type a square root sign">√</button>
+          <button class="btn" id="scCheck">Check</button>
+          <button class="btn alt" id="scHint">Show a hint</button>
+          <button class="btn alt" id="scNew">New question</button>
+        </div>
+        <p class="typing" id="scTyping"></p>
+        <div class="feedback" id="scFb" role="status"></div>
+      </div>
+    </section>
+
+
+    <section class="block" id="flashcards" aria-labelledby="fc-title">
+      <div class="block-head"><h2 id="fc-title">Flashcards</h2><p>Read the question, say or jot your answer, then flip to check.</p></div>
+      <div class="panel fc-wrap">
+        <div class="fc-top">
+          <label>Deck <select id="fcDeck"></select></label>
+          <span class="fc-count" id="fcCount" aria-live="polite"></span>
+          <button class="btn alt" id="fcRestart">Shuffle and start again</button>
+        </div>
+        <button class="fc-card" id="fcCard" aria-label="Flashcard. Press to flip.">
+          <div class="fc-inner">
+            <div class="fc-face fc-front"><span class="fc-side">Question</span><div class="fc-text" id="fcFront"></div><span class="fc-tap">Press the card to flip</span></div>
+            <div class="fc-face fc-back"><span class="fc-side">Answer</span><div class="fc-text" id="fcBack"></div></div>
+          </div>
+        </button>
+        <div class="fc-btns" id="fcBtns">
+          <button class="btn alt" id="fcFlip">Flip</button>
+          <button class="btn notyet" id="fcNo" disabled>Not yet</button>
+          <button class="btn got" id="fcYes" disabled>Got it</button>
+        </div>
+        <div class="fc-end" id="fcEnd" hidden></div>
+      </div>
+    </section>
+
+    <section class="block" id="vocab" data-for="vocab" aria-labelledby="ws-title">
+      <div class="block-head"><h2 id="ws-title">Word scramble</h2><p>Unscramble the key words for this topic.</p></div>
+      <div class="panel">
+        <div class="ws-top">
+          <div class="seg" role="group" aria-label="Layout">
+            <button id="wsModeOne" aria-pressed="true">One at a time</button>
+            <button id="wsModeAll" aria-pressed="false">Whole list</button>
+          </div>
+          <label class="tog"><input type="checkbox" id="wsDefs"> Show the definitions</label>
+          <span class="fc-count" id="wsCount" aria-live="polite"></span>
+        </div>
+
+        <div class="ws-one" id="wsOne">
+          <div class="ws-tiles" id="wsTiles" aria-label="Scrambled letters"></div>
+          <div class="ws-def" id="wsDef" hidden></div>
+          <div class="ws-ans">
+            <label for="wsIn" class="sr">Your word</label>
+            <input id="wsIn" autocomplete="off" spellcheck="false" placeholder="Type the word">
+            <button class="btn" id="wsCheck">Check</button>
+            <button class="btn alt" id="wsDefBtn">Show the definition</button>
+            <button class="btn alt" id="wsReveal">Reveal</button>
+            <button class="btn alt" id="wsNext">Next word</button>
+          </div>
+          <div class="feedback" id="wsFb" role="status"></div>
+        </div>
+
+        <div id="wsAll" hidden>
+          <div class="controls">
+            <div class="btn-row" style="margin-left:0">
+              <button class="btn" id="wsReshuffle">New scramble</button>
+              <button class="btn alt" id="wsShowAll" aria-pressed="false">Show answers</button>
+              <button class="btn alt" id="wsFull">Full screen</button>
+            </div>
+          </div>
+          <ol class="ws-list" id="wsList"></ol>
+        </div>
+      </div>
+    </section>
+
+    <section class="block" id="links" data-for="step" aria-labelledby="ln-title">
+      <div class="block-head"><h2 id="ln-title">Useful links and files</h2><p>Websites open in a new tab.</p></div>
+      <div class="cards" id="linkCards"></div>
+    </section>
+
+    <section class="block" id="tasks" data-for="all" aria-labelledby="rt-title">
+      <div class="block-head"><h2 id="rt-title">Rich tasks</h2><p>Think hard, explain your reasoning.</p></div>
+      <div class="cards">
+        <div class="card"><span class="kind">Spot the mistake</span><h3>What went wrong?</h3>
+          <p class="task m">Kai says √{9} + √{16} = √{25}.</p>
+          <p>Is he right? Work out each side. What does this tell you about adding surds?</p>
+          <details><summary>Answer</summary><span class="m">No: √{9} + √{16} = 3 + 4 = 7, but √{25} = 5. You can't add the numbers under the roots: √{a} + √{b} is not √{a + b}.</span></details></div>
+        <div class="card"><span class="kind">Always, sometimes, never</span><h3>True or false?</h3>
+          <p class="task m">A: √{ab} = √{a} × √{b}</p>
+          <p class="task m">B: (a^{m})^{n} = a^{m + n}</p>
+          <p class="task m">C: 2^{−n} is negative</p>
+          <p>Is each one always, sometimes or never true? Test with numbers, then explain.</p>
+          <details><summary>Answer</summary><span class="m">A: always (for positive a and b). B: sometimes, only when mn = m + n, e.g. m = n = 2. C: never: 2^{−n} = [1|2^{n}], which is positive.</span></details></div>
+        <div class="card"><span class="kind">Order them</span><h3>Which is biggest?</h3>
+          <p class="task m">Put these in order without a calculator: 3√{5}, 2√{11}, 5√{2}, 4√{3}</p>
+          <p>Hint: write each one as a single surd.</p>
+          <details><summary>Answer</summary><span class="m">3√{5} = √{45}, 2√{11} = √{44}, 5√{2} = √{50}, 4√{3} = √{48}. Smallest to biggest: 2√{11}, 3√{5}, 4√{3}, 5√{2}.</span></details></div>
+        <div class="card"><span class="kind">Investigate</span><h3>Powers of 2</h3>
+          <p class="task m">Write 8^{[2|3]}, 16^{[3|4]}, 4^{−[1|2]} and 32^{[2|5]} as powers of 2.</p>
+          <p class="m">Extra: solve 4^{x} = 32.</p>
+          <details><summary>Answer</summary><span class="m">2², 2³, 2^{−1} and 2². Extra: 4^{x} = 2^{2x} and 32 = 2^{5}, so 2x = 5 and x = [5|2].</span></details></div>
+        <div class="card"><span class="kind">Estimate</span><h3>Round the world</h3>
+          <p class="task m">A human body has about 3 × 10^{13} cells, each about 1 × 10^{−5} m wide.</p>
+          <p class="m">Lined up end to end, how far would they reach? Compare it with the distance round the Earth, about 4 × 10^{7} m.</p>
+          <details><summary>Answer</summary><span class="m">3 × 10^{13} × 1 × 10^{−5} = 3 × 10^{8} m. That's about 7.5 times round the Earth.</span></details></div>
+      </div>
+    </section>
+
+    <section class="block" id="games" data-for="all" aria-labelledby="gm-title">
+      <div class="block-head"><h2 id="gm-title">Tools and files</h2><p>Practice for the whole topic.</p></div>
+      <div class="cards">
+        <div class="card"><span class="kind">Explorer</span><h3>Surds and indices explorer</h3><p>Worked examples revealed one step at a time, and practice questions with worked solutions under every tab.</p>
+          <a class="open" href="surds-and-indices-explorer.html" target="_blank" rel="noopener">Open explorer</a></div>
+        <div class="card"><span class="kind">Notes</span><h3>Surds and indices: pupil notes</h3><p>Key facts, Examples 1–16 each with a “Your turn”, a test-yourself table and answers.</p>
+          <a class="open" href="surds-and-indices-notes.pdf" target="_blank" rel="noopener">Open file</a></div>
+        <div class="card empty"><h3>Add a game</h3><p>Title, one line on how to play, and a link or file.</p></div>
+      </div>
+    </section>
+
+    <footer>National 5 · Expressions and formulae · Surds, indices and scientific notation</footer>
+  </main>
+</div>
+
+
+<script>
+/* =====================================================================
+   EDIT HERE: steps, worked examples, links and files
+   Step codes (1.1, 2.1 …) match the teacher sequence.
+   Writing maths: [top|bottom] is a fraction, √{72} a square root, x^{−3} a power.
+   ===================================================================== */
+const SECTIONS = [
+  {label:"1 · Simplifying surds",            steps:["1.1","1.2","1.3"]},
+  {label:"2 · Rationalising the denominator", steps:["2.1","2.2","2.3"]},
+  {label:"3 · Indices",                       steps:["3.1","3.2","3.3"]},
+  {label:"4 · Scientific notation",           steps:["4.1","4.2","4.3"]}
+];
+const STEPS = {
+  "1.1":{s:"I can simplify a surd by taking out the largest square factor.", eg:"e.g. √{32} = 4√{2}"},
+  "1.2":{s:"I can add and subtract surds.", eg:"e.g. √{8} + √{18} = 5√{2}"},
+  "1.3":{s:"I can multiply surds and expand brackets with surds.", eg:"e.g. (√{3} + 1)(√{3} + 2) = 5 + 3√{3}"},
+  "2.1":{s:"I can rationalise a denominator like √{b}.", eg:"e.g. [8|√{2}] = 4√{2}"},
+  "2.2":{s:"I can rationalise a denominator like b√{c}.", eg:"e.g. [2|3√{2}] = [√{2}|3]"},
+  "2.3":{s:"I can simplify the surd first, then rationalise.", eg:"e.g. [6|√{12}] = √{3}"},
+  "3.1":{s:"I can use the laws of indices, including zero and negative powers.", eg:"e.g. [y⁴ × y⁶|y³] = y⁷, 2^{−3} = [1|8]"},
+  "3.2":{s:"I can evaluate fractional powers.", eg:"e.g. 8^{[2|3]} = 4, 9^{−[1|2]} = [1|3]"},
+  "3.3":{s:"I can multiply out brackets with indices.", eg:"e.g. x^{[1|2]}(x^{[1|2]} + x^{−[1|2]}) = x + 1"},
+  "4.1":{s:"I can write numbers in scientific notation.", eg:"e.g. 0.0062 = 6.2 × 10^{−3}"},
+  "4.2":{s:"I can multiply and divide in scientific notation without a calculator.", eg:"e.g. (5 × 10³) × (7 × 10⁴) = 3.5 × 10⁸"},
+  "4.3":{s:"I can solve problems in context with scientific notation.", eg:"e.g. how many grains of sand in 1 kg"}
+};
+const CODES = SECTIONS.flatMap(s=>s.steps);
+
+const LINKS = [
+  {steps:CODES, title:"BBC Bitesize", text:"Search for “National 5 surds”, “indices” or “scientific notation”.", url:"https://www.bbc.co.uk/bitesize"},
+  {steps:CODES, title:"Corbettmaths", text:"Videos and practice questions. Search for “surds”, “indices” or “standard form”.", url:"https://corbettmaths.com/contents/"}
+];
+const FILES = [
+  {steps:["1.1"], kind:"Notes", title:"Pupil notes: Example 1", path:"surds-and-indices-notes.pdf"},
+  {steps:["1.2"], kind:"Notes", title:"Pupil notes: Examples 2 and 4", path:"surds-and-indices-notes.pdf"},
+  {steps:["1.3"], kind:"Notes", title:"Pupil notes: Example 3", path:"surds-and-indices-notes.pdf"},
+  {steps:["2.1"], kind:"Notes", title:"Pupil notes: Example 5", path:"surds-and-indices-notes.pdf"},
+  {steps:["2.2"], kind:"Notes", title:"Pupil notes: Example 6", path:"surds-and-indices-notes.pdf"},
+  {steps:["2.3"], kind:"Notes", title:"Pupil notes: Example 7", path:"surds-and-indices-notes.pdf"},
+  {steps:["3.1"], kind:"Notes", title:"Pupil notes: Examples 8–9", path:"surds-and-indices-notes.pdf"},
+  {steps:["3.2"], kind:"Notes", title:"Pupil notes: Examples 10 and 12", path:"surds-and-indices-notes.pdf"},
+  {steps:["3.3"], kind:"Notes", title:"Pupil notes: Example 11", path:"surds-and-indices-notes.pdf"},
+  {steps:["4.1"], kind:"Notes", title:"Pupil notes: Example 13", path:"surds-and-indices-notes.pdf"},
+  {steps:["4.2"], kind:"Notes", title:"Pupil notes: Examples 14 and 16", path:"surds-and-indices-notes.pdf"},
+  {steps:["4.3"], kind:"Notes", title:"Pupil notes: Example 15", path:"surds-and-indices-notes.pdf"},
+  {steps:["1.1","1.2","1.3","2.1","2.2","2.3"], kind:"Explorer", title:"Explorer: Surds tab", path:"surds-and-indices-explorer.html"},
+  {steps:["3.1","3.2","3.3"], kind:"Explorer", title:"Explorer: Indices tab", path:"surds-and-indices-explorer.html"},
+  {steps:["4.1","4.2","4.3"], kind:"Explorer", title:"Explorer: Scientific notation tab", path:"surds-and-indices-explorer.html"}
+];
+
+/* Worked examples (from the pupil notes and the teacher sequence) */
+const WE = {
+ "1.1":[
+   {q:"Simplify √{72}", steps:["The largest square number that divides 72 is 36.","√{72} = √{36} × √{2}","= 6 × √{2}"], a:"6√{2}",
+    note:"Take out the largest square. √{72} = 2√{18} isn't finished: 18 still has a square factor."},
+   {q:"Simplify √{108}", steps:["The largest square number that divides 108 is 36.","√{108} = √{36} × √{3}"], a:"6√{3}"}],
+ "1.2":[
+   {q:"Simplify √{12} + √{75}", steps:["√{12} = √{4} × √{3} = 2√{3}","√{75} = √{25} × √{3} = 5√{3}","2√{3} + 5√{3}"], a:"7√{3}",
+    note:"Only like surds can be added, just like like terms: 2√{3} + 5√{3} = 7√{3}. But √{2} + √{3} is not √{5}."},
+   {q:"Simplify √{48} − √{27} + √{3}", steps:["√{48} = 4√{3} and √{27} = 3√{3}","4√{3} − 3√{3} + √{3}"], a:"2√{3}"}],
+ "1.3":[
+   {q:"Simplify √{6} × √{15}", steps:["√{a} × √{b} = √{ab}: √{6} × √{15} = √{90}","√{90} = √{9} × √{10}"], a:"3√{10}"},
+   {q:"Expand and simplify (√{5} + 2)(√{5} − 3)", steps:["√{5} × √{5} = 5","√{5} × (−3) = −3√{5} and 2 × √{5} = 2√{5}","2 × (−3) = −6","5 − 3√{5} + 2√{5} − 6"],
+    a:"−1 − √{5}", note:"√{5} × √{5} = 5, not 25."}],
+ "2.1":[
+   {q:"Express [6|√{3}] with a rational denominator", steps:["Multiply the top and the bottom by √{3}: [6√{3}|√{3} × √{3}]","= [6√{3}|3]"], a:"2√{3}",
+    note:"Multiply the top and the bottom by the same thing, so the value doesn't change."},
+   {q:"Express [15|√{5}] with a rational denominator", steps:["Multiply top and bottom by √{5}: [15√{5}|5]"], a:"3√{5}"}],
+ "2.2":[
+   {q:"Express [3|2√{6}] with a rational denominator", steps:["Multiply top and bottom by √{6} only: [3√{6}|2 × 6]","= [3√{6}|12]","Cancel 3."], a:"[√{6}|4]",
+    note:"Only multiply by the surd. The bottom becomes 2 × 6 = 12."}],
+ "2.3":[
+   {q:"Express [4|√{8}] with a rational denominator, in its simplest form", steps:["Simplify the bottom first: √{8} = 2√{2}, so [4|2√{2}] = [2|√{2}]","Multiply top and bottom by √{2}: [2√{2}|2]"], a:"√{2}",
+    note:"Simplifying first keeps the numbers small."},
+   {q:"Express [6|√{12}] with a rational denominator, in its simplest form", steps:["√{12} = 2√{3}, so [6|2√{3}] = [3|√{3}]","Multiply top and bottom by √{3}: [3√{3}|3]"], a:"√{3}"}],
+ "3.1":[
+   {q:"Simplify [x⁵ × x³|x²]", steps:["Multiplying: add the powers. x⁵ × x³ = x⁸","Dividing: subtract the powers. x⁸ ÷ x² = x⁶"], a:"x⁶"},
+   {q:"Simplify (2x³)⁴", steps:["The 2 is raised to the power too: 2⁴ = 16","Power of a power: multiply. (x³)⁴ = x^{12}"], a:"16x^{12}", note:"(2x³)⁴ is not 2x^{12}."},
+   {q:"Evaluate 2^{−3}", steps:["A negative power means 1 over: 2^{−3} = [1|2³]"], a:"[1|8]", note:"2^{−3} is not negative. a⁰ = 1 for any a (except 0)."}],
+ "3.2":[
+   {q:"Evaluate 16^{[3|4]}", steps:["The bottom of the fraction is the root: the 4th root of 16 is 2.","The top is the power: 2³ = 8"], a:"8", note:"Root first: it keeps the numbers small."},
+   {q:"Evaluate 8^{−[2|3]}", steps:["Cube root of 8 = 2","2² = 4","The power is negative, so flip it."], a:"[1|4]"}],
+ "3.3":[
+   {q:"Expand and simplify x^{[1|2]}(x^{[3|2]} − x^{−[1|2]})", steps:["Multiplying: add the powers. [1|2] + [3|2] = 2, so the first term is x²","[1|2] + (−[1|2]) = 0, so the second term is x⁰ = 1"], a:"x² − 1", note:"Add the powers, don't multiply them. x⁰ = 1."},
+   {q:"Expand and simplify x^{−1}(x³ + 2x)", steps:["x^{−1} × x³ = x²","x^{−1} × 2x = 2x⁰ = 2"], a:"x² + 2"}],
+ "4.1":[
+   {q:"Write 0.000 0473 in scientific notation", steps:["Move the decimal point to get 4.73: that's 5 places.","The number is less than 1, so the power is negative."], a:"4.73 × 10^{−5}"},
+   {q:"Write 283 000 000 in scientific notation", steps:["Move the decimal point to get 2.83: that's 8 places.","The number is bigger than 10, so the power is positive."], a:"2.83 × 10⁸"}],
+ "4.2":[
+   {q:"Without a calculator, find (3.2 × 10⁵) × (4 × 10^{−2})", steps:["Multiply the numbers: 3.2 × 4 = 12.8","Add the powers: 5 + (−2) = 3, so 12.8 × 10³","12.8 isn't between 1 and 10: 12.8 = 1.28 × 10, so add 1 to the power."], a:"1.28 × 10⁴"},
+   {q:"Without a calculator, find (6 × 10⁸) ÷ (1.5 × 10^{−3})", steps:["Divide the numbers: 6 ÷ 1.5 = 4","Subtract the powers: 8 − (−3) = 11"], a:"4 × 10^{11}", note:"8 − (−3) = 11, not 5."}],
+ "4.3":[
+   {q:"Light travels at 3 × 10⁸ metres per second. The Sun is 1.5 × 10^{11} metres from Earth.\nHow long does light take to reach Earth? Give your answer in minutes and seconds.", long:true,
+    steps:["Time = distance ÷ speed = (1.5 × 10^{11}) ÷ (3 × 10⁸)","1.5 ÷ 3 = 0.5 and 11 − 8 = 3, so 0.5 × 10³ = 500 seconds","500 seconds = 8 minutes 20 seconds"], a:"8 minutes 20 seconds",
+    note:"Decide whether to multiply or divide first. On a calculator, use the ×10ˣ key."}]
+};
+
+const RULES = [
+  {q:"√{a} × √{b} = ?",a:"√{ab}"},
+  {q:"√{a} × √{a} = ?",a:"a\ne.g. √{5} × √{5} = 5"},
+  {q:"Is √{2} + √{3} = √{5}?",a:"No.\nOnly like surds add: 2√{3} + 5√{3} = 7√{3}"},
+  {q:"How do you simplify √{72}?",a:"Take out the largest square factor:\n√{36} × √{2} = 6√{2}"},
+  {q:"How do you rationalise [6|√{3}]?",a:"Multiply top and bottom by √{3}:\n[6√{3}|3] = 2√{3}"},
+  {q:"a^{m} × a^{n} = ?",a:"a^{m + n}\nAdd the powers"},
+  {q:"a^{m} ÷ a^{n} = ?",a:"a^{m − n}\nSubtract the powers"},
+  {q:"(a^{m})^{n} = ?",a:"a^{mn}\nMultiply the powers"},
+  {q:"a⁰ = ?",a:"1"},
+  {q:"a^{−n} = ?",a:"[1|a^{n}]"},
+  {q:"What does a^{[m|n]} mean?",a:"The nth root of a, to the power m.\nRoot first."},
+  {q:"Scientific notation: what must the first number be?",a:"At least 1 and less than 10\ne.g. 4.73 × 10^{−5}"}
+];
+const WORDS = [
+  {q:"Surd",a:"A root that isn't a whole number, e.g. √{2}."},
+  {q:"Root",a:"The number that multiplies by itself to make another, e.g. √{49} = 7."},
+  {q:"Square number",a:"A whole number times itself, e.g. 36 = 6 × 6."},
+  {q:"Rationalise",a:"Rewrite a fraction so there's no surd on the bottom."},
+  {q:"Denominator",a:"The bottom of a fraction."},
+  {q:"Rational",a:"Can be written as a fraction of whole numbers. √{2} is irrational."},
+  {q:"Index",a:"A power, e.g. the 3 in x³. The plural is indices."},
+  {q:"Power",a:"How many times a number is multiplied by itself."},
+  {q:"Base",a:"The number being raised to a power, e.g. 5 in 5³."},
+  {q:"Reciprocal",a:"1 over a number: the reciprocal of 8 is [1|8]."},
+  {q:"Scientific notation",a:"A number written as a × 10^{n}, with a at least 1 and less than 10."},
+  {q:"Evaluate",a:"Work out the value."}
+];
+
+/* ---------- Helpers ---------- */
+const rnd=(a,b)=>Math.floor(Math.random()*(b-a+1))+a;
+const pick=a=>a[rnd(0,a.length-1)];
+const shuffle=a=>{a=[...a];for(let i=a.length-1;i>0;i--){const j=rnd(0,i);[a[i],a[j]]=[a[j],a[i]];}return a;};
+const N=v=>v<0?'−'+(-v):String(v);
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+// Maths text → HTML: [top|bottom] fractions, √{n} roots, ^{n} powers
+const M=s=>esc(s).replace(/\n/g,'<br>')
+  .replace(/\[([^\[\]|]*)\|([^\[\]]*)\]/g,'<span class="fr"><span>$1</span><span>$2</span></span>')
+  .replace(/√\{([^{}]*)\}/g,'√<span class="rad">$1</span>')
+  .replace(/\^\{([^{}]*)\}/g,'<sup>$1</sup>');
+const gcd=(a,b)=>b?gcd(b,a%b):Math.abs(a);
+const nz=(a,b)=>{let v;do v=rnd(a,b);while(!v);return v;};
+const SUP={2:'²',3:'³',4:'⁴',5:'⁵',6:'⁶',7:'⁷',8:'⁸',9:'⁹'};
+const pw=e=>e===1?'':SUP[e]||`^{${N(e)}}`;          // x, x², x^{12}, x^{−3}
+function T(list){
+  let out='';
+  for(const [n,l] of list){
+    if(n===0) continue;
+    const mag=Math.abs(n)===1&&l?'':String(Math.abs(n));
+    out+= out ? (n<0?' − ':' + ')+mag+l : (n<0?'−':'')+mag+l;
+  }
+  return out||'0';
+}
+function sqf(n){let k=1,m=n;for(let f=2;f*f<=m;f++)while(m%(f*f)===0){m/=f*f;k*=f;}return [k,m];}   // n = k²m
+const surdS=(c,m)=>m===1?N(c):c===1?`√{${m}}`:c===-1?`−√{${m}}`:`${N(c)}√{${m}}`;
+function ratS(top,m,bot){const g=gcd(top,bot);top/=g;bot/=g;const t=(top===1?'':top)+`√{${m}}`;return bot===1?t:`[${t}|${bot}]`;}
+const fmtNum=v=>String(parseFloat(v.toFixed(8)));
+const snS=(a,n)=>`${fmtNum(a)} × 10${pw(n)===''?'':pw(n)}`.replace(/× 10$/,'× 10¹');
+function normSN(v){if(v===0)return [0,0];let n=Math.floor(Math.log10(Math.abs(v))),a=parseFloat((v/Math.pow(10,n)).toPrecision(10));if(Math.abs(a)>=10){a=parseFloat((a/10).toPrecision(10));n++;}if(Math.abs(a)<1){a=parseFloat((a*10).toPrecision(10));n--;}return [a,n];}
+function groupNum(s){const [i,d]=s.split('.');const gi=i.length>4?i.replace(/\B(?=(\d{3})+(?!\d))/g,' '):i;
+  const gd=d&&d.length>4?d.replace(/(\d{3})(?=\d)/g,'$1 '):d;return gd?gi+'.'+gd:gi;}
+
+/* ---------- Reading typed answers ---------- */
+const nrm=s=>String(s).toLowerCase().replace(/sqrt/g,'√').replace(/\[([^\[\]|]*)\|([^\[\]]*)\]/g,'(($1)/($2))')
+  .replace(/[{]/g,'(').replace(/[}]/g,')').replace(/[−–—]/g,'-').replace(/[×·]/g,'*').replace(/÷/g,'/')
+  .replace(/²/g,'^2').replace(/³/g,'^3').replace(/⁴/g,'^4').replace(/⁵/g,'^5').replace(/⁶/g,'^6').replace(/⁷/g,'^7').replace(/⁸/g,'^8').replace(/⁹/g,'^9').replace(/¹/g,'^1').replace(/⁰/g,'^0')
+  .replace(/\s+/g,'');
+function parse(src){
+  const s=nrm(src),toks=s.match(/\d+(\.\d+)?|\.\d+|[a-z]|[-+*/^()√]/g)||[];
+  if(!s||toks.join('')!==s) throw new Error('bad');
+  let i=0;const peek=()=>toks[i],next=()=>toks[i++];
+  const expr=()=>{let f=term();while(peek()==='+'||peek()==='-'){const op=next(),g=term(),h=f;f=op==='+'?e=>h(e)+g(e):e=>h(e)-g(e);}return f;};
+  const term=()=>{let f=imp();while(peek()==='*'||peek()==='/'){const op=next(),g=imp(),h=f;f=op==='*'?e=>h(e)*g(e):e=>h(e)/g(e);}return f;};
+  const imp=()=>{let f=unary();while(peek()!==undefined&&/^[a-z(√]$/.test(peek())){const g=power(),h=f;f=e=>h(e)*g(e);}return f;};
+  const unary=()=>{if(peek()==='-'){next();const g=unary();return e=>-g(e);}if(peek()==='+'){next();return unary();}return power();};
+  const power=()=>{const f=atom();if(peek()==='^'){next();let neg=false;if(peek()==='-'){next();neg=true;}const g=atom();return e=>Math.pow(f(e),neg?-g(e):g(e));}return f;};
+  const atom=()=>{const t=next();if(t===undefined) throw new Error('bad');
+    if(t==='('){const f=expr();if(next()!==')') throw new Error('bad');return f;}
+    if(t==='√'){const g=atom();return e=>Math.sqrt(g(e));}
+    if(/^[\d.]/.test(t)){const v=+t;return ()=>v;}
+    if(/^[a-z]$/.test(t)) return e=>e[t];
+    throw new Error('bad');};
+  const f=expr(); if(i!==toks.length) throw new Error('bad'); return f;
+}
+function equiv(u,v){
+  const f=parse(u),g=parse(v);let n=0;
+  for(let t=0;t<60&&n<8;t++){
+    const e={};for(const c of 'abcdefghijklmnopqrstuvwxyz') e[c]=Math.round((Math.random()*9-4.5)*1000)/1000+0.0173;
+    const a=f(e),b=g(e);
+    if(!isFinite(a)||!isFinite(b)||Math.abs(b)>1e9) continue;
+    n++; if(Math.abs(a-b)>1e-7*Math.max(1,Math.abs(a),Math.abs(b))) return false;
+  }
+  return n>=4;
+}
+function numVal(s){try{const v=parse(s)({});return isFinite(v)?v:NaN;}catch(e){return NaN;}}
+const slen=s=>nrm(s).replace(/[()*]/g,'').length;
+function termCount(s){s=nrm(s);let d=0,n=1;for(let i=0;i<s.length;i++){const c=s[i];if(c==='(')d++;else if(c===')')d--;else if(d===0&&(c==='+'||c==='-')&&i>0&&!'^*/('.includes(s[i-1]))n++;}return n;}
+const surdNotSimplest=s=>[...nrm(s).matchAll(/√\(?(\d+)/g)].some(m=>sqf(+m[1])[0]>1);
+const surdOnBottom=s=>/\/\(*[\d.]*√|\/\([^)]*√/.test(nrm(s));
+function parseSN(raw){
+  const s=String(raw).replace(/\s+/g,'').replace(/[−–]/g,'-').replace(/[{}]/g,'').replace(/[⁰¹²³⁴⁵⁶⁷⁸⁹⁻]+$/,m=>'^'+[...m].map(c=>'⁰¹²³⁴⁵⁶⁷⁸⁹'.indexOf(c)>=0?'⁰¹²³⁴⁵⁶⁷⁸⁹'.indexOf(c):'-').join(''));
+  let m=s.match(/^(-?\d+(?:\.\d+)?)[x×*X·]10\^\(?(-?\d+)\)?$/);if(m) return {a:+m[1],n:+m[2]};
+  m=s.match(/^10\^\(?(-?\d+)\)?$/);if(m) return {a:1,n:+m[1]};
+  return null;
+}
+function setFb(el,htmlMsg,state){el.innerHTML=htmlMsg;el.className='feedback'+(state?' '+state:'');}
+// Mark an answer: returns [state, html]
+function judge(raw,g){
+  if(g.kind==='sn'||g.kind==='snr'){
+    const sn=parseSN(raw),v=sn?sn.a*Math.pow(10,sn.n):numVal(String(raw).replace(/(\d)\s*[x×X]\s*(?=10)/g,'$1*'));
+    if(!isFinite(v)) return ['no',"I can't read that. Type it like 4.73 x 10^-5 or 4.73*10^(-5)."];
+    if(Math.abs(v-g.val)>(g.kind==='snr'?0.006:1e-9)*Math.abs(g.val)) return ['no','Not yet. Check the number and the power of 10.'];
+    if(!sn) return ['mid','That is the right value. Now write it in scientific notation, a × 10ⁿ.'];
+    if(Math.abs(sn.a)<1||Math.abs(sn.a)>=10) return ['mid','Right value, but the first number must be at least 1 and less than 10.'];
+    return ['ok',`Correct: ${M(g.a)}`];
+  }
+  const model=g.ex||g.a;let ok;
+  try{ok=equiv(raw,model);}catch(e){return ['no',"I can't read that. Use √ (or sqrt), ^ for powers and brackets, e.g. 3√2, x^(1/2), 1/8."];}
+  if(!ok) return ['no','Not yet. Check your working, or show a hint.'];
+  if(g.kind==='surd'){
+    if(surdNotSimplest(raw)) return ['mid','That is equal, but a surd can still be simplified: take out a square factor.'];
+    if(surdOnBottom(raw)) return ['mid','That is equal, but there is still a surd on the bottom. Rationalise it.'];
+    if(termCount(raw)>termCount(model)) return ['mid','That is equal, but collect the like terms.'];
+  }
+  if(!/^\s*-?\d*\.\d+\s*$/.test(raw)&&slen(raw)>slen(model)+1) return ['mid',`That is equal, but it can be written more simply: ${M(g.a)}`];
+  return ['ok',`Correct: ${M(g.a)}`];
+}
+
+/* ---------- Question generators: {q, a, kind, sc (scaffold), steps (hints), …} ---------- */
+const SQF=[2,3,5,6,7,10,11];
+const POWL=['x','y','a','p','m'];
+const fracPow=e=>{if(Number.isInteger(e))return pw(e);for(const d of [2,3]){const n=Math.round(e*d);if(Math.abs(n/d-e)<1e-9)return `^{${n<0?'−':''}[${Math.abs(n)}|${d}]}`;}};
+const GEN = {
+ "1.1":()=>{
+   for(;;){const k=rnd(2,10),m=pick(SQF),n=k*k*m;if(n>300)continue;const a=surdS(k,m);
+     return {q:`Simplify √{${n}}`,a,kind:'surd',sc:'roots',rads:[n],
+       steps:[`Find the largest square number that divides ${n}: it's ${k*k}.`,`√{${n}} = √{${k*k}} × √{${m}}`,`= ${k} × √{${m}}`,`Answer: ${a}`]};}
+ },
+ "1.2":()=>{
+   for(;;){const m=pick([2,3,5,6,7]),n=rnd(2,3),ks=Array.from({length:n},()=>rnd(1,6)),sg=ks.map((_,i)=>i===0?1:pick([1,-1]));
+     const rads=ks.map(k=>k*k*m);if(new Set(rads).size<n||rads.some(r=>r>200)||ks.every(k=>k===1))continue;
+     const K=ks.reduce((s,k,i)=>s+sg[i]*k,0);if(K<=0)continue;
+     const q=rads.map((r,i)=>(i===0?'':sg[i]<0?' − ':' + ')+`√{${r}}`).join(''),a=surdS(K,m);
+     return {q:`Simplify ${q}`,a,kind:'surd',sc:'roots',rads:rads.filter((r,i)=>ks[i]>1),
+       steps:[...rads.map((r,i)=>ks[i]>1?`√{${r}} = √{${ks[i]*ks[i]}} × √{${m}} = ${surdS(ks[i],m)}`:`√{${r}} is already simplified.`),
+         `Collect like surds: ${ks.map((k,i)=>(i===0?'':sg[i]<0?' − ':' + ')+surdS(k,m)).join('')}`,`Answer: ${a}`]};}
+ },
+ "1.3":()=>{
+   if(Math.random()<.45){
+     for(;;){const a=pick([2,3,5,6,7,8,10,12,14,15,18,20]),b=pick([2,3,5,6,7,8,10,12,14,15,18,20]),n=a*b,[k,m]=sqf(n);
+       if(a===b||k===1||n>400)continue;const ans=surdS(k,m);
+       return {q:`Simplify √{${a}} × √{${b}}`,a:ans,kind:'surd',sc:'roots',rads:[n],
+         steps:[`√{a} × √{b} = √{ab}: √{${a}} × √{${b}} = √{${n}}`,m===1?`√{${n}} = ${k}`:`√{${n}} = √{${k*k}} × √{${m}}`,`Answer: ${ans}`]};}
+   }
+   const m=pick([2,3,5,6,7]),b=nz(-6,6),c=Math.random()<.25?b:nz(-6,6);
+   const cons=m+b*c,coef=b+c,a=T([[cons,''],[coef,`√{${m}}`]]);
+   const r=[{s:`√{${m}}`,v:Math.sqrt(m)},{s:N(b),v:b}],cl=[{s:`√{${m}}`,v:Math.sqrt(m)},{s:N(c),v:c}];
+   const L1=`√{${m}} ${b<0?'−':'+'} ${Math.abs(b)}`,L2=`√{${m}} ${c<0?'−':'+'} ${Math.abs(c)}`;
+   return {q:b===c?`Expand and simplify (${L1})²`:`Expand and simplify (${L1})(${L2})`,a:a==='0'?'0':a,kind:'surd',sc:'grid',grid:{rows:r,cols:cl},
+     steps:[...(b===c?[`Write it as (${L1})(${L1}).`]:[]),`√{${m}} × √{${m}} = ${m}`,`√{${m}} × ${N(c)} = ${surdS(c,m)} and ${N(b)} × √{${m}} = ${surdS(b,m)}`,
+       `${N(b)} × ${N(c)} = ${N(b*c)}`,`Collect: ${m} ${b*c<0?'−':'+'} ${Math.abs(b*c)} = ${N(cons)}, and ${surdS(c,m)} ${b<0?'−':'+'} ${surdS(Math.abs(b),m)} = ${coef?surdS(coef,m):'0'}`,`Answer: ${a}`]};
+ },
+ "2.1":()=>{
+   const c=pick([2,3,5,6,7,10,11,13]),a=Math.random()<.65?c*rnd(1,5):rnd(2,12),ans=ratS(a,c,c);
+   return {q:`Express [${a}|√{${c}}] with a rational denominator`,a:ans,kind:'surd',sc:'boxes',
+     boxes:[{l:'1. Multiply the top and the bottom by',v:Math.sqrt(c),msg:`Multiply by the surd on the bottom, √{${c}}.`},
+            {l:'2. New top =',v:a*Math.sqrt(c),msg:`${a} × √{${c}}`},{l:'3. New bottom =',v:c,msg:`√{${c}} × √{${c}} = ${c}`}],
+     steps:[`Multiply the top and the bottom by √{${c}}: [${a}√{${c}}|√{${c}} × √{${c}}]`,`= [${a}√{${c}}|${c}]`,`Simplify: ${ans}`]};
+ },
+ "2.2":()=>{
+   const b=rnd(2,5),c=pick([2,3,5,6,7,10]),a=rnd(1,12),ans=ratS(a,c,b*c);
+   return {q:`Express [${a}|${b}√{${c}}] with a rational denominator`,a:ans,kind:'surd',sc:'boxes',
+     boxes:[{l:'1. Multiply the top and the bottom by',v:Math.sqrt(c),msg:`Only multiply by the surd, √{${c}}.`},
+            {l:'2. New top =',v:a*Math.sqrt(c),msg:`${a} × √{${c}}`},{l:'3. New bottom =',v:b*c,msg:`${b}√{${c}} × √{${c}} = ${b} × ${c}`}],
+     steps:[`Multiply the top and the bottom by √{${c}} only: [${a}√{${c}}|${b} × ${c}]`,`= [${a}√{${c}}|${b*c}]`,`Simplify: ${ans}`]};
+ },
+ "2.3":()=>{
+   for(;;){const m=pick([2,3,5,6,7]),k=rnd(2,4),n=k*k*m;if(n>100)continue;const a=Math.random()<.6?k*m*rnd(1,3):rnd(2,20),ans=ratS(a,m,k*m);
+     return {q:`Express [${a}|√{${n}}] with a rational denominator, in its simplest form`,a:ans,kind:'surd',sc:'boxes',
+       boxes:[{l:`1. Simplify the bottom: √{${n}} =`,v:k*Math.sqrt(m),form:'surd',msg:`Take out the largest square factor of ${n}.`},
+              {l:'2. Multiply the top and the bottom by',v:Math.sqrt(m),msg:`Multiply by the surd only, √{${m}}.`},
+              {l:'3. New top =',v:a*Math.sqrt(m),msg:`${a} × √{${m}}`},{l:'4. New bottom =',v:k*m,msg:`${k}√{${m}} × √{${m}} = ${k} × ${m}`}],
+       steps:[`Simplify the bottom first: √{${n}} = ${surdS(k,m)}`,`Multiply the top and the bottom by √{${m}}: [${a}√{${m}}|${k*m}]`,`Simplify: ${ans}`]};}
+ },
+ "3.1":()=>{
+   const L=pick(POWL),v=rnd(0,3);
+   if(v===0){const p=rnd(2,7),q=rnd(2,7),r=rnd(1,p+q-1),e=p+q-r,a=L+pw(e);
+     return {q:`Simplify [${L}${pw(p)} × ${L}${pw(q)}|${L}${pw(r)}]`,a,kind:'index',sc:'bd',
+       steps:[`Multiplying: add the powers. ${L}${pw(p)} × ${L}${pw(q)} = ${L}${pw(p+q)}`,`Dividing: subtract the powers. ${p+q} − ${r} = ${e}`,`Answer: ${a}`]};}
+   if(v===1){const c=rnd(2,3),p=rnd(2,4),n=c===2?rnd(2,4):rnd(2,3),div=Math.random()<.5,r=div?rnd(1,p*n-1):0,e=p*n-r,a=`${Math.pow(c,n)}${L}${pw(e)}`;
+     const top=`(${c}${L}${pw(p)})${pw(n)}`;
+     return {q:`Simplify ${div?`[${top}|${L}${pw(r)}]`:top}`,a,kind:'index',sc:'bd',
+       steps:[`The ${c} is raised to the power too: ${c}${pw(n)} = ${Math.pow(c,n)}`,`Power of a power: multiply. ${p} × ${n} = ${p*n}`,...(div?[`Dividing: subtract the powers. ${p*n} − ${r} = ${e}`]:[]),`Answer: ${a}`]};}
+   if(v===2){for(;;){const b=rnd(2,6),n=rnd(1,3),z=Math.random()<.15;if(Math.pow(b,n)>216)continue;
+     if(z) return {q:`Evaluate ${b*rnd(1,9)}⁰`,a:'1',kind:'num',sc:'bd',steps:['Anything to the power 0 is 1.','Answer: 1']};
+     const a=`[1|${Math.pow(b,n)}]`;
+     return {q:`Evaluate ${b}^{${N(-n)}}`,a,kind:'num',sc:'bd',steps:[`A negative power means 1 over: ${b}^{${N(-n)}} = [1|${b}${pw(n)||''}]`,`${b}${pw(n)} = ${Math.pow(b,n)}`,`Answer: ${a}`]};}}
+   for(;;){const p=rnd(2,8),q=rnd(1,9);if(p===q)continue;const e=p-q,a=e>0?L+pw(e):`[1|${L}${pw(-e)}]`;
+     return {q:`Simplify ${L}${pw(p)} × ${L}^{${N(-q)}}`,a,kind:'index',sc:'bd',
+       steps:[`Multiplying: add the powers. ${p} + (${N(-q)}) = ${N(e)}`,...(e<0?[`${L}^{${N(e)}} = [1|${L}${pw(-e)}]`]:[]),`Answer: ${a}`]};}
+ },
+ "3.2":()=>{
+   const n=pick([2,2,2,3,3,4]),r=n===2?rnd(2,12):n===3?rnd(2,6):rnd(2,3),base=Math.pow(r,n);
+   const m=pick(n===2?[1,3]:n===3?[1,2]:[1,3]),neg=Math.random()<.35,val=Math.pow(r,m);
+   if(val>1000) return GEN["3.2"]();
+   const a=neg?`[1|${val}]`:String(val),root=n===2?'square root':n===3?'cube root':'4th root';
+   const boxes=[{l:`1. The bottom of the power is the root. The ${root} of ${base} =`,v:r,msg:`What number ${n===2?'squared':n===3?'cubed':'to the power 4'} makes ${base}?`}];
+   if(m>1) boxes.push({l:`2. The top of the power: ${r}${pw(m)} =`,v:val,msg:`${r}${pw(m)} = ${Array(m).fill(r).join(' × ')}`});
+   if(neg) boxes.push({l:`${boxes.length+1}. The power is negative, so flip it:`,v:1/val,msg:'A negative power means 1 over.'});
+   return {q:`Evaluate ${base}^{${neg?'−':''}[${m}|${n}]}`,a,kind:'num',sc:'boxes',boxes,
+     steps:[`The ${root} of ${base} is ${r}.`,...(m>1?[`${r}${pw(m)} = ${val}`]:[]),...(neg?['The power is negative, so flip it.']:[]),`Answer: ${a}`]};
+ },
+ "3.3":()=>{
+   for(;;){const L=pick(['x','x','a','y']),A=pick([1/2,-1/2,-1,2/3,1/3,-2,3/2,2]),r1=rnd(0,3),r2=rnd(0,3);
+     if(r1===r2)continue;const k1=rnd(1,4),k2=pick([1,-1])*rnd(1,5),b=r1-A,c=r2-A;
+     if(b===0||c===0)continue;
+     const t=(k,e)=>(Math.abs(k)===1?'':Math.abs(k))+L+fracPow(e);
+     const q=`${L}${fracPow(A)}(${k1===1?'':k1}${L}${fracPow(b)} ${k2<0?'−':'+'} ${t(k2,c)})`;
+     const a=T([[k1,r1?L+pw(r1):''],[k2,r2?L+pw(r2):'']]);
+     const pf=e=>fracPow(e).replace(/^\^\{|\}$/g,'')||'1';
+     return {q:`Expand and simplify ${q}`,a,kind:'index',sc:'bd',
+       steps:[`Multiplying: add the powers.`,`${pf(A)} + ${pf(b)} = ${r1}, so the first term is ${T([[k1,r1?L+pw(r1):'']])}`,
+         `${pf(A)} + ${pf(c)} = ${r2}, so the second term is ${T([[k2,r2?L+pw(r2):'']])}`+(r1===0||r2===0?`. Remember ${L}⁰ = 1.`:''),`Answer: ${a}`]};}
+ },
+ "4.1":()=>{
+   const d=String(rnd(1,9))+(Math.random()<.7?String(rnd(0,9)):'')+(Math.random()<.4?String(rnd(1,9)):'');
+   const digits=d.replace(/0+$/,'')||d,n=pick([-7,-6,-5,-4,-3,-2,-1,2,3,4,5,6,7,8]),a=+(digits[0]+'.'+(digits.slice(1)||'0'));
+   let s;const L=digits.length;
+   if(n>=0) s=n+1>=L?digits+'0'.repeat(n+1-L):digits.slice(0,n+1)+'.'+digits.slice(n+1);
+   else s='0.'+'0'.repeat(-n-1)+digits;
+   const val=a*Math.pow(10,n),ans=snS(a,n);
+   return {q:`Write ${groupNum(s)} in scientific notation`,a:ans,kind:'sn',val,sc:'boxes',
+     boxes:[{l:'1. Move the decimal point so the number is from 1 to 10: a =',v:a,msg:'Use the same digits, with the point after the first one.'},
+            {l:'2. Power of 10 =',v:n,msg:n<0?'The number is less than 1, so the power is negative. Count the places the point moves.':'Count how many places the point moves.'}],
+     steps:[`Move the decimal point to get ${fmtNum(a)}: that's ${Math.abs(n)} place${Math.abs(n)>1?'s':''}.`,n<0?'The number is less than 1, so the power is negative.':'The number is bigger than 10, so the power is positive.',`Answer: ${ans}`]};
+ },
+ "4.2":()=>{
+   const div=Math.random()<.45,n1=nz(-6,9),n2=nz(-6,9);let a1,a2,raw;
+   if(!div){a1=pick([2,3,4,5,6,7,8,9,1.5,2.5,1.2,3.2]);a2=pick([2,3,4,5,6,7,8,9]);raw=a1*a2;}
+   else {a2=pick([2,3,4,5,8,1.5,2.5]);const r=pick([1.5,2,2.5,3,4,5,6,1.2,0.5,0.25]);a1=parseFloat((r*a2).toFixed(6));if(a1>=10||a1<1)return GEN["4.2"]();raw=r;}
+   raw=parseFloat(raw.toFixed(8));const E0=div?n1-n2:n1+n2,[A,E]=normSN(raw*Math.pow(10,E0)),ans=snS(A,E);
+   const q=`(${fmtNum(a1)} × 10${pw(n1)}) ${div?'÷':'×'} (${fmtNum(a2)} × 10${pw(n2)})`;
+   return {q:`Without a calculator, find ${q}`,a:ans,kind:'sn',val:A*Math.pow(10,E),sc:'boxes',
+     boxes:[{l:`1. ${div?'Divide':'Multiply'} the numbers: ${fmtNum(a1)} ${div?'÷':'×'} ${fmtNum(a2)} =`,v:raw},
+            {l:`2. ${div?'Subtract':'Add'} the powers: ${N(n1)} ${div?'−':'+'} ${n2<0?'('+N(n2)+')':n2} =`,v:E0,msg:div?'Subtracting a negative is adding.':'Adding a negative is subtracting.'},
+            {l:'3. Adjust so the first number is from 1 to 10: a =',v:A},{l:'   and the power of 10 =',v:E,msg:'If you made the first number smaller, make the power bigger, and the other way round.'}],
+     steps:[`${div?'Divide':'Multiply'} the numbers: ${fmtNum(a1)} ${div?'÷':'×'} ${fmtNum(a2)} = ${fmtNum(raw)}`,`${div?'Subtract':'Add'} the powers: ${N(n1)} ${div?'−':'+'} ${n2<0?'('+N(n2)+')':n2} = ${N(E0)}`,
+       ...(E!==E0?[`${fmtNum(raw)} isn't from 1 to 10: write it as ${fmtNum(A)} × 10${pw(E-E0)||'¹'}, so the power changes by ${N(E-E0)}.`]:[]),`Answer: ${ans}`]};
+ },
+ "4.3":()=>{
+   const sig=v=>{const [a,n]=normSN(v);return [parseFloat(a.toFixed(2)),n];};
+   const t=rnd(0,3);let q,val,steps;
+   if(t===0){const d=pick([1.2,2.3,4.5,5.8,7.8,1.4,2.9]),k=rnd(10,12);val=d*Math.pow(10,k)/3e8;
+     q=`Light travels at 3 × 10⁸ metres per second. A planet is ${d} × 10^{${k}} metres from the Sun.\nHow many seconds does light take to reach it? Give your answer in scientific notation to 3 significant figures.`;
+     steps=['Time = distance ÷ speed',`(${d} × 10^{${k}}) ÷ (3 × 10⁸)`];}
+   else if(t===1){const g=pick([6.7,3.2,5.4,8.1,2.6]),k=rnd(3,5);val=1000/(g*Math.pow(10,-k));
+     q=`A grain of sand weighs ${g} × 10^{−${k}} grams.\nHow many grains are in 1 kg of sand? Give your answer in scientific notation to 3 significant figures.`;
+     steps=['1 kg = 1000 g. Number of grains = total mass ÷ mass of one grain',`1000 ÷ (${g} × 10^{−${k}})`];}
+   else if(t===2){const D=pick([1,2,4,6,8]),F=pick([2.4,3.2,4.5,5.6,6.4]);val=D*1e12/(F*1e6);
+     q=`A hard drive holds ${D} × 10^{12} bytes. One photo uses ${F} × 10⁶ bytes.\nHow many photos fit on the drive? Give your answer in scientific notation to 3 significant figures.`;
+     steps=['Number of photos = drive size ÷ photo size',`(${D} × 10^{12}) ÷ (${F} × 10⁶)`];}
+   else {const w=pick([2.5,3.6,7.2,8.4,1.8]),Lm=pick([1,2,5]);val=Lm/(w*1e-6);
+     q=`A cell is ${w} × 10^{−6} m wide.\nHow many cells would fit in a line ${Lm} m long? Give your answer in scientific notation to 3 significant figures.`;
+     steps=['Number of cells = length ÷ width of one cell',`${Lm} ÷ (${w} × 10^{−6})`];}
+   const [A,E]=sig(val),ans=snS(A,E);
+   steps.push(`= ${fmtNum(normSN(val)[0])}… × 10${pw(normSN(val)[1])||'¹'}`,`To 3 significant figures: ${ans}`);
+   return {q,long:true,a:ans,kind:'snr',val,sc:'bd',steps};
+ }
+};
+function makeQs(steps,n){
+  const out=[],seen=new Set(),order=shuffle(steps);let i=0,guard=0;
+  while(out.length<n&&guard++<400){const st=order[i++%order.length];const g=GEN[st]();if(seen.has(g.q))continue;seen.add(g.q);out.push({...g,st});}
+  return out;
+}
+
+
+/* ---------- Sidebar ---------- */
+const seqWrap=document.getElementById('seqWrap');
+seqWrap.innerHTML=SECTIONS.map(w=>`<p class="wk">${esc(w.label)}</p><ol class="steps">`+
+  w.steps.map(c=>`<li><button class="step" data-view="${c}"><span class="num">${c}</span>
+    <span class="txt">${esc(STEPS[c].s)}<span class="eg">${M(STEPS[c].eg)}</span></span></button></li>`).join('')+'</ol>').join('');
+document.querySelector('.sequence').addEventListener('click',e=>{
+  const b=e.target.closest('[data-view]'); if(!b) return;
+  location.hash = b.dataset.view==='all' ? 'whole-topic' : 'step-'+b.dataset.view;
+});
+
+/* ---------- Views ---------- */
+let view='all';
+const qSel=new Set(CODES);
+function showView(v){
+  view=v;
+  const isStep=v!=='all',at=CODES.indexOf(v);
+  document.querySelectorAll('.step').forEach(b=>b.setAttribute('aria-current',String(b.dataset.view===v)));
+  document.querySelectorAll('[data-for]').forEach(s=>s.hidden = s.dataset.for==='vocab' ? !(v==='all'||v==='1.1') : (s.dataset.for==='step')!==isStep);
+  const jumps=isStep
+    ? [['examples','Worked examples'],['questions','Questions'],['scaffold','Scaffold'],['flashcards','Flashcards'],...(v==='1.1'?[['vocab','Word scramble']]:[]),['links','Links and files']]
+    : [['questions','Check in'],['flashcards','Flashcards'],['vocab','Word scramble'],['tasks','Rich tasks'],['games','Tools and files']];
+  document.getElementById('jump').innerHTML=jumps.map(([id,t])=>`<li><a href="#${id}" data-jump>${t}</a></li>`).join('')+
+    (isStep?`<li class="stepnav">${at>0?`<button class="btn alt" data-go="${CODES[at-1]}">← Step ${CODES[at-1]}</button>`:''}${at<CODES.length-1?`<button class="btn" data-go="${CODES[at+1]}">Step ${CODES[at+1]} →</button>`:''}</li>`:'');
+  const kicker=document.getElementById('kicker'),title=document.getElementById('title'),heroEg=document.getElementById('heroEg');
+  if(isStep){
+    const sec=SECTIONS.find(s=>s.steps.includes(v));
+    kicker.textContent=`Step ${v} · Section ${sec.label}`;
+    title.textContent=STEPS[v].s; heroEg.innerHTML=M(STEPS[v].eg);
+    renderExamples(v); renderScaffold(v); renderLinks(v);
+    document.getElementById('q-title').textContent='Questions';
+    document.getElementById('qSub').textContent=`New questions for step ${v} every time. Give each answer in its simplest form.`;
+  } else {
+    kicker.textContent='National 5 · Expressions and formulae';
+    title.textContent='Surds, indices and scientific notation';
+    heroEg.textContent='Surds are exact roots: simplify them, add them, multiply them and get them off the bottom of a fraction. Then the laws of indices, fractional powers, and very big and very small numbers in scientific notation.';
+    document.getElementById('q-title').textContent='Check in';
+    document.getElementById('qSub').textContent='Mixed questions. Choose which steps to include.';
+  }
+  document.getElementById('chips').hidden=isStep;
+  buildDeckMenu(v);
+  newChecks();
+}
+document.getElementById('jump').addEventListener('click',e=>{
+  const g=e.target.closest('[data-go]'); if(g) location.hash='step-'+g.dataset.go;
+  const j=e.target.closest('[data-jump]'); if(j){e.preventDefault();document.getElementById(j.getAttribute('href').slice(1)).scrollIntoView();}
+});
+function fromHash(){
+  const m=location.hash.match(/^#step-(\d\.\d)$/);
+  const v=m&&STEPS[m[1]]?m[1]:'all';
+  showView(v);
+  if(m||location.hash==='#whole-topic') window.scrollTo(0,0);
+}
+window.addEventListener('hashchange',fromHash);
+
+/* ---------- Worked examples ---------- */
+function renderExamples(c){
+  document.getElementById('exs').innerHTML=(WE[c]||[]).map(ex=>`
+    <div class="ex">
+      <div class="exq${ex.long?' long':''}">${M(ex.q)}</div>
+      <ol>${ex.steps.map(s=>`<li>${M(s)}</li>`).join('')}</ol>
+      <div class="exa">Answer: ${M(ex.a)}</div>
+      ${ex.note?`<div class="note">${M(ex.note)}</div>`:''}
+    </div>`).join('');
+}
+
+/* ---------- Questions ---------- */
+const chips=document.getElementById('chips'),qsEl=document.getElementById('qs');
+CODES.forEach(c=>{const b=document.createElement('button');
+  b.className='chip';b.textContent=c;b.setAttribute('aria-pressed','true');b.setAttribute('aria-label',`Include step ${c}`);
+  b.onclick=()=>{qSel.has(c)?qSel.delete(c):qSel.add(c);b.setAttribute('aria-pressed',qSel.has(c));newChecks();};
+  chips.appendChild(b);});
+function newChecks(){
+  const steps=view==='all'?CODES.filter(c=>qSel.has(c)):[view];
+  if(!steps.length){qsEl.innerHTML='<li style="grid-column:1/-1">Choose at least one step to make questions.</li>';return;}
+  const out=makeQs(steps,+document.getElementById('count').value);
+  qsEl.classList.toggle('wordy',out.some(g=>g.long));
+  qsEl.innerHTML=out.map(g=>`<li><span class="q${g.long?' long':''}">${M(g.q)}</span><span class="a">${M(g.a)}${g.unit?' '+esc(g.unit):''}</span>${view==='all'?`<span class="from">Step ${g.st}</span>`:''}</li>`).join('');
+}
+document.getElementById('newQs').onclick=newChecks;
+document.getElementById('count').onchange=newChecks;
+const showBtn=document.getElementById('showAns');
+showBtn.onclick=()=>{const on=qsEl.classList.toggle('show');showBtn.setAttribute('aria-pressed',on);showBtn.textContent=on?'Hide answers':'Show answers';};
+document.getElementById('fullBtn').onclick=()=>{const el=document.getElementById('qPanel');document.fullscreenElement?document.exitFullscreen():el.requestFullscreen&&el.requestFullscreen();};
+
+/* ---------- Scaffolds ---------- */
+const $=id=>document.getElementById(id);
+const mark=(el,ok)=>{el.classList.remove('good','bad');if(ok!==null)el.classList.add(ok?'good':'bad');};
+const SC_TEXT={
+  roots:['Find the largest square factor','Click a square number to see if it divides the number under the root. The biggest one that works is the one to take out.'],
+  grid:['Use a grid','Multiply each row term by each column term. Remember √a × √a = a. Then collect like terms.'],
+  boxes:['Work it out box by box','Fill in each box, then press Check. Fractions are fine, e.g. 1/8, and use the √ button for surds.'],
+  bd:['Break it down','Try the question. If you\'re stuck, reveal a hint one step at a time.']
+};
+let sc=null,scHints=0;
+function renderScaffold(){newScaffold();}
+function newScaffold(){
+  sc=GEN[view==='all'?'1.1':view]();scHints=0;
+  const [t,s]=SC_TEXT[sc.sc];$('scTitle').textContent=t;$('scSub').textContent=s;
+  $('scQ').innerHTML=M(sc.q);$('scQ').classList.toggle('long',!!sc.long);
+  $('roBox').hidden=sc.sc!=='roots';$('grBox').hidden=sc.sc!=='grid';$('bxBox').hidden=sc.sc!=='boxes';
+  $('scSteps').innerHTML='';$('scHint').disabled=false;$('scHint').textContent='Show a hint';
+  $('scIn').value='';mark($('scIn'),null);setFb($('scFb'),'');
+  const sn=sc.kind==='sn'||sc.kind==='snr';
+  $('scRoot').hidden=sc.kind!=='surd';
+  $('scTyping').innerHTML=sn?'Type it like <code>4.73 x 10^-5</code>.':sc.kind==='surd'?'Use the √ button (or type sqrt), e.g. <code>3√2</code> or <code>√6/4</code>.':'Type powers with ^ and fractions with /, e.g. <code>16x^12</code>, <code>1/8</code>, <code>x^2+2</code>.';
+  if(sc.sc==='roots') roStart();
+  if(sc.sc==='grid') grStart();
+  if(sc.sc==='boxes') bxStart();
+}
+$('scHint').onclick=()=>{
+  if(scHints<sc.steps.length){const li=document.createElement('li');li.innerHTML=M(sc.steps[scHints++]);$('scSteps').appendChild(li);}
+  if(scHints>=sc.steps.length){$('scHint').disabled=true;$('scHint').textContent='No more hints';}
+};
+$('scRoot').onclick=()=>{const i=$('scIn'),p=i.selectionStart??i.value.length;i.value=i.value.slice(0,p)+'√'+i.value.slice(i.selectionEnd??p);i.focus();i.setSelectionRange(p+1,p+1);};
+$('scNew').onclick=newScaffold;
+$('scIn').addEventListener('keydown',e=>{if(e.key==='Enter')$('scCheck').click();});
+$('scCheck').onclick=()=>{
+  if(sc.sc==='grid'&&!grCheck()) return;
+  if(sc.sc==='boxes'&&!bxCheck()) return;
+  const i=$('scIn');mark(i,null);
+  if(!i.value.trim()){setFb($('scFb'),sc.sc==='boxes'||sc.sc==='grid'?'Good so far. Now type your final answer.':'Type your answer first.',sc.sc==='boxes'||sc.sc==='grid'?'mid':'no');return;}
+  const [st,msg]=judge(i.value,sc);mark(i,st!=='no');setFb($('scFb'),msg,st);
+};
+
+/* Square finder */
+let ro=null;
+function roStart(){ro=sc.rads[0];
+  $('roRads').innerHTML=sc.rads.length>1?sc.rads.map(n=>`<button class="pair" data-n="${n}" aria-pressed="${n===ro}">${M(`√{${n}}`)}</button>`).join(''):'';
+  roDraw();}
+function roDraw(){
+  $('roTxt').innerHTML=M(`Which square numbers divide ${ro}? (for √{${ro}})`);
+  const sq=[];for(let k=2;k*k<=ro;k++)sq.push(k*k);
+  $('roSq').innerHTML=sq.map(s=>`<button class="pair" data-s="${s}">${s}</button>`).join('');
+  $('roOut').textContent='';$('roOut').className='pair-out';
+}
+$('roRads').addEventListener('click',e=>{const b=e.target.closest('[data-n]');if(!b)return;ro=+b.dataset.n;
+  $('roRads').querySelectorAll('.pair').forEach(x=>x.setAttribute('aria-pressed',x===b));roDraw();});
+$('roSq').addEventListener('click',e=>{
+  const b=e.target.closest('[data-s]');if(!b)return;const s=+b.dataset.s,big=sqf(ro)[0]**2,out=$('roOut');
+  if(ro%s){b.classList.add('bad');out.innerHTML=`${ro} ÷ ${s} = ${parseFloat((ro/s).toFixed(3))}: not a whole number, so ${s} doesn't divide ${ro}.`;out.className='pair-out feedback no';return;}
+  const k=Math.sqrt(s),m=ro/s;
+  if(s<big){b.classList.add('mid');out.innerHTML=M(`${ro} ÷ ${s} = ${m}, so √{${ro}} = ${k}√{${m}}. That works, but there's a bigger square that divides ${ro}: ${m} can still be simplified.`);out.className='pair-out feedback mid';return;}
+  b.classList.add('good');out.innerHTML=M(`${ro} ÷ ${s} = ${m}, so √{${ro}} = √{${s}} × √{${m}} = ${surdS(k,m)}. That's the biggest square.`);out.className='pair-out feedback ok';
+});
+
+/* Grid */
+function grStart(){
+  const {rows,cols}=sc.grid;
+  $('grTab').innerHTML=`<tr><th class="corner">×</th>${cols.map(c=>`<th>${M(c.s)}</th>`).join('')}</tr>`+
+    rows.map((r,i)=>`<tr><th>${M(r.s)}</th>${cols.map((c,j)=>`<td><input data-i="${i}" data-j="${j}" autocomplete="off" spellcheck="false" aria-label="Row ${i+1} times column ${j+1}"></td>`).join('')}</tr>`).join('');
+}
+function grCheck(){
+  let wrong=0,empty=0,big=0;
+  for(const inp of $('grTab').querySelectorAll('input')){
+    const v=inp.value.trim(),want=sc.grid.rows[+inp.dataset.i].v*sc.grid.cols[+inp.dataset.j].v;
+    if(!v){mark(inp,null);empty++;continue;}
+    const ok=Math.abs(numVal(v)-want)<1e-9,simp=!surdNotSimplest(v);mark(inp,ok&&simp);if(!ok)wrong++;else if(!simp)big++;
+  }
+  if(wrong){setFb($('scFb'),`${wrong} box${wrong>1?'es are':' is'} not right yet. Check the signs, and remember √a × √a = a.`,'no');return false;}
+  if(big){setFb($('scFb'),'Right value, but simplify it: √a × √a = a, so √5 × √5 = 5.','mid');return false;}
+  if(empty){setFb($('scFb'),'Good so far. Fill in the rest of the grid.','mid');return false;}
+  return true;
+}
+
+/* Boxes */
+function bxStart(){
+  $('bxBox').innerHTML=sc.boxes.map((b,i)=>`<div class="sq-row"><span class="lbl">${M(b.l)}</span><input data-b="${i}" autocomplete="off" spellcheck="false" aria-label="Box ${i+1}"></div>`).join('');
+}
+$('bxBox').addEventListener('keydown',e=>{if(e.key==='Enter')$('scCheck').click();});
+function bxCheck(){
+  const ins=[...$('bxBox').querySelectorAll('input')];
+  for(const inp of ins){
+    const b=sc.boxes[+inp.dataset.b],v=inp.value.trim();
+    if(!v){mark(inp,null);setFb($('scFb'),'Good so far. Fill in the next box.','mid');return false;}
+    const ok=Math.abs(numVal(v)-b.v)<1e-9*Math.max(1,Math.abs(b.v));
+    if(!ok){mark(inp,false);setFb($('scFb'),'Not yet. '+M(b.msg||'Check this box.'),'no');return false;}
+    if(b.form==='surd'&&surdNotSimplest(v)){mark(inp,false);setFb($('scFb'),'Right value, but simplify the surd fully.','mid');return false;}
+    mark(inp,true);
+  }
+  return true;
+}
+
+
+/* ---------- Links and files ---------- */
+function renderLinks(c){
+  const web=LINKS.filter(l=>l.steps.includes(c)).map(l=>`<div class="card"><span class="kind">${esc(l.kind||'Website')}</span><h3>${esc(l.title)}</h3><p>${esc(l.text)}</p><a class="open" href="${esc(l.url)}" target="_blank" rel="noopener">Open ${esc(l.title)}</a></div>`);
+  const files=FILES.filter(f=>f.steps.includes(c)).map(f=>`<div class="card"><span class="kind">${esc(f.kind)}</span><h3>${esc(f.title)}</h3><a class="open" href="${esc(encodeURI(f.path))}" target="_blank" rel="noopener">Open file</a></div>`);
+  document.getElementById('linkCards').innerHTML=[...web,...files].join('')+`<div class="card empty"><h3>Add a link</h3><p>Title, one line on what it's for, and the web address.</p></div>`;
+}
+
+/* ---------- Flashcards ---------- */
+const fcCard=$('fcCard'),fcFront=$('fcFront'),fcBack=$('fcBack'),fcCount=$('fcCount'),fcYes=$('fcYes'),fcNo=$('fcNo'),
+      fcBtns=$('fcBtns'),fcEnd=$('fcEnd'),fcDeck=$('fcDeck');
+let fc={deck:[],i:0,known:0,again:[],flipped:false};
+function buildDeckMenu(v){
+  const opts=v==='all'
+    ? [['mixed','Mixed questions (all steps)'],['rules','Rules'],['words','Key words']]
+    : [['step',`Step ${v} questions`],['rules','Rules'],...(v==='1.1'?[['words','Key words']]:[])];
+  fcDeck.innerHTML=opts.map(([k,t])=>`<option value="${k}">${t}</option>`).join('');
+  fcStart(makeDeck(fcDeck.value));
+}
+function makeDeck(type){
+  if(type==='rules') return shuffle(RULES);
+  if(type==='words') return shuffle(WORDS);
+  const steps=type==='step'?[view]:CODES;
+  return makeQs(steps,10).map(g=>({q:g.q,a:g.a+(g.unit?' '+g.unit:'')}));
+}
+function fcStart(cards){fc={deck:cards,i:0,known:0,again:[],flipped:false};fcEnd.hidden=true;fcCard.hidden=false;fcBtns.hidden=false;fcShow();}
+function fcSetFlip(on){fc.flipped=on;fcCard.classList.toggle('flipped',on);fcYes.disabled=fcNo.disabled=!on;}
+function fcShow(){
+  if(fc.i>=fc.deck.length){fcFinish();return;}
+  const c=fc.deck[fc.i]; fcSetFlip(false); fcFront.innerHTML=M(c.q);
+  setTimeout(()=>{fcBack.innerHTML=M(c.a);},250);
+  fcCount.textContent=`Card ${fc.i+1} of ${fc.deck.length}`;
+}
+function fcFinish(){
+  fcCard.hidden=true;fcBtns.hidden=true;fcEnd.hidden=false;fcCount.textContent='';
+  const left=fc.again.length;
+  fcEnd.innerHTML=`<p>You knew ${fc.known} out of ${fc.deck.length}.</p>`+(left?`<button class="btn" id="fcAgain">Practise the ${left} card${left>1?'s':''} again</button>`:`<button class="btn" id="fcAgain">Start a new round</button>`);
+  $('fcAgain').onclick=()=>fcStart(left?shuffle(fc.again):makeDeck(fcDeck.value));
+}
+function fcMark(knew){if(!fc.flipped)return;knew?fc.known++:fc.again.push(fc.deck[fc.i]);fc.i++;fcShow();}
+fcCard.onclick=()=>fcSetFlip(!fc.flipped);
+$('fcFlip').onclick=()=>fcSetFlip(!fc.flipped);
+fcYes.onclick=()=>fcMark(true); fcNo.onclick=()=>fcMark(false);
+$('fcRestart').onclick=()=>fcStart(makeDeck(fcDeck.value));
+fcDeck.onchange=()=>fcStart(makeDeck(fcDeck.value));
+
+/* ---------- Word scramble (uses WORDS) ---------- */
+const wsDefs=$('wsDefs'),wsTiles=$('wsTiles'),wsDef=$('wsDef'),wsIn=$('wsIn'),wsFb=$('wsFb'),wsCount=$('wsCount'),wsDefBtn=$('wsDefBtn'),wsList=$('wsList');
+function scramble(word){
+  return word.toUpperCase().split(' ').map(w=>{
+    if(w.length<2) return w; let s,g=0; do{s=shuffle([...w]).join('');}while(s===w&&g++<50); return s;}).join(' ');
+}
+let ws={order:[],i:0,solved:0,defOn:false};
+function wsStart(){ws={order:shuffle(WORDS),i:0,solved:0,defOn:false};wsShow();wsBuildList();}
+function wsShow(){
+  const w=ws.order[ws.i];
+  wsTiles.innerHTML=scramble(w.q).split('').map(c=>c===' '?'<span class="gap"></span>':`<span class="t">${esc(c)}</span>`).join('');
+  wsDef.innerHTML=`<b>Definition:</b> ${M(w.a)}`;
+  ws.defOn=wsDefs.checked; wsDefSync();
+  wsIn.value=''; wsFb.textContent=''; wsFb.className='feedback';
+  wsCount.textContent=`Word ${ws.i+1} of ${ws.order.length} · ${ws.solved} solved`;
+}
+function wsDefSync(){wsDef.hidden=!ws.defOn;wsDefBtn.textContent=ws.defOn?'Hide the definition':'Show the definition';}
+const norm=s=>s.toUpperCase().replace(/[^A-Z]/g,'');
+$('wsCheck').onclick=()=>{
+  const w=ws.order[ws.i];
+  if(!wsIn.value.trim()){wsFb.textContent='Type your word first.';wsFb.className='feedback no';return;}
+  if(norm(wsIn.value)===norm(w.q)){
+    if(!wsFb.classList.contains('ok')) ws.solved++;
+    wsFb.textContent=`Correct: ${w.q.toUpperCase()}`;wsFb.className='feedback ok';
+    ws.defOn=true;wsDefSync();
+    wsCount.textContent=`Word ${ws.i+1} of ${ws.order.length} · ${ws.solved} solved`;
+  } else {wsFb.textContent='Not yet. Try the definition for a clue.';wsFb.className='feedback no';}
+};
+wsIn.addEventListener('keydown',e=>{if(e.key==='Enter')$('wsCheck').click();});
+wsDefBtn.onclick=()=>{ws.defOn=!ws.defOn;wsDefSync();};
+$('wsReveal').onclick=()=>{const w=ws.order[ws.i];wsFb.textContent=`The word is ${w.q.toUpperCase()}`;wsFb.className='feedback';ws.defOn=true;wsDefSync();};
+$('wsNext').onclick=()=>{ws.i=(ws.i+1)%ws.order.length;if(ws.i===0){ws.order=shuffle(WORDS);ws.solved=0;}wsShow();};
+function wsBuildList(){
+  wsList.innerHTML=shuffle(WORDS).map(w=>`<li><div class="scr">${esc(scramble(w.q))}</div><div class="word">${esc(w.q.toUpperCase())}</div>${wsDefs.checked?`<div class="d">${M(w.a)}</div>`:''}</li>`).join('');
+}
+wsDefs.onchange=()=>{ws.defOn=wsDefs.checked;wsDefSync();
+  wsList.querySelectorAll('li').forEach(li=>{const word=li.querySelector('.word').textContent,w=WORDS.find(x=>x.q.toUpperCase()===word);
+    let d=li.querySelector('.d'); if(wsDefs.checked&&!d){d=document.createElement('div');d.className='d';d.innerHTML=M(w.a);li.appendChild(d);} if(!wsDefs.checked&&d) d.remove();});};
+const modeOne=$('wsModeOne'),modeAll=$('wsModeAll');
+function wsMode(all){modeOne.setAttribute('aria-pressed',!all);modeAll.setAttribute('aria-pressed',all);
+  $('wsOne').hidden=all;$('wsAll').hidden=!all;wsCount.hidden=all;}
+modeOne.onclick=()=>wsMode(false); modeAll.onclick=()=>wsMode(true);
+$('wsReshuffle').onclick=wsBuildList;
+const wsShowAll=$('wsShowAll');
+wsShowAll.onclick=()=>{const on=wsList.classList.toggle('show');wsShowAll.setAttribute('aria-pressed',on);wsShowAll.textContent=on?'Hide answers':'Show answers';};
+$('wsFull').onclick=()=>{const el=$('vocab');document.fullscreenElement?document.exitFullscreen():el.requestFullscreen&&el.requestFullscreen();};
+wsStart();
+
+// Fractions written [top|bottom] in the fixed text (rich tasks)
+document.querySelectorAll('.m').forEach(el=>{el.innerHTML=M(el.textContent);});
+
+fromHash();
+</script>
+<script>window.PUPIL_SITE={"root": "../../../..", "home": "nat5/index.html", "homes": {"s1": "s1/index.html", "s2": "s2/index.html", "s3": "s3/index.html", "nat1": "nat1/index.html", "nat2": "nat2/index.html", "nat5": "nat5/index.html", "higher": "higher/index.html"}, "published": ["files/bge/2 S1/T1 01 Number Work/Multiplying and Dividing by multiples of 10 100 1000 MNU 3-03b/multiply-divide-by-10-100-1000 scaffold for every question_B.pdf", "files/bge/2 S1/T1 01 Number Work/Multiplying and Dividing by multiples of 10 100 1000 MNU 3-03b/multiply-divide-by-10-100-1000-table_G_E.pdf", "files/bge/2 S1/T1 01 Number Work/Topic page - Multiply and divide by 10 100 1000.html", "files/bge/2 S1/T1 03 Measurement Angles/Angles_Practice_MTH_3-17a_v2 (1).html", "files/bge/2 S1/T1 03 Measurement Angles/Making_180_Angles_Workbooklet.pdf", "files/bge/2 S1/T2 01 Integers/Integers teaching tool - counters and number line.html", "files/bge/2 S1/T2 01 Integers/Negative Numbers - Bridging Through Zero (MNU 3-04a).pdf", "files/bge/2 S1/T2 01 Integers/Topic page - Integers.html", "files/bge/2 S1/T2 02 Area and Perimeter/Area and perimeter teaching tool - shapes on a grid.html", "files/bge/2 S1/T2 02 Area and Perimeter/Compound area of rectangles worksheet MTH 3-11a.pdf", "files/bge/2 S1/T2 02 Area and Perimeter/Topic page - Area and Perimeter.html", "files/bge/2 S1/T2 03 Coordinates/Coordinates teaching tool - points on a grid.html", "files/bge/2 S1/T2 03 Coordinates/Topic page - Coordinates.html", "files/bge/2 S1/T2 04 Algebra/Algebra teaching tool - algebra tiles.html", "files/bge/2 S1/T2 04 Algebra/Topic page - Algebra.html", "files/bge/3 S2/T2 01 Multiplying and Dividing Fractions/Fractions teaching tool - area model.html", "files/bge/3 S2/T2 01 Multiplying and Dividing Fractions/H) Fractions/Summary Sheets/Operations with fractions summary sheet pdf.pdf", "files/bge/3 S2/T2 01 Multiplying and Dividing Fractions/Topic page - Multiplying and Dividing Fractions.html", "files/bge/3 S2/T2 02 Scale Drawing and Bearings/Topic page - Scale Drawing and Bearings.html", "files/bge/3 S2/T2 03 Statistics/Statistics teaching tool - which average.html", "files/bge/3 S2/T2 03 Statistics/Topic page - Statistics.html", "files/bge/4 S3/T2 01 Powers, roots and scientific notation/Powers, roots and scientific notation teaching tool.html", "files/bge/4 S3/T2 01 Powers, roots and scientific notation/Topic page - Powers, roots and scientific notation.html", "files/bge/4 S3/T2 02 Pythagoras/Pythagoras teaching tool - squares on the sides.html", "files/bge/4 S3/T2 02 Pythagoras/Topic page - Pythagoras.html", "files/bge/4 S3/T2 03 SOHCAHTOA/SOHCAHTOA teaching tool - label and solve.html", "files/bge/4 S3/T2 03 SOHCAHTOA/Topic page - SOHCAHTOA.html", "files/bge/4 S3/T3 01 Percentages and Probability/Reverse-Percentage-Change-Non-Calculator-Worksheet-B-A4 (1).pdf", "files/bge/4 S3/T3 01 Percentages and Probability/Reverse-Percentage-Change-Non-Calculator-Worksheet-C-A4.pdf", "files/bge/4 S3/T3 01 Percentages and Probability/Reverse-Percentage-Change-Non-Calculator-Worksheet-D-A4.pdf", "files/bge/5 Assessments/S1 Term 1/S1_Term1_Assessment_Preparation_Pack_MNU3-01a_3-03a_3-03b_MTH3-17a.pdf", "files/bge/5 Assessments/S1 Term 1/S1_Term1_Assessment_Reflection_MNU3-01a_3-03a_3-03b_MTH3-17a.pdf", "files/bge/5 Assessments/S1 Term 1/S1_Term1_Assessment_Reflection_Supported_MNU3-01a_3-03a_3-03b_MTH3-17a.pdf", "files/bge/5 Assessments/S1 Term 2/S1_Term2_Assessment_Preparation_Pack_MNU3-04a_3-11a_MTH3-11b_3-14a_3-18a_3-19a.pdf", "files/bge/5 Assessments/S1 Term 2/S1_Term2_Assessment_Preparation_Pack_Supported_MNU3-04a_3-11a_MTH3-11b_3-14a_3-18a_3-19a.pdf", "files/bge/5 Assessments/S1 Term 2/S1_Term2_Assessment_Reflection.pdf", "files/bge/5 Assessments/S1 Term 2/S1_Term2_Assessment_Reflection_Supported.pdf", "files/bge/5 Assessments/S1 Term 3/S1_Term3_Assessment_Preparation_Pack_FDP_Ratio_Circles_Volume_Money_MNU3-07a_3-08a_MTH4-16b_MNU3-11a_3-09a.pdf", "files/bge/5 Assessments/S1 Term 3/S1_Term3_Assessment_Reflection.pdf", "files/bge/5 Assessments/S1 Term 3/S1_Term3_Assessment_Reflection_Supported.pdf", "files/bge/5 Assessments/S1 Term 4/S1_End_of_Year_Assessment_Preparation_Pack_All_S1_Topics.pdf", "files/bge/5 Assessments/S1 Term 4/S1_End_of_Year_Assessment_Reflection.pdf", "files/bge/5 Assessments/S1 Term 4/S1_End_of_Year_Assessment_Reflection_Supported.pdf", "files/bge/5 Assessments/S2 Term 1/S2_Term1_Assessment_Prep_MTH3-05a_MTH3-06a_MTH3-13a.pdf", "files/bge/5 Assessments/S2 Term 1/S2_Term1_Assessment_Reflection.pdf", "files/bge/5 Assessments/S2 Term 2/S2_Term2_Assessment_Preparation_Pack_Fractions_Scale_Bearings_Statistics_MTH3-07bc_3-17bc_3-20b_3-21a.pdf", "files/bge/5 Assessments/S2 Term 2/S2_Term2_Assessment_Reflection.pdf", "files/bge/5 Assessments/S2 Term 2/S2_Term2_Assessment_Reflection_Supported.pdf", "files/bge/5 Assessments/S2 Term 3/S2_Term3_Third_Level_Assessment_Preparation_Pack_Whole_Course.pdf", "files/bge/5 Assessments/S2 Term 3/S2_Term3_Third_Level_Assessment_Reflection.pdf", "files/bge/5 Assessments/S2 Term 3/S2_Term3_Third_Level_Assessment_Reflection_Supported.pdf", "files/bge/5 Assessments/S2 Term 4/S2_Term4_Assessment_Preparation_Pack_Brackets_Finance_Straight_Line_MTH4-14ab_MNU4-09abc_MTH4-13abcd.pdf", "files/bge/5 Assessments/S2 Term 4/S2_Term4_Assessment_Reflection.pdf", "files/bge/5 Assessments/S2 Term 4/S2_Term4_Assessment_Reflection_Supported.pdf", "files/bge/5 Assessments/S3 Term 1/S3_Term1_Assessment_Preparation_Pack_Tolerance_Equations_Fractions_SDT_Areas_Volumes.pdf", "files/bge/5 Assessments/S3 Term 1/S3_Term1_Assessment_Reflection.pdf", "files/bge/5 Assessments/S3 Term 1/S3_Term1_Assessment_Reflection_Supported.pdf", "files/bge/5 Assessments/S3 Term 2/S3_Term2_Assessment_Preparation_Pack_Powers_SciNotation_Pythagoras_Trig_MTH4-06ab_MTH4-16a.pdf", "files/bge/5 Assessments/S3 Term 2/S3_Term2_Assessment_Reflection.pdf", "files/bge/5 Assessments/S3 Term 2/S3_Term2_Assessment_Reflection_Supported.pdf", "files/bge/5 Assessments/S3 Term 3/S3_Term3_Fourth_Level_Assessment_Preparation_Pack_Whole_Course.pdf", "files/bge/5 Assessments/S3 Term 3/S3_Term3_Fourth_Level_Assessment_Reflection.pdf", "files/bge/5 Assessments/S3 Term 3/S3_Term3_Fourth_Level_Assessment_Reflection_Supported.pdf", "files/bge/5 Assessments/S3 Term 4/S3_Term4_Assessment_Preparation_Pack_Circles_Factorising_Indices_Surds_MTH4-17a_4-16a_4-14b_4-06a.pdf", "files/bge/5 Assessments/S3 Term 4/S3_Term4_Assessment_Reflection.pdf", "files/bge/5 Assessments/S3 Term 4/S3_Term4_Assessment_Reflection_Supported.pdf", "files/higher/Assessments/2 December prelim/Practice/Higher_December_Prelim_Prep_Pack.pdf", "files/higher/Homework/Term 2 (2026-27)/Homework 1 - Differentiation.pdf", "files/higher/Homework/Term 2 (2026-27)/Homework 2 - Differentiation.pdf", "files/higher/Homework/Term 2 (2026-27)/Homework 3 - Polynomials.pdf", "files/higher/Homework/Term 2 (2026-27)/Homework 4 - Polynomials.pdf", "files/higher/Homework/Term 2 (2026-27)/Homework 5 - Quadratics.pdf", "files/higher/Homework/Term 2 (2026-27)/Homework 6 - Quadratics.pdf", "files/higher/Homework/Term 2 (2026-27)/Homework 7 - Integration.pdf", "files/higher/Revision/december-prelim-revision-pack.pdf", "files/higher/Revision/formulae-list-pupil.pdf", "files/higher/Revision/formulae-to-learn.pdf", "files/higher/Revision/revision-cards.pdf", "files/higher/topics/applications-of-calculus/applications-of-calculus-notes.pdf", "files/higher/topics/circle/circle-notes.pdf", "files/higher/topics/differentiation/differentiation-explorer.html", "files/higher/topics/differentiation/differentiation-notes.pdf", "files/higher/topics/functions-and-graphs/composite-inverse-functions-questions.pdf", "files/higher/topics/functions-and-graphs/functions-notes.pdf", "files/higher/topics/functions-and-graphs/trig-graph-transformations.pdf", "files/higher/topics/integration/integration-explorer.html", "files/higher/topics/integration/integration-notes.pdf", "files/higher/topics/logs-and-exponentials/logs-and-exponentials-notes.pdf", "files/higher/topics/polynomials/polynomials-notes.pdf", "files/higher/topics/quadratics/quadratics-explorer.html", "files/higher/topics/quadratics/quadratics-notes.pdf", "files/higher/topics/recurrence-relations/recurrence-relations-notes.pdf", "files/higher/topics/recurrence-relations/recurrence-relations-summary-sheet.pdf", "files/higher/topics/straight-line/straight-line-notes.pdf", "files/higher/topics/trig-equations/trig-equations-notes.pdf", "files/higher/topics/trig-expressions/degrees-radians-war-card-game.pdf", "files/higher/topics/trig-expressions/trig-expressions-notes.pdf", "files/higher/topics/vectors/vectors-notes.pdf", "files/nat1/Home support/Nat 1 - Help at home.html", "files/nat1/Home support/Stage 1 - Matching and sorting - practice.html", "files/nat1/Home support/Stage 1 - Matching and sorting - worksheet.html", "files/nat1/Home support/Stage 1 - Matching and sorting - worksheet.pdf", "files/nat1/Home support/Stage 10 - Numbers in order to 10 - practice.html", "files/nat1/Home support/Stage 10 - Numbers in order to 10 - worksheet.html", "files/nat1/Home support/Stage 10 - Numbers in order to 10 - worksheet.pdf", "files/nat1/Home support/Stage 11 - One more one less - practice.html", "files/nat1/Home support/Stage 11 - One more one less - worksheet.html", "files/nat1/Home support/Stage 11 - One more one less - worksheet.pdf", "files/nat1/Home support/Stage 12 - Numbers to 20 - practice.html", "files/nat1/Home support/Stage 12 - Numbers to 20 - worksheet.html", "files/nat1/Home support/Stage 12 - Numbers to 20 - worksheet.pdf", "files/nat1/Home support/Stage 13 - Adding and taking away to 10 - practice.html", "files/nat1/Home support/Stage 13 - Adding and taking away to 10 - worksheet.html", "files/nat1/Home support/Stage 13 - Adding and taking away to 10 - worksheet.pdf", "files/nat1/Home support/Stage 14 - Sharing and halves - practice.html", "files/nat1/Home support/Stage 14 - Sharing and halves - worksheet.html", "files/nat1/Home support/Stage 14 - Sharing and halves - worksheet.pdf", "files/nat1/Home support/Stage 15 - Coins 1p to 10p - practice.html", "files/nat1/Home support/Stage 15 - Coins 1p to 10p - worksheet.html", "files/nat1/Home support/Stage 15 - Coins 1p to 10p - worksheet.pdf", "files/nat1/Home support/Stage 16 - My day and oclock - practice.html", "files/nat1/Home support/Stage 16 - My day and oclock - worksheet.html", "files/nat1/Home support/Stage 16 - My day and oclock - worksheet.pdf", "files/nat1/Home support/Stage 17 - Adding and taking away to 20 - practice.html", "files/nat1/Home support/Stage 17 - Adding and taking away to 20 - worksheet.html", "files/nat1/Home support/Stage 17 - Adding and taking away to 20 - worksheet.pdf", "files/nat1/Home support/Stage 18 - Doubles halves and sharing - practice.html", "files/nat1/Home support/Stage 18 - Doubles halves and sharing - worksheet.html", "files/nat1/Home support/Stage 18 - Doubles halves and sharing - worksheet.pdf", "files/nat1/Home support/Stage 19 - Paying with coins - practice.html", "files/nat1/Home support/Stage 19 - Paying with coins - worksheet.html", "files/nat1/Home support/Stage 19 - Paying with coins - worksheet.pdf", "files/nat1/Home support/Stage 2 - One for each - practice.html", "files/nat1/Home support/Stage 2 - One for each - worksheet.html", "files/nat1/Home support/Stage 2 - One for each - worksheet.pdf", "files/nat1/Home support/Stage 20 - Half past and calendars - practice.html", "files/nat1/Home support/Stage 20 - Half past and calendars - worksheet.html", "files/nat1/Home support/Stage 20 - Half past and calendars - worksheet.pdf", "files/nat1/Home support/Stage 21 - Numbers in real life - practice.html", "files/nat1/Home support/Stage 21 - Numbers in real life - worksheet.html", "files/nat1/Home support/Stage 21 - Numbers in real life - worksheet.pdf", "files/nat1/Home support/Stage 22 - Solving reallife number problems - practice.html", "files/nat1/Home support/Stage 22 - Solving reallife number problems - worksheet.html", "files/nat1/Home support/Stage 22 - Solving reallife number problems - worksheet.pdf", "files/nat1/Home support/Stage 23 - Using a calculator - practice.html", "files/nat1/Home support/Stage 23 - Using a calculator - worksheet.html", "files/nat1/Home support/Stage 23 - Using a calculator - worksheet.pdf", "files/nat1/Home support/Stage 24 - Number in everyday tasks - practice.html", "files/nat1/Home support/Stage 24 - Number in everyday tasks - worksheet.html", "files/nat1/Home support/Stage 24 - Number in everyday tasks - worksheet.pdf", "files/nat1/Home support/Stage 25 - Paying and getting change - practice.html", "files/nat1/Home support/Stage 25 - Paying and getting change - worksheet.html", "files/nat1/Home support/Stage 25 - Paying and getting change - worksheet.pdf", "files/nat1/Home support/Stage 26 - Timetables and how long - practice.html", "files/nat1/Home support/Stage 26 - Timetables and how long - worksheet.html", "files/nat1/Home support/Stage 26 - Timetables and how long - worksheet.pdf", "files/nat1/Home support/Stage 27 - Measuring in real life - practice.html", "files/nat1/Home support/Stage 27 - Measuring in real life - worksheet.html", "files/nat1/Home support/Stage 27 - Measuring in real life - worksheet.pdf", "files/nat1/Home support/Stage 28 - Shapes around us - practice.html", "files/nat1/Home support/Stage 28 - Shapes around us - worksheet.html", "files/nat1/Home support/Stage 28 - Shapes around us - worksheet.pdf", "files/nat1/Home support/Stage 29 - Sorting and finding information - practice.html", "files/nat1/Home support/Stage 29 - Sorting and finding information - worksheet.html", "files/nat1/Home support/Stage 29 - Sorting and finding information - worksheet.pdf", "files/nat1/Home support/Stage 3 - Saying the numbers to 5 - practice.html", "files/nat1/Home support/Stage 3 - Saying the numbers to 5 - worksheet.html", "files/nat1/Home support/Stage 3 - Saying the numbers to 5 - worksheet.pdf", "files/nat1/Home support/Stage 30 - Money up to 5 - practice.html", "files/nat1/Home support/Stage 30 - Money up to 5 - worksheet.html", "files/nat1/Home support/Stage 30 - Money up to 5 - worksheet.pdf", "files/nat1/Home support/Stage 31 - Full empty and half full - practice.html", "files/nat1/Home support/Stage 31 - Full empty and half full - worksheet.html", "files/nat1/Home support/Stage 31 - Full empty and half full - worksheet.pdf", "files/nat1/Home support/Stage 32 - Time in my day - practice.html", "files/nat1/Home support/Stage 32 - Time in my day - worksheet.html", "files/nat1/Home support/Stage 32 - Time in my day - worksheet.pdf", "files/nat1/Home support/Stage 33 - Shape position and charts - practice.html", "files/nat1/Home support/Stage 33 - Shape position and charts - worksheet.html", "files/nat1/Home support/Stage 33 - Shape position and charts - worksheet.pdf", "files/nat1/Home support/Stage 34 - Numbers to 100 - practice.html", "files/nat1/Home support/Stage 34 - Numbers to 100 - worksheet.html", "files/nat1/Home support/Stage 34 - Numbers to 100 - worksheet.pdf", "files/nat1/Home support/Stage 35 - Numbers to 500 - practice.html", "files/nat1/Home support/Stage 35 - Numbers to 500 - worksheet.html", "files/nat1/Home support/Stage 35 - Numbers to 500 - worksheet.pdf", "files/nat1/Home support/Stage 36 - Numbers to 1000 - practice.html", "files/nat1/Home support/Stage 36 - Numbers to 1000 - worksheet.html", "files/nat1/Home support/Stage 36 - Numbers to 1000 - worksheet.pdf", "files/nat1/Home support/Stage 37 - Big numbers - practice.html", "files/nat1/Home support/Stage 37 - Big numbers - worksheet.html", "files/nat1/Home support/Stage 37 - Big numbers - worksheet.pdf", "files/nat1/Home support/Stage 38 - Counting back from 5 - practice.html", "files/nat1/Home support/Stage 38 - Counting back from 5 - worksheet.html", "files/nat1/Home support/Stage 38 - Counting back from 5 - worksheet.pdf", "files/nat1/Home support/Stage 39 - Counting back from 10 - practice.html", "files/nat1/Home support/Stage 39 - Counting back from 10 - worksheet.html", "files/nat1/Home support/Stage 39 - Counting back from 10 - worksheet.pdf", "files/nat1/Home support/Stage 4 - Saying the numbers to 10 - practice.html", "files/nat1/Home support/Stage 4 - Saying the numbers to 10 - worksheet.html", "files/nat1/Home support/Stage 4 - Saying the numbers to 10 - worksheet.pdf", "files/nat1/Home support/Stage 40 - Counting back from 20 - practice.html", "files/nat1/Home support/Stage 40 - Counting back from 20 - worksheet.html", "files/nat1/Home support/Stage 40 - Counting back from 20 - worksheet.pdf", "files/nat1/Home support/Stage 41 - Counting back from 100 - practice.html", "files/nat1/Home support/Stage 41 - Counting back from 100 - worksheet.html", "files/nat1/Home support/Stage 41 - Counting back from 100 - worksheet.pdf", "files/nat1/Home support/Stage 5 - Seeing how many - practice.html", "files/nat1/Home support/Stage 5 - Seeing how many - worksheet.html", "files/nat1/Home support/Stage 5 - Seeing how many - worksheet.pdf", "files/nat1/Home support/Stage 6 - Numbers 0 to 5 - practice.html", "files/nat1/Home support/Stage 6 - Numbers 0 to 5 - worksheet.html", "files/nat1/Home support/Stage 6 - Numbers 0 to 5 - worksheet.pdf", "files/nat1/Home support/Stage 7 - Counting things to 5 - practice.html", "files/nat1/Home support/Stage 7 - Counting things to 5 - worksheet.html", "files/nat1/Home support/Stage 7 - Counting things to 5 - worksheet.pdf", "files/nat1/Home support/Stage 8 - Counting things to 10 - practice.html", "files/nat1/Home support/Stage 8 - Counting things to 10 - worksheet.html", "files/nat1/Home support/Stage 8 - Counting things to 10 - worksheet.pdf", "files/nat1/Home support/Stage 9 - More fewer the same - practice.html", "files/nat1/Home support/Stage 9 - More fewer the same - worksheet.html", "files/nat1/Home support/Stage 9 - More fewer the same - worksheet.pdf", "files/nat2/1 Number and Number Processes/Number - Topic page.html", "files/nat2/1 Number and Number Processes/Numeracy Booklet/Number and Number Processes - Numeracy Booklet.pdf", "files/nat2/1 Number and Number Processes/Skill Booklets/Number and Number Processes - Skill Booklet 1 - Whole numbers.pdf", "files/nat2/1 Number and Number Processes/Skill Booklets/Number and Number Processes - Skill Booklet 2 - Adding and taking away.pdf", "files/nat2/1 Number and Number Processes/Skill Booklets/Number and Number Processes - Skill Booklet 3 - Groups and sharing.pdf", "files/nat2/1 Number and Number Processes/Skill Booklets/Number and Number Processes - Skill Booklet 4 - Halves and quarters.pdf", "files/nat2/1 Number and Number Processes/Skill Booklets/Number and Number Processes - Skill Booklet 5 - Which sum - make a decision.pdf", "files/nat2/2 Shape, Space and Data/Numeracy Booklet/Shape, Space and Data - Numeracy Booklet.pdf", "files/nat2/2 Shape, Space and Data/Shape, Space and Data - Topic page.html", "files/nat2/2 Shape, Space and Data/Skill Booklets/Shape, Space and Data - Skill Booklet 1 - 2D shapes.pdf", "files/nat2/2 Shape, Space and Data/Skill Booklets/Shape, Space and Data - Skill Booklet 2 - 3D shapes.pdf", "files/nat2/2 Shape, Space and Data/Skill Booklets/Shape, Space and Data - Skill Booklet 3 - Where is it - position.pdf", "files/nat2/2 Shape, Space and Data/Skill Booklets/Shape, Space and Data - Skill Booklet 4 - Bigger or smaller - size and weight.pdf", "files/nat2/2 Shape, Space and Data/Skill Booklets/Shape, Space and Data - Skill Booklet 5 - Patterns.pdf", "files/nat2/2 Shape, Space and Data/Skill Booklets/Shape, Space and Data - Skill Booklet 6 - Menus and bills.pdf", "files/nat2/2 Shape, Space and Data/Skill Booklets/Shape, Space and Data - Skill Booklet 7 - Making a bar graph.pdf", "files/nat2/2 Shape, Space and Data/Skill Booklets/Shape, Space and Data - Skill Booklet 8 - Most likely - chance.pdf", "files/nat2/3 Money/Money - Topic page.html", "files/nat2/3 Money/Numeracy Booklet/Money - Numeracy Booklet.pdf", "files/nat2/3 Money/Practice Worksheets/Money - Practice Worksheet 1 - Counting the Tin.pdf", "files/nat2/3 Money/Practice Worksheets/Money - Practice Worksheet 2 - Counting the Tin (2).pdf", "files/nat2/3 Money/Practice Worksheets/Money - Practice Worksheet 3 - Adding Up Lunch.pdf", "files/nat2/3 Money/Practice Worksheets/Money - Practice Worksheet 4 - Paying With Notes and Coins.pdf", "files/nat2/3 Money/Practice Worksheets/Money - Practice Worksheet 5 - Working Out Change.pdf", "files/nat2/3 Money/Practice Worksheets/Money - Practice Worksheet 6 - Travel Costs.pdf", "files/nat2/3 Money/Practice Worksheets/Money - Practice Worksheet 7 - Travel Costs (2).pdf", "files/nat2/4 Time/Numeracy Booklet/Time - Numeracy Booklet.pdf", "files/nat2/4 Time/Skill Booklets/Time - Skill Booklet 1 - Days and months.pdf", "files/nat2/4 Time/Skill Booklets/Time - Skill Booklet 2 - O'clock and half past.pdf", "files/nat2/4 Time/Skill Booklets/Time - Skill Booklet 3 - Quarter past and quarter to.pdf", "files/nat2/4 Time/Skill Booklets/Time - Skill Booklet 4 - Putting times in order.pdf", "files/nat2/4 Time/Skill Booklets/Time - Skill Booklet 5 - Calendars - counting days.pdf", "files/nat2/4 Time/Skill Booklets/Time - Skill Booklet 6 - How long does it take.pdf", "files/nat2/4 Time/Time - Topic page.html", "files/nat2/5 Measurement/Measurement - Topic page.html", "files/nat2/5 Measurement/Numeracy Booklet/Measurement - Numeracy Booklet.pdf", "files/nat2/5 Measurement/Skill Booklets/Measurement - Skill Booklet 1 - Choosing the right tool.pdf", "files/nat2/5 Measurement/Skill Booklets/Measurement - Skill Booklet 2 - Length.pdf", "files/nat2/5 Measurement/Skill Booklets/Measurement - Skill Booklet 3 - Weight.pdf", "files/nat2/5 Measurement/Skill Booklets/Measurement - Skill Booklet 4 - Capacity.pdf", "files/nat2/5 Measurement/Skill Booklets/Measurement - Skill Booklet 5 - Temperature.pdf", "files/nat5/Assessments/Practice Assessments/Nat5_December_Prelim_Prep_Pack.pdf", "files/nat5/Assessments/Practice Assessments/Nat5_Term1_Assessment_Prep_Pack.pdf", "files/nat5/Homework/Term 1/Term1_Homework_Pupil.pdf", "files/nat5/Homework/Term 2/Term2_Homework_Pupil.pdf", "files/nat5/Revision/december-prelim-revision-pack.pdf", "files/nat5/Revision/formulae-list-pupil.pdf", "files/nat5/Revision/revision-cards.pdf", "files/nat5/topics/algebraic-fractions/algebraic-fractions-explorer.html", "files/nat5/topics/algebraic-fractions/algebraic-fractions-notes.pdf", "files/nat5/topics/algebraic-fractions/algebraic-fractions-topic-page.html", "files/nat5/topics/angles-and-circles/angles-and-circles-explorer.html", "files/nat5/topics/angles-and-circles/angles-and-circles-notes.pdf", "files/nat5/topics/arcs-sectors-and-volume/arcs-sectors-and-volume-explorer.html", "files/nat5/topics/arcs-sectors-and-volume/arcs-sectors-and-volume-notes.pdf", "files/nat5/topics/changing-the-subject/changing-the-subject-explorer.html", "files/nat5/topics/changing-the-subject/changing-the-subject-notes.pdf", "files/nat5/topics/equations-and-inequations/equations-and-inequations-explorer.html", "files/nat5/topics/equations-and-inequations/equations-and-inequations-notes.pdf", "files/nat5/topics/expanding-and-factorising/expanding-and-factorising-explorer.html", "files/nat5/topics/expanding-and-factorising/expanding-and-factorising-notes.pdf", "files/nat5/topics/expanding-and-factorising/expanding-and-factorising-topic-page.html", "files/nat5/topics/fractions/fractions-explorer.html", "files/nat5/topics/fractions/fractions-notes.pdf", "files/nat5/topics/function-notation/function-notation-explorer.html", "files/nat5/topics/function-notation/function-notation-notes.pdf", "files/nat5/topics/percentages/percentages-explorer.html", "files/nat5/topics/percentages/percentages-notes.pdf", "files/nat5/topics/pythagoras/pythagoras-explorer.html", "files/nat5/topics/pythagoras/pythagoras-notes.pdf", "files/nat5/topics/quadratic-equations/quadratic-equations-notes.pdf", "files/nat5/topics/quadratic-functions/quadratic-functions-notes.pdf", "files/nat5/topics/similarity/similarity-explorer.html", "files/nat5/topics/similarity/similarity-notes.pdf", "files/nat5/topics/simultaneous-equations/balance-scales.html", "files/nat5/topics/simultaneous-equations/simultaneous-equations-explorer.html", "files/nat5/topics/simultaneous-equations/simultaneous-equations-notes.pdf", "files/nat5/topics/simultaneous-equations/simultaneous-equations-topic-page.html", "files/nat5/topics/statistics/statistics-explorer.html", "files/nat5/topics/statistics/statistics-notes.pdf", "files/nat5/topics/straight-line/straight-line-explorer.html", "files/nat5/topics/straight-line/straight-line-notes.pdf", "files/nat5/topics/surds-and-indices/surds-and-indices-explorer.html", "files/nat5/topics/surds-and-indices/surds-and-indices-notes.pdf", "files/nat5/topics/surds-and-indices/surds-and-indices-topic-page.html", "files/nat5/topics/trig-graphs-and-equations/trig-graph-transformations.html", "files/nat5/topics/trig-graphs-and-equations/trig-graphs-and-equations-explorer.html", "files/nat5/topics/trig-graphs-and-equations/trig-graphs-and-equations-notes.pdf", "files/nat5/topics/trigonometry/trigonometry-explorer.html", "files/nat5/topics/trigonometry/trigonometry-notes.pdf", "files/nat5/topics/vectors/vectors-explorer.html", "files/nat5/topics/vectors/vectors-notes.pdf"]};</script><script src="../../../../assets/embed.js"></script>
+</body>
+</html>
