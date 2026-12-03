@@ -138,7 +138,7 @@ footer{max-width:960px;margin:0 auto;padding:0 16px 3rem;color:var(--soft);font-
     <h2>Which stage is your child working on?</h2>
     <p>Your child's teacher will tell you the stage number. Choose it below.</p>
     <ul class="stages" id="stages"></ul>
-    <p class="later">There are 41 stages, from matching and sorting up to National 1 and National 2. More stages will be added here.</p>
+    <p class="later">There are 41 stages, from matching and sorting up to National 1 and National 2.</p>
   </div>
 
   <details class="tips">
@@ -189,7 +189,8 @@ const STAGES = [
       "sorts a small pile of things into groups by one thing, like colour or size",
       "can do this on different days, and with different people"
     ],
-    printable: null,
+    printable: {"file": "Stage 1 - Matching and sorting - worksheet.pdf", "title": "Activity sheets to print", "about": "3 pages: questions to point to or circle, match the same."},
+    play: {"file": "Stage 1 - Matching and sorting - practice.html", "title": "On-screen game", "about": "Big buttons, read aloud, one question at a time. Best done sitting together."},
     links: []
   },
   {
@@ -254,7 +255,8 @@ const STAGES = [
       "can do it on three different days",
       "it's fine if you start them off at first"
     ],
-    printable: null,
+    printable: {"file": "Stage 3 - Saying the numbers to 5 - worksheet.pdf", "title": "Activity sheets to print", "about": "2 pages: questions to point to or circle, number track."},
+    play: {"file": "Stage 3 - Saying the numbers to 5 - practice.html", "title": "On-screen game", "about": "Big buttons, read aloud, one question at a time. Best done sitting together."},
     links: [
       { title:"Numberblocks (CBeebies)", url:"https://www.bbc.co.uk/cbeebies/shows/numberblocks", about:"Short cartoons about counting and numbers." }
     ]
@@ -286,7 +288,8 @@ const STAGES = [
       "says 1 to 10 in order, with no more than one small slip",
       "does this on different days, not just once"
     ],
-    printable: null,
+    printable: {"file": "Stage 4 - Saying the numbers to 10 - worksheet.pdf", "title": "Activity sheets to print", "about": "3 pages: questions to point to or circle, number track."},
+    play: {"file": "Stage 4 - Saying the numbers to 10 - practice.html", "title": "On-screen game", "about": "Big buttons, read aloud, one question at a time. Best done sitting together."},
     links: [
       { title:"Numberblocks (CBeebies)", url:"https://www.bbc.co.uk/cbeebies/shows/numberblocks", about:"Short cartoons about counting and numbers." }
     ]
@@ -429,7 +432,2648 @@ const STAGES = [
     links: [
       { title:"Numberblocks (CBeebies)", url:"https://www.bbc.co.uk/cbeebies/shows/numberblocks", about:"Short cartoons about counting and numbers." }
     ]
+  },
+  /* GENERATED STAGES 9-41: made by _maker/make_page.py, edit _maker/stages_text.py instead */
+  {
+    "n": 9,
+    "name": "More, fewer, the same",
+    "icon": "⚖️",
+    "level": "Early Level",
+    "ican": "I can say which group has more, which has fewer, or if two groups are the same.",
+    "why": "Comparing groups is the start of understanding what numbers mean. The trick is to line things up side by side, one with one, so you can really see which has more.",
+    "acts": [
+      {
+        "icon": "🍇",
+        "title": "Whose plate has more?",
+        "need": "Two plates and some grapes or crackers",
+        "steps": [
+          "Put 3 on one plate and 5 on the other.",
+          "Line them up side by side, one with one.",
+          "Ask: \"Which plate has more? Which has fewer?\""
+        ],
+        "say": "This plate has more. That plate has fewer."
+      },
+      {
+        "icon": "🧦",
+        "title": "Sock line-up",
+        "need": "Two piles of socks or toys",
+        "steps": [
+          "Make two lines, one under the other, matching them up one with one.",
+          "Any left over? That line has more.",
+          "If nothing is left over, they are the same."
+        ],
+        "say": "Same! Every one has a partner."
+      },
+      {
+        "icon": "🚗",
+        "title": "Car race",
+        "need": "Toy cars or Lego bricks",
+        "steps": [
+          "You and your child each take a handful.",
+          "Line them up next to each other.",
+          "Who has more? Who has fewer?"
+        ],
+        "say": "I have fewer. You have more."
+      },
+      {
+        "icon": "🥤",
+        "title": "Fair drinks",
+        "need": "Two cups and some ice cubes or pasta",
+        "steps": [
+          "Put some in each cup.",
+          "Tip them out and line them up to check.",
+          "Can you make them the same?"
+        ],
+        "say": "Now they're the same."
+      }
+    ],
+    "words": [
+      "more",
+      "fewer",
+      "the same",
+      "most",
+      "fewest",
+      "line them up"
+    ],
+    "tip": "A long, spread-out line can look like more even when it isn't. Always line the two groups up one with one to check.",
+    "ready": [
+      "says which group has more and which has fewer",
+      "can tell when two groups are the same",
+      "isn't fooled by a group that is just more spread out"
+    ],
+    "printable": {
+      "file": "Stage 9 - More fewer the same - worksheet.pdf",
+      "title": "Activity sheets to print",
+      "about": "2 pages: questions to point to or circle."
+    },
+    "play": {
+      "file": "Stage 9 - More fewer the same - practice.html",
+      "title": "On-screen game",
+      "about": "Big buttons, read aloud, one question at a time. Best done sitting together."
+    },
+    "links": []
+  },
+  {
+    "n": 10,
+    "name": "Numbers in order to 10",
+    "icon": "🔢",
+    "level": "Early Level",
+    "ican": "I can put the numbers 0 to 10 in order and say what comes before, after or between.",
+    "why": "Knowing where each number sits in the line helps with counting on, counting back and, later, adding and taking away. A number line to point at makes this much easier.",
+    "acts": [
+      {
+        "icon": "🧺",
+        "title": "Washing line numbers",
+        "need": "Number cards 0 to 10 (from the printable), string and pegs",
+        "steps": [
+          "Peg the cards on a string in order.",
+          "Take one off while your child closes their eyes.",
+          "Which number is missing?"
+        ],
+        "say": "Seven is missing. It goes between six and eight."
+      },
+      {
+        "icon": "👣",
+        "title": "Floor number line",
+        "need": "The number line from the printable, or chalk outside",
+        "steps": [
+          "Lay the number line on the floor.",
+          "Your child stands on a number.",
+          "Ask: \"What comes next? What came before?\" Step to check."
+        ],
+        "say": "You're on 4. One step forward is 5."
+      },
+      {
+        "icon": "🃏",
+        "title": "Mixed-up cards",
+        "need": "Number cards 0 to 10",
+        "steps": [
+          "Mix up 4 or 5 cards that follow on, like 3, 4, 5, 6.",
+          "Your child puts them in order.",
+          "Add more cards as it gets easier."
+        ],
+        "say": "Which one comes first?"
+      },
+      {
+        "icon": "🏠",
+        "title": "Door numbers",
+        "need": "A walk along your street",
+        "steps": [
+          "Look at the house numbers as you walk.",
+          "Ask: \"What number will the next house be?\"",
+          "Be careful: some streets go up in 2s!"
+        ],
+        "say": "This is number 6. What's next?"
+      }
+    ],
+    "words": [
+      "before",
+      "after",
+      "next",
+      "between",
+      "order",
+      "number line"
+    ],
+    "tip": "Keep a number line 0 to 10 somewhere your child can see it and point to it. It's fine to use it every time; it isn't cheating.",
+    "ready": [
+      "puts 0 to 10 in order",
+      "says what comes before and after a number",
+      "finds the missing number between two others, using the number line"
+    ],
+    "printable": {
+      "file": "Stage 10 - Numbers in order to 10 - worksheet.pdf",
+      "title": "Activity sheets to print",
+      "about": "4 pages: questions to point to or circle, number line, number cards."
+    },
+    "play": {
+      "file": "Stage 10 - Numbers in order to 10 - practice.html",
+      "title": "On-screen game",
+      "about": "Big buttons, read aloud, one question at a time. Best done sitting together."
+    },
+    "links": []
+  },
+  {
+    "n": 11,
+    "name": "One more, one less",
+    "icon": "➕",
+    "level": "Early Level",
+    "ican": "I can say what is one more or one less than a number, using objects or a number line.",
+    "why": "This is the first step towards adding and taking away. Seeing one thing added or taken away, or one jump on the number line, makes it real.",
+    "acts": [
+      {
+        "icon": "🍓",
+        "title": "One more for the plate",
+        "need": "A plate and some small snacks",
+        "steps": [
+          "Count out 4.",
+          "Add one more. Ask: \"How many now?\"",
+          "Eat one! \"How many now?\""
+        ],
+        "say": "Four, and one more makes five."
+      },
+      {
+        "icon": "🪜",
+        "title": "Up and down the stairs",
+        "need": "Stairs",
+        "steps": [
+          "Stand on a step and say its number.",
+          "Go up one: \"One more!\"",
+          "Go down one: \"One less!\""
+        ],
+        "say": "We're on 6. One more is 7."
+      },
+      {
+        "icon": "🧱",
+        "title": "Tower up, tower down",
+        "need": "Building bricks",
+        "steps": [
+          "Build a tower of 5.",
+          "Add one brick. How many?",
+          "Take one off. How many?"
+        ],
+        "say": "One less than five is four."
+      },
+      {
+        "icon": "📏",
+        "title": "Jump the number line",
+        "need": "The number line from the printable and a toy",
+        "steps": [
+          "Put the toy on a number.",
+          "Jump forward one for \"one more\".",
+          "Jump back one for \"one less\"."
+        ],
+        "say": "Jump forward one, that's one more."
+      }
+    ],
+    "words": [
+      "one more",
+      "one less",
+      "add one",
+      "take one away",
+      "how many now?"
+    ],
+    "tip": "Always show it with real things or the number line first. Don't expect your child to work it out in their head yet.",
+    "ready": [
+      "says one more than a number up to 10",
+      "says one less than a number up to 10",
+      "uses objects or the number line to check"
+    ],
+    "printable": {
+      "file": "Stage 11 - One more one less - worksheet.pdf",
+      "title": "Activity sheets to print",
+      "about": "3 pages: questions to point to or circle, number line."
+    },
+    "play": {
+      "file": "Stage 11 - One more one less - practice.html",
+      "title": "On-screen game",
+      "about": "Big buttons, read aloud, one question at a time. Best done sitting together."
+    },
+    "links": []
+  },
+  {
+    "n": 12,
+    "name": "Numbers to 20",
+    "icon": "2️⃣0️⃣",
+    "level": "Early Level",
+    "ican": "I can count, recognise and order the numbers to 20.",
+    "why": "The \"teen\" numbers are tricky because they don't sound like they look (\"thirteen\" is written 1 then 3). They need lots of extra practice.",
+    "acts": [
+      {
+        "icon": "🪜",
+        "title": "Count on from 10",
+        "need": "Stairs, or the 0 to 20 number line",
+        "steps": [
+          "Count together from 10 up to 20.",
+          "Point to each number on the line as you say it.",
+          "Then start from a different number, like 13."
+        ],
+        "say": "Ten, eleven, twelve…"
+      },
+      {
+        "icon": "🔍",
+        "title": "Teen number hunt",
+        "need": "Birthday cards, a calendar, a clock, the TV remote",
+        "steps": [
+          "Look for numbers between 11 and 20.",
+          "Say each one you find.",
+          "Who can find 15?"
+        ],
+        "say": "That's fifteen: a one and a five."
+      },
+      {
+        "icon": "🎳",
+        "title": "Skittles to 20",
+        "need": "Plastic bottles and a ball",
+        "steps": [
+          "Give each bottle a score from 11 to 20 on a sticky note.",
+          "Knock them down and read the scores.",
+          "Which score is bigger?"
+        ],
+        "say": "You got seventeen!"
+      },
+      {
+        "icon": "🃏",
+        "title": "Teen snap",
+        "need": "Number cards 11 to 20 (from the printable), two sets",
+        "steps": [
+          "Play snap or pairs with the cards.",
+          "Say the number each time a card is turned.",
+          "Start with just 3 or 4 different numbers."
+        ],
+        "say": "Snap! Fourteen and fourteen."
+      }
+    ],
+    "words": [
+      "eleven",
+      "twelve",
+      "thirteen",
+      "fourteen",
+      "fifteen",
+      "twenty",
+      "teen"
+    ],
+    "tip": "Point out that the teens all start with a 1: \"14 is ten and four.\" Expect this stage to take longer than the ones before. That's normal.",
+    "ready": [
+      "counts to 20 with only one or two slips",
+      "finds and names numbers 11 to 20",
+      "puts the numbers to 20 in order using a number line"
+    ],
+    "printable": {
+      "file": "Stage 12 - Numbers to 20 - worksheet.pdf",
+      "title": "Activity sheets to print",
+      "about": "4 pages: questions to point to or circle, number line, number cards."
+    },
+    "play": {
+      "file": "Stage 12 - Numbers to 20 - practice.html",
+      "title": "On-screen game",
+      "about": "Big buttons, read aloud, one question at a time. Best done sitting together."
+    },
+    "links": []
+  },
+  {
+    "n": 13,
+    "name": "Adding and taking away to 10",
+    "icon": "🧮",
+    "level": "Early Level",
+    "ican": "I can put two groups together to find how many altogether, and take some away to find how many are left, within 10.",
+    "why": "Your child is starting to add and take away. Doing it with real things they can move keeps it clear and stops them losing track.",
+    "acts": [
+      {
+        "icon": "🍪",
+        "title": "Snack sums",
+        "need": "Small snacks and two plates",
+        "steps": [
+          "Put 3 on one plate and 2 on the other.",
+          "Tip them together and count: how many altogether?",
+          "Eat 2. How many are left?"
+        ],
+        "say": "Three and two makes five."
+      },
+      {
+        "icon": "🚌",
+        "title": "Bus stop",
+        "need": "A shoebox bus and some toy people",
+        "steps": [
+          "4 people get on the bus. Count them.",
+          "2 more get on. How many now?",
+          "1 gets off. How many now?"
+        ],
+        "say": "One got off. How many are left?"
+      },
+      {
+        "icon": "🦆",
+        "title": "Five little ducks",
+        "need": "5 toy ducks or bath toys",
+        "steps": [
+          "Sing \"Five little ducks\".",
+          "Take one duck away each verse.",
+          "Count how many are left each time."
+        ],
+        "say": "Four little ducks came back."
+      },
+      {
+        "icon": "🥚",
+        "title": "Ten-frame sums",
+        "need": "The ten-frame from the printable and two colours of counters",
+        "steps": [
+          "Put 4 red and 3 blue on the ten-frame.",
+          "How many altogether?",
+          "Take 2 off. How many left?"
+        ],
+        "say": "Four and three is seven."
+      }
+    ],
+    "words": [
+      "altogether",
+      "add",
+      "and",
+      "take away",
+      "left",
+      "makes"
+    ],
+    "tip": "Tell little stories: \"3 teddies at the party, 2 more come.\" Keep using real things for as long as your child needs. That's the right way to learn it, not a shortcut.",
+    "ready": [
+      "finds how many altogether by putting two groups together, up to 10",
+      "finds how many are left after taking some away",
+      "does it more and more on their own"
+    ],
+    "printable": {
+      "file": "Stage 13 - Adding and taking away to 10 - worksheet.pdf",
+      "title": "Activity sheets to print",
+      "about": "3 pages: questions to point to or circle, ten-frames."
+    },
+    "play": {
+      "file": "Stage 13 - Adding and taking away to 10 - practice.html",
+      "title": "On-screen game",
+      "about": "Big buttons, read aloud, one question at a time. Best done sitting together."
+    },
+    "links": []
+  },
+  {
+    "n": 14,
+    "name": "Sharing and halves",
+    "icon": "🍕",
+    "level": "Early Level",
+    "ican": "I can share things into two equal groups, and split something in half.",
+    "why": "Sharing fairly is the start of fractions and dividing. Real snack time is the perfect place to practise.",
+    "acts": [
+      {
+        "icon": "🍇",
+        "title": "Fair share",
+        "need": "6 or 8 grapes and two plates",
+        "steps": [
+          "Share them out: one for you, one for me.",
+          "Count each plate. Are they the same?",
+          "If so, it's a fair share."
+        ],
+        "say": "One for you, one for me. Fair!"
+      },
+      {
+        "icon": "🥪",
+        "title": "Cut it in half",
+        "need": "A sandwich, toast or a slice of pizza",
+        "steps": [
+          "Cut it into two pieces that are the same size.",
+          "Ask: \"Are they the same? Is it half?\"",
+          "Try cutting one unfairly too: is that half?"
+        ],
+        "say": "Two halves, the same size."
+      },
+      {
+        "icon": "📄",
+        "title": "Fold it in half",
+        "need": "Paper squares and circles",
+        "steps": [
+          "Fold a shape so the edges meet.",
+          "Open it: two halves the same!",
+          "Colour one half."
+        ],
+        "say": "This half and that half match."
+      },
+      {
+        "icon": "🍪",
+        "title": "Playdough biscuits",
+        "need": "Playdough",
+        "steps": [
+          "Make a big playdough \"biscuit\".",
+          "Cut it in half for two teddies.",
+          "Make some more to share fairly."
+        ],
+        "say": "Half for teddy, half for me."
+      }
+    ],
+    "words": [
+      "share",
+      "fair",
+      "the same",
+      "half",
+      "halves",
+      "equal"
+    ],
+    "tip": "Halves must be the same size. Show what isn't half too (one big piece, one small piece) so your child sees the difference.",
+    "ready": [
+      "shares a small set fairly between two",
+      "picks out something cut into two equal halves",
+      "knows a big piece and a small piece aren't halves"
+    ],
+    "printable": {
+      "file": "Stage 14 - Sharing and halves - worksheet.pdf",
+      "title": "Activity sheets to print",
+      "about": "2 pages: questions to point to or circle."
+    },
+    "play": {
+      "file": "Stage 14 - Sharing and halves - practice.html",
+      "title": "On-screen game",
+      "about": "Big buttons, read aloud, one question at a time. Best done sitting together."
+    },
+    "links": []
+  },
+  {
+    "n": 15,
+    "name": "Coins 1p to 10p",
+    "icon": "🪙",
+    "level": "Early Level",
+    "ican": "I can find 1p, 2p, 5p and 10p coins and use them in a pretend or real shop.",
+    "why": "Your child is learning what each coin looks like and that coins are worth different amounts. A play shop makes it fun and real.",
+    "acts": [
+      {
+        "icon": "🛍️",
+        "title": "Play shop",
+        "need": "Real or toy coins, and toys or snacks with price labels up to 10p",
+        "steps": [
+          "Set up a shop with prices of 1p, 2p, 5p or 10p.",
+          "Your child pays with the right coin.",
+          "Swap: you buy, they serve."
+        ],
+        "say": "That costs 5p. Can you find the 5p?"
+      },
+      {
+        "icon": "🔍",
+        "title": "Coin hunt",
+        "need": "A purse of coins",
+        "steps": [
+          "Tip out the coins.",
+          "Find all the 1p coins, then the 2p coins…",
+          "Look at the number on each coin."
+        ],
+        "say": "This one says 10. It's 10p."
+      },
+      {
+        "icon": "🐷",
+        "title": "Piggy bank sort",
+        "need": "A pot of coins and a muffin tin or egg box",
+        "steps": [
+          "Sort the coins into 1p, 2p, 5p and 10p.",
+          "Use one cup for each kind.",
+          "Talk about colour and size."
+        ],
+        "say": "All the 2p coins go here."
+      },
+      {
+        "icon": "🎁",
+        "title": "Pay for a treat",
+        "need": "A real shop",
+        "steps": [
+          "Give your child the exact coin for something small.",
+          "Let them hand it over themselves.",
+          "Talk about it afterwards."
+        ],
+        "say": "You paid with 10p!"
+      }
+    ],
+    "words": [
+      "coin",
+      "penny",
+      "1p",
+      "2p",
+      "5p",
+      "10p",
+      "pay",
+      "cost"
+    ],
+    "tip": "Use real coins where you can, and keep the amounts very small. A bigger coin isn't always worth more (a 5p is smaller than a 2p!), so look at the number on it.",
+    "ready": [
+      "finds 1p, 2p, 5p and 10p by looking",
+      "pays for something in a pretend shop with the right single coin"
+    ],
+    "printable": {
+      "file": "Stage 15 - Coins 1p to 10p - worksheet.pdf",
+      "title": "Activity sheets to print",
+      "about": "3 pages: questions to point to or circle, play money."
+    },
+    "play": {
+      "file": "Stage 15 - Coins 1p to 10p - practice.html",
+      "title": "On-screen game",
+      "about": "Big buttons, read aloud, one question at a time. Best done sitting together."
+    },
+    "links": []
+  },
+  {
+    "n": 16,
+    "name": "My day and o'clock",
+    "icon": "🕐",
+    "level": "Early Level",
+    "ican": "I can put my day in order, and tell the time to the o'clock on a clock.",
+    "why": "Time makes most sense when it's linked to your child's own day: breakfast, school, tea, bed.",
+    "acts": [
+      {
+        "icon": "🗓️",
+        "title": "My day pictures",
+        "need": "Photos or drawings of your child's day",
+        "steps": [
+          "Make 4 or 5 pictures: getting up, school, tea, bath, bed.",
+          "Mix them up.",
+          "Your child puts them in order."
+        ],
+        "say": "First we get up. Next we go to school."
+      },
+      {
+        "icon": "🕐",
+        "title": "Clock spotting",
+        "need": "A clock with hands",
+        "steps": [
+          "At an o'clock time, look at the clock together.",
+          "The long hand points straight up to 12.",
+          "Read the short hand: \"It's 4 o'clock.\""
+        ],
+        "say": "Long hand on 12, short hand on 4. Four o'clock!"
+      },
+      {
+        "icon": "📺",
+        "title": "What happens at…?",
+        "need": "Your daily routine",
+        "steps": [
+          "Link times to events: \"At 6 o'clock we have tea.\"",
+          "Check the clock when it's time.",
+          "Show the digital time too: 6:00."
+        ],
+        "say": "It's 6 o'clock. Teatime!"
+      },
+      {
+        "icon": "🧸",
+        "title": "Make the clock",
+        "need": "The clock face from the printable, with a split pin",
+        "steps": [
+          "Make the clock together.",
+          "You say a time, your child sets it.",
+          "Swap round."
+        ],
+        "say": "Can you make 3 o'clock?"
+      }
+    ],
+    "words": [
+      "first",
+      "next",
+      "then",
+      "last",
+      "o'clock",
+      "morning",
+      "night"
+    ],
+    "tip": "Start with your child's own routine before the clock. Then put the clock next to it, so 8 o'clock means \"time for school\".",
+    "ready": [
+      "puts the main parts of their day in order",
+      "reads o'clock times on a clock with hands",
+      "links o'clock times to things they do"
+    ],
+    "printable": {
+      "file": "Stage 16 - My day and oclock - worksheet.pdf",
+      "title": "Activity sheets to print",
+      "about": "3 pages: questions to point to or circle, make a clock."
+    },
+    "play": {
+      "file": "Stage 16 - My day and oclock - practice.html",
+      "title": "On-screen game",
+      "about": "Big buttons, read aloud, one question at a time. Best done sitting together."
+    },
+    "links": []
+  },
+  {
+    "n": 17,
+    "name": "Adding and taking away to 20",
+    "icon": "➖",
+    "level": "First Level",
+    "ican": "I can add and take away numbers within 20, using objects, a number line or pictures if I need them.",
+    "why": "The numbers are bigger now. A number line, ten-frames or counters are good tools to keep using. Using them is a proper way to work things out.",
+    "acts": [
+      {
+        "icon": "📏",
+        "title": "Number line jumps",
+        "need": "The 0 to 20 number line from the printable and a toy",
+        "steps": [
+          "For 8 + 5, start the toy on 8.",
+          "Jump forward 5, counting the jumps.",
+          "Where did it land?"
+        ],
+        "say": "Start on 8, jump 5… 13!"
+      },
+      {
+        "icon": "🥚",
+        "title": "Two ten-frames",
+        "need": "Two ten-frames (from the printable) and counters",
+        "steps": [
+          "Fill the first ten-frame, then carry on to the second.",
+          "A full ten-frame is 10, so 10 and 4 more is 14.",
+          "Take some away and count what's left."
+        ],
+        "say": "Ten and four is fourteen."
+      },
+      {
+        "icon": "🎲",
+        "title": "Dice add",
+        "need": "Two dice",
+        "steps": [
+          "Roll both dice.",
+          "Add the spots together.",
+          "Use counters or the number line if it helps."
+        ],
+        "say": "Six and five… eleven!"
+      },
+      {
+        "icon": "🏏",
+        "title": "Score keeper",
+        "need": "A simple game like skittles or beanbag throws",
+        "steps": [
+          "Keep the score on paper.",
+          "Add up after each go.",
+          "Who has more? How many more?"
+        ],
+        "say": "You had 12 and got 3 more."
+      }
+    ],
+    "words": [
+      "add",
+      "plus",
+      "take away",
+      "minus",
+      "equals",
+      "altogether",
+      "left"
+    ],
+    "tip": "Let your child choose the tool that helps them: fingers, counters, the number line. Don't take it away to make it \"harder\".",
+    "ready": [
+      "adds two numbers to make up to 20",
+      "takes away within 20",
+      "picks a tool that helps and uses it correctly"
+    ],
+    "printable": {
+      "file": "Stage 17 - Adding and taking away to 20 - worksheet.pdf",
+      "title": "Activity sheets to print",
+      "about": "4 pages: questions to point to or circle, number line, ten-frames."
+    },
+    "play": {
+      "file": "Stage 17 - Adding and taking away to 20 - practice.html",
+      "title": "On-screen game",
+      "about": "Big buttons, read aloud, one question at a time. Best done sitting together."
+    },
+    "links": []
+  },
+  {
+    "n": 18,
+    "name": "Doubles, halves and sharing",
+    "icon": "👯",
+    "level": "First Level",
+    "ican": "I can double and halve small numbers, and share things equally between more than two people.",
+    "why": "Doubles are easy to see when things are set out as a pattern that matches on both sides, like the two sides of a domino.",
+    "acts": [
+      {
+        "icon": "🦋",
+        "title": "Butterfly doubles",
+        "need": "Paper, paint and a fold",
+        "steps": [
+          "Paint some spots on one half of the paper.",
+          "Fold and press. Open it up: double!",
+          "Count the spots on both wings."
+        ],
+        "say": "Three spots doubled is six."
+      },
+      {
+        "icon": "🪞",
+        "title": "Mirror doubles",
+        "need": "A small mirror and some counters",
+        "steps": [
+          "Put 4 counters next to the mirror.",
+          "How many can you see now?",
+          "Try other numbers."
+        ],
+        "say": "Double four is eight."
+      },
+      {
+        "icon": "🍕",
+        "title": "Pizza party",
+        "need": "Snacks and 3 or 4 plates",
+        "steps": [
+          "Share 12 grapes between 3 plates.",
+          "One each, round and round.",
+          "Is it fair? How many each?"
+        ],
+        "say": "Four each. That's fair."
+      },
+      {
+        "icon": "🎲",
+        "title": "Domino doubles",
+        "need": "Dominoes",
+        "steps": [
+          "Find all the dominoes with the same on both ends.",
+          "Count all the spots.",
+          "That's a double!"
+        ],
+        "say": "Double five is ten."
+      }
+    ],
+    "words": [
+      "double",
+      "half",
+      "halve",
+      "share",
+      "equally",
+      "each"
+    ],
+    "tip": "Halving is the opposite of doubling: \"double 4 is 8, so half of 8 is 4\". Show it with real things every time.",
+    "ready": [
+      "doubles and halves small numbers with pictures or objects",
+      "shares a set fairly between 3 or 4 people"
+    ],
+    "printable": {
+      "file": "Stage 18 - Doubles halves and sharing - worksheet.pdf",
+      "title": "Activity sheets to print",
+      "about": "2 pages: questions to point to or circle."
+    },
+    "play": {
+      "file": "Stage 18 - Doubles halves and sharing - practice.html",
+      "title": "On-screen game",
+      "about": "Big buttons, read aloud, one question at a time. Best done sitting together."
+    },
+    "links": []
+  },
+  {
+    "n": 19,
+    "name": "Paying with coins",
+    "icon": "💰",
+    "level": "First Level",
+    "ican": "I can choose the right coins to pay for something, and tell if I have enough money.",
+    "why": "Now your child puts coins together to make an amount. Real shopping is the best practice there is.",
+    "acts": [
+      {
+        "icon": "🛍️",
+        "title": "Pocket money shop",
+        "need": "Coins and items priced up to 20p",
+        "steps": [
+          "Price some toys or snacks.",
+          "Your child picks coins to make the price.",
+          "Check together: is it the right amount?"
+        ],
+        "say": "5p and 2p and 1p makes 8p."
+      },
+      {
+        "icon": "🍬",
+        "title": "Have I got enough?",
+        "need": "A purse with a few coins",
+        "steps": [
+          "Show a price.",
+          "Count the money in the purse.",
+          "Ask: \"Have we got enough?\""
+        ],
+        "say": "We have 10p. It costs 8p. Enough!"
+      },
+      {
+        "icon": "🏪",
+        "title": "Real shop trip",
+        "need": "A small real purchase",
+        "steps": [
+          "Before you go, count out the money together.",
+          "Your child pays at the till.",
+          "Talk about it afterwards."
+        ],
+        "say": "You paid for it yourself!"
+      },
+      {
+        "icon": "🧺",
+        "title": "Coin swap",
+        "need": "Lots of 1p and 2p coins, and a few 5p and 10p",
+        "steps": [
+          "Swap a 5p for five 1p coins.",
+          "Swap a 10p for two 5p coins.",
+          "Which is easier to carry?"
+        ],
+        "say": "Five 1p coins is the same as 5p."
+      }
+    ],
+    "words": [
+      "pay",
+      "price",
+      "cost",
+      "enough",
+      "too much",
+      "total"
+    ],
+    "tip": "Count coins starting with the biggest. Keep prices small and real, like a sweet or a sticker.",
+    "ready": [
+      "picks coins to pay for something that costs up to about 20p",
+      "says whether there's enough money",
+      "needs less help each time"
+    ],
+    "printable": {
+      "file": "Stage 19 - Paying with coins - worksheet.pdf",
+      "title": "Activity sheets to print",
+      "about": "3 pages: questions to point to or circle, play money."
+    },
+    "play": {
+      "file": "Stage 19 - Paying with coins - practice.html",
+      "title": "On-screen game",
+      "about": "Big buttons, read aloud, one question at a time. Best done sitting together."
+    },
+    "links": []
+  },
+  {
+    "n": 20,
+    "name": "Half past and calendars",
+    "icon": "📅",
+    "level": "First Level",
+    "ican": "I can tell the time to the hour and half hour, and find today on a calendar.",
+    "why": "Your child is adding half past to o'clock, and learning to use a calendar. Use real times and days that matter to them.",
+    "acts": [
+      {
+        "icon": "🕧",
+        "title": "Half past",
+        "need": "A clock with hands",
+        "steps": [
+          "Half past: the long hand points down to 6.",
+          "The short hand is halfway between two numbers.",
+          "Look out for half past times in the day."
+        ],
+        "say": "Long hand on 6. Half past 3!"
+      },
+      {
+        "icon": "📅",
+        "title": "Calendar every morning",
+        "need": "A wall calendar",
+        "steps": [
+          "Each morning, find today's date together.",
+          "Cross off yesterday.",
+          "Count how many days until something exciting."
+        ],
+        "say": "Today is Tuesday the 5th."
+      },
+      {
+        "icon": "🎂",
+        "title": "Countdown to a big day",
+        "need": "The calendar",
+        "steps": [
+          "Mark a birthday or trip.",
+          "Count the days left each morning.",
+          "Talk about yesterday, today and tomorrow."
+        ],
+        "say": "Three more sleeps!"
+      },
+      {
+        "icon": "⏰",
+        "title": "Time to go",
+        "need": "The clock and your plans",
+        "steps": [
+          "Tell your child a time: \"We leave at half past 10.\"",
+          "Check the clock together as it gets close.",
+          "Is it o'clock or half past?"
+        ],
+        "say": "Is it half past 10 yet?"
+      }
+    ],
+    "words": [
+      "o'clock",
+      "half past",
+      "today",
+      "tomorrow",
+      "yesterday",
+      "week",
+      "month"
+    ],
+    "tip": "Link each time to something real (\"half past 3 is home time\"). A calendar on the wall that you use every day is better than any worksheet.",
+    "ready": [
+      "reads o'clock and half past on a clock",
+      "finds today on a calendar",
+      "knows yesterday, today and tomorrow"
+    ],
+    "printable": {
+      "file": "Stage 20 - Half past and calendars - worksheet.pdf",
+      "title": "Activity sheets to print",
+      "about": "4 pages: questions to point to or circle, make a clock, my week."
+    },
+    "play": {
+      "file": "Stage 20 - Half past and calendars - practice.html",
+      "title": "On-screen game",
+      "about": "Big buttons, read aloud, one question at a time. Best done sitting together."
+    },
+    "links": []
+  },
+  {
+    "n": 21,
+    "name": "Numbers in real life",
+    "icon": "🚌",
+    "level": "National 1",
+    "ican": "I can find and use numbers I see in my day, like my house number, a page number or a bus number.",
+    "why": "National 1 is about using numbers in real life. Your child's teacher collects evidence from everyday activities, so what you do at home really counts.",
+    "acts": [
+      {
+        "icon": "🏠",
+        "title": "My house number",
+        "need": "Your front door",
+        "steps": [
+          "Point out your house number.",
+          "Practise saying it and finding it.",
+          "Look for it on letters that arrive."
+        ],
+        "say": "We live at number 12."
+      },
+      {
+        "icon": "🚌",
+        "title": "Which bus?",
+        "need": "A bus stop or a picture of a bus",
+        "steps": [
+          "Look at the number on the front of the bus.",
+          "Is it our bus?",
+          "Count the buses that go past."
+        ],
+        "say": "Our bus is the 23."
+      },
+      {
+        "icon": "📖",
+        "title": "Page numbers",
+        "need": "A favourite book",
+        "steps": [
+          "Find a page number together.",
+          "\"Turn to page 8.\"",
+          "Find the last page: what number is it?"
+        ],
+        "say": "We're on page 8."
+      },
+      {
+        "icon": "📺",
+        "title": "TV channel",
+        "need": "The TV remote",
+        "steps": [
+          "Find your child's favourite channel number.",
+          "Let them press the buttons.",
+          "Find other numbers on the remote."
+        ],
+        "say": "Press 1 then 2 for channel 12."
+      }
+    ],
+    "words": [
+      "number",
+      "house number",
+      "bus number",
+      "page",
+      "find"
+    ],
+    "tip": "Use numbers that matter to your child. Take a photo when they find or use a number on their own, and share it with their teacher as evidence.",
+    "ready": [
+      "finds and points to numbers that matter in real life",
+      "this happens in more than one place"
+    ],
+    "printable": {
+      "file": "Stage 21 - Numbers in real life - worksheet.pdf",
+      "title": "Activity sheets to print",
+      "about": "2 pages: questions to point to or circle."
+    },
+    "play": {
+      "file": "Stage 21 - Numbers in real life - practice.html",
+      "title": "On-screen game",
+      "about": "Big buttons, read aloud, one question at a time. Best done sitting together."
+    },
+    "links": []
+  },
+  {
+    "n": 22,
+    "name": "Solving real-life number problems",
+    "icon": "🧩",
+    "level": "National 1",
+    "ican": "I can count, add, take away or compare to sort out a real problem, with help if I need it.",
+    "why": "This is about using number in real situations: snack time, setting the table, games. It's fine to use objects, fingers or a number line.",
+    "acts": [
+      {
+        "icon": "🍪",
+        "title": "Snack problems",
+        "need": "Biscuits or fruit",
+        "steps": [
+          "\"There are 6 biscuits and 2 people are out. How many people are here? Are there enough?\"",
+          "Use the real biscuits to work it out.",
+          "Share them out to check."
+        ],
+        "say": "Two are left over."
+      },
+      {
+        "icon": "🍽️",
+        "title": "Set the table",
+        "need": "Plates, cups and cutlery",
+        "steps": [
+          "How many people are eating tonight?",
+          "How many forks do we need?",
+          "Someone's coming round: how many now?"
+        ],
+        "say": "Five people, so five forks."
+      },
+      {
+        "icon": "🎲",
+        "title": "Board games",
+        "need": "Snakes and ladders or any dice game",
+        "steps": [
+          "Your child moves their counter themselves.",
+          "Ask: \"Who's ahead? By how many?\"",
+          "Add up two dice."
+        ],
+        "say": "You need 3 more to win."
+      },
+      {
+        "icon": "🧺",
+        "title": "Unpack the shopping",
+        "need": "Your shopping",
+        "steps": [
+          "Count the yoghurts. How many are left after today?",
+          "Are there enough apples for everyone?",
+          "Who has more?"
+        ],
+        "say": "Four apples, five people. Not enough!"
+      }
+    ],
+    "words": [
+      "how many?",
+      "altogether",
+      "left",
+      "more",
+      "fewer",
+      "enough"
+    ],
+    "tip": "Let your child choose how to work it out: real objects, fingers or a number line are all fine.",
+    "ready": [
+      "sorts out simple real-life number problems",
+      "does this in more than one kind of situation"
+    ],
+    "printable": {
+      "file": "Stage 22 - Solving reallife number problems - worksheet.pdf",
+      "title": "Activity sheets to print",
+      "about": "2 pages: questions to point to or circle."
+    },
+    "play": {
+      "file": "Stage 22 - Solving reallife number problems - practice.html",
+      "title": "On-screen game",
+      "about": "Big buttons, read aloud, one question at a time. Best done sitting together."
+    },
+    "links": []
+  },
+  {
+    "n": 23,
+    "name": "Using a calculator",
+    "icon": "🖩",
+    "level": "National 1",
+    "ican": "I can use a calculator to help me work out a sum I understand.",
+    "why": "A calculator is a proper tool, not a cheat. If your child knows they need to add, the calculator can do the adding.",
+    "acts": [
+      {
+        "icon": "🛒",
+        "title": "Shopping total",
+        "need": "A calculator and a few shopping items with prices",
+        "steps": [
+          "Pick two or three items.",
+          "Your child types in the prices with + in between.",
+          "Press = and read the total."
+        ],
+        "say": "One pound plus two pounds equals three pounds."
+      },
+      {
+        "icon": "🔢",
+        "title": "Find the keys",
+        "need": "A calculator",
+        "steps": [
+          "Find the numbers 0 to 9.",
+          "Find + and − and =.",
+          "Find the button that clears it (C or AC)."
+        ],
+        "say": "Where's the plus button?"
+      },
+      {
+        "icon": "🃏",
+        "title": "Check my sum",
+        "need": "A calculator and some easy sums",
+        "steps": [
+          "Work out 4 + 3 with counters first.",
+          "Then check it on the calculator.",
+          "Do they match?"
+        ],
+        "say": "The calculator says 7 too!"
+      },
+      {
+        "icon": "🍫",
+        "title": "How much for three?",
+        "need": "A calculator and a price",
+        "steps": [
+          "One bar costs 10p. How much for 3?",
+          "Type 10 + 10 + 10 =.",
+          "Read the answer."
+        ],
+        "say": "Thirty pence."
+      }
+    ],
+    "words": [
+      "calculator",
+      "plus",
+      "minus",
+      "equals",
+      "clear",
+      "answer"
+    ],
+    "tip": "Use a big-button calculator if you can. Before pressing =, ask \"Are we adding or taking away?\" That understanding is the important part.",
+    "ready": [
+      "types in numbers and + or − correctly",
+      "presses = and reads the answer",
+      "uses it for a problem they understand"
+    ],
+    "printable": {
+      "file": "Stage 23 - Using a calculator - worksheet.pdf",
+      "title": "Activity sheets to print",
+      "about": "2 pages: questions to point to or circle."
+    },
+    "play": {
+      "file": "Stage 23 - Using a calculator - practice.html",
+      "title": "On-screen game",
+      "about": "Big buttons, read aloud, one question at a time. Best done sitting together."
+    },
+    "links": []
+  },
+  {
+    "n": 24,
+    "name": "Number in everyday tasks",
+    "icon": "🍳",
+    "level": "National 2",
+    "ican": "I can add, take away and use other number skills to sort out real problems in my life, work or free time.",
+    "why": "National 2 uses real tasks your child cares about: cooking, shopping, hobbies, work experience. Any support that helps (a calculator, a number line) can stay.",
+    "acts": [
+      {
+        "icon": "🍳",
+        "title": "Cooking",
+        "need": "A simple recipe",
+        "steps": [
+          "Read how many eggs or spoons you need.",
+          "Double the recipe: how many now?",
+          "How many are left in the box after?"
+        ],
+        "say": "We need 2 eggs. Six take away two leaves four."
+      },
+      {
+        "icon": "🎮",
+        "title": "Saving up",
+        "need": "A price for something your child wants",
+        "steps": [
+          "How much does it cost?",
+          "How much have they got?",
+          "How much more do they need?"
+        ],
+        "say": "It's £15. I've got £9. I need £6 more."
+      },
+      {
+        "icon": "⚽",
+        "title": "Sports scores",
+        "need": "A match on TV or a game",
+        "steps": [
+          "Add up the points or goals.",
+          "Who won? By how many?",
+          "Use a calculator for big scores."
+        ],
+        "say": "They won by 3 goals."
+      },
+      {
+        "icon": "🎉",
+        "title": "Plan a party",
+        "need": "A guest list",
+        "steps": [
+          "How many people are coming?",
+          "How many cups, plates and slices of pizza?",
+          "Work it out together."
+        ],
+        "say": "Eight people, two slices each: sixteen slices."
+      }
+    ],
+    "words": [
+      "total",
+      "how many more?",
+      "left over",
+      "double",
+      "share",
+      "calculator"
+    ],
+    "tip": "Choose tasks linked to what your child wants to do after school, like a job, a hobby or living more independently.",
+    "ready": [
+      "does a real-life number task correctly",
+      "chooses a support that helps",
+      "does more of it on their own"
+    ],
+    "printable": {
+      "file": "Stage 24 - Number in everyday tasks - worksheet.pdf",
+      "title": "Activity sheets to print",
+      "about": "2 pages: questions to point to or circle."
+    },
+    "play": {
+      "file": "Stage 24 - Number in everyday tasks - practice.html",
+      "title": "On-screen game",
+      "about": "Big buttons, read aloud, one question at a time. Best done sitting together."
+    },
+    "links": [
+      {
+        "title": "National 2 Number practice page",
+        "url": "https://mymathscourse.github.io/nat2/topics/number.html",
+        "about": "The class's own big-print practice page for Number."
+      }
+    ]
+  },
+  {
+    "n": 25,
+    "name": "Paying and getting change",
+    "icon": "🧾",
+    "level": "National 2",
+    "ican": "I can pay for things and check I've been given the right change.",
+    "why": "The aim is real independence: going to a shop and paying on their own. Real shopping trips are the best practice.",
+    "acts": [
+      {
+        "icon": "🏪",
+        "title": "Shop trip",
+        "need": "A small amount of money and a real shop",
+        "steps": [
+          "Your child chooses one thing and checks the price.",
+          "They pay with a note or coins.",
+          "Check the change together."
+        ],
+        "say": "It was £3 and I paid £5. I should get £2."
+      },
+      {
+        "icon": "🧾",
+        "title": "Read the receipt",
+        "need": "A shopping receipt",
+        "steps": [
+          "Find the total.",
+          "Find the most expensive thing.",
+          "Find how much change was given."
+        ],
+        "say": "The total was £4.50."
+      },
+      {
+        "icon": "🍔",
+        "title": "Café order",
+        "need": "A café menu (real or made up)",
+        "steps": [
+          "Choose a drink and a snack.",
+          "Add up the cost (a calculator is fine).",
+          "Pay and check the change."
+        ],
+        "say": "Two pounds plus one pound fifty is three pounds fifty."
+      },
+      {
+        "icon": "🪙",
+        "title": "Counting on for change",
+        "need": "Coins",
+        "steps": [
+          "Something costs 70p. Pay with £1.",
+          "Count on from 70p to £1: 80, 90, 100.",
+          "That's 30p change."
+        ],
+        "say": "Seventy… eighty, ninety, one pound. 30p change."
+      }
+    ],
+    "words": [
+      "price",
+      "pay",
+      "change",
+      "total",
+      "receipt",
+      "pounds",
+      "pence"
+    ],
+    "tip": "Count on from the price to the amount paid. It's how shop staff often check change, and easier than taking away.",
+    "ready": [
+      "pays for something with suitable money",
+      "checks the change looks right",
+      "needs less help each time"
+    ],
+    "printable": {
+      "file": "Stage 25 - Paying and getting change - worksheet.pdf",
+      "title": "Activity sheets to print",
+      "about": "3 pages: questions to point to or circle, play money."
+    },
+    "play": {
+      "file": "Stage 25 - Paying and getting change - practice.html",
+      "title": "On-screen game",
+      "about": "Big buttons, read aloud, one question at a time. Best done sitting together."
+    },
+    "links": [
+      {
+        "title": "National 2 Money practice page",
+        "url": "https://mymathscourse.github.io/nat2/topics/money.html",
+        "about": "The class's own big-print practice page for Money."
+      }
+    ]
+  },
+  {
+    "n": 26,
+    "name": "Timetables and how long",
+    "icon": "⏱️",
+    "level": "National 2",
+    "ican": "I can read a timetable and work out how long something lasts.",
+    "why": "Your child's own timetable for school, college, the bus or a TV guide is the best thing to learn from.",
+    "acts": [
+      {
+        "icon": "🚌",
+        "title": "Bus timetable",
+        "need": "A real bus timetable or app",
+        "steps": [
+          "Find when the next bus leaves.",
+          "When does it arrive?",
+          "How long is the journey?"
+        ],
+        "say": "It leaves at 9:00 and gets there at 9:30. Half an hour."
+      },
+      {
+        "icon": "📺",
+        "title": "TV guide",
+        "need": "A TV guide or streaming app",
+        "steps": [
+          "When does your favourite programme start?",
+          "When does it finish?",
+          "How long is it?"
+        ],
+        "say": "It starts at 5 and ends at 6. One hour."
+      },
+      {
+        "icon": "🍰",
+        "title": "Baking timer",
+        "need": "An oven timer or phone timer",
+        "steps": [
+          "Set the timer for the time in the recipe.",
+          "Check: what time will it be ready?",
+          "Watch it count down."
+        ],
+        "say": "In at 4 o'clock for 30 minutes. Ready at half past 4."
+      },
+      {
+        "icon": "📅",
+        "title": "My week",
+        "need": "Your child's school or college timetable",
+        "steps": [
+          "What's first on Monday?",
+          "What time is lunch?",
+          "How long until home time?"
+        ],
+        "say": "Lunch is at 12:30."
+      }
+    ],
+    "words": [
+      "timetable",
+      "start",
+      "finish",
+      "how long?",
+      "minutes",
+      "hours",
+      "later",
+      "earlier"
+    ],
+    "tip": "Count on along a time line to work out how long: from 9:00 to 9:30 is 30 minutes. Drawing it can help.",
+    "ready": [
+      "reads times from a real timetable",
+      "works out simple \"how long\" questions with help if needed"
+    ],
+    "printable": {
+      "file": "Stage 26 - Timetables and how long - worksheet.pdf",
+      "title": "Activity sheets to print",
+      "about": "2 pages: questions to point to or circle."
+    },
+    "play": {
+      "file": "Stage 26 - Timetables and how long - practice.html",
+      "title": "On-screen game",
+      "about": "Big buttons, read aloud, one question at a time. Best done sitting together."
+    },
+    "links": [
+      {
+        "title": "National 2 Time practice page",
+        "url": "https://mymathscourse.github.io/nat2/topics/time.html",
+        "about": "The class's own big-print practice page for Time."
+      }
+    ]
+  },
+  {
+    "n": 27,
+    "name": "Measuring in real life",
+    "icon": "📏",
+    "level": "National 2",
+    "ican": "I can measure and compare length, weight or capacity in a real task, like cooking or shopping.",
+    "why": "Measuring makes most sense in real jobs: weighing flour, measuring a jug of water, checking if something fits.",
+    "acts": [
+      {
+        "icon": "⚖️",
+        "title": "Kitchen scales",
+        "need": "Kitchen scales and a recipe",
+        "steps": [
+          "Weigh out the flour for a recipe.",
+          "Is 200g more or less than 100g?",
+          "Watch the numbers change as you pour."
+        ],
+        "say": "Stop at 200 grams!"
+      },
+      {
+        "icon": "🥛",
+        "title": "Measuring jug",
+        "need": "A measuring jug and water",
+        "steps": [
+          "Fill to 500ml for a recipe or a plant.",
+          "Read the line at eye level.",
+          "Which holds more: a cup or the jug?"
+        ],
+        "say": "That's 500 millilitres."
+      },
+      {
+        "icon": "📏",
+        "title": "Will it fit?",
+        "need": "A tape measure",
+        "steps": [
+          "Measure a shelf and a box.",
+          "Will the box fit on the shelf?",
+          "Measure your child's height!"
+        ],
+        "say": "The shelf is 60cm. The box is 40cm. It fits!"
+      },
+      {
+        "icon": "🌡️",
+        "title": "Weather check",
+        "need": "A thermometer or weather app",
+        "steps": [
+          "Read today's temperature.",
+          "Is it warmer or colder than yesterday?",
+          "What should we wear?"
+        ],
+        "say": "It's 8 degrees. Coat on!"
+      }
+    ],
+    "words": [
+      "measure",
+      "longer",
+      "shorter",
+      "heavier",
+      "lighter",
+      "grams",
+      "kilograms",
+      "litres",
+      "centimetres"
+    ],
+    "tip": "Comparing side by side (holding two things next to each other, or pouring one into the other) is still a good way to check.",
+    "ready": [
+      "uses a measuring tool correctly in a real task",
+      "compares two measured amounts"
+    ],
+    "printable": {
+      "file": "Stage 27 - Measuring in real life - worksheet.pdf",
+      "title": "Activity sheets to print",
+      "about": "2 pages: questions to point to or circle."
+    },
+    "play": {
+      "file": "Stage 27 - Measuring in real life - practice.html",
+      "title": "On-screen game",
+      "about": "Big buttons, read aloud, one question at a time. Best done sitting together."
+    },
+    "links": [
+      {
+        "title": "National 2 Measurement practice page",
+        "url": "https://mymathscourse.github.io/nat2/topics/measurement.html",
+        "about": "The class's own big-print practice page for Measurement."
+      }
+    ]
+  },
+  {
+    "n": 28,
+    "name": "Shapes around us",
+    "icon": "🔷",
+    "level": "National 1",
+    "ican": "I can find and name flat shapes and solid shapes in everyday life.",
+    "why": "Shapes are everywhere: plates are circles, doors are rectangles, tins are cylinders. Real objects are better than drawings.",
+    "acts": [
+      {
+        "icon": "🔍",
+        "title": "Shape hunt",
+        "need": "Your home",
+        "steps": [
+          "Find something round, like a plate or clock.",
+          "Find a rectangle, like a door or a phone.",
+          "Find a triangle, like a sandwich cut corner to corner."
+        ],
+        "say": "The clock is a circle."
+      },
+      {
+        "icon": "🥫",
+        "title": "Cupboard shapes",
+        "need": "Tins, boxes and balls",
+        "steps": [
+          "A tin is a cylinder. A box is a cuboid. A ball is a sphere.",
+          "Sort the food cupboard by shape.",
+          "Which ones roll?"
+        ],
+        "say": "The tin rolls. It's a cylinder."
+      },
+      {
+        "icon": "📸",
+        "title": "Shape photos",
+        "need": "A phone camera",
+        "steps": [
+          "Take photos of shapes you see on a walk.",
+          "Name each one together.",
+          "Share them with your child's teacher."
+        ],
+        "say": "That window is a square."
+      },
+      {
+        "icon": "🎁",
+        "title": "Feely bag",
+        "need": "A bag and some objects of different shapes",
+        "steps": [
+          "Your child feels an object without looking.",
+          "Is it round? Has it got corners?",
+          "Guess, then pull it out."
+        ],
+        "say": "It's got flat sides and corners. A box!"
+      }
+    ],
+    "words": [
+      "circle",
+      "square",
+      "triangle",
+      "rectangle",
+      "cube",
+      "cuboid",
+      "cylinder",
+      "sphere",
+      "cone"
+    ],
+    "tip": "Use real objects your child knows first, then point out the same shape somewhere else.",
+    "ready": [
+      "names a few flat and solid shapes",
+      "points to a real example of each",
+      "does this more than once"
+    ],
+    "printable": {
+      "file": "Stage 28 - Shapes around us - worksheet.pdf",
+      "title": "Activity sheets to print",
+      "about": "2 pages: questions to point to or circle."
+    },
+    "play": {
+      "file": "Stage 28 - Shapes around us - practice.html",
+      "title": "On-screen game",
+      "about": "Big buttons, read aloud, one question at a time. Best done sitting together."
+    },
+    "links": []
+  },
+  {
+    "n": 29,
+    "name": "Sorting and finding information",
+    "icon": "📊",
+    "level": "National 1",
+    "ican": "I can find information in simple data, and sort real things into groups.",
+    "why": "Data is just information. Counting how many of each and sorting into groups are the first steps.",
+    "acts": [
+      {
+        "icon": "🍎",
+        "title": "Fruit tally",
+        "need": "Paper and a pencil",
+        "steps": [
+          "Each day, draw a picture or tick for the fruit eaten.",
+          "At the end of the week, count them.",
+          "Which fruit was eaten most?"
+        ],
+        "say": "Apples won!"
+      },
+      {
+        "icon": "🧺",
+        "title": "Laundry sort",
+        "need": "Clean washing",
+        "steps": [
+          "Sort into groups: socks, tops, trousers.",
+          "Or by person.",
+          "Which pile is biggest?"
+        ],
+        "say": "The sock pile has the most."
+      },
+      {
+        "icon": "☀️",
+        "title": "Weather chart",
+        "need": "A chart with sunny, rainy and cloudy",
+        "steps": [
+          "Each day, tick the weather.",
+          "At the end of the week, count each kind.",
+          "Was it mostly sunny or rainy?"
+        ],
+        "say": "Four rainy days!"
+      },
+      {
+        "icon": "🗳️",
+        "title": "Family vote",
+        "need": "Pictures of choices",
+        "steps": [
+          "Vote on tea or a film.",
+          "Count the votes for each.",
+          "Which won?"
+        ],
+        "say": "Pizza got 3 votes."
+      }
+    ],
+    "words": [
+      "sort",
+      "group",
+      "tally",
+      "most",
+      "least",
+      "how many?",
+      "chart"
+    ],
+    "tip": "Use real, interesting things: what your family eats, favourite toys, the weather. Picture charts are easier than bar charts at first.",
+    "ready": [
+      "finds a piece of information from a simple chart, with help",
+      "sorts real things into the right groups"
+    ],
+    "printable": {
+      "file": "Stage 29 - Sorting and finding information - worksheet.pdf",
+      "title": "Activity sheets to print",
+      "about": "2 pages: questions to point to or circle."
+    },
+    "play": {
+      "file": "Stage 29 - Sorting and finding information - practice.html",
+      "title": "On-screen game",
+      "about": "Big buttons, read aloud, one question at a time. Best done sitting together."
+    },
+    "links": []
+  },
+  {
+    "n": 30,
+    "name": "Money up to £5",
+    "icon": "💷",
+    "level": "National 1",
+    "ican": "I can find coins and notes up to £5 and use them to pay for something.",
+    "why": "Your child is now using bigger coins, pound coins and the £5 note. Real or pretend shopping keeps it meaningful.",
+    "acts": [
+      {
+        "icon": "👛",
+        "title": "Purse check",
+        "need": "A purse with coins and a £5 note",
+        "steps": [
+          "Find the £1 coin. Find the £2 coin.",
+          "Find the £5 note.",
+          "Which is worth the most?"
+        ],
+        "say": "That's the £5 note."
+      },
+      {
+        "icon": "🛍️",
+        "title": "Café at home",
+        "need": "A menu with prices up to £5, and money",
+        "steps": [
+          "Your child orders and pays.",
+          "Use a £1 coin, a £2 coin or a £5 note.",
+          "Swap roles."
+        ],
+        "say": "That's £2, please."
+      },
+      {
+        "icon": "🏪",
+        "title": "Real shop",
+        "need": "Up to £5",
+        "steps": [
+          "Pick something that costs up to £5.",
+          "Your child chooses which money to use.",
+          "They pay and take the change."
+        ],
+        "say": "I paid with my £5 note."
+      },
+      {
+        "icon": "🪙",
+        "title": "Make a pound",
+        "need": "Lots of coins",
+        "steps": [
+          "How many different ways can you make £1?",
+          "Try 50p + 50p, or 20p × 5.",
+          "Use any coins."
+        ],
+        "say": "Two 50p coins make one pound."
+      }
+    ],
+    "words": [
+      "pound",
+      "£1",
+      "£2",
+      "£5 note",
+      "pence",
+      "pay",
+      "enough"
+    ],
+    "tip": "Notes and coins up to £5 are enough for this stage. Practise in real places your child goes, like a café, the school shop or a newsagent.",
+    "ready": [
+      "finds coins and notes up to £5 by looking",
+      "chooses suitable money to pay for something",
+      "needs less help each time"
+    ],
+    "printable": {
+      "file": "Stage 30 - Money up to 5 - worksheet.pdf",
+      "title": "Activity sheets to print",
+      "about": "3 pages: questions to point to or circle, play money."
+    },
+    "play": {
+      "file": "Stage 30 - Money up to 5 - practice.html",
+      "title": "On-screen game",
+      "about": "Big buttons, read aloud, one question at a time. Best done sitting together."
+    },
+    "links": []
+  },
+  {
+    "n": 31,
+    "name": "Full, empty and half full",
+    "icon": "🥛",
+    "level": "National 1",
+    "ican": "I can say if something is full, empty or half full, and compare how much two containers hold.",
+    "why": "Capacity means how much something holds. Pouring and filling real cups, jugs and bottles is how it's learned best.",
+    "acts": [
+      {
+        "icon": "🥤",
+        "title": "Pour a drink",
+        "need": "A jug, cups and water or juice",
+        "steps": [
+          "Pour a cup until it's full.",
+          "Pour another until it's half full.",
+          "Which has more?"
+        ],
+        "say": "This cup is full. That one is half full."
+      },
+      {
+        "icon": "🛁",
+        "title": "Bath time",
+        "need": "Cups and bottles in the bath",
+        "steps": [
+          "Fill, empty and pour.",
+          "Which cup is empty?",
+          "Fill one bottle half full."
+        ],
+        "say": "Empty! Nothing in it."
+      },
+      {
+        "icon": "🧁",
+        "title": "Baking",
+        "need": "A measuring jug",
+        "steps": [
+          "Fill the jug to the line for the recipe.",
+          "Is it more or less than half full?",
+          "Pour it in."
+        ],
+        "say": "It's half full."
+      },
+      {
+        "icon": "🫗",
+        "title": "Which holds more?",
+        "need": "Two different containers",
+        "steps": [
+          "Fill one with water.",
+          "Pour it into the other.",
+          "Does it overflow, or is there room left?"
+        ],
+        "say": "It overflowed! The first one holds more."
+      }
+    ],
+    "words": [
+      "full",
+      "empty",
+      "half full",
+      "more",
+      "less",
+      "holds"
+    ],
+    "tip": "Pouring one container into another is a perfectly good way to compare. Let your child do the pouring (outside or in the bath works well!).",
+    "ready": [
+      "says full, empty or half full correctly",
+      "compares how much two containers hold"
+    ],
+    "printable": {
+      "file": "Stage 31 - Full empty and half full - worksheet.pdf",
+      "title": "Activity sheets to print",
+      "about": "2 pages: questions to point to or circle."
+    },
+    "play": {
+      "file": "Stage 31 - Full empty and half full - practice.html",
+      "title": "On-screen game",
+      "about": "Big buttons, read aloud, one question at a time. Best done sitting together."
+    },
+    "links": []
+  },
+  {
+    "n": 32,
+    "name": "Time in my day",
+    "icon": "⌚",
+    "level": "National 1",
+    "ican": "I can understand times in my day, and say which comes first or later.",
+    "why": "This builds on telling the time. Now your child compares times and events: what's first, morning or afternoon, before or after.",
+    "acts": [
+      {
+        "icon": "🗓️",
+        "title": "First and next",
+        "need": "Your child's timetable or plan for the day",
+        "steps": [
+          "Look at two things: PE and lunch.",
+          "Which comes first?",
+          "Check the times."
+        ],
+        "say": "PE is first, then lunch."
+      },
+      {
+        "icon": "🌞",
+        "title": "Morning or afternoon?",
+        "need": "The clock and the window",
+        "steps": [
+          "At different times, ask: is it morning or afternoon?",
+          "Is it day or night?",
+          "What do we usually do now?"
+        ],
+        "say": "It's the afternoon. Nearly home time."
+      },
+      {
+        "icon": "📺",
+        "title": "Which is on first?",
+        "need": "A TV guide",
+        "steps": [
+          "Pick two programmes.",
+          "Which starts first?",
+          "Which is later?"
+        ],
+        "say": "The cartoon is on at 4, the film at 6. The cartoon is first."
+      },
+      {
+        "icon": "⏰",
+        "title": "Getting ready",
+        "need": "The clock",
+        "steps": [
+          "\"We leave at 8 o'clock. Is it 8 yet?\"",
+          "Check the clock together.",
+          "Is it earlier or later than 8?"
+        ],
+        "say": "It's 7 o'clock. We've got time."
+      }
+    ],
+    "words": [
+      "first",
+      "next",
+      "before",
+      "after",
+      "earlier",
+      "later",
+      "morning",
+      "afternoon"
+    ],
+    "tip": "Use your child's own timetable or routine every time. Real events (\"lunch or home time?\") make comparing easier.",
+    "ready": [
+      "finds time information in their own routine",
+      "says which of two times or events comes first"
+    ],
+    "printable": {
+      "file": "Stage 32 - Time in my day - worksheet.pdf",
+      "title": "Activity sheets to print",
+      "about": "2 pages: questions to point to or circle."
+    },
+    "play": {
+      "file": "Stage 32 - Time in my day - practice.html",
+      "title": "On-screen game",
+      "about": "Big buttons, read aloud, one question at a time. Best done sitting together."
+    },
+    "links": []
+  },
+  {
+    "n": 33,
+    "name": "Shape, position and charts",
+    "icon": "🗺️",
+    "level": "National 2",
+    "ican": "I can describe where things are, follow a route, and read a simple chart or pictogram.",
+    "why": "This uses shape, position and data in real tasks: finding the way, packing a bag, reading a chart about something interesting.",
+    "acts": [
+      {
+        "icon": "🗺️",
+        "title": "Follow the route",
+        "need": "A walk in a shop, school or the park",
+        "steps": [
+          "Give simple directions: \"Go past the door, then turn left.\"",
+          "Your child leads the way.",
+          "Swap: they give you directions."
+        ],
+        "say": "Turn left at the shop."
+      },
+      {
+        "icon": "🎒",
+        "title": "Pack the bag",
+        "need": "A school bag",
+        "steps": [
+          "Talk about where things go: \"The lunchbox goes on top.\"",
+          "Use in, on, under, next to, behind.",
+          "Ask: \"Where is your water bottle?\""
+        ],
+        "say": "Your pencil case is under the lunchbox."
+      },
+      {
+        "icon": "📊",
+        "title": "Favourite things chart",
+        "need": "Paper and stickers",
+        "steps": [
+          "Ask the family about their favourite snack.",
+          "Make a picture chart.",
+          "Which is most popular?"
+        ],
+        "say": "Crisps got the most votes."
+      },
+      {
+        "icon": "🧭",
+        "title": "Treasure hunt",
+        "need": "A small toy to hide",
+        "steps": [
+          "Hide a toy and give clues: \"It's behind the sofa.\"",
+          "Your child finds it.",
+          "Swap and they hide it."
+        ],
+        "say": "Is it in the box? Under the table?"
+      }
+    ],
+    "words": [
+      "left",
+      "right",
+      "in",
+      "on",
+      "under",
+      "behind",
+      "next to",
+      "most popular",
+      "chart"
+    ],
+    "tip": "Use real places and topics your child likes. A chart about their favourite football team is much more interesting than one about nothing in particular!",
+    "ready": [
+      "describes where things are and follows a short route",
+      "reads a simple real chart or pictogram"
+    ],
+    "printable": {
+      "file": "Stage 33 - Shape position and charts - worksheet.pdf",
+      "title": "Activity sheets to print",
+      "about": "2 pages: questions to point to or circle."
+    },
+    "play": {
+      "file": "Stage 33 - Shape position and charts - practice.html",
+      "title": "On-screen game",
+      "about": "Big buttons, read aloud, one question at a time. Best done sitting together."
+    },
+    "links": [
+      {
+        "title": "National 2 Shape, Space and Data practice page",
+        "url": "https://mymathscourse.github.io/nat2/topics/shape-space-data.html",
+        "about": "The class's own big-print practice page for Shape, Space and Data."
+      }
+    ]
+  },
+  {
+    "n": 34,
+    "name": "Numbers to 100",
+    "icon": "💯",
+    "level": "First Level",
+    "ican": "I can read and order numbers to 100.",
+    "why": "Numbers to 100 are made of tens and ones. A hundred square shows the pattern really clearly.",
+    "acts": [
+      {
+        "icon": "🔟",
+        "title": "Hundred square hunt",
+        "need": "The hundred square from the printable",
+        "steps": [
+          "Point to a number. Your child reads it.",
+          "Say a number. Your child finds it.",
+          "Look at a column: 4, 14, 24, 34…"
+        ],
+        "say": "Forty-seven: four tens and seven ones."
+      },
+      {
+        "icon": "🥢",
+        "title": "Bundles of ten",
+        "need": "Straws, sticks or pasta and elastic bands",
+        "steps": [
+          "Make bundles of 10.",
+          "Show 34: three bundles and four on their own.",
+          "Count the bundles in tens."
+        ],
+        "say": "Three tens and four ones is thirty-four."
+      },
+      {
+        "icon": "⚽",
+        "title": "Shirt numbers",
+        "need": "Football or sports shirts",
+        "steps": [
+          "Read players' numbers.",
+          "Who has the biggest number?",
+          "Put three players in order."
+        ],
+        "say": "Number 23 is bigger than number 9."
+      },
+      {
+        "icon": "📖",
+        "title": "Page race",
+        "need": "A book with more than 50 pages",
+        "steps": [
+          "\"Find page 63!\"",
+          "Is it near the start or the end?",
+          "Use the page numbers to find it."
+        ],
+        "say": "Page 63. Nearly there!"
+      }
+    ],
+    "words": [
+      "tens",
+      "ones",
+      "hundred",
+      "bigger",
+      "smaller",
+      "order"
+    ],
+    "tip": "Say numbers as tens and ones (\"fifty-two is five tens and two\"). Bundles of ten you can touch make it clearer.",
+    "ready": [
+      "reads numbers to 100",
+      "puts numbers to 100 in order, with a hundred square to help",
+      "does this in more than one place"
+    ],
+    "printable": {
+      "file": "Stage 34 - Numbers to 100 - worksheet.pdf",
+      "title": "Activity sheets to print",
+      "about": "3 pages: questions to point to or circle, hundred square."
+    },
+    "play": {
+      "file": "Stage 34 - Numbers to 100 - practice.html",
+      "title": "On-screen game",
+      "about": "Big buttons, read aloud, one question at a time. Best done sitting together."
+    },
+    "links": []
+  },
+  {
+    "n": 35,
+    "name": "Numbers to 500",
+    "icon": "🏷️",
+    "level": "First Level",
+    "ican": "I can read and order numbers to 500.",
+    "why": "Now there are hundreds too. Prices and distances are good real-life places to find these numbers.",
+    "acts": [
+      {
+        "icon": "🏷️",
+        "title": "Price tags",
+        "need": "Adverts or shop websites",
+        "steps": [
+          "Find prices between £100 and £500.",
+          "Read them out.",
+          "Which is the most expensive?"
+        ],
+        "say": "Three hundred and fifty pounds."
+      },
+      {
+        "icon": "🧾",
+        "title": "Receipts",
+        "need": "Old receipts or a catalogue",
+        "steps": [
+          "Find numbers in the hundreds.",
+          "Put three of them in order.",
+          "Which is biggest?"
+        ],
+        "say": "Four hundred is bigger than two hundred."
+      },
+      {
+        "icon": "📏",
+        "title": "Number line in hundreds",
+        "need": "A long strip of paper",
+        "steps": [
+          "Mark 0, 100, 200, 300, 400, 500.",
+          "Where does 250 go?",
+          "Where does 480 go?"
+        ],
+        "say": "250 is halfway between 200 and 300."
+      },
+      {
+        "icon": "🧱",
+        "title": "Build a number",
+        "need": "Coins: £1 (hundreds), 10p (tens), 1p (ones)",
+        "steps": [
+          "Show 243 with 2 pound coins, 4 ten-pence and 3 pennies.",
+          "Read it out.",
+          "Make another number."
+        ],
+        "say": "Two hundreds, four tens, three ones."
+      }
+    ],
+    "words": [
+      "hundred",
+      "tens",
+      "ones",
+      "biggest",
+      "smallest",
+      "order"
+    ],
+    "tip": "Read the hundreds first: \"three hundred and fifty\". Link these numbers to things your child cares about, like the price of a games console.",
+    "ready": [
+      "reads numbers to 500",
+      "puts them in order with help",
+      "does this in real places"
+    ],
+    "printable": {
+      "file": "Stage 35 - Numbers to 500 - worksheet.pdf",
+      "title": "Activity sheets to print",
+      "about": "3 pages: questions to point to or circle, number line."
+    },
+    "play": {
+      "file": "Stage 35 - Numbers to 500 - practice.html",
+      "title": "On-screen game",
+      "about": "Big buttons, read aloud, one question at a time. Best done sitting together."
+    },
+    "links": []
+  },
+  {
+    "n": 36,
+    "name": "Numbers to 1,000",
+    "icon": "🔢",
+    "level": "First Level",
+    "ican": "I can read and order numbers to 1,000.",
+    "why": "This completes hundreds, tens and ones up to 1,000. It's needed for National 2 Number.",
+    "acts": [
+      {
+        "icon": "🚗",
+        "title": "How far?",
+        "need": "A road map or Google Maps",
+        "steps": [
+          "Look up how far some places are from home.",
+          "Which place is further away?",
+          "Read the numbers out loud."
+        ],
+        "say": "London is 400 miles away. That's further than Inverness."
+      },
+      {
+        "icon": "💻",
+        "title": "Price compare",
+        "need": "Two prices close to £1,000",
+        "steps": [
+          "Compare £750 and £999.",
+          "Which is closer to £1,000?",
+          "Which is cheaper?"
+        ],
+        "say": "£999 is closer to £1,000."
+      },
+      {
+        "icon": "📏",
+        "title": "Number line to 1,000",
+        "need": "A strip of paper marked 0 to 1,000 in hundreds",
+        "steps": [
+          "Place some numbers on it.",
+          "Where does 600 go? And 950?",
+          "Which number is nearly 1,000?"
+        ],
+        "say": "950 is nearly 1,000."
+      },
+      {
+        "icon": "🎟️",
+        "title": "Raffle tickets",
+        "need": "A book of raffle tickets or numbered tickets",
+        "steps": [
+          "Read ticket numbers.",
+          "Put three in order.",
+          "Who has the highest number?"
+        ],
+        "say": "Ticket 712 is highest."
+      }
+    ],
+    "words": [
+      "thousand",
+      "hundred",
+      "tens",
+      "ones",
+      "closer to",
+      "order"
+    ],
+    "tip": "Keep linking these numbers to real things like prices, distances and page numbers. A number line marked in hundreds helps.",
+    "ready": [
+      "reads numbers to 1,000",
+      "puts them in order with help",
+      "does this in real places"
+    ],
+    "printable": {
+      "file": "Stage 36 - Numbers to 1000 - worksheet.pdf",
+      "title": "Activity sheets to print",
+      "about": "3 pages: questions to point to or circle, number line."
+    },
+    "play": {
+      "file": "Stage 36 - Numbers to 1000 - practice.html",
+      "title": "On-screen game",
+      "about": "Big buttons, read aloud, one question at a time. Best done sitting together."
+    },
+    "links": []
+  },
+  {
+    "n": 37,
+    "name": "Big numbers",
+    "icon": "🏙️",
+    "level": "National 1",
+    "ican": "I can recognise numbers bigger than 1,000 in real life, like prices and distances.",
+    "why": "Your child doesn't need to work with these numbers by hand. Knowing whether a number is more or less than £1,000 is a really useful life skill.",
+    "acts": [
+      {
+        "icon": "🚗",
+        "title": "Car adverts",
+        "need": "Car adverts online or in a paper",
+        "steps": [
+          "Find a car price, like £4,995.",
+          "Is it more or less than £1,000?",
+          "Read it out together."
+        ],
+        "say": "Four thousand, nine hundred and ninety-five pounds. More than £1,000."
+      },
+      {
+        "icon": "✈️",
+        "title": "Distance signs",
+        "need": "A map, an atlas or Google Maps",
+        "steps": [
+          "Find how far away a holiday place is.",
+          "Is it more or less than 1,000 miles?",
+          "Which place is further?"
+        ],
+        "say": "Spain is about 1,000 miles away."
+      },
+      {
+        "icon": "📱",
+        "title": "Phone numbers",
+        "need": "A phone",
+        "steps": [
+          "Practise your home or mum's phone number.",
+          "Read it in small chunks.",
+          "Type it in."
+        ],
+        "say": "Oh-seven-seven…"
+      },
+      {
+        "icon": "🏟️",
+        "title": "Crowd sizes",
+        "need": "A football match report",
+        "steps": [
+          "Find the crowd size, like 50,000.",
+          "Is that more or less than our town?",
+          "A calculator can help compare."
+        ],
+        "say": "Fifty thousand people!"
+      }
+    ],
+    "words": [
+      "thousand",
+      "more than",
+      "less than",
+      "about",
+      "nearly"
+    ],
+    "tip": "Compare with something your child knows: \"Is it more or less than £1,000?\" A calculator is fine for working with big numbers.",
+    "ready": [
+      "recognises numbers above 1,000 in real life",
+      "says whether an amount is bigger or smaller than £1,000, with help"
+    ],
+    "printable": {
+      "file": "Stage 37 - Big numbers - worksheet.pdf",
+      "title": "Activity sheets to print",
+      "about": "2 pages: questions to point to or circle."
+    },
+    "play": {
+      "file": "Stage 37 - Big numbers - practice.html",
+      "title": "On-screen game",
+      "about": "Big buttons, read aloud, one question at a time. Best done sitting together."
+    },
+    "links": []
+  },
+  {
+    "n": 38,
+    "name": "Counting back from 5",
+    "icon": "🚀",
+    "level": "Early Level",
+    "ican": "I can count backwards from 5.",
+    "why": "Counting back is a separate skill from counting forwards. It needs its own practice, and it helps later with taking away.",
+    "acts": [
+      {
+        "icon": "🚀",
+        "title": "Rocket blast-off",
+        "need": "Nothing, or a toy rocket",
+        "steps": [
+          "Crouch down low together.",
+          "Count 5, 4, 3, 2, 1…",
+          "Jump up: \"Blast off!\""
+        ],
+        "say": "Five, four, three, two, one… blast off!"
+      },
+      {
+        "icon": "🦆",
+        "title": "Five little ducks",
+        "need": "5 toys",
+        "steps": [
+          "Sing \"Five little ducks\" or \"Five currant buns\".",
+          "Take one away each verse.",
+          "Count how many are left."
+        ],
+        "say": "Four little ducks…"
+      },
+      {
+        "icon": "🪜",
+        "title": "Down the stairs",
+        "need": "5 steps",
+        "steps": [
+          "Count down as you go down the stairs.",
+          "5 at the top, 1 at the bottom.",
+          "Then count back up again."
+        ],
+        "say": "Five, four, three…"
+      },
+      {
+        "icon": "📏",
+        "title": "Backwards on the track",
+        "need": "The 1 to 5 number track from the printable",
+        "steps": [
+          "Start with a finger on 5.",
+          "Move back one number at a time, saying each one.",
+          "Can your child do it on their own?"
+        ],
+        "say": "Five, four, three, two, one."
+      }
+    ],
+    "words": [
+      "count back",
+      "backwards",
+      "blast off",
+      "one less"
+    ],
+    "tip": "Point along a number track as you count back. It's harder to remember the order backwards, so the picture helps.",
+    "ready": [
+      "counts back from 5 in the right order",
+      "needs the number track less and less"
+    ],
+    "printable": {
+      "file": "Stage 38 - Counting back from 5 - worksheet.pdf",
+      "title": "Activity sheets to print",
+      "about": "3 pages: questions to point to or circle, number track."
+    },
+    "play": {
+      "file": "Stage 38 - Counting back from 5 - practice.html",
+      "title": "On-screen game",
+      "about": "Big buttons, read aloud, one question at a time. Best done sitting together."
+    },
+    "links": []
+  },
+  {
+    "n": 39,
+    "name": "Counting back from 10",
+    "icon": "⏲️",
+    "level": "Early Level",
+    "ican": "I can count backwards from 10.",
+    "why": "Counting back to 10 is great for countdowns, and it's how we'll learn to take away later on.",
+    "acts": [
+      {
+        "icon": "⏲️",
+        "title": "Microwave countdown",
+        "need": "A microwave or timer",
+        "steps": [
+          "Watch the last 10 seconds.",
+          "Count down together.",
+          "Ping!"
+        ],
+        "say": "Ten, nine, eight…"
+      },
+      {
+        "icon": "🚀",
+        "title": "Rocket to 10",
+        "need": "Nothing",
+        "steps": [
+          "Start crouching from 10.",
+          "Get a little taller as you count down.",
+          "Blast off at zero!"
+        ],
+        "say": "Three, two, one, zero… blast off!"
+      },
+      {
+        "icon": "🍪",
+        "title": "Biscuits in the jar",
+        "need": "10 small snacks",
+        "steps": [
+          "Count them: 10.",
+          "Eat one. Count back: 9.",
+          "Keep going: how many left?"
+        ],
+        "say": "One less. Nine!"
+      },
+      {
+        "icon": "📏",
+        "title": "Number line back",
+        "need": "The 0 to 10 number line from the printable",
+        "steps": [
+          "Start on 10.",
+          "Jump back one at a time, saying each number.",
+          "Land on 0."
+        ],
+        "say": "Ten, nine, eight… zero."
+      }
+    ],
+    "words": [
+      "count back",
+      "countdown",
+      "zero",
+      "one less",
+      "backwards"
+    ],
+    "tip": "Link counting back to taking away: one biscuit eaten = count back one. Use the number line to point along.",
+    "ready": [
+      "counts back from 10 to 0 in the right order",
+      "needs the number line less and less"
+    ],
+    "printable": {
+      "file": "Stage 39 - Counting back from 10 - worksheet.pdf",
+      "title": "Activity sheets to print",
+      "about": "3 pages: questions to point to or circle, number line."
+    },
+    "play": {
+      "file": "Stage 39 - Counting back from 10 - practice.html",
+      "title": "On-screen game",
+      "about": "Big buttons, read aloud, one question at a time. Best done sitting together."
+    },
+    "links": []
+  },
+  {
+    "n": 40,
+    "name": "Counting back from 20",
+    "icon": "🏁",
+    "level": "Early Level",
+    "ican": "I can count backwards from 20.",
+    "why": "The tricky part is going from the teens down to the single numbers: 12, 11, 10, 9. That bit needs extra practice.",
+    "acts": [
+      {
+        "icon": "🏁",
+        "title": "Race countdown",
+        "need": "Nothing",
+        "steps": [
+          "Count down from 20 before a race.",
+          "Go!",
+          "Who's fastest?"
+        ],
+        "say": "Twenty, nineteen, eighteen…"
+      },
+      {
+        "icon": "📏",
+        "title": "Number line to 20",
+        "need": "The 0 to 20 number line from the printable",
+        "steps": [
+          "Start at 20 and point back along the line.",
+          "Slow down at 12, 11, 10.",
+          "Keep going to 0."
+        ],
+        "say": "Eleven, ten, nine…"
+      },
+      {
+        "icon": "🧱",
+        "title": "Tower down",
+        "need": "20 bricks",
+        "steps": [
+          "Build a tower of 20.",
+          "Take one off at a time, counting back.",
+          "Watch for 11 to 10!"
+        ],
+        "say": "Eleven… ten! Now we're under ten."
+      },
+      {
+        "icon": "🙈",
+        "title": "Hide and seek",
+        "need": "Somewhere to hide",
+        "steps": [
+          "Count back from 20 with your eyes covered.",
+          "\"Coming, ready or not!\"",
+          "Swap and let your child count."
+        ],
+        "say": "Three, two, one… coming!"
+      }
+    ],
+    "words": [
+      "count back",
+      "twenty",
+      "teen",
+      "eleven",
+      "ten",
+      "backwards"
+    ],
+    "tip": "Practise just \"13, 12, 11, 10, 9\" on its own a few times. That's where most slips happen.",
+    "ready": [
+      "counts back from 20 to 0",
+      "gets from 11 to 10 to 9 right",
+      "uses the number line less and less"
+    ],
+    "printable": {
+      "file": "Stage 40 - Counting back from 20 - worksheet.pdf",
+      "title": "Activity sheets to print",
+      "about": "3 pages: questions to point to or circle, number line."
+    },
+    "play": {
+      "file": "Stage 40 - Counting back from 20 - practice.html",
+      "title": "On-screen game",
+      "about": "Big buttons, read aloud, one question at a time. Best done sitting together."
+    },
+    "links": []
+  },
+  {
+    "n": 41,
+    "name": "Counting back from 100",
+    "icon": "🔟",
+    "level": "First Level",
+    "ican": "I can count backwards from 100 in ones and in tens.",
+    "why": "Counting back in tens (100, 90, 80…) and in ones from any number helps with bigger take-aways and with money.",
+    "acts": [
+      {
+        "icon": "🔟",
+        "title": "Tens countdown",
+        "need": "The hundred square from the printable",
+        "steps": [
+          "Point down the last column: 100, 90, 80…",
+          "Say it together.",
+          "Then without the square."
+        ],
+        "say": "One hundred, ninety, eighty…"
+      },
+      {
+        "icon": "💯",
+        "title": "Ones from 50",
+        "need": "The hundred square",
+        "steps": [
+          "Start on 50 and count back in ones to 40.",
+          "Watch for 41 to 40!",
+          "Try another start number."
+        ],
+        "say": "Forty-two, forty-one, forty."
+      },
+      {
+        "icon": "🎟️",
+        "title": "Car park countdown",
+        "need": "A car park sign showing spaces, or a ticket display",
+        "steps": [
+          "Look at signs that count down.",
+          "Say the numbers as they change.",
+          "How many spaces are left?"
+        ],
+        "say": "Forty spaces… now thirty-nine."
+      },
+      {
+        "icon": "💰",
+        "title": "Spending tens",
+        "need": "Ten 10p coins",
+        "steps": [
+          "Start with £1 (100p).",
+          "Spend 10p at a time: count back in tens.",
+          "How much is left?"
+        ],
+        "say": "Ninety, eighty, seventy pence left."
+      }
+    ],
+    "words": [
+      "count back",
+      "in tens",
+      "in ones",
+      "hundred",
+      "ninety",
+      "left"
+    ],
+    "tip": "Use the hundred square: moving up a row is 10 less, and moving left one square is 1 less.",
+    "ready": [
+      "counts back in ones from a number up to 100",
+      "counts back in tens from 100"
+    ],
+    "printable": {
+      "file": "Stage 41 - Counting back from 100 - worksheet.pdf",
+      "title": "Activity sheets to print",
+      "about": "3 pages: questions to point to or circle, hundred square."
+    },
+    "play": {
+      "file": "Stage 41 - Counting back from 100 - practice.html",
+      "title": "On-screen game",
+      "about": "Big buttons, read aloud, one question at a time. Best done sitting together."
+    },
+    "links": []
   }
+  /* END GENERATED STAGES */
 ];
 
 /* ===== PAGE ===== */
@@ -521,6 +3165,6 @@ function route(){
 window.addEventListener("hashchange", route);
 route();
 </script>
-<script>window.PUPIL_SITE={"root": "../../..", "home": "nat1/index.html", "homes": {"s1": "s1/index.html", "s2": "s2/index.html", "s3": "s3/index.html", "nat1": "nat1/index.html", "nat2": "nat2/index.html", "nat5": "nat5/index.html", "higher": "higher/index.html"}, "published": ["files/bge/2 S1/T1 01 Number Work/Multiplying and Dividing by multiples of 10 100 1000 MNU 3-03b/multiply-divide-by-10-100-1000 scaffold for every question_B.pdf", "files/bge/2 S1/T1 01 Number Work/Multiplying and Dividing by multiples of 10 100 1000 MNU 3-03b/multiply-divide-by-10-100-1000-table_G_E.pdf", "files/bge/2 S1/T1 01 Number Work/Topic page - Multiply and divide by 10 100 1000.html", "files/bge/2 S1/T1 03 Measurement Angles/Angles_Practice_MTH_3-17a_v2 (1).html", "files/bge/2 S1/T1 03 Measurement Angles/Making_180_Angles_Workbooklet.pdf", "files/bge/2 S1/T2 01 Integers/Integers teaching tool - counters and number line.html", "files/bge/2 S1/T2 01 Integers/Negative Numbers - Bridging Through Zero (MNU 3-04a).pdf", "files/bge/2 S1/T2 01 Integers/Topic page - Integers.html", "files/bge/2 S1/T2 02 Area and Perimeter/Area and perimeter teaching tool - shapes on a grid.html", "files/bge/2 S1/T2 02 Area and Perimeter/Compound area of rectangles worksheet MTH 3-11a.pdf", "files/bge/2 S1/T2 02 Area and Perimeter/Topic page - Area and Perimeter.html", "files/bge/2 S1/T2 03 Coordinates/Coordinates teaching tool - points on a grid.html", "files/bge/2 S1/T2 03 Coordinates/Topic page - Coordinates.html", "files/bge/2 S1/T2 04 Algebra/Algebra teaching tool - algebra tiles.html", "files/bge/2 S1/T2 04 Algebra/Topic page - Algebra.html", "files/bge/3 S2/T2 01 Multiplying and Dividing Fractions/Fractions teaching tool - area model.html", "files/bge/3 S2/T2 01 Multiplying and Dividing Fractions/H) Fractions/Summary Sheets/Operations with fractions summary sheet pdf.pdf", "files/bge/3 S2/T2 01 Multiplying and Dividing Fractions/Topic page - Multiplying and Dividing Fractions.html", "files/bge/3 S2/T2 02 Scale Drawing and Bearings/Topic page - Scale Drawing and Bearings.html", "files/bge/3 S2/T2 03 Statistics/Statistics teaching tool - which average.html", "files/bge/3 S2/T2 03 Statistics/Topic page - Statistics.html", "files/bge/4 S3/T2 01 Powers, roots and scientific notation/Powers, roots and scientific notation teaching tool.html", "files/bge/4 S3/T2 01 Powers, roots and scientific notation/Topic page - Powers, roots and scientific notation.html", "files/bge/4 S3/T2 02 Pythagoras/Pythagoras teaching tool - squares on the sides.html", "files/bge/4 S3/T2 02 Pythagoras/Topic page - Pythagoras.html", "files/bge/4 S3/T2 03 SOHCAHTOA/SOHCAHTOA teaching tool - label and solve.html", "files/bge/4 S3/T2 03 SOHCAHTOA/Topic page - SOHCAHTOA.html", "files/bge/4 S3/T3 01 Percentages and Probability/Reverse-Percentage-Change-Non-Calculator-Worksheet-B-A4 (1).pdf", "files/bge/4 S3/T3 01 Percentages and Probability/Reverse-Percentage-Change-Non-Calculator-Worksheet-C-A4.pdf", "files/bge/4 S3/T3 01 Percentages and Probability/Reverse-Percentage-Change-Non-Calculator-Worksheet-D-A4.pdf", "files/bge/5 Assessments/S1 Term 1/S1_Term1_Assessment_Preparation_Pack_MNU3-01a_3-03a_3-03b_MTH3-17a.pdf", "files/bge/5 Assessments/S1 Term 1/S1_Term1_Assessment_Reflection_MNU3-01a_3-03a_3-03b_MTH3-17a.pdf", "files/bge/5 Assessments/S1 Term 1/S1_Term1_Assessment_Reflection_Supported_MNU3-01a_3-03a_3-03b_MTH3-17a.pdf", "files/bge/5 Assessments/S1 Term 2/S1_Term2_Assessment_Preparation_Pack_MNU3-04a_3-11a_MTH3-11b_3-14a_3-18a_3-19a.pdf", "files/bge/5 Assessments/S1 Term 2/S1_Term2_Assessment_Preparation_Pack_Supported_MNU3-04a_3-11a_MTH3-11b_3-14a_3-18a_3-19a.pdf", "files/bge/5 Assessments/S1 Term 2/S1_Term2_Assessment_Reflection.pdf", "files/bge/5 Assessments/S1 Term 2/S1_Term2_Assessment_Reflection_Supported.pdf", "files/bge/5 Assessments/S1 Term 3/S1_Term3_Assessment_Preparation_Pack_FDP_Ratio_Circles_Volume_Money_MNU3-07a_3-08a_MTH4-16b_MNU3-11a_3-09a.pdf", "files/bge/5 Assessments/S1 Term 3/S1_Term3_Assessment_Reflection.pdf", "files/bge/5 Assessments/S1 Term 3/S1_Term3_Assessment_Reflection_Supported.pdf", "files/bge/5 Assessments/S1 Term 4/S1_End_of_Year_Assessment_Preparation_Pack_All_S1_Topics.pdf", "files/bge/5 Assessments/S1 Term 4/S1_End_of_Year_Assessment_Reflection.pdf", "files/bge/5 Assessments/S1 Term 4/S1_End_of_Year_Assessment_Reflection_Supported.pdf", "files/bge/5 Assessments/S2 Term 1/S2_Term1_Assessment_Prep_MTH3-05a_MTH3-06a_MTH3-13a.pdf", "files/bge/5 Assessments/S2 Term 1/S2_Term1_Assessment_Reflection.pdf", "files/bge/5 Assessments/S2 Term 2/S2_Term2_Assessment_Preparation_Pack_Fractions_Scale_Bearings_Statistics_MTH3-07bc_3-17bc_3-20b_3-21a.pdf", "files/bge/5 Assessments/S2 Term 2/S2_Term2_Assessment_Reflection.pdf", "files/bge/5 Assessments/S2 Term 2/S2_Term2_Assessment_Reflection_Supported.pdf", "files/bge/5 Assessments/S2 Term 3/S2_Term3_Third_Level_Assessment_Preparation_Pack_Whole_Course.pdf", "files/bge/5 Assessments/S2 Term 3/S2_Term3_Third_Level_Assessment_Reflection.pdf", "files/bge/5 Assessments/S2 Term 3/S2_Term3_Third_Level_Assessment_Reflection_Supported.pdf", "files/bge/5 Assessments/S2 Term 4/S2_Term4_Assessment_Preparation_Pack_Brackets_Finance_Straight_Line_MTH4-14ab_MNU4-09abc_MTH4-13abcd.pdf", "files/bge/5 Assessments/S2 Term 4/S2_Term4_Assessment_Reflection.pdf", "files/bge/5 Assessments/S2 Term 4/S2_Term4_Assessment_Reflection_Supported.pdf", "files/bge/5 Assessments/S3 Term 1/S3_Term1_Assessment_Preparation_Pack_Tolerance_Equations_Fractions_SDT_Areas_Volumes.pdf", "files/bge/5 Assessments/S3 Term 1/S3_Term1_Assessment_Reflection.pdf", "files/bge/5 Assessments/S3 Term 1/S3_Term1_Assessment_Reflection_Supported.pdf", "files/bge/5 Assessments/S3 Term 2/S3_Term2_Assessment_Preparation_Pack_Powers_SciNotation_Pythagoras_Trig_MTH4-06ab_MTH4-16a.pdf", "files/bge/5 Assessments/S3 Term 2/S3_Term2_Assessment_Reflection.pdf", "files/bge/5 Assessments/S3 Term 2/S3_Term2_Assessment_Reflection_Supported.pdf", "files/bge/5 Assessments/S3 Term 3/S3_Term3_Fourth_Level_Assessment_Preparation_Pack_Whole_Course.pdf", "files/bge/5 Assessments/S3 Term 3/S3_Term3_Fourth_Level_Assessment_Reflection.pdf", "files/bge/5 Assessments/S3 Term 3/S3_Term3_Fourth_Level_Assessment_Reflection_Supported.pdf", "files/bge/5 Assessments/S3 Term 4/S3_Term4_Assessment_Preparation_Pack_Circles_Factorising_Indices_Surds_MTH4-17a_4-16a_4-14b_4-06a.pdf", "files/bge/5 Assessments/S3 Term 4/S3_Term4_Assessment_Reflection.pdf", "files/bge/5 Assessments/S3 Term 4/S3_Term4_Assessment_Reflection_Supported.pdf", "files/higher/Assessments/2 December prelim/Practice/Higher_December_Prelim_Prep_Pack.pdf", "files/higher/Homework/Term 2 (2026-27)/Homework 1 - Differentiation.pdf", "files/higher/Homework/Term 2 (2026-27)/Homework 2 - Differentiation.pdf", "files/higher/Homework/Term 2 (2026-27)/Homework 3 - Polynomials.pdf", "files/higher/Homework/Term 2 (2026-27)/Homework 4 - Polynomials.pdf", "files/higher/Homework/Term 2 (2026-27)/Homework 5 - Quadratics.pdf", "files/higher/Homework/Term 2 (2026-27)/Homework 6 - Quadratics.pdf", "files/higher/Homework/Term 2 (2026-27)/Homework 7 - Integration.pdf", "files/higher/Revision/december-prelim-revision-pack.pdf", "files/higher/Revision/formulae-list-pupil.pdf", "files/higher/Revision/formulae-to-learn.pdf", "files/higher/Revision/revision-cards.pdf", "files/higher/topics/applications-of-calculus/applications-of-calculus-notes.pdf", "files/higher/topics/circle/circle-notes.pdf", "files/higher/topics/differentiation/differentiation-explorer.html", "files/higher/topics/differentiation/differentiation-notes.pdf", "files/higher/topics/functions-and-graphs/composite-inverse-functions-questions.pdf", "files/higher/topics/functions-and-graphs/functions-notes.pdf", "files/higher/topics/functions-and-graphs/trig-graph-transformations.pdf", "files/higher/topics/integration/integration-explorer.html", "files/higher/topics/integration/integration-notes.pdf", "files/higher/topics/logs-and-exponentials/logs-and-exponentials-notes.pdf", "files/higher/topics/polynomials/polynomials-notes.pdf", "files/higher/topics/quadratics/quadratics-explorer.html", "files/higher/topics/quadratics/quadratics-notes.pdf", "files/higher/topics/recurrence-relations/recurrence-relations-notes.pdf", "files/higher/topics/recurrence-relations/recurrence-relations-summary-sheet.pdf", "files/higher/topics/straight-line/straight-line-notes.pdf", "files/higher/topics/trig-equations/trig-equations-notes.pdf", "files/higher/topics/trig-expressions/degrees-radians-war-card-game.pdf", "files/higher/topics/trig-expressions/trig-expressions-notes.pdf", "files/higher/topics/vectors/vectors-notes.pdf", "files/nat1/Home support/Nat 1 - Help at home.html", "files/nat1/Home support/Stage 2 - One for each - practice.html", "files/nat1/Home support/Stage 2 - One for each - worksheet.html", "files/nat1/Home support/Stage 2 - One for each - worksheet.pdf", "files/nat1/Home support/Stage 5 - Seeing how many - practice.html", "files/nat1/Home support/Stage 5 - Seeing how many - worksheet.html", "files/nat1/Home support/Stage 5 - Seeing how many - worksheet.pdf", "files/nat1/Home support/Stage 6 - Numbers 0 to 5 - practice.html", "files/nat1/Home support/Stage 6 - Numbers 0 to 5 - worksheet.html", "files/nat1/Home support/Stage 6 - Numbers 0 to 5 - worksheet.pdf", "files/nat1/Home support/Stage 7 - Counting things to 5 - practice.html", "files/nat1/Home support/Stage 7 - Counting things to 5 - worksheet.html", "files/nat1/Home support/Stage 7 - Counting things to 5 - worksheet.pdf", "files/nat1/Home support/Stage 8 - Counting things to 10 - practice.html", "files/nat1/Home support/Stage 8 - Counting things to 10 - worksheet.html", "files/nat1/Home support/Stage 8 - Counting things to 10 - worksheet.pdf", "files/nat2/1 Number and Number Processes/Number - Topic page.html", "files/nat2/1 Number and Number Processes/Numeracy Booklet/Number and Number Processes - Numeracy Booklet.pdf", "files/nat2/1 Number and Number Processes/Skill Booklets/Number and Number Processes - Skill Booklet 1 - Whole numbers.pdf", "files/nat2/1 Number and Number Processes/Skill Booklets/Number and Number Processes - Skill Booklet 2 - Adding and taking away.pdf", "files/nat2/1 Number and Number Processes/Skill Booklets/Number and Number Processes - Skill Booklet 3 - Groups and sharing.pdf", "files/nat2/1 Number and Number Processes/Skill Booklets/Number and Number Processes - Skill Booklet 4 - Halves and quarters.pdf", "files/nat2/1 Number and Number Processes/Skill Booklets/Number and Number Processes - Skill Booklet 5 - Which sum - make a decision.pdf", "files/nat2/2 Shape, Space and Data/Numeracy Booklet/Shape, Space and Data - Numeracy Booklet.pdf", "files/nat2/2 Shape, Space and Data/Shape, Space and Data - Topic page.html", "files/nat2/2 Shape, Space and Data/Skill Booklets/Shape, Space and Data - Skill Booklet 1 - 2D shapes.pdf", "files/nat2/2 Shape, Space and Data/Skill Booklets/Shape, Space and Data - Skill Booklet 2 - 3D shapes.pdf", "files/nat2/2 Shape, Space and Data/Skill Booklets/Shape, Space and Data - Skill Booklet 3 - Where is it - position.pdf", "files/nat2/2 Shape, Space and Data/Skill Booklets/Shape, Space and Data - Skill Booklet 4 - Bigger or smaller - size and weight.pdf", "files/nat2/2 Shape, Space and Data/Skill Booklets/Shape, Space and Data - Skill Booklet 5 - Patterns.pdf", "files/nat2/2 Shape, Space and Data/Skill Booklets/Shape, Space and Data - Skill Booklet 6 - Menus and bills.pdf", "files/nat2/2 Shape, Space and Data/Skill Booklets/Shape, Space and Data - Skill Booklet 7 - Making a bar graph.pdf", "files/nat2/2 Shape, Space and Data/Skill Booklets/Shape, Space and Data - Skill Booklet 8 - Most likely - chance.pdf", "files/nat2/3 Money/Money - Topic page.html", "files/nat2/3 Money/Numeracy Booklet/Money - Numeracy Booklet.pdf", "files/nat2/3 Money/Practice Worksheets/Money - Practice Worksheet 1 - Counting the Tin.pdf", "files/nat2/3 Money/Practice Worksheets/Money - Practice Worksheet 2 - Counting the Tin (2).pdf", "files/nat2/3 Money/Practice Worksheets/Money - Practice Worksheet 3 - Adding Up Lunch.pdf", "files/nat2/3 Money/Practice Worksheets/Money - Practice Worksheet 4 - Paying With Notes and Coins.pdf", "files/nat2/3 Money/Practice Worksheets/Money - Practice Worksheet 5 - Working Out Change.pdf", "files/nat2/3 Money/Practice Worksheets/Money - Practice Worksheet 6 - Travel Costs.pdf", "files/nat2/3 Money/Practice Worksheets/Money - Practice Worksheet 7 - Travel Costs (2).pdf", "files/nat2/4 Time/Numeracy Booklet/Time - Numeracy Booklet.pdf", "files/nat2/4 Time/Skill Booklets/Time - Skill Booklet 1 - Days and months.pdf", "files/nat2/4 Time/Skill Booklets/Time - Skill Booklet 2 - O'clock and half past.pdf", "files/nat2/4 Time/Skill Booklets/Time - Skill Booklet 3 - Quarter past and quarter to.pdf", "files/nat2/4 Time/Skill Booklets/Time - Skill Booklet 4 - Putting times in order.pdf", "files/nat2/4 Time/Skill Booklets/Time - Skill Booklet 5 - Calendars - counting days.pdf", "files/nat2/4 Time/Skill Booklets/Time - Skill Booklet 6 - How long does it take.pdf", "files/nat2/4 Time/Time - Topic page.html", "files/nat2/5 Measurement/Measurement - Topic page.html", "files/nat2/5 Measurement/Numeracy Booklet/Measurement - Numeracy Booklet.pdf", "files/nat2/5 Measurement/Skill Booklets/Measurement - Skill Booklet 1 - Choosing the right tool.pdf", "files/nat2/5 Measurement/Skill Booklets/Measurement - Skill Booklet 2 - Length.pdf", "files/nat2/5 Measurement/Skill Booklets/Measurement - Skill Booklet 3 - Weight.pdf", "files/nat2/5 Measurement/Skill Booklets/Measurement - Skill Booklet 4 - Capacity.pdf", "files/nat2/5 Measurement/Skill Booklets/Measurement - Skill Booklet 5 - Temperature.pdf", "files/nat5/Assessments/Practice Assessments/Nat5_December_Prelim_Prep_Pack.pdf", "files/nat5/Assessments/Practice Assessments/Nat5_Term1_Assessment_Prep_Pack.pdf", "files/nat5/Homework/Term 1/Term1_Homework_Pupil.pdf", "files/nat5/Homework/Term 2/Term2_Homework_Pupil.pdf", "files/nat5/Revision/december-prelim-revision-pack.pdf", "files/nat5/Revision/formulae-list-pupil.pdf", "files/nat5/Revision/revision-cards.pdf", "files/nat5/topics/algebraic-fractions/algebraic-fractions-explorer.html", "files/nat5/topics/algebraic-fractions/algebraic-fractions-notes.pdf", "files/nat5/topics/algebraic-fractions/algebraic-fractions-topic-page.html", "files/nat5/topics/angles-and-circles/angles-and-circles-explorer.html", "files/nat5/topics/angles-and-circles/angles-and-circles-notes.pdf", "files/nat5/topics/arcs-sectors-and-volume/arcs-sectors-and-volume-explorer.html", "files/nat5/topics/arcs-sectors-and-volume/arcs-sectors-and-volume-notes.pdf", "files/nat5/topics/changing-the-subject/changing-the-subject-explorer.html", "files/nat5/topics/changing-the-subject/changing-the-subject-notes.pdf", "files/nat5/topics/equations-and-inequations/equations-and-inequations-explorer.html", "files/nat5/topics/equations-and-inequations/equations-and-inequations-notes.pdf", "files/nat5/topics/expanding-and-factorising/expanding-and-factorising-explorer.html", "files/nat5/topics/expanding-and-factorising/expanding-and-factorising-notes.pdf", "files/nat5/topics/expanding-and-factorising/expanding-and-factorising-topic-page.html", "files/nat5/topics/fractions/fractions-explorer.html", "files/nat5/topics/fractions/fractions-notes.pdf", "files/nat5/topics/function-notation/function-notation-explorer.html", "files/nat5/topics/function-notation/function-notation-notes.pdf", "files/nat5/topics/percentages/percentages-explorer.html", "files/nat5/topics/percentages/percentages-notes.pdf", "files/nat5/topics/pythagoras/pythagoras-explorer.html", "files/nat5/topics/pythagoras/pythagoras-notes.pdf", "files/nat5/topics/quadratic-equations/quadratic-equations-notes.pdf", "files/nat5/topics/quadratic-functions/quadratic-functions-notes.pdf", "files/nat5/topics/similarity/similarity-explorer.html", "files/nat5/topics/similarity/similarity-notes.pdf", "files/nat5/topics/simultaneous-equations/balance-scales.html", "files/nat5/topics/simultaneous-equations/simultaneous-equations-explorer.html", "files/nat5/topics/simultaneous-equations/simultaneous-equations-notes.pdf", "files/nat5/topics/simultaneous-equations/simultaneous-equations-topic-page.html", "files/nat5/topics/statistics/statistics-explorer.html", "files/nat5/topics/statistics/statistics-notes.pdf", "files/nat5/topics/straight-line/straight-line-explorer.html", "files/nat5/topics/straight-line/straight-line-notes.pdf", "files/nat5/topics/surds-and-indices/surds-and-indices-explorer.html", "files/nat5/topics/surds-and-indices/surds-and-indices-notes.pdf", "files/nat5/topics/trig-graphs-and-equations/trig-graph-transformations.html", "files/nat5/topics/trig-graphs-and-equations/trig-graphs-and-equations-explorer.html", "files/nat5/topics/trig-graphs-and-equations/trig-graphs-and-equations-notes.pdf", "files/nat5/topics/trigonometry/trigonometry-explorer.html", "files/nat5/topics/trigonometry/trigonometry-notes.pdf", "files/nat5/topics/vectors/vectors-explorer.html", "files/nat5/topics/vectors/vectors-notes.pdf"]};</script><script src="../../../assets/embed.js"></script>
+<script>window.PUPIL_SITE={"root": "../../..", "home": "nat1/index.html", "homes": {"s1": "s1/index.html", "s2": "s2/index.html", "s3": "s3/index.html", "nat1": "nat1/index.html", "nat2": "nat2/index.html", "nat5": "nat5/index.html", "higher": "higher/index.html"}, "published": ["files/bge/2 S1/T1 01 Number Work/Multiplying and Dividing by multiples of 10 100 1000 MNU 3-03b/multiply-divide-by-10-100-1000 scaffold for every question_B.pdf", "files/bge/2 S1/T1 01 Number Work/Multiplying and Dividing by multiples of 10 100 1000 MNU 3-03b/multiply-divide-by-10-100-1000-table_G_E.pdf", "files/bge/2 S1/T1 01 Number Work/Topic page - Multiply and divide by 10 100 1000.html", "files/bge/2 S1/T1 03 Measurement Angles/Angles_Practice_MTH_3-17a_v2 (1).html", "files/bge/2 S1/T1 03 Measurement Angles/Making_180_Angles_Workbooklet.pdf", "files/bge/2 S1/T2 01 Integers/Integers teaching tool - counters and number line.html", "files/bge/2 S1/T2 01 Integers/Negative Numbers - Bridging Through Zero (MNU 3-04a).pdf", "files/bge/2 S1/T2 01 Integers/Topic page - Integers.html", "files/bge/2 S1/T2 02 Area and Perimeter/Area and perimeter teaching tool - shapes on a grid.html", "files/bge/2 S1/T2 02 Area and Perimeter/Compound area of rectangles worksheet MTH 3-11a.pdf", "files/bge/2 S1/T2 02 Area and Perimeter/Topic page - Area and Perimeter.html", "files/bge/2 S1/T2 03 Coordinates/Coordinates teaching tool - points on a grid.html", "files/bge/2 S1/T2 03 Coordinates/Topic page - Coordinates.html", "files/bge/2 S1/T2 04 Algebra/Algebra teaching tool - algebra tiles.html", "files/bge/2 S1/T2 04 Algebra/Topic page - Algebra.html", "files/bge/3 S2/T2 01 Multiplying and Dividing Fractions/Fractions teaching tool - area model.html", "files/bge/3 S2/T2 01 Multiplying and Dividing Fractions/H) Fractions/Summary Sheets/Operations with fractions summary sheet pdf.pdf", "files/bge/3 S2/T2 01 Multiplying and Dividing Fractions/Topic page - Multiplying and Dividing Fractions.html", "files/bge/3 S2/T2 02 Scale Drawing and Bearings/Topic page - Scale Drawing and Bearings.html", "files/bge/3 S2/T2 03 Statistics/Statistics teaching tool - which average.html", "files/bge/3 S2/T2 03 Statistics/Topic page - Statistics.html", "files/bge/4 S3/T2 01 Powers, roots and scientific notation/Powers, roots and scientific notation teaching tool.html", "files/bge/4 S3/T2 01 Powers, roots and scientific notation/Topic page - Powers, roots and scientific notation.html", "files/bge/4 S3/T2 02 Pythagoras/Pythagoras teaching tool - squares on the sides.html", "files/bge/4 S3/T2 02 Pythagoras/Topic page - Pythagoras.html", "files/bge/4 S3/T2 03 SOHCAHTOA/SOHCAHTOA teaching tool - label and solve.html", "files/bge/4 S3/T2 03 SOHCAHTOA/Topic page - SOHCAHTOA.html", "files/bge/4 S3/T3 01 Percentages and Probability/Reverse-Percentage-Change-Non-Calculator-Worksheet-B-A4 (1).pdf", "files/bge/4 S3/T3 01 Percentages and Probability/Reverse-Percentage-Change-Non-Calculator-Worksheet-C-A4.pdf", "files/bge/4 S3/T3 01 Percentages and Probability/Reverse-Percentage-Change-Non-Calculator-Worksheet-D-A4.pdf", "files/bge/5 Assessments/S1 Term 1/S1_Term1_Assessment_Preparation_Pack_MNU3-01a_3-03a_3-03b_MTH3-17a.pdf", "files/bge/5 Assessments/S1 Term 1/S1_Term1_Assessment_Reflection_MNU3-01a_3-03a_3-03b_MTH3-17a.pdf", "files/bge/5 Assessments/S1 Term 1/S1_Term1_Assessment_Reflection_Supported_MNU3-01a_3-03a_3-03b_MTH3-17a.pdf", "files/bge/5 Assessments/S1 Term 2/S1_Term2_Assessment_Preparation_Pack_MNU3-04a_3-11a_MTH3-11b_3-14a_3-18a_3-19a.pdf", "files/bge/5 Assessments/S1 Term 2/S1_Term2_Assessment_Preparation_Pack_Supported_MNU3-04a_3-11a_MTH3-11b_3-14a_3-18a_3-19a.pdf", "files/bge/5 Assessments/S1 Term 2/S1_Term2_Assessment_Reflection.pdf", "files/bge/5 Assessments/S1 Term 2/S1_Term2_Assessment_Reflection_Supported.pdf", "files/bge/5 Assessments/S1 Term 3/S1_Term3_Assessment_Preparation_Pack_FDP_Ratio_Circles_Volume_Money_MNU3-07a_3-08a_MTH4-16b_MNU3-11a_3-09a.pdf", "files/bge/5 Assessments/S1 Term 3/S1_Term3_Assessment_Reflection.pdf", "files/bge/5 Assessments/S1 Term 3/S1_Term3_Assessment_Reflection_Supported.pdf", "files/bge/5 Assessments/S1 Term 4/S1_End_of_Year_Assessment_Preparation_Pack_All_S1_Topics.pdf", "files/bge/5 Assessments/S1 Term 4/S1_End_of_Year_Assessment_Reflection.pdf", "files/bge/5 Assessments/S1 Term 4/S1_End_of_Year_Assessment_Reflection_Supported.pdf", "files/bge/5 Assessments/S2 Term 1/S2_Term1_Assessment_Prep_MTH3-05a_MTH3-06a_MTH3-13a.pdf", "files/bge/5 Assessments/S2 Term 1/S2_Term1_Assessment_Reflection.pdf", "files/bge/5 Assessments/S2 Term 2/S2_Term2_Assessment_Preparation_Pack_Fractions_Scale_Bearings_Statistics_MTH3-07bc_3-17bc_3-20b_3-21a.pdf", "files/bge/5 Assessments/S2 Term 2/S2_Term2_Assessment_Reflection.pdf", "files/bge/5 Assessments/S2 Term 2/S2_Term2_Assessment_Reflection_Supported.pdf", "files/bge/5 Assessments/S2 Term 3/S2_Term3_Third_Level_Assessment_Preparation_Pack_Whole_Course.pdf", "files/bge/5 Assessments/S2 Term 3/S2_Term3_Third_Level_Assessment_Reflection.pdf", "files/bge/5 Assessments/S2 Term 3/S2_Term3_Third_Level_Assessment_Reflection_Supported.pdf", "files/bge/5 Assessments/S2 Term 4/S2_Term4_Assessment_Preparation_Pack_Brackets_Finance_Straight_Line_MTH4-14ab_MNU4-09abc_MTH4-13abcd.pdf", "files/bge/5 Assessments/S2 Term 4/S2_Term4_Assessment_Reflection.pdf", "files/bge/5 Assessments/S2 Term 4/S2_Term4_Assessment_Reflection_Supported.pdf", "files/bge/5 Assessments/S3 Term 1/S3_Term1_Assessment_Preparation_Pack_Tolerance_Equations_Fractions_SDT_Areas_Volumes.pdf", "files/bge/5 Assessments/S3 Term 1/S3_Term1_Assessment_Reflection.pdf", "files/bge/5 Assessments/S3 Term 1/S3_Term1_Assessment_Reflection_Supported.pdf", "files/bge/5 Assessments/S3 Term 2/S3_Term2_Assessment_Preparation_Pack_Powers_SciNotation_Pythagoras_Trig_MTH4-06ab_MTH4-16a.pdf", "files/bge/5 Assessments/S3 Term 2/S3_Term2_Assessment_Reflection.pdf", "files/bge/5 Assessments/S3 Term 2/S3_Term2_Assessment_Reflection_Supported.pdf", "files/bge/5 Assessments/S3 Term 3/S3_Term3_Fourth_Level_Assessment_Preparation_Pack_Whole_Course.pdf", "files/bge/5 Assessments/S3 Term 3/S3_Term3_Fourth_Level_Assessment_Reflection.pdf", "files/bge/5 Assessments/S3 Term 3/S3_Term3_Fourth_Level_Assessment_Reflection_Supported.pdf", "files/bge/5 Assessments/S3 Term 4/S3_Term4_Assessment_Preparation_Pack_Circles_Factorising_Indices_Surds_MTH4-17a_4-16a_4-14b_4-06a.pdf", "files/bge/5 Assessments/S3 Term 4/S3_Term4_Assessment_Reflection.pdf", "files/bge/5 Assessments/S3 Term 4/S3_Term4_Assessment_Reflection_Supported.pdf", "files/higher/Assessments/2 December prelim/Practice/Higher_December_Prelim_Prep_Pack.pdf", "files/higher/Homework/Term 2 (2026-27)/Homework 1 - Differentiation.pdf", "files/higher/Homework/Term 2 (2026-27)/Homework 2 - Differentiation.pdf", "files/higher/Homework/Term 2 (2026-27)/Homework 3 - Polynomials.pdf", "files/higher/Homework/Term 2 (2026-27)/Homework 4 - Polynomials.pdf", "files/higher/Homework/Term 2 (2026-27)/Homework 5 - Quadratics.pdf", "files/higher/Homework/Term 2 (2026-27)/Homework 6 - Quadratics.pdf", "files/higher/Homework/Term 2 (2026-27)/Homework 7 - Integration.pdf", "files/higher/Revision/december-prelim-revision-pack.pdf", "files/higher/Revision/formulae-list-pupil.pdf", "files/higher/Revision/formulae-to-learn.pdf", "files/higher/Revision/revision-cards.pdf", "files/higher/topics/applications-of-calculus/applications-of-calculus-notes.pdf", "files/higher/topics/circle/circle-notes.pdf", "files/higher/topics/differentiation/differentiation-explorer.html", "files/higher/topics/differentiation/differentiation-notes.pdf", "files/higher/topics/functions-and-graphs/composite-inverse-functions-questions.pdf", "files/higher/topics/functions-and-graphs/functions-notes.pdf", "files/higher/topics/functions-and-graphs/trig-graph-transformations.pdf", "files/higher/topics/integration/integration-explorer.html", "files/higher/topics/integration/integration-notes.pdf", "files/higher/topics/logs-and-exponentials/logs-and-exponentials-notes.pdf", "files/higher/topics/polynomials/polynomials-notes.pdf", "files/higher/topics/quadratics/quadratics-explorer.html", "files/higher/topics/quadratics/quadratics-notes.pdf", "files/higher/topics/recurrence-relations/recurrence-relations-notes.pdf", "files/higher/topics/recurrence-relations/recurrence-relations-summary-sheet.pdf", "files/higher/topics/straight-line/straight-line-notes.pdf", "files/higher/topics/trig-equations/trig-equations-notes.pdf", "files/higher/topics/trig-expressions/degrees-radians-war-card-game.pdf", "files/higher/topics/trig-expressions/trig-expressions-notes.pdf", "files/higher/topics/vectors/vectors-notes.pdf", "files/nat1/Home support/Nat 1 - Help at home.html", "files/nat1/Home support/Stage 1 - Matching and sorting - practice.html", "files/nat1/Home support/Stage 1 - Matching and sorting - worksheet.html", "files/nat1/Home support/Stage 1 - Matching and sorting - worksheet.pdf", "files/nat1/Home support/Stage 10 - Numbers in order to 10 - practice.html", "files/nat1/Home support/Stage 10 - Numbers in order to 10 - worksheet.html", "files/nat1/Home support/Stage 10 - Numbers in order to 10 - worksheet.pdf", "files/nat1/Home support/Stage 11 - One more one less - practice.html", "files/nat1/Home support/Stage 11 - One more one less - worksheet.html", "files/nat1/Home support/Stage 11 - One more one less - worksheet.pdf", "files/nat1/Home support/Stage 12 - Numbers to 20 - practice.html", "files/nat1/Home support/Stage 12 - Numbers to 20 - worksheet.html", "files/nat1/Home support/Stage 12 - Numbers to 20 - worksheet.pdf", "files/nat1/Home support/Stage 13 - Adding and taking away to 10 - practice.html", "files/nat1/Home support/Stage 13 - Adding and taking away to 10 - worksheet.html", "files/nat1/Home support/Stage 13 - Adding and taking away to 10 - worksheet.pdf", "files/nat1/Home support/Stage 14 - Sharing and halves - practice.html", "files/nat1/Home support/Stage 14 - Sharing and halves - worksheet.html", "files/nat1/Home support/Stage 14 - Sharing and halves - worksheet.pdf", "files/nat1/Home support/Stage 15 - Coins 1p to 10p - practice.html", "files/nat1/Home support/Stage 15 - Coins 1p to 10p - worksheet.html", "files/nat1/Home support/Stage 15 - Coins 1p to 10p - worksheet.pdf", "files/nat1/Home support/Stage 16 - My day and oclock - practice.html", "files/nat1/Home support/Stage 16 - My day and oclock - worksheet.html", "files/nat1/Home support/Stage 16 - My day and oclock - worksheet.pdf", "files/nat1/Home support/Stage 17 - Adding and taking away to 20 - practice.html", "files/nat1/Home support/Stage 17 - Adding and taking away to 20 - worksheet.html", "files/nat1/Home support/Stage 17 - Adding and taking away to 20 - worksheet.pdf", "files/nat1/Home support/Stage 18 - Doubles halves and sharing - practice.html", "files/nat1/Home support/Stage 18 - Doubles halves and sharing - worksheet.html", "files/nat1/Home support/Stage 18 - Doubles halves and sharing - worksheet.pdf", "files/nat1/Home support/Stage 19 - Paying with coins - practice.html", "files/nat1/Home support/Stage 19 - Paying with coins - worksheet.html", "files/nat1/Home support/Stage 19 - Paying with coins - worksheet.pdf", "files/nat1/Home support/Stage 2 - One for each - practice.html", "files/nat1/Home support/Stage 2 - One for each - worksheet.html", "files/nat1/Home support/Stage 2 - One for each - worksheet.pdf", "files/nat1/Home support/Stage 20 - Half past and calendars - practice.html", "files/nat1/Home support/Stage 20 - Half past and calendars - worksheet.html", "files/nat1/Home support/Stage 20 - Half past and calendars - worksheet.pdf", "files/nat1/Home support/Stage 21 - Numbers in real life - practice.html", "files/nat1/Home support/Stage 21 - Numbers in real life - worksheet.html", "files/nat1/Home support/Stage 21 - Numbers in real life - worksheet.pdf", "files/nat1/Home support/Stage 22 - Solving reallife number problems - practice.html", "files/nat1/Home support/Stage 22 - Solving reallife number problems - worksheet.html", "files/nat1/Home support/Stage 22 - Solving reallife number problems - worksheet.pdf", "files/nat1/Home support/Stage 23 - Using a calculator - practice.html", "files/nat1/Home support/Stage 23 - Using a calculator - worksheet.html", "files/nat1/Home support/Stage 23 - Using a calculator - worksheet.pdf", "files/nat1/Home support/Stage 24 - Number in everyday tasks - practice.html", "files/nat1/Home support/Stage 24 - Number in everyday tasks - worksheet.html", "files/nat1/Home support/Stage 24 - Number in everyday tasks - worksheet.pdf", "files/nat1/Home support/Stage 25 - Paying and getting change - practice.html", "files/nat1/Home support/Stage 25 - Paying and getting change - worksheet.html", "files/nat1/Home support/Stage 25 - Paying and getting change - worksheet.pdf", "files/nat1/Home support/Stage 26 - Timetables and how long - practice.html", "files/nat1/Home support/Stage 26 - Timetables and how long - worksheet.html", "files/nat1/Home support/Stage 26 - Timetables and how long - worksheet.pdf", "files/nat1/Home support/Stage 27 - Measuring in real life - practice.html", "files/nat1/Home support/Stage 27 - Measuring in real life - worksheet.html", "files/nat1/Home support/Stage 27 - Measuring in real life - worksheet.pdf", "files/nat1/Home support/Stage 28 - Shapes around us - practice.html", "files/nat1/Home support/Stage 28 - Shapes around us - worksheet.html", "files/nat1/Home support/Stage 28 - Shapes around us - worksheet.pdf", "files/nat1/Home support/Stage 29 - Sorting and finding information - practice.html", "files/nat1/Home support/Stage 29 - Sorting and finding information - worksheet.html", "files/nat1/Home support/Stage 29 - Sorting and finding information - worksheet.pdf", "files/nat1/Home support/Stage 3 - Saying the numbers to 5 - practice.html", "files/nat1/Home support/Stage 3 - Saying the numbers to 5 - worksheet.html", "files/nat1/Home support/Stage 3 - Saying the numbers to 5 - worksheet.pdf", "files/nat1/Home support/Stage 30 - Money up to 5 - practice.html", "files/nat1/Home support/Stage 30 - Money up to 5 - worksheet.html", "files/nat1/Home support/Stage 30 - Money up to 5 - worksheet.pdf", "files/nat1/Home support/Stage 31 - Full empty and half full - practice.html", "files/nat1/Home support/Stage 31 - Full empty and half full - worksheet.html", "files/nat1/Home support/Stage 31 - Full empty and half full - worksheet.pdf", "files/nat1/Home support/Stage 32 - Time in my day - practice.html", "files/nat1/Home support/Stage 32 - Time in my day - worksheet.html", "files/nat1/Home support/Stage 32 - Time in my day - worksheet.pdf", "files/nat1/Home support/Stage 33 - Shape position and charts - practice.html", "files/nat1/Home support/Stage 33 - Shape position and charts - worksheet.html", "files/nat1/Home support/Stage 33 - Shape position and charts - worksheet.pdf", "files/nat1/Home support/Stage 34 - Numbers to 100 - practice.html", "files/nat1/Home support/Stage 34 - Numbers to 100 - worksheet.html", "files/nat1/Home support/Stage 34 - Numbers to 100 - worksheet.pdf", "files/nat1/Home support/Stage 35 - Numbers to 500 - practice.html", "files/nat1/Home support/Stage 35 - Numbers to 500 - worksheet.html", "files/nat1/Home support/Stage 35 - Numbers to 500 - worksheet.pdf", "files/nat1/Home support/Stage 36 - Numbers to 1000 - practice.html", "files/nat1/Home support/Stage 36 - Numbers to 1000 - worksheet.html", "files/nat1/Home support/Stage 36 - Numbers to 1000 - worksheet.pdf", "files/nat1/Home support/Stage 37 - Big numbers - practice.html", "files/nat1/Home support/Stage 37 - Big numbers - worksheet.html", "files/nat1/Home support/Stage 37 - Big numbers - worksheet.pdf", "files/nat1/Home support/Stage 38 - Counting back from 5 - practice.html", "files/nat1/Home support/Stage 38 - Counting back from 5 - worksheet.html", "files/nat1/Home support/Stage 38 - Counting back from 5 - worksheet.pdf", "files/nat1/Home support/Stage 39 - Counting back from 10 - practice.html", "files/nat1/Home support/Stage 39 - Counting back from 10 - worksheet.html", "files/nat1/Home support/Stage 39 - Counting back from 10 - worksheet.pdf", "files/nat1/Home support/Stage 4 - Saying the numbers to 10 - practice.html", "files/nat1/Home support/Stage 4 - Saying the numbers to 10 - worksheet.html", "files/nat1/Home support/Stage 4 - Saying the numbers to 10 - worksheet.pdf", "files/nat1/Home support/Stage 40 - Counting back from 20 - practice.html", "files/nat1/Home support/Stage 40 - Counting back from 20 - worksheet.html", "files/nat1/Home support/Stage 40 - Counting back from 20 - worksheet.pdf", "files/nat1/Home support/Stage 41 - Counting back from 100 - practice.html", "files/nat1/Home support/Stage 41 - Counting back from 100 - worksheet.html", "files/nat1/Home support/Stage 41 - Counting back from 100 - worksheet.pdf", "files/nat1/Home support/Stage 5 - Seeing how many - practice.html", "files/nat1/Home support/Stage 5 - Seeing how many - worksheet.html", "files/nat1/Home support/Stage 5 - Seeing how many - worksheet.pdf", "files/nat1/Home support/Stage 6 - Numbers 0 to 5 - practice.html", "files/nat1/Home support/Stage 6 - Numbers 0 to 5 - worksheet.html", "files/nat1/Home support/Stage 6 - Numbers 0 to 5 - worksheet.pdf", "files/nat1/Home support/Stage 7 - Counting things to 5 - practice.html", "files/nat1/Home support/Stage 7 - Counting things to 5 - worksheet.html", "files/nat1/Home support/Stage 7 - Counting things to 5 - worksheet.pdf", "files/nat1/Home support/Stage 8 - Counting things to 10 - practice.html", "files/nat1/Home support/Stage 8 - Counting things to 10 - worksheet.html", "files/nat1/Home support/Stage 8 - Counting things to 10 - worksheet.pdf", "files/nat1/Home support/Stage 9 - More fewer the same - practice.html", "files/nat1/Home support/Stage 9 - More fewer the same - worksheet.html", "files/nat1/Home support/Stage 9 - More fewer the same - worksheet.pdf", "files/nat2/1 Number and Number Processes/Number - Topic page.html", "files/nat2/1 Number and Number Processes/Numeracy Booklet/Number and Number Processes - Numeracy Booklet.pdf", "files/nat2/1 Number and Number Processes/Skill Booklets/Number and Number Processes - Skill Booklet 1 - Whole numbers.pdf", "files/nat2/1 Number and Number Processes/Skill Booklets/Number and Number Processes - Skill Booklet 2 - Adding and taking away.pdf", "files/nat2/1 Number and Number Processes/Skill Booklets/Number and Number Processes - Skill Booklet 3 - Groups and sharing.pdf", "files/nat2/1 Number and Number Processes/Skill Booklets/Number and Number Processes - Skill Booklet 4 - Halves and quarters.pdf", "files/nat2/1 Number and Number Processes/Skill Booklets/Number and Number Processes - Skill Booklet 5 - Which sum - make a decision.pdf", "files/nat2/2 Shape, Space and Data/Numeracy Booklet/Shape, Space and Data - Numeracy Booklet.pdf", "files/nat2/2 Shape, Space and Data/Shape, Space and Data - Topic page.html", "files/nat2/2 Shape, Space and Data/Skill Booklets/Shape, Space and Data - Skill Booklet 1 - 2D shapes.pdf", "files/nat2/2 Shape, Space and Data/Skill Booklets/Shape, Space and Data - Skill Booklet 2 - 3D shapes.pdf", "files/nat2/2 Shape, Space and Data/Skill Booklets/Shape, Space and Data - Skill Booklet 3 - Where is it - position.pdf", "files/nat2/2 Shape, Space and Data/Skill Booklets/Shape, Space and Data - Skill Booklet 4 - Bigger or smaller - size and weight.pdf", "files/nat2/2 Shape, Space and Data/Skill Booklets/Shape, Space and Data - Skill Booklet 5 - Patterns.pdf", "files/nat2/2 Shape, Space and Data/Skill Booklets/Shape, Space and Data - Skill Booklet 6 - Menus and bills.pdf", "files/nat2/2 Shape, Space and Data/Skill Booklets/Shape, Space and Data - Skill Booklet 7 - Making a bar graph.pdf", "files/nat2/2 Shape, Space and Data/Skill Booklets/Shape, Space and Data - Skill Booklet 8 - Most likely - chance.pdf", "files/nat2/3 Money/Money - Topic page.html", "files/nat2/3 Money/Numeracy Booklet/Money - Numeracy Booklet.pdf", "files/nat2/3 Money/Practice Worksheets/Money - Practice Worksheet 1 - Counting the Tin.pdf", "files/nat2/3 Money/Practice Worksheets/Money - Practice Worksheet 2 - Counting the Tin (2).pdf", "files/nat2/3 Money/Practice Worksheets/Money - Practice Worksheet 3 - Adding Up Lunch.pdf", "files/nat2/3 Money/Practice Worksheets/Money - Practice Worksheet 4 - Paying With Notes and Coins.pdf", "files/nat2/3 Money/Practice Worksheets/Money - Practice Worksheet 5 - Working Out Change.pdf", "files/nat2/3 Money/Practice Worksheets/Money - Practice Worksheet 6 - Travel Costs.pdf", "files/nat2/3 Money/Practice Worksheets/Money - Practice Worksheet 7 - Travel Costs (2).pdf", "files/nat2/4 Time/Numeracy Booklet/Time - Numeracy Booklet.pdf", "files/nat2/4 Time/Skill Booklets/Time - Skill Booklet 1 - Days and months.pdf", "files/nat2/4 Time/Skill Booklets/Time - Skill Booklet 2 - O'clock and half past.pdf", "files/nat2/4 Time/Skill Booklets/Time - Skill Booklet 3 - Quarter past and quarter to.pdf", "files/nat2/4 Time/Skill Booklets/Time - Skill Booklet 4 - Putting times in order.pdf", "files/nat2/4 Time/Skill Booklets/Time - Skill Booklet 5 - Calendars - counting days.pdf", "files/nat2/4 Time/Skill Booklets/Time - Skill Booklet 6 - How long does it take.pdf", "files/nat2/4 Time/Time - Topic page.html", "files/nat2/5 Measurement/Measurement - Topic page.html", "files/nat2/5 Measurement/Numeracy Booklet/Measurement - Numeracy Booklet.pdf", "files/nat2/5 Measurement/Skill Booklets/Measurement - Skill Booklet 1 - Choosing the right tool.pdf", "files/nat2/5 Measurement/Skill Booklets/Measurement - Skill Booklet 2 - Length.pdf", "files/nat2/5 Measurement/Skill Booklets/Measurement - Skill Booklet 3 - Weight.pdf", "files/nat2/5 Measurement/Skill Booklets/Measurement - Skill Booklet 4 - Capacity.pdf", "files/nat2/5 Measurement/Skill Booklets/Measurement - Skill Booklet 5 - Temperature.pdf", "files/nat5/Assessments/Practice Assessments/Nat5_December_Prelim_Prep_Pack.pdf", "files/nat5/Assessments/Practice Assessments/Nat5_Term1_Assessment_Prep_Pack.pdf", "files/nat5/Homework/Term 1/Term1_Homework_Pupil.pdf", "files/nat5/Homework/Term 2/Term2_Homework_Pupil.pdf", "files/nat5/Revision/december-prelim-revision-pack.pdf", "files/nat5/Revision/formulae-list-pupil.pdf", "files/nat5/Revision/revision-cards.pdf", "files/nat5/topics/algebraic-fractions/algebraic-fractions-explorer.html", "files/nat5/topics/algebraic-fractions/algebraic-fractions-notes.pdf", "files/nat5/topics/algebraic-fractions/algebraic-fractions-topic-page.html", "files/nat5/topics/angles-and-circles/angles-and-circles-explorer.html", "files/nat5/topics/angles-and-circles/angles-and-circles-notes.pdf", "files/nat5/topics/arcs-sectors-and-volume/arcs-sectors-and-volume-explorer.html", "files/nat5/topics/arcs-sectors-and-volume/arcs-sectors-and-volume-notes.pdf", "files/nat5/topics/changing-the-subject/changing-the-subject-explorer.html", "files/nat5/topics/changing-the-subject/changing-the-subject-notes.pdf", "files/nat5/topics/equations-and-inequations/equations-and-inequations-explorer.html", "files/nat5/topics/equations-and-inequations/equations-and-inequations-notes.pdf", "files/nat5/topics/expanding-and-factorising/expanding-and-factorising-explorer.html", "files/nat5/topics/expanding-and-factorising/expanding-and-factorising-notes.pdf", "files/nat5/topics/expanding-and-factorising/expanding-and-factorising-topic-page.html", "files/nat5/topics/fractions/fractions-explorer.html", "files/nat5/topics/fractions/fractions-notes.pdf", "files/nat5/topics/function-notation/function-notation-explorer.html", "files/nat5/topics/function-notation/function-notation-notes.pdf", "files/nat5/topics/percentages/percentages-explorer.html", "files/nat5/topics/percentages/percentages-notes.pdf", "files/nat5/topics/pythagoras/pythagoras-explorer.html", "files/nat5/topics/pythagoras/pythagoras-notes.pdf", "files/nat5/topics/quadratic-equations/quadratic-equations-notes.pdf", "files/nat5/topics/quadratic-functions/quadratic-functions-notes.pdf", "files/nat5/topics/similarity/similarity-explorer.html", "files/nat5/topics/similarity/similarity-notes.pdf", "files/nat5/topics/simultaneous-equations/balance-scales.html", "files/nat5/topics/simultaneous-equations/simultaneous-equations-explorer.html", "files/nat5/topics/simultaneous-equations/simultaneous-equations-notes.pdf", "files/nat5/topics/simultaneous-equations/simultaneous-equations-topic-page.html", "files/nat5/topics/statistics/statistics-explorer.html", "files/nat5/topics/statistics/statistics-notes.pdf", "files/nat5/topics/straight-line/straight-line-explorer.html", "files/nat5/topics/straight-line/straight-line-notes.pdf", "files/nat5/topics/surds-and-indices/surds-and-indices-explorer.html", "files/nat5/topics/surds-and-indices/surds-and-indices-notes.pdf", "files/nat5/topics/trig-graphs-and-equations/trig-graph-transformations.html", "files/nat5/topics/trig-graphs-and-equations/trig-graphs-and-equations-explorer.html", "files/nat5/topics/trig-graphs-and-equations/trig-graphs-and-equations-notes.pdf", "files/nat5/topics/trigonometry/trigonometry-explorer.html", "files/nat5/topics/trigonometry/trigonometry-notes.pdf", "files/nat5/topics/vectors/vectors-explorer.html", "files/nat5/topics/vectors/vectors-notes.pdf"]};</script><script src="../../../assets/embed.js"></script>
 </body>
 </html>

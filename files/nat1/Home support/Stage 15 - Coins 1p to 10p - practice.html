@@ -1,0 +1,279 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head><meta name="robots" content="noindex">
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Coins 1p to 10p: play</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&family=Lexend:wght@400;600;700&display=swap" rel="stylesheet">
+<!--
+  National 1 Maths, Stage 15 (Coins 1p to 10p): on-screen activity for a child to do with an adult.
+  Questions are made by _maker/make_stages.py (QUESTIONS for stage 15): edit there, not here.
+  Same design as the Stage 2 game: big buttons, read aloud (device voice), text size and background
+  settings, kind feedback (a wrong answer fades; after two tries the right one is shown). No scores.
+  The turns are in ROUNDS near the bottom: edit there.
+-->
+<style>
+:root{
+  --bg:#FFF6D6; --card:#FFFFFF; --ink:#111; --line:#111; --brand:#5B3F8C; --brand-soft:#ECE4F7;
+  --good:#17703A; --good-soft:#D3F2DC; --hi:#FFE57A;
+  --head:"Lexend","Segoe UI",system-ui,sans-serif;
+  --body:"Atkinson Hyperlegible","Segoe UI",Verdana,system-ui,sans-serif;
+  --emoji:"Apple Color Emoji","Segoe UI Emoji","Noto Color Emoji",sans-serif;
+  font-size:20px;
+}
+:root[data-size="bigger"]{font-size:25px}
+:root[data-bg="yellow"]{--bg:#FFE97A}
+:root[data-bg="white"]{--bg:#FFFFFF}
+*{box-sizing:border-box}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font-family:var(--body);font-size:1.15rem;line-height:1.45;min-height:100vh}
+h1,h2{font-family:var(--head);line-height:1.2;margin:0}
+button{font:inherit;color:inherit;cursor:pointer}
+:focus-visible{outline:5px solid var(--brand);outline-offset:4px}
+[hidden]{display:none!important}
+.emo{font-family:var(--emoji);font-style:normal;line-height:1}
+.sr{position:absolute;left:-9999px}
+
+.top{display:flex;flex-wrap:wrap;align-items:center;gap:.6rem;padding:.6rem 16px;border-bottom:4px solid var(--line);background:var(--card)}
+.top .title{font-family:var(--head);font-weight:700;font-size:1.1rem;margin-right:auto}
+.tbtn{display:inline-flex;align-items:center;gap:.4rem;min-height:54px;padding:.3rem 1rem;border:3px solid var(--line);border-radius:14px;background:var(--card);font-weight:700;font-size:1rem;text-decoration:none;color:#111}
+.tbtn:hover{background:var(--hi)}
+.tbtn[aria-pressed="true"]{background:var(--brand);color:#fff;border-color:var(--brand)}
+
+.settings{background:var(--card);border:3px solid var(--line);border-radius:18px;padding:.8rem 1.1rem;margin:1rem 16px 0}
+.setrow{display:flex;flex-wrap:wrap;align-items:center;gap:.6rem;margin:.4rem 0}
+.setrow > span{min-width:8rem;font-weight:700}
+
+.wrap{max-width:980px;margin:0 auto;padding:1rem 16px 2rem}
+
+.progress{display:flex;gap:.5rem;justify-content:center;margin:.2rem 0 .8rem}
+.progress span{width:22px;height:22px;border-radius:50%;border:3px solid var(--line);background:var(--card)}
+.progress span.fin{background:var(--good);border-color:var(--good)}
+.progress span.now{background:var(--hi)}
+
+.ask{display:flex;align-items:center;justify-content:center;gap:.8rem;flex-wrap:wrap;text-align:center;margin-bottom:1rem}
+.ask h1{font-size:2rem}
+.say{min-height:54px;min-width:54px;border:3px solid var(--line);border-radius:50%;background:var(--card);font-size:1.4rem}
+
+/* answer buttons */
+.opts{display:flex;flex-wrap:wrap;justify-content:center;gap:1rem;margin-top:1.2rem}
+.opt{width:140px;min-height:150px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:.1rem;
+  background:var(--card);border:4px solid var(--line);border-radius:24px;transition:opacity .3s}
+.opt:hover{background:#FFF1B3}
+.opt .num{font-family:var(--head);font-weight:700;font-size:4.2rem;line-height:1}
+.opt .word{font-weight:700;font-size:1.1rem}
+.opt.no{opacity:.25;cursor:default}
+.opt.yes{background:var(--good-soft);border-color:var(--good);opacity:1}
+.opt.show{outline:6px solid var(--good);outline-offset:4px}
+
+.msg{min-height:2.2rem;text-align:center;font-weight:700;font-size:1.3rem;margin:1rem 0 0}
+.done{text-align:center;margin-top:1rem}
+.done .big{font-size:4rem}
+.bigbtn{display:inline-flex;align-items:center;gap:.5rem;min-height:64px;padding:.5rem 1.6rem;border:4px solid var(--line);border-radius:18px;
+  background:var(--brand);color:#fff;font-family:var(--head);font-weight:700;font-size:1.3rem;margin:.5rem;text-decoration:none}
+.bigbtn.ghost{background:var(--card);color:#111}
+.adult{max-width:760px;margin:2rem auto 0;border:3px dashed #777;border-radius:16px;padding:.8rem 1.2rem;font-size:1rem;background:rgba(255,255,255,.6)}
+.adult h2{font-size:1.05rem;margin-bottom:.3rem}
+.adult ul{margin:0;padding-left:1.2rem}
+.end{text-align:center;padding-top:2rem}
+.end .big{font-size:5rem}
+.end h1{font-size:2.2rem;margin:.4rem 0}
+
+.show{display:flex;flex-wrap:wrap;gap:.8rem;justify-content:center;align-items:center;margin:0 auto 1rem;max-width:100%}
+.show svg{max-width:100%;height:auto;max-height:300px}
+.show .emo.huge{font-size:7rem}
+.opt{width:auto;min-width:140px;padding:.5rem .8rem}
+.opt.wide{min-width:180px}
+.opt svg{height:110px;width:auto;max-width:min(320px, 80vw)}
+.opt.pic{max-width:94vw}
+.opt .txt{font-family:var(--head);font-weight:700;font-size:1.4rem}
+.opt .emo.big{font-size:4.2rem}
+.opt .num.long{font-size:2.8rem}
+table.tt{border-collapse:collapse;background:#fff;font-size:1.3rem;font-family:var(--head);border:3px solid var(--line);min-width:300px}
+table.tt caption{font-family:var(--head);font-weight:700;padding:.3rem}
+table.tt td{border:2px solid var(--line);padding:.4rem .9rem}
+.ctrack{display:flex;justify-content:center;align-items:flex-end;gap:4px;flex-wrap:nowrap;margin:3.4rem 0 1rem}
+.cstep{position:relative;flex:0 1 64px;min-width:0;height:calc(44px + var(--h) * min(14px, 230px / var(--n)));border:3px solid var(--line);border-radius:12px;background:var(--card);display:flex;align-items:flex-end;justify-content:center;padding-bottom:.3rem}
+.cstep b{font-family:var(--head);font-size:clamp(.75rem, calc(60vw / var(--n)), 1.4rem)}
+.cstep.on{background:var(--good-soft);border-color:var(--good)}
+.cstep .pic{position:absolute;top:-3.2rem;font-size:clamp(1.6rem, calc(90vw / var(--n)), 2.8rem)}
+.bignum{text-align:center;font-family:var(--head);font-weight:700;font-size:6rem;line-height:1.1;min-height:6.6rem}
+
+</style>
+</head>
+<body>
+
+<div class="top">
+  <span class="title"><span class="emo" aria-hidden="true">🪙</span> Coins 1p to 10p</span>
+  <button class="tbtn" id="readBtn" aria-pressed="true"><span class="emo" aria-hidden="true">🔊</span> Read to me</button>
+  <button class="tbtn" id="setBtn" aria-expanded="false"><span class="emo" aria-hidden="true">⚙️</span> Settings</button>
+  <a class="tbtn" href="Nat 1 - Help at home.html#stage-15">← Back</a>
+</div>
+
+<div class="settings" id="settings" hidden>
+  <div class="setrow"><span>Text size</span>
+    <button class="tbtn" data-size="normal">Normal</button><button class="tbtn" data-size="bigger">Bigger</button></div>
+  <div class="setrow"><span>Background</span>
+    <button class="tbtn" data-bg="cream">Cream</button><button class="tbtn" data-bg="yellow">Yellow</button><button class="tbtn" data-bg="white">White</button></div>
+
+</div>
+
+<main class="wrap" id="app"></main>
+
+<script>
+/* ===== settings ===== */
+const root = document.documentElement, $ = s => document.querySelector(s);
+const get = (k,d) => { try{ return localStorage.getItem(k) ?? d }catch(e){ return d } };
+const store = (k,v) => { try{ localStorage.setItem(k,v) }catch(e){} };
+let readOn = get("n1-read","on") !== "off";
+function applySettings(){
+  root.dataset.size = get("n1-size","normal");
+  root.dataset.bg = get("n1-bg","cream");
+  $("#readBtn").setAttribute("aria-pressed", readOn);
+  document.querySelectorAll("button[data-size]").forEach(b => b.setAttribute("aria-pressed", b.dataset.size===root.dataset.size));
+  document.querySelectorAll("button[data-bg]").forEach(b => b.setAttribute("aria-pressed", b.dataset.bg===root.dataset.bg));
+  if(window.applyExtra) applyExtra();
+}
+$("#setBtn").onclick = () => { const s=$("#settings"); s.hidden=!s.hidden; $("#setBtn").setAttribute("aria-expanded", !s.hidden); };
+$("#readBtn").onclick = () => { readOn=!readOn; store("n1-read", readOn?"on":"off"); if(!readOn && "speechSynthesis" in window) speechSynthesis.cancel(); applySettings(); };
+document.querySelectorAll("button[data-size]").forEach(b => b.onclick = () => { store("n1-size", b.dataset.size); applySettings(); });
+document.querySelectorAll("button[data-bg]").forEach(b => b.onclick = () => { store("n1-bg", b.dataset.bg); applySettings(); });
+
+/* ===== voice ===== */
+let voice = null;
+function pickVoice(){
+  const v = speechSynthesis.getVoices();
+  voice = v.find(x => x.lang==="en-GB" && /female|serena|kate|libby|sonia|martha/i.test(x.name)) || v.find(x => x.lang==="en-GB") || v.find(x => /^en/.test(x.lang)) || null;
+}
+if("speechSynthesis" in window){ pickVoice(); speechSynthesis.onvoiceschanged = pickVoice; }
+function speak(t, force){
+  if(!("speechSynthesis" in window) || (!readOn && !force)) return;
+  speechSynthesis.cancel();
+  const u = new SpeechSynthesisUtterance(t); if(voice) u.voice = voice; u.lang = "en-GB"; u.rate = .85;
+  speechSynthesis.speak(u);
+}
+
+/* ===== shared bits ===== */
+const WORD = ["zero","one","two","three","four","five","six","seven","eight","nine","ten"];
+const PRAISE = ["Well done!","Brilliant!","Great job!","Super!","Fantastic!","You got it!"];
+let r = 0;
+function progress(){
+  return `<div class="progress" aria-label="Turn ${r+1} of ${ROUNDS.length}">${ROUNDS.map((_,i) => `<span class="${i<r?'fin':i===r?'now':''}"></span>`).join("")}</div>`;
+}
+function optButtons(nums, showWord){
+  return `<div class="opts">${nums.map(n => `<button class="opt" data-n="${n}" aria-label="${WORD[n]}">
+     <span class="num">${n}</span>${showWord ? `<span class="word">${WORD[n]}</span>` : ""}</button>`).join("")}</div>`;
+}
+/* answer handling: wrong fades; after two wrong the right one is shown */
+function wireOpts(answer, onRight, onWrong){
+  let wrong = 0, finished = false;
+  document.querySelectorAll(".opt").forEach(b => b.onclick = () => {
+    if(finished || b.classList.contains("no")) return;
+    const n = +b.dataset.n;
+    if(n === answer){
+      finished = true; b.classList.add("yes");
+      document.querySelectorAll(".opt").forEach(o => o.disabled = true);
+      onRight();
+    } else {
+      b.classList.add("no"); wrong++;
+      if(wrong >= 2){
+        const right = document.querySelector(`.opt[data-n="${answer}"]`);
+        right.classList.add("show");
+      }
+      onWrong(wrong);
+    }
+  });
+}
+function doneBox(text){
+  const last = r === ROUNDS.length - 1;
+  $("#done").innerHTML = `<div class="done">
+      <div class="big emo" aria-hidden="true">⭐</div>
+      <h2 style="font-size:1.6rem">${text}</h2>
+      <button class="bigbtn" id="next">${last ? "Finish" : "Next"} <span class="emo" aria-hidden="true">➡️</span></button>
+      <button class="bigbtn ghost" id="redo"><span class="emo" aria-hidden="true">🔁</span> Again</button>
+    </div>`;
+  speak(text);
+  $("#next").onclick = () => { r++; r < ROUNDS.length ? round() : theEnd(); };
+  $("#redo").onclick = round;
+  $("#next").focus();
+}
+function theEnd(){
+  $("#app").innerHTML = `<div class="end">
+      <div class="big emo" aria-hidden="true">🏆</div>
+      <h1>You did it! Well done!</h1>
+      <p>You did all ${ROUNDS.length} turns.</p>
+      <button class="bigbtn" id="restart"><span class="emo" aria-hidden="true">🔁</span> Play again</button>
+      <a class="bigbtn ghost" href="Nat 1 - Help at home.html#stage-15">Back to Stage 15</a>
+    </div>`;
+  speak("You did it! Well done! Well done!");
+  $("#restart").onclick = () => { r = 0; round(); };
+}
+function adultBox(items){
+  return `<div class="adult"><h2>For the adult</h2><ul>${items.map(i => `<li>${i}</li>`).join("")}</ul></div>`;
+}
+
+
+const ROUNDS = [{"ask": "Find the <b>5p<\/b>.", "show": "", "opts": [{"k": "2", "html": "<svg viewBox=\"0 0 104 125\" role=\"img\" aria-label=\"Money\" style=\"max-width:104px\"><circle cx=\"50.0\" cy=\"62\" r=\"44.0\" fill=\"#C9824A\" stroke=\"#111\" stroke-width=\"3\"/><circle cx=\"50.0\" cy=\"62\" r=\"36.1\" fill=\"none\" stroke=\"#111\" stroke-width=\"1\" opacity=\".35\"/><text x=\"50.0\" y=\"73.9\" text-anchor=\"middle\" font-size=\"34.32\" font-family=\"Lexend, Verdana, sans-serif\" font-weight=\"700\" fill=\"#111\">2p<\/text><\/svg>", "say": "2p", "kind": "pic"}, {"k": "5", "html": "<svg viewBox=\"0 0 86 125\" role=\"img\" aria-label=\"Money\" style=\"max-width:86px\"><circle cx=\"41.0\" cy=\"62\" r=\"35.0\" fill=\"#D7DBE0\" stroke=\"#111\" stroke-width=\"3\"/><circle cx=\"41.0\" cy=\"62\" r=\"28.7\" fill=\"none\" stroke=\"#111\" stroke-width=\"1\" opacity=\".35\"/><text x=\"41.0\" y=\"71.5\" text-anchor=\"middle\" font-size=\"27.3\" font-family=\"Lexend, Verdana, sans-serif\" font-weight=\"700\" fill=\"#111\">5p<\/text><\/svg>", "say": "5p", "kind": "pic"}, {"k": "10", "html": "<svg viewBox=\"0 0 108 125\" role=\"img\" aria-label=\"Money\" style=\"max-width:108px\"><circle cx=\"52.0\" cy=\"62\" r=\"46.0\" fill=\"#D7DBE0\" stroke=\"#111\" stroke-width=\"3\"/><circle cx=\"52.0\" cy=\"62\" r=\"37.7\" fill=\"none\" stroke=\"#111\" stroke-width=\"1\" opacity=\".35\"/><text x=\"52.0\" y=\"74.4\" text-anchor=\"middle\" font-size=\"28.52\" font-family=\"Lexend, Verdana, sans-serif\" font-weight=\"700\" fill=\"#111\">10p<\/text><\/svg>", "say": "10p", "kind": "pic"}], "ans": "5", "right": "Yes! That's 5p.", "hint": null, "say": "Find the five p.", "reveal": null}, {"ask": "Find the <b>1p<\/b>.", "show": "", "opts": [{"k": "1", "html": "<svg viewBox=\"0 0 90 125\" role=\"img\" aria-label=\"Money\" style=\"max-width:90px\"><circle cx=\"43.0\" cy=\"62\" r=\"37.0\" fill=\"#C9824A\" stroke=\"#111\" stroke-width=\"3\"/><circle cx=\"43.0\" cy=\"62\" r=\"30.3\" fill=\"none\" stroke=\"#111\" stroke-width=\"1\" opacity=\".35\"/><text x=\"43.0\" y=\"72.0\" text-anchor=\"middle\" font-size=\"28.86\" font-family=\"Lexend, Verdana, sans-serif\" font-weight=\"700\" fill=\"#111\">1p<\/text><\/svg>", "say": "1p", "kind": "pic"}, {"k": "10", "html": "<svg viewBox=\"0 0 108 125\" role=\"img\" aria-label=\"Money\" style=\"max-width:108px\"><circle cx=\"52.0\" cy=\"62\" r=\"46.0\" fill=\"#D7DBE0\" stroke=\"#111\" stroke-width=\"3\"/><circle cx=\"52.0\" cy=\"62\" r=\"37.7\" fill=\"none\" stroke=\"#111\" stroke-width=\"1\" opacity=\".35\"/><text x=\"52.0\" y=\"74.4\" text-anchor=\"middle\" font-size=\"28.52\" font-family=\"Lexend, Verdana, sans-serif\" font-weight=\"700\" fill=\"#111\">10p<\/text><\/svg>", "say": "10p", "kind": "pic"}, {"k": "2", "html": "<svg viewBox=\"0 0 104 125\" role=\"img\" aria-label=\"Money\" style=\"max-width:104px\"><circle cx=\"50.0\" cy=\"62\" r=\"44.0\" fill=\"#C9824A\" stroke=\"#111\" stroke-width=\"3\"/><circle cx=\"50.0\" cy=\"62\" r=\"36.1\" fill=\"none\" stroke=\"#111\" stroke-width=\"1\" opacity=\".35\"/><text x=\"50.0\" y=\"73.9\" text-anchor=\"middle\" font-size=\"34.32\" font-family=\"Lexend, Verdana, sans-serif\" font-weight=\"700\" fill=\"#111\">2p<\/text><\/svg>", "say": "2p", "kind": "pic"}], "ans": "1", "right": "Yes! That's 1p.", "hint": null, "say": "Find the one p.", "reveal": null}, {"ask": "How much is this coin?", "show": "<svg viewBox=\"0 0 108 125\" role=\"img\" aria-label=\"Money\" style=\"max-width:108px\"><circle cx=\"52.0\" cy=\"62\" r=\"46.0\" fill=\"#D7DBE0\" stroke=\"#111\" stroke-width=\"3\"/><circle cx=\"52.0\" cy=\"62\" r=\"37.7\" fill=\"none\" stroke=\"#111\" stroke-width=\"1\" opacity=\".35\"/><text x=\"52.0\" y=\"74.4\" text-anchor=\"middle\" font-size=\"28.52\" font-family=\"Lexend, Verdana, sans-serif\" font-weight=\"700\" fill=\"#111\">10p<\/text><\/svg>", "opts": [{"k": "1", "html": "<span class=\"txt\">1p<\/span>", "say": "1p", "kind": "wide"}, {"k": "5", "html": "<span class=\"txt\">5p<\/span>", "say": "5p", "kind": "wide"}, {"k": "10", "html": "<span class=\"txt\">10p<\/span>", "say": "10p", "kind": "wide"}], "ans": "10", "right": "Yes! It's 10p. Look for the number on it.", "hint": null, "say": null, "reveal": null}, {"ask": "How much is this coin?", "show": "<svg viewBox=\"0 0 104 125\" role=\"img\" aria-label=\"Money\" style=\"max-width:104px\"><circle cx=\"50.0\" cy=\"62\" r=\"44.0\" fill=\"#C9824A\" stroke=\"#111\" stroke-width=\"3\"/><circle cx=\"50.0\" cy=\"62\" r=\"36.1\" fill=\"none\" stroke=\"#111\" stroke-width=\"1\" opacity=\".35\"/><text x=\"50.0\" y=\"73.9\" text-anchor=\"middle\" font-size=\"34.32\" font-family=\"Lexend, Verdana, sans-serif\" font-weight=\"700\" fill=\"#111\">2p<\/text><\/svg>", "opts": [{"k": "2", "html": "<span class=\"txt\">2p<\/span>", "say": "2p", "kind": "wide"}, {"k": "10", "html": "<span class=\"txt\">10p<\/span>", "say": "10p", "kind": "wide"}, {"k": "5", "html": "<span class=\"txt\">5p<\/span>", "say": "5p", "kind": "wide"}], "ans": "2", "right": "Yes! It's 2p.", "hint": null, "say": null, "reveal": null}, {"ask": "The lolly costs 10p. Which coin do you pay with?", "show": "<svg viewBox=\"0 0 150 110\" role=\"img\" aria-label=\"Price tag 10p\" style=\"max-width:150px\"><path d=\"M30 10 H140 V100 H30 L6 55 Z\" fill=\"#FFF3B0\" stroke=\"#111\" stroke-width=\"4\" stroke-linejoin=\"round\"/><circle cx=\"34\" cy=\"55\" r=\"7\" fill=\"#fff\" stroke=\"#111\" stroke-width=\"3\"/><text x=\"90.0\" y=\"70.0\" text-anchor=\"middle\" font-size=\"40\" font-family=\"Lexend, Verdana, sans-serif\" font-weight=\"700\" fill=\"#111\">10p<\/text><\/svg>", "opts": [{"k": "1", "html": "<svg viewBox=\"0 0 90 125\" role=\"img\" aria-label=\"Money\" style=\"max-width:90px\"><circle cx=\"43.0\" cy=\"62\" r=\"37.0\" fill=\"#C9824A\" stroke=\"#111\" stroke-width=\"3\"/><circle cx=\"43.0\" cy=\"62\" r=\"30.3\" fill=\"none\" stroke=\"#111\" stroke-width=\"1\" opacity=\".35\"/><text x=\"43.0\" y=\"72.0\" text-anchor=\"middle\" font-size=\"28.86\" font-family=\"Lexend, Verdana, sans-serif\" font-weight=\"700\" fill=\"#111\">1p<\/text><\/svg>", "say": "1p", "kind": "pic"}, {"k": "10", "html": "<svg viewBox=\"0 0 108 125\" role=\"img\" aria-label=\"Money\" style=\"max-width:108px\"><circle cx=\"52.0\" cy=\"62\" r=\"46.0\" fill=\"#D7DBE0\" stroke=\"#111\" stroke-width=\"3\"/><circle cx=\"52.0\" cy=\"62\" r=\"37.7\" fill=\"none\" stroke=\"#111\" stroke-width=\"1\" opacity=\".35\"/><text x=\"52.0\" y=\"74.4\" text-anchor=\"middle\" font-size=\"28.52\" font-family=\"Lexend, Verdana, sans-serif\" font-weight=\"700\" fill=\"#111\">10p<\/text><\/svg>", "say": "10p", "kind": "pic"}, {"k": "5", "html": "<svg viewBox=\"0 0 86 125\" role=\"img\" aria-label=\"Money\" style=\"max-width:86px\"><circle cx=\"41.0\" cy=\"62\" r=\"35.0\" fill=\"#D7DBE0\" stroke=\"#111\" stroke-width=\"3\"/><circle cx=\"41.0\" cy=\"62\" r=\"28.7\" fill=\"none\" stroke=\"#111\" stroke-width=\"1\" opacity=\".35\"/><text x=\"41.0\" y=\"71.5\" text-anchor=\"middle\" font-size=\"27.3\" font-family=\"Lexend, Verdana, sans-serif\" font-weight=\"700\" fill=\"#111\">5p<\/text><\/svg>", "say": "5p", "kind": "pic"}], "ans": "10", "right": "Yes! Pay with the 10p.", "hint": null, "say": null, "reveal": null}, {"ask": "The sticker costs 2p. Which coin do you pay with?", "show": "<svg viewBox=\"0 0 150 110\" role=\"img\" aria-label=\"Price tag 2p\" style=\"max-width:150px\"><path d=\"M30 10 H140 V100 H30 L6 55 Z\" fill=\"#FFF3B0\" stroke=\"#111\" stroke-width=\"4\" stroke-linejoin=\"round\"/><circle cx=\"34\" cy=\"55\" r=\"7\" fill=\"#fff\" stroke=\"#111\" stroke-width=\"3\"/><text x=\"90.0\" y=\"70.0\" text-anchor=\"middle\" font-size=\"40\" font-family=\"Lexend, Verdana, sans-serif\" font-weight=\"700\" fill=\"#111\">2p<\/text><\/svg>", "opts": [{"k": "2", "html": "<svg viewBox=\"0 0 104 125\" role=\"img\" aria-label=\"Money\" style=\"max-width:104px\"><circle cx=\"50.0\" cy=\"62\" r=\"44.0\" fill=\"#C9824A\" stroke=\"#111\" stroke-width=\"3\"/><circle cx=\"50.0\" cy=\"62\" r=\"36.1\" fill=\"none\" stroke=\"#111\" stroke-width=\"1\" opacity=\".35\"/><text x=\"50.0\" y=\"73.9\" text-anchor=\"middle\" font-size=\"34.32\" font-family=\"Lexend, Verdana, sans-serif\" font-weight=\"700\" fill=\"#111\">2p<\/text><\/svg>", "say": "2p", "kind": "pic"}, {"k": "5", "html": "<svg viewBox=\"0 0 86 125\" role=\"img\" aria-label=\"Money\" style=\"max-width:86px\"><circle cx=\"41.0\" cy=\"62\" r=\"35.0\" fill=\"#D7DBE0\" stroke=\"#111\" stroke-width=\"3\"/><circle cx=\"41.0\" cy=\"62\" r=\"28.7\" fill=\"none\" stroke=\"#111\" stroke-width=\"1\" opacity=\".35\"/><text x=\"41.0\" y=\"71.5\" text-anchor=\"middle\" font-size=\"27.3\" font-family=\"Lexend, Verdana, sans-serif\" font-weight=\"700\" fill=\"#111\">5p<\/text><\/svg>", "say": "5p", "kind": "pic"}, {"k": "1", "html": "<svg viewBox=\"0 0 90 125\" role=\"img\" aria-label=\"Money\" style=\"max-width:90px\"><circle cx=\"43.0\" cy=\"62\" r=\"37.0\" fill=\"#C9824A\" stroke=\"#111\" stroke-width=\"3\"/><circle cx=\"43.0\" cy=\"62\" r=\"30.3\" fill=\"none\" stroke=\"#111\" stroke-width=\"1\" opacity=\".35\"/><text x=\"43.0\" y=\"72.0\" text-anchor=\"middle\" font-size=\"28.86\" font-family=\"Lexend, Verdana, sans-serif\" font-weight=\"700\" fill=\"#111\">1p<\/text><\/svg>", "say": "1p", "kind": "pic"}], "ans": "2", "right": "Yes! Pay with the 2p.", "hint": null, "say": null, "reveal": null}];
+const ADULT = ["Read the question together, or press 🔊 to hear it.", "Use real coins where you can, and keep the amounts very small. A bigger coin isn't always worth more (a 5p is smaller than a 2p!), so look at the number on it.", "Use real things alongside the screen whenever you can."];
+const plain = h => h.replace(/<[^>]+>/g, "");
+function round(){
+  const R = ROUNDS[r];
+  if(R.type === "count") return countRound(R);
+  $("#app").innerHTML = progress() + `
+    <div class="ask"><h1>${R.ask}</h1><button class="say" id="again" aria-label="Say it again"><span class="emo">🔊</span></button></div>
+    ${R.show ? `<div class="show">${R.show}</div>` : ""}
+    <div class="opts">${R.opts.map(o => `<button class="opt ${o.kind}" data-k="${o.k}" aria-label="${o.say}">${o.html}</button>`).join("")}</div>
+    <p class="msg" id="msg" aria-live="polite"></p><div id="done"></div>` + adultBox(ADULT);
+  const say = R.say || plain(R.ask);
+  $("#again").onclick = () => speak(say + " " + R.opts.map(o => o.say).join(", or "), true);
+  speak(say);
+  let wrong = 0, fin = false;
+  document.querySelectorAll(".opt").forEach(b => b.onclick = () => {
+    if(fin || b.classList.contains("no")) return;
+    if(b.dataset.k === R.ans){
+      fin = true; b.classList.add("yes");
+      document.querySelectorAll(".opt").forEach(o => o.disabled = true);
+      $("#msg").textContent = "";
+      doneBox(R.right || PRAISE[r % PRAISE.length]);
+    } else {
+      b.classList.add("no"); wrong++;
+      if(wrong >= 2) document.querySelectorAll(".opt").forEach(o => { if(o.dataset.k === R.ans) o.classList.add("show"); });
+      const t = R.hint || "Have another go.";
+      $("#msg").textContent = t; speak(t);
+    }
+  });
+}
+function countRound(R){
+  let i = -1;
+  const n = R.seq.length;
+  $("#app").innerHTML = progress() + `
+    <div class="ask"><h1>${R.ask}</h1><button class="say" id="again" aria-label="Say it again"><span class="emo">🔊</span></button></div>
+    <div class="ctrack" style="--n:${n}">${R.seq.map((v, j) => `<div class="cstep" id="c${j}" style="--h:${R.stairs ? (R.down ? n - j : j + 1) : 1}"><b>${v}</b></div>`).join("")}</div>
+    <div class="bignum" id="bignum" aria-live="polite">&nbsp;</div>
+    <p style="text-align:center"><button class="bigbtn" id="nextNum">${R.btn} <span class="emo" aria-hidden="true">👆</span></button></p>
+    <div id="done"></div>` + adultBox(["Say each number together as you press the button.", "Then try it without the screen: on the stairs, clapping, or with fingers."]);
+  $("#again").onclick = () => speak(plain(R.ask), true);
+  speak(plain(R.ask));
+  $("#nextNum").onclick = () => {
+    if(i >= n - 1) return;
+    document.querySelectorAll(".cstep .pic").forEach(p => p.remove());
+    i++;
+    const s = $("#c" + i), v = R.seq[i];
+    s.classList.add("on");
+    s.insertAdjacentHTML("beforeend", `<span class="emo pic" aria-hidden="true">${R.pic}</span>`);
+    $("#bignum").textContent = v;
+    speak(String(v));
+    if(i === n - 1){ $("#nextNum").disabled = true; setTimeout(() => doneBox(R.end), 900); }
+  };
+}
+
+
+applySettings();
+round();
+</script>
+<script>window.PUPIL_SITE={"root": "../../..", "home": "nat1/index.html", "homes": {"s1": "s1/index.html", "s2": "s2/index.html", "s3": "s3/index.html", "nat1": "nat1/index.html", "nat2": "nat2/index.html", "nat5": "nat5/index.html", "higher": "higher/index.html"}, "published": ["files/bge/2 S1/T1 01 Number Work/Multiplying and Dividing by multiples of 10 100 1000 MNU 3-03b/multiply-divide-by-10-100-1000 scaffold for every question_B.pdf", "files/bge/2 S1/T1 01 Number Work/Multiplying and Dividing by multiples of 10 100 1000 MNU 3-03b/multiply-divide-by-10-100-1000-table_G_E.pdf", "files/bge/2 S1/T1 01 Number Work/Topic page - Multiply and divide by 10 100 1000.html", "files/bge/2 S1/T1 03 Measurement Angles/Angles_Practice_MTH_3-17a_v2 (1).html", "files/bge/2 S1/T1 03 Measurement Angles/Making_180_Angles_Workbooklet.pdf", "files/bge/2 S1/T2 01 Integers/Integers teaching tool - counters and number line.html", "files/bge/2 S1/T2 01 Integers/Negative Numbers - Bridging Through Zero (MNU 3-04a).pdf", "files/bge/2 S1/T2 01 Integers/Topic page - Integers.html", "files/bge/2 S1/T2 02 Area and Perimeter/Area and perimeter teaching tool - shapes on a grid.html", "files/bge/2 S1/T2 02 Area and Perimeter/Compound area of rectangles worksheet MTH 3-11a.pdf", "files/bge/2 S1/T2 02 Area and Perimeter/Topic page - Area and Perimeter.html", "files/bge/2 S1/T2 03 Coordinates/Coordinates teaching tool - points on a grid.html", "files/bge/2 S1/T2 03 Coordinates/Topic page - Coordinates.html", "files/bge/2 S1/T2 04 Algebra/Algebra teaching tool - algebra tiles.html", "files/bge/2 S1/T2 04 Algebra/Topic page - Algebra.html", "files/bge/3 S2/T2 01 Multiplying and Dividing Fractions/Fractions teaching tool - area model.html", "files/bge/3 S2/T2 01 Multiplying and Dividing Fractions/H) Fractions/Summary Sheets/Operations with fractions summary sheet pdf.pdf", "files/bge/3 S2/T2 01 Multiplying and Dividing Fractions/Topic page - Multiplying and Dividing Fractions.html", "files/bge/3 S2/T2 02 Scale Drawing and Bearings/Topic page - Scale Drawing and Bearings.html", "files/bge/3 S2/T2 03 Statistics/Statistics teaching tool - which average.html", "files/bge/3 S2/T2 03 Statistics/Topic page - Statistics.html", "files/bge/4 S3/T2 01 Powers, roots and scientific notation/Powers, roots and scientific notation teaching tool.html", "files/bge/4 S3/T2 01 Powers, roots and scientific notation/Topic page - Powers, roots and scientific notation.html", "files/bge/4 S3/T2 02 Pythagoras/Pythagoras teaching tool - squares on the sides.html", "files/bge/4 S3/T2 02 Pythagoras/Topic page - Pythagoras.html", "files/bge/4 S3/T2 03 SOHCAHTOA/SOHCAHTOA teaching tool - label and solve.html", "files/bge/4 S3/T2 03 SOHCAHTOA/Topic page - SOHCAHTOA.html", "files/bge/4 S3/T3 01 Percentages and Probability/Reverse-Percentage-Change-Non-Calculator-Worksheet-B-A4 (1).pdf", "files/bge/4 S3/T3 01 Percentages and Probability/Reverse-Percentage-Change-Non-Calculator-Worksheet-C-A4.pdf", "files/bge/4 S3/T3 01 Percentages and Probability/Reverse-Percentage-Change-Non-Calculator-Worksheet-D-A4.pdf", "files/bge/5 Assessments/S1 Term 1/S1_Term1_Assessment_Preparation_Pack_MNU3-01a_3-03a_3-03b_MTH3-17a.pdf", "files/bge/5 Assessments/S1 Term 1/S1_Term1_Assessment_Reflection_MNU3-01a_3-03a_3-03b_MTH3-17a.pdf", "files/bge/5 Assessments/S1 Term 1/S1_Term1_Assessment_Reflection_Supported_MNU3-01a_3-03a_3-03b_MTH3-17a.pdf", "files/bge/5 Assessments/S1 Term 2/S1_Term2_Assessment_Preparation_Pack_MNU3-04a_3-11a_MTH3-11b_3-14a_3-18a_3-19a.pdf", "files/bge/5 Assessments/S1 Term 2/S1_Term2_Assessment_Preparation_Pack_Supported_MNU3-04a_3-11a_MTH3-11b_3-14a_3-18a_3-19a.pdf", "files/bge/5 Assessments/S1 Term 2/S1_Term2_Assessment_Reflection.pdf", "files/bge/5 Assessments/S1 Term 2/S1_Term2_Assessment_Reflection_Supported.pdf", "files/bge/5 Assessments/S1 Term 3/S1_Term3_Assessment_Preparation_Pack_FDP_Ratio_Circles_Volume_Money_MNU3-07a_3-08a_MTH4-16b_MNU3-11a_3-09a.pdf", "files/bge/5 Assessments/S1 Term 3/S1_Term3_Assessment_Reflection.pdf", "files/bge/5 Assessments/S1 Term 3/S1_Term3_Assessment_Reflection_Supported.pdf", "files/bge/5 Assessments/S1 Term 4/S1_End_of_Year_Assessment_Preparation_Pack_All_S1_Topics.pdf", "files/bge/5 Assessments/S1 Term 4/S1_End_of_Year_Assessment_Reflection.pdf", "files/bge/5 Assessments/S1 Term 4/S1_End_of_Year_Assessment_Reflection_Supported.pdf", "files/bge/5 Assessments/S2 Term 1/S2_Term1_Assessment_Prep_MTH3-05a_MTH3-06a_MTH3-13a.pdf", "files/bge/5 Assessments/S2 Term 1/S2_Term1_Assessment_Reflection.pdf", "files/bge/5 Assessments/S2 Term 2/S2_Term2_Assessment_Preparation_Pack_Fractions_Scale_Bearings_Statistics_MTH3-07bc_3-17bc_3-20b_3-21a.pdf", "files/bge/5 Assessments/S2 Term 2/S2_Term2_Assessment_Reflection.pdf", "files/bge/5 Assessments/S2 Term 2/S2_Term2_Assessment_Reflection_Supported.pdf", "files/bge/5 Assessments/S2 Term 3/S2_Term3_Third_Level_Assessment_Preparation_Pack_Whole_Course.pdf", "files/bge/5 Assessments/S2 Term 3/S2_Term3_Third_Level_Assessment_Reflection.pdf", "files/bge/5 Assessments/S2 Term 3/S2_Term3_Third_Level_Assessment_Reflection_Supported.pdf", "files/bge/5 Assessments/S2 Term 4/S2_Term4_Assessment_Preparation_Pack_Brackets_Finance_Straight_Line_MTH4-14ab_MNU4-09abc_MTH4-13abcd.pdf", "files/bge/5 Assessments/S2 Term 4/S2_Term4_Assessment_Reflection.pdf", "files/bge/5 Assessments/S2 Term 4/S2_Term4_Assessment_Reflection_Supported.pdf", "files/bge/5 Assessments/S3 Term 1/S3_Term1_Assessment_Preparation_Pack_Tolerance_Equations_Fractions_SDT_Areas_Volumes.pdf", "files/bge/5 Assessments/S3 Term 1/S3_Term1_Assessment_Reflection.pdf", "files/bge/5 Assessments/S3 Term 1/S3_Term1_Assessment_Reflection_Supported.pdf", "files/bge/5 Assessments/S3 Term 2/S3_Term2_Assessment_Preparation_Pack_Powers_SciNotation_Pythagoras_Trig_MTH4-06ab_MTH4-16a.pdf", "files/bge/5 Assessments/S3 Term 2/S3_Term2_Assessment_Reflection.pdf", "files/bge/5 Assessments/S3 Term 2/S3_Term2_Assessment_Reflection_Supported.pdf", "files/bge/5 Assessments/S3 Term 3/S3_Term3_Fourth_Level_Assessment_Preparation_Pack_Whole_Course.pdf", "files/bge/5 Assessments/S3 Term 3/S3_Term3_Fourth_Level_Assessment_Reflection.pdf", "files/bge/5 Assessments/S3 Term 3/S3_Term3_Fourth_Level_Assessment_Reflection_Supported.pdf", "files/bge/5 Assessments/S3 Term 4/S3_Term4_Assessment_Preparation_Pack_Circles_Factorising_Indices_Surds_MTH4-17a_4-16a_4-14b_4-06a.pdf", "files/bge/5 Assessments/S3 Term 4/S3_Term4_Assessment_Reflection.pdf", "files/bge/5 Assessments/S3 Term 4/S3_Term4_Assessment_Reflection_Supported.pdf", "files/higher/Assessments/2 December prelim/Practice/Higher_December_Prelim_Prep_Pack.pdf", "files/higher/Homework/Term 2 (2026-27)/Homework 1 - Differentiation.pdf", "files/higher/Homework/Term 2 (2026-27)/Homework 2 - Differentiation.pdf", "files/higher/Homework/Term 2 (2026-27)/Homework 3 - Polynomials.pdf", "files/higher/Homework/Term 2 (2026-27)/Homework 4 - Polynomials.pdf", "files/higher/Homework/Term 2 (2026-27)/Homework 5 - Quadratics.pdf", "files/higher/Homework/Term 2 (2026-27)/Homework 6 - Quadratics.pdf", "files/higher/Homework/Term 2 (2026-27)/Homework 7 - Integration.pdf", "files/higher/Revision/december-prelim-revision-pack.pdf", "files/higher/Revision/formulae-list-pupil.pdf", "files/higher/Revision/formulae-to-learn.pdf", "files/higher/Revision/revision-cards.pdf", "files/higher/topics/applications-of-calculus/applications-of-calculus-notes.pdf", "files/higher/topics/circle/circle-notes.pdf", "files/higher/topics/differentiation/differentiation-explorer.html", "files/higher/topics/differentiation/differentiation-notes.pdf", "files/higher/topics/functions-and-graphs/composite-inverse-functions-questions.pdf", "files/higher/topics/functions-and-graphs/functions-notes.pdf", "files/higher/topics/functions-and-graphs/trig-graph-transformations.pdf", "files/higher/topics/integration/integration-explorer.html", "files/higher/topics/integration/integration-notes.pdf", "files/higher/topics/logs-and-exponentials/logs-and-exponentials-notes.pdf", "files/higher/topics/polynomials/polynomials-notes.pdf", "files/higher/topics/quadratics/quadratics-explorer.html", "files/higher/topics/quadratics/quadratics-notes.pdf", "files/higher/topics/recurrence-relations/recurrence-relations-notes.pdf", "files/higher/topics/recurrence-relations/recurrence-relations-summary-sheet.pdf", "files/higher/topics/straight-line/straight-line-notes.pdf", "files/higher/topics/trig-equations/trig-equations-notes.pdf", "files/higher/topics/trig-expressions/degrees-radians-war-card-game.pdf", "files/higher/topics/trig-expressions/trig-expressions-notes.pdf", "files/higher/topics/vectors/vectors-notes.pdf", "files/nat1/Home support/Nat 1 - Help at home.html", "files/nat1/Home support/Stage 1 - Matching and sorting - practice.html", "files/nat1/Home support/Stage 1 - Matching and sorting - worksheet.html", "files/nat1/Home support/Stage 1 - Matching and sorting - worksheet.pdf", "files/nat1/Home support/Stage 10 - Numbers in order to 10 - practice.html", "files/nat1/Home support/Stage 10 - Numbers in order to 10 - worksheet.html", "files/nat1/Home support/Stage 10 - Numbers in order to 10 - worksheet.pdf", "files/nat1/Home support/Stage 11 - One more one less - practice.html", "files/nat1/Home support/Stage 11 - One more one less - worksheet.html", "files/nat1/Home support/Stage 11 - One more one less - worksheet.pdf", "files/nat1/Home support/Stage 12 - Numbers to 20 - practice.html", "files/nat1/Home support/Stage 12 - Numbers to 20 - worksheet.html", "files/nat1/Home support/Stage 12 - Numbers to 20 - worksheet.pdf", "files/nat1/Home support/Stage 13 - Adding and taking away to 10 - practice.html", "files/nat1/Home support/Stage 13 - Adding and taking away to 10 - worksheet.html", "files/nat1/Home support/Stage 13 - Adding and taking away to 10 - worksheet.pdf", "files/nat1/Home support/Stage 14 - Sharing and halves - practice.html", "files/nat1/Home support/Stage 14 - Sharing and halves - worksheet.html", "files/nat1/Home support/Stage 14 - Sharing and halves - worksheet.pdf", "files/nat1/Home support/Stage 15 - Coins 1p to 10p - practice.html", "files/nat1/Home support/Stage 15 - Coins 1p to 10p - worksheet.html", "files/nat1/Home support/Stage 15 - Coins 1p to 10p - worksheet.pdf", "files/nat1/Home support/Stage 16 - My day and oclock - practice.html", "files/nat1/Home support/Stage 16 - My day and oclock - worksheet.html", "files/nat1/Home support/Stage 16 - My day and oclock - worksheet.pdf", "files/nat1/Home support/Stage 17 - Adding and taking away to 20 - practice.html", "files/nat1/Home support/Stage 17 - Adding and taking away to 20 - worksheet.html", "files/nat1/Home support/Stage 17 - Adding and taking away to 20 - worksheet.pdf", "files/nat1/Home support/Stage 18 - Doubles halves and sharing - practice.html", "files/nat1/Home support/Stage 18 - Doubles halves and sharing - worksheet.html", "files/nat1/Home support/Stage 18 - Doubles halves and sharing - worksheet.pdf", "files/nat1/Home support/Stage 19 - Paying with coins - practice.html", "files/nat1/Home support/Stage 19 - Paying with coins - worksheet.html", "files/nat1/Home support/Stage 19 - Paying with coins - worksheet.pdf", "files/nat1/Home support/Stage 2 - One for each - practice.html", "files/nat1/Home support/Stage 2 - One for each - worksheet.html", "files/nat1/Home support/Stage 2 - One for each - worksheet.pdf", "files/nat1/Home support/Stage 20 - Half past and calendars - practice.html", "files/nat1/Home support/Stage 20 - Half past and calendars - worksheet.html", "files/nat1/Home support/Stage 20 - Half past and calendars - worksheet.pdf", "files/nat1/Home support/Stage 21 - Numbers in real life - practice.html", "files/nat1/Home support/Stage 21 - Numbers in real life - worksheet.html", "files/nat1/Home support/Stage 21 - Numbers in real life - worksheet.pdf", "files/nat1/Home support/Stage 22 - Solving reallife number problems - practice.html", "files/nat1/Home support/Stage 22 - Solving reallife number problems - worksheet.html", "files/nat1/Home support/Stage 22 - Solving reallife number problems - worksheet.pdf", "files/nat1/Home support/Stage 23 - Using a calculator - practice.html", "files/nat1/Home support/Stage 23 - Using a calculator - worksheet.html", "files/nat1/Home support/Stage 23 - Using a calculator - worksheet.pdf", "files/nat1/Home support/Stage 24 - Number in everyday tasks - practice.html", "files/nat1/Home support/Stage 24 - Number in everyday tasks - worksheet.html", "files/nat1/Home support/Stage 24 - Number in everyday tasks - worksheet.pdf", "files/nat1/Home support/Stage 25 - Paying and getting change - practice.html", "files/nat1/Home support/Stage 25 - Paying and getting change - worksheet.html", "files/nat1/Home support/Stage 25 - Paying and getting change - worksheet.pdf", "files/nat1/Home support/Stage 26 - Timetables and how long - practice.html", "files/nat1/Home support/Stage 26 - Timetables and how long - worksheet.html", "files/nat1/Home support/Stage 26 - Timetables and how long - worksheet.pdf", "files/nat1/Home support/Stage 27 - Measuring in real life - practice.html", "files/nat1/Home support/Stage 27 - Measuring in real life - worksheet.html", "files/nat1/Home support/Stage 27 - Measuring in real life - worksheet.pdf", "files/nat1/Home support/Stage 28 - Shapes around us - practice.html", "files/nat1/Home support/Stage 28 - Shapes around us - worksheet.html", "files/nat1/Home support/Stage 28 - Shapes around us - worksheet.pdf", "files/nat1/Home support/Stage 29 - Sorting and finding information - practice.html", "files/nat1/Home support/Stage 29 - Sorting and finding information - worksheet.html", "files/nat1/Home support/Stage 29 - Sorting and finding information - worksheet.pdf", "files/nat1/Home support/Stage 3 - Saying the numbers to 5 - practice.html", "files/nat1/Home support/Stage 3 - Saying the numbers to 5 - worksheet.html", "files/nat1/Home support/Stage 3 - Saying the numbers to 5 - worksheet.pdf", "files/nat1/Home support/Stage 30 - Money up to 5 - practice.html", "files/nat1/Home support/Stage 30 - Money up to 5 - worksheet.html", "files/nat1/Home support/Stage 30 - Money up to 5 - worksheet.pdf", "files/nat1/Home support/Stage 31 - Full empty and half full - practice.html", "files/nat1/Home support/Stage 31 - Full empty and half full - worksheet.html", "files/nat1/Home support/Stage 31 - Full empty and half full - worksheet.pdf", "files/nat1/Home support/Stage 32 - Time in my day - practice.html", "files/nat1/Home support/Stage 32 - Time in my day - worksheet.html", "files/nat1/Home support/Stage 32 - Time in my day - worksheet.pdf", "files/nat1/Home support/Stage 33 - Shape position and charts - practice.html", "files/nat1/Home support/Stage 33 - Shape position and charts - worksheet.html", "files/nat1/Home support/Stage 33 - Shape position and charts - worksheet.pdf", "files/nat1/Home support/Stage 34 - Numbers to 100 - practice.html", "files/nat1/Home support/Stage 34 - Numbers to 100 - worksheet.html", "files/nat1/Home support/Stage 34 - Numbers to 100 - worksheet.pdf", "files/nat1/Home support/Stage 35 - Numbers to 500 - practice.html", "files/nat1/Home support/Stage 35 - Numbers to 500 - worksheet.html", "files/nat1/Home support/Stage 35 - Numbers to 500 - worksheet.pdf", "files/nat1/Home support/Stage 36 - Numbers to 1000 - practice.html", "files/nat1/Home support/Stage 36 - Numbers to 1000 - worksheet.html", "files/nat1/Home support/Stage 36 - Numbers to 1000 - worksheet.pdf", "files/nat1/Home support/Stage 37 - Big numbers - practice.html", "files/nat1/Home support/Stage 37 - Big numbers - worksheet.html", "files/nat1/Home support/Stage 37 - Big numbers - worksheet.pdf", "files/nat1/Home support/Stage 38 - Counting back from 5 - practice.html", "files/nat1/Home support/Stage 38 - Counting back from 5 - worksheet.html", "files/nat1/Home support/Stage 38 - Counting back from 5 - worksheet.pdf", "files/nat1/Home support/Stage 39 - Counting back from 10 - practice.html", "files/nat1/Home support/Stage 39 - Counting back from 10 - worksheet.html", "files/nat1/Home support/Stage 39 - Counting back from 10 - worksheet.pdf", "files/nat1/Home support/Stage 4 - Saying the numbers to 10 - practice.html", "files/nat1/Home support/Stage 4 - Saying the numbers to 10 - worksheet.html", "files/nat1/Home support/Stage 4 - Saying the numbers to 10 - worksheet.pdf", "files/nat1/Home support/Stage 40 - Counting back from 20 - practice.html", "files/nat1/Home support/Stage 40 - Counting back from 20 - worksheet.html", "files/nat1/Home support/Stage 40 - Counting back from 20 - worksheet.pdf", "files/nat1/Home support/Stage 41 - Counting back from 100 - practice.html", "files/nat1/Home support/Stage 41 - Counting back from 100 - worksheet.html", "files/nat1/Home support/Stage 41 - Counting back from 100 - worksheet.pdf", "files/nat1/Home support/Stage 5 - Seeing how many - practice.html", "files/nat1/Home support/Stage 5 - Seeing how many - worksheet.html", "files/nat1/Home support/Stage 5 - Seeing how many - worksheet.pdf", "files/nat1/Home support/Stage 6 - Numbers 0 to 5 - practice.html", "files/nat1/Home support/Stage 6 - Numbers 0 to 5 - worksheet.html", "files/nat1/Home support/Stage 6 - Numbers 0 to 5 - worksheet.pdf", "files/nat1/Home support/Stage 7 - Counting things to 5 - practice.html", "files/nat1/Home support/Stage 7 - Counting things to 5 - worksheet.html", "files/nat1/Home support/Stage 7 - Counting things to 5 - worksheet.pdf", "files/nat1/Home support/Stage 8 - Counting things to 10 - practice.html", "files/nat1/Home support/Stage 8 - Counting things to 10 - worksheet.html", "files/nat1/Home support/Stage 8 - Counting things to 10 - worksheet.pdf", "files/nat1/Home support/Stage 9 - More fewer the same - practice.html", "files/nat1/Home support/Stage 9 - More fewer the same - worksheet.html", "files/nat1/Home support/Stage 9 - More fewer the same - worksheet.pdf", "files/nat2/1 Number and Number Processes/Number - Topic page.html", "files/nat2/1 Number and Number Processes/Numeracy Booklet/Number and Number Processes - Numeracy Booklet.pdf", "files/nat2/1 Number and Number Processes/Skill Booklets/Number and Number Processes - Skill Booklet 1 - Whole numbers.pdf", "files/nat2/1 Number and Number Processes/Skill Booklets/Number and Number Processes - Skill Booklet 2 - Adding and taking away.pdf", "files/nat2/1 Number and Number Processes/Skill Booklets/Number and Number Processes - Skill Booklet 3 - Groups and sharing.pdf", "files/nat2/1 Number and Number Processes/Skill Booklets/Number and Number Processes - Skill Booklet 4 - Halves and quarters.pdf", "files/nat2/1 Number and Number Processes/Skill Booklets/Number and Number Processes - Skill Booklet 5 - Which sum - make a decision.pdf", "files/nat2/2 Shape, Space and Data/Numeracy Booklet/Shape, Space and Data - Numeracy Booklet.pdf", "files/nat2/2 Shape, Space and Data/Shape, Space and Data - Topic page.html", "files/nat2/2 Shape, Space and Data/Skill Booklets/Shape, Space and Data - Skill Booklet 1 - 2D shapes.pdf", "files/nat2/2 Shape, Space and Data/Skill Booklets/Shape, Space and Data - Skill Booklet 2 - 3D shapes.pdf", "files/nat2/2 Shape, Space and Data/Skill Booklets/Shape, Space and Data - Skill Booklet 3 - Where is it - position.pdf", "files/nat2/2 Shape, Space and Data/Skill Booklets/Shape, Space and Data - Skill Booklet 4 - Bigger or smaller - size and weight.pdf", "files/nat2/2 Shape, Space and Data/Skill Booklets/Shape, Space and Data - Skill Booklet 5 - Patterns.pdf", "files/nat2/2 Shape, Space and Data/Skill Booklets/Shape, Space and Data - Skill Booklet 6 - Menus and bills.pdf", "files/nat2/2 Shape, Space and Data/Skill Booklets/Shape, Space and Data - Skill Booklet 7 - Making a bar graph.pdf", "files/nat2/2 Shape, Space and Data/Skill Booklets/Shape, Space and Data - Skill Booklet 8 - Most likely - chance.pdf", "files/nat2/3 Money/Money - Topic page.html", "files/nat2/3 Money/Numeracy Booklet/Money - Numeracy Booklet.pdf", "files/nat2/3 Money/Practice Worksheets/Money - Practice Worksheet 1 - Counting the Tin.pdf", "files/nat2/3 Money/Practice Worksheets/Money - Practice Worksheet 2 - Counting the Tin (2).pdf", "files/nat2/3 Money/Practice Worksheets/Money - Practice Worksheet 3 - Adding Up Lunch.pdf", "files/nat2/3 Money/Practice Worksheets/Money - Practice Worksheet 4 - Paying With Notes and Coins.pdf", "files/nat2/3 Money/Practice Worksheets/Money - Practice Worksheet 5 - Working Out Change.pdf", "files/nat2/3 Money/Practice Worksheets/Money - Practice Worksheet 6 - Travel Costs.pdf", "files/nat2/3 Money/Practice Worksheets/Money - Practice Worksheet 7 - Travel Costs (2).pdf", "files/nat2/4 Time/Numeracy Booklet/Time - Numeracy Booklet.pdf", "files/nat2/4 Time/Skill Booklets/Time - Skill Booklet 1 - Days and months.pdf", "files/nat2/4 Time/Skill Booklets/Time - Skill Booklet 2 - O'clock and half past.pdf", "files/nat2/4 Time/Skill Booklets/Time - Skill Booklet 3 - Quarter past and quarter to.pdf", "files/nat2/4 Time/Skill Booklets/Time - Skill Booklet 4 - Putting times in order.pdf", "files/nat2/4 Time/Skill Booklets/Time - Skill Booklet 5 - Calendars - counting days.pdf", "files/nat2/4 Time/Skill Booklets/Time - Skill Booklet 6 - How long does it take.pdf", "files/nat2/4 Time/Time - Topic page.html", "files/nat2/5 Measurement/Measurement - Topic page.html", "files/nat2/5 Measurement/Numeracy Booklet/Measurement - Numeracy Booklet.pdf", "files/nat2/5 Measurement/Skill Booklets/Measurement - Skill Booklet 1 - Choosing the right tool.pdf", "files/nat2/5 Measurement/Skill Booklets/Measurement - Skill Booklet 2 - Length.pdf", "files/nat2/5 Measurement/Skill Booklets/Measurement - Skill Booklet 3 - Weight.pdf", "files/nat2/5 Measurement/Skill Booklets/Measurement - Skill Booklet 4 - Capacity.pdf", "files/nat2/5 Measurement/Skill Booklets/Measurement - Skill Booklet 5 - Temperature.pdf", "files/nat5/Assessments/Practice Assessments/Nat5_December_Prelim_Prep_Pack.pdf", "files/nat5/Assessments/Practice Assessments/Nat5_Term1_Assessment_Prep_Pack.pdf", "files/nat5/Homework/Term 1/Term1_Homework_Pupil.pdf", "files/nat5/Homework/Term 2/Term2_Homework_Pupil.pdf", "files/nat5/Revision/december-prelim-revision-pack.pdf", "files/nat5/Revision/formulae-list-pupil.pdf", "files/nat5/Revision/revision-cards.pdf", "files/nat5/topics/algebraic-fractions/algebraic-fractions-explorer.html", "files/nat5/topics/algebraic-fractions/algebraic-fractions-notes.pdf", "files/nat5/topics/algebraic-fractions/algebraic-fractions-topic-page.html", "files/nat5/topics/angles-and-circles/angles-and-circles-explorer.html", "files/nat5/topics/angles-and-circles/angles-and-circles-notes.pdf", "files/nat5/topics/arcs-sectors-and-volume/arcs-sectors-and-volume-explorer.html", "files/nat5/topics/arcs-sectors-and-volume/arcs-sectors-and-volume-notes.pdf", "files/nat5/topics/changing-the-subject/changing-the-subject-explorer.html", "files/nat5/topics/changing-the-subject/changing-the-subject-notes.pdf", "files/nat5/topics/equations-and-inequations/equations-and-inequations-explorer.html", "files/nat5/topics/equations-and-inequations/equations-and-inequations-notes.pdf", "files/nat5/topics/expanding-and-factorising/expanding-and-factorising-explorer.html", "files/nat5/topics/expanding-and-factorising/expanding-and-factorising-notes.pdf", "files/nat5/topics/expanding-and-factorising/expanding-and-factorising-topic-page.html", "files/nat5/topics/fractions/fractions-explorer.html", "files/nat5/topics/fractions/fractions-notes.pdf", "files/nat5/topics/function-notation/function-notation-explorer.html", "files/nat5/topics/function-notation/function-notation-notes.pdf", "files/nat5/topics/percentages/percentages-explorer.html", "files/nat5/topics/percentages/percentages-notes.pdf", "files/nat5/topics/pythagoras/pythagoras-explorer.html", "files/nat5/topics/pythagoras/pythagoras-notes.pdf", "files/nat5/topics/quadratic-equations/quadratic-equations-notes.pdf", "files/nat5/topics/quadratic-functions/quadratic-functions-notes.pdf", "files/nat5/topics/similarity/similarity-explorer.html", "files/nat5/topics/similarity/similarity-notes.pdf", "files/nat5/topics/simultaneous-equations/balance-scales.html", "files/nat5/topics/simultaneous-equations/simultaneous-equations-explorer.html", "files/nat5/topics/simultaneous-equations/simultaneous-equations-notes.pdf", "files/nat5/topics/simultaneous-equations/simultaneous-equations-topic-page.html", "files/nat5/topics/statistics/statistics-explorer.html", "files/nat5/topics/statistics/statistics-notes.pdf", "files/nat5/topics/straight-line/straight-line-explorer.html", "files/nat5/topics/straight-line/straight-line-notes.pdf", "files/nat5/topics/surds-and-indices/surds-and-indices-explorer.html", "files/nat5/topics/surds-and-indices/surds-and-indices-notes.pdf", "files/nat5/topics/trig-graphs-and-equations/trig-graph-transformations.html", "files/nat5/topics/trig-graphs-and-equations/trig-graphs-and-equations-explorer.html", "files/nat5/topics/trig-graphs-and-equations/trig-graphs-and-equations-notes.pdf", "files/nat5/topics/trigonometry/trigonometry-explorer.html", "files/nat5/topics/trigonometry/trigonometry-notes.pdf", "files/nat5/topics/vectors/vectors-explorer.html", "files/nat5/topics/vectors/vectors-notes.pdf"]};</script><script src="../../../assets/embed.js"></script>
+</body>
+</html>
