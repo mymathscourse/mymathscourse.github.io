@@ -1,0 +1,588 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head><meta name="robots" content="noindex">
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Algebra tiles</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&family=Lexend:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#F3F6F5; --paper:#FFFFFF; --ink:#17262E; --muted:#55666E;
+  --sea:#1C6670; --sea-soft:#DCEDEC; --deep:#0E3A42; --sand:#F3C64F; --sand-soft:#FCEFC4; --line:#D3DCDB;
+  --good:#2E7D4F; --bad:#B23B3B;
+  --head:"Lexend", "Segoe UI", system-ui, sans-serif;
+  --body:"Atkinson Hyperlegible", "Segoe UI", Verdana, system-ui, sans-serif;
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--body);font-size:1.0625rem;line-height:1.5}
+h1,h2,h3{font-family:var(--head);line-height:1.2;margin:0}
+button,input{font:inherit}
+:focus-visible{outline:3px solid var(--sand);outline-offset:2px}
+[hidden]{display:none!important}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+
+.topbar{background:var(--paper);border-bottom:1px solid var(--line);padding:.7rem 1.5rem;display:flex;align-items:center;gap:1rem;flex-wrap:wrap}
+.brand{font-family:var(--head);font-weight:700;font-size:1.15rem;color:var(--deep);text-decoration:none}
+.crumbs{color:var(--muted);font-size:.95rem}.crumbs a{color:var(--muted)}
+.wrap{max-width:1150px;margin:0 auto;padding:1.25rem clamp(1rem,3vw,2rem) 2rem}
+.wrap>h1{font-size:1.6rem;color:var(--deep);margin-bottom:.8rem}
+
+.bar{display:flex;flex-wrap:wrap;gap:.6rem 1rem;align-items:center;background:var(--paper);border:1px solid var(--line);border-radius:10px;padding:.75rem 1rem}
+.seg{display:inline-flex;border:1.5px solid var(--deep);border-radius:8px;overflow:hidden}
+.seg button{border:0;background:var(--paper);color:var(--deep);padding:.45rem .85rem;font-weight:700;cursor:pointer}
+.seg button[aria-pressed="true"]{background:var(--deep);color:#fff}
+.qbox{display:flex;gap:.4rem;align-items:center;flex-wrap:wrap}
+.qbox label{color:var(--muted);font-size:.95rem}
+.qbox input{padding:.4rem .55rem;border:1.5px solid var(--line);border-radius:6px;font-family:var(--head);font-size:1.05rem}
+#q{width:15rem}
+.vals{display:flex;gap:.4rem;align-items:center;flex-wrap:wrap}
+.vals input{width:4.2rem}
+.btn{border:0;border-radius:8px;padding:.5rem .95rem;cursor:pointer;font-weight:700;background:var(--sea);color:#fff}
+.btn:hover{background:var(--deep)}
+.btn.alt{background:var(--paper);color:var(--deep);border:1.5px solid var(--deep)}
+.btn.alt:hover{background:var(--sand-soft)}
+.btn:disabled{opacity:.35;cursor:not-allowed}
+.btn.sm{padding:.35rem .7rem;font-size:.92rem}
+.ml{margin-left:auto}
+
+.work{font-family:var(--head);font-weight:700;color:var(--deep);font-size:clamp(1.3rem,2.8vw,1.85rem);margin:.9rem 0 .1rem;display:flex;flex-wrap:wrap;gap:.1rem 1rem;align-items:baseline;min-height:2.5rem}
+.work span{white-space:nowrap}
+.work span.last{color:var(--sea)}
+.say{min-height:1.6rem;font-size:1.05rem;margin:.2rem 0 .5rem}
+.say.err{color:var(--bad);font-weight:700}
+.stepbar{display:flex;gap:.5rem;flex-wrap:wrap;align-items:center}
+.stepcount{font-family:var(--head);color:var(--muted);font-size:.92rem}
+
+.board{position:relative;background-color:#fff;background-image:radial-gradient(#C9D5D4 1px,transparent 1.2px);background-size:26px 26px;
+  border:1px solid var(--line);border-radius:10px;min-height:280px;margin-top:.6rem;overflow:hidden;touch-action:none;transition:height .4s}
+.tile{position:absolute;border:2px solid rgba(0,0,0,.32);border-radius:4px;display:grid;place-items:center;font-family:var(--head);font-weight:700;color:#fff;
+  font-size:.92rem;line-height:1;cursor:grab;user-select:none;-webkit-user-select:none;transition:left .6s ease,top .6s ease,opacity .45s,transform .45s;
+  box-shadow:inset 0 0 0 1px rgba(255,255,255,.25)}
+.tile.k1{color:var(--deep);font-size:.8rem}
+.tile.neg{background:#F7D5CC!important;color:#8E2A1C;border:2px dashed #B23B3B;box-shadow:none}
+.tile.drag{transition:none;z-index:5;cursor:grabbing;box-shadow:0 6px 14px rgba(0,0,0,.25)}
+.tile.sel{outline:3px solid var(--sand);outline-offset:2px;z-index:3}
+.tile.pair{outline:3px solid var(--bad);outline-offset:1px}
+.tile.gone{opacity:0;transform:scale(.3)}
+.tile.flash{animation:flash .6s}
+@keyframes flash{50%{transform:scale(1.15)}}
+.lbl{position:absolute;font-family:var(--head);font-weight:700;color:var(--deep);font-size:.95rem;white-space:nowrap;pointer-events:none}
+.lbl.term{color:var(--sea)}
+.lbl.after{color:var(--sea);font-size:1.15rem}
+.lbl.part{color:var(--muted);font-size:.85rem;font-weight:600}
+.lbl.edge{color:var(--deep);font-size:.9rem}
+.edge{position:absolute;border:1.5px solid rgba(0,0,0,.35);border-radius:2px}
+.frame{position:absolute;border:2.5px dashed var(--deep);border-radius:2px;pointer-events:none}
+.bin{position:absolute;right:10px;bottom:10px;width:64px;height:64px;border:2px dashed #BFCBCA;border-radius:10px;display:grid;place-items:center;
+  color:var(--muted);font-size:.78rem;text-align:center;line-height:1.15;pointer-events:none;background:rgba(255,255,255,.8)}
+.bin.hot{border-color:var(--bad);color:var(--bad);background:#FBE9E5}
+.readout{font-family:var(--head);font-weight:600;color:var(--deep);margin-top:.5rem;font-size:1.05rem}
+.readout b{color:var(--sea)}
+
+.tray{display:flex;flex-wrap:wrap;gap:.5rem 1rem;align-items:center;margin-top:.7rem}
+.tray .grp{display:flex;gap:.3rem;align-items:center;flex-wrap:wrap}
+.tray .grp>span{font-size:.9rem;color:var(--muted);margin-right:.15rem}
+.tbtn{border:1.5px solid var(--line);background:var(--paper);border-radius:8px;padding:.25rem .45rem;cursor:pointer;display:inline-flex;align-items:center;gap:.35rem;font-family:var(--head);font-weight:700;color:var(--deep);font-size:.9rem}
+.tbtn:hover{border-color:var(--sea)}
+.tbtn i{display:inline-block;border:1.5px solid rgba(0,0,0,.35);border-radius:2px}
+.tbtn.n i{background:#F7D5CC!important;border:1.5px dashed #B23B3B}
+.tools{display:flex;gap:.4rem;flex-wrap:wrap}
+
+.help{margin-top:1.2rem;background:var(--paper);border:1px solid var(--line);border-radius:10px;padding:1rem 1.2rem;font-size:.97rem}
+.help h2{font-size:1.1rem;color:var(--deep);margin-bottom:.4rem}
+.help ul{margin:.2rem 0;padding-left:1.2rem}
+.key{display:flex;flex-wrap:wrap;gap:.5rem 1.2rem;margin:.5rem 0}
+.key span{display:inline-flex;gap:.4rem;align-items:center}
+.key i{display:inline-block;border:1.5px solid rgba(0,0,0,.35);border-radius:2px}
+
+body.embed{background:var(--paper)}
+body.embed .topbar,body.embed .help,body.embed .wrap>h1{display:none}
+body.embed .wrap{padding:0;max-width:none}
+body.embed .bar{background:var(--bg)}
+</style>
+</head>
+<body>
+<header class="topbar">
+  <a class="brand" href="../../index.html">BGE Maths</a>
+  <nav class="crumbs" aria-label="Breadcrumb"><a href="../../index.html#S1-t2-algebra">Hub</a> › S1 Term 2 › <a href="Topic%20page%20-%20Algebra.html">Algebra</a> › Algebra tiles</nav>
+</header>
+
+<div class="wrap">
+  <h1>Algebra tiles</h1>
+  <div class="bar">
+    <div class="seg" role="group" aria-label="What to do">
+      <button data-mode="tiles" aria-pressed="true">Collect like terms</button>
+      <button data-mode="mul" aria-pressed="false">Multiply</button>
+      <button data-mode="sub" aria-pressed="false">Substitute</button>
+    </div>
+    <div class="qbox">
+      <label for="q" id="qLab">Expression</label>
+      <input id="q" autocomplete="off" spellcheck="false">
+      <span class="vals" id="vals"></span>
+      <button class="btn" id="go">Make it</button>
+    </div>
+    <button class="btn alt ml" id="newQ">New question</button>
+  </div>
+
+  <div class="work" id="work" aria-live="polite"></div>
+  <div class="say" id="say" role="status"></div>
+  <div class="stepbar">
+    <button class="btn" id="next">Next step</button>
+    <button class="btn alt" id="again">Start again</button>
+    <span class="stepcount" id="stepcount"></span>
+  </div>
+
+  <div class="board" id="board"><div class="bin" id="bin" hidden>Drag here to remove</div></div>
+  <div class="readout" id="readout"></div>
+
+  <div class="tray" id="tray">
+    <div class="grp" id="trayAdd"></div>
+    <div class="tools">
+      <button class="btn alt sm" id="tFlip">Flip selected</button>
+      <button class="btn alt sm" id="tGroup">Group like terms</button>
+      <button class="btn alt sm" id="tZero">Remove zero pairs</button>
+      <button class="btn alt sm" id="tClear">Clear</button>
+    </div>
+  </div>
+
+  <div class="help">
+    <h2>How to use it</h2>
+    <div class="key" id="key"></div>
+    <ul>
+      <li><b>Collect like terms:</b> type an expression such as <code>3a + 2b + 5a − b</code> or <code>2x² + 3x − x² + 4</code>, press <b>Make it</b>, then <b>Next step</b>.</li>
+      <li><b>Build your own:</b> press a tile button to add it. Drag tiles to move them, double-click (or select and press <b>Flip</b>) to make a tile negative, and drag to the corner to remove it.</li>
+      <li><b>Multiply:</b> type something like <code>4a × 5b</code>, <code>3 × 2x</code> or <code>a × a</code>. The tiles fill a rectangle: width × height = area.</li>
+      <li><b>Substitute:</b> type an expression and the value of each letter. Each tile shows what it is worth.</li>
+      <li>A red dashed tile is negative. A positive and a negative tile of the same kind make a <b>zero pair</b>.</li>
+    </ul>
+  </div>
+</div>
+
+<script>
+/* ---------- Algebra helpers (same as the topic page) ---------- */
+const rnd=(a,b)=>Math.floor(Math.random()*(b-a+1))+a;
+const pick=a=>a[rnd(0,a.length-1)];
+const nz=(a,b)=>{let v;do{v=rnd(a,b);}while(v===0);return v;};
+const N=v=>v<0?'−'+(-v):String(v);
+const B=v=>v<0?'('+N(v)+')':String(v);
+const norm=s=>String(s).toLowerCase().replace(/[−–—]/g,'-').replace(/\^2/g,'²').replace(/\s+/g,'');
+function keyOf(pw){return Object.keys(pw).sort().map(l=>l+(pw[l]>1?pw[l]:'')).join('');}
+function powersOf(key){const pw={};(key.match(/[a-z]\d*/g)||[]).forEach(t=>pw[t[0]]=(pw[t[0]]||0)+(t.length>1?+t.slice(1):1));return pw;}
+function degree(key){return Object.values(powersOf(key)).reduce((p,q)=>p+q,0);}
+function parseExpr(s){
+  s=norm(s); if(!s) return null;
+  if(!/^[+-]/.test(s)) s='+'+s;
+  const re=/([+-])(\d*)((?:[a-z]²?)*)/y, out=[]; let pos=0;
+  while(pos<s.length){
+    re.lastIndex=pos; const m=re.exec(s);
+    if(!m||(!m[2]&&!m[3])) return null;
+    pos=re.lastIndex;
+    let c=m[2]?+m[2]:1; if(m[1]==='-') c=-c;
+    const pw={}; (m[3].match(/[a-z]²?/g)||[]).forEach(t=>{pw[t[0]]=(pw[t[0]]||0)+(t[1]?2:1);});
+    out.push({c,key:keyOf(pw)});
+  }
+  return out;
+}
+function collect(terms){const m={};terms.forEach(t=>{m[t.key]=(m[t.key]||0)+t.c;});for(const k in m)if(m[k]===0)delete m[k];return m;}
+const fmtKey=k=>k.replace(/([a-z])(\d)/g,(x,l,d)=>l+({2:'²',3:'³'}[d]||'^'+d));
+const orderKeys=ks=>[...ks].sort((p,q)=>(p===''?1:0)-(q===''?1:0)||degree(q)-degree(p)||(p<q?-1:1));
+function termStr(c,key,first){
+  const a=Math.abs(c), body=key===''?String(a):(a===1?'':a)+fmtKey(key);
+  return first?(c<0?'−':'')+body:(c<0?' − ':' + ')+body;
+}
+function fmtMap(m){const ks=orderKeys(Object.keys(m));return ks.length?ks.map((k,i)=>termStr(m[k],k,i===0)).join(''):'0';}
+function fmtList(terms){return terms.map((t,i)=>termStr(t.c,t.key,i===0)).join('');}
+function lettersIn(terms){const s=new Set();terms.forEach(t=>Object.keys(powersOf(t.key)).forEach(l=>s.add(l)));return [...s].sort();}
+
+/* ---------- Tiles ---------- */
+const U=26, LA=88, LB=60, PAD=14, MINH=280;
+const KINDS=['A2','AB','B2','A','B','1'];
+const COL={A2:'#1F5F8B',AB:'#3F8F5A',B2:'#5A3E8A',A:'#2E8B97',B:'#8D6CC0','1':'#F3C64F'};
+const PARTNER={x:'y',y:'x',a:'b',b:'a',p:'q',q:'p',m:'n',n:'m',c:'d',d:'c',s:'t',t:'s'};
+let L=['x','y'];
+function setLetters(ls){
+  if(ls.length===0) ls=['x','y'];
+  else if(ls.length===1) ls=[ls[0],PARTNER[ls[0]]||(ls[0]==='y'?'x':'y')];
+  L=[...ls].sort();
+}
+const size=k=>({'1':[U,U],A:[LA,U],B:[LB,U],A2:[LA,LA],B2:[LB,LB],AB:[LA,LB]}[k]);
+const keyOfKind=k=>{const [a,b]=L;return {'1':'',A:a,B:b,A2:a+'2',B2:b+'2',AB:a+b}[k];};
+const kindOf=key=>KINDS.find(k=>keyOfKind(k)===key)||null;
+const kindLabel=k=>fmtKey(keyOfKind(k))||'1';
+
+const board=document.getElementById('board'), bin=document.getElementById('bin');
+let tiles=[], uid=0, labels=[], lastGroups=null, userMoved=false;
+function makeTile(kind,neg,x,y,w,h){
+  const [w0,h0]=size(kind); w=w||w0; h=h||h0;
+  const d=document.createElement('div');
+  d.className='tile k'+kind+(neg?' neg':'');
+  d.style.width=w+'px'; d.style.height=h+'px'; d.style.left=x+'px'; d.style.top=y+'px';
+  d.style.background=COL[kind];
+  const t={id:++uid,kind,neg,el:d,x,y,w,h};
+  d._t=t; setText(t,(neg?'−':'')+kindLabel(kind));
+  board.appendChild(d); tiles.push(t); return t;
+}
+function setText(t,s){t.el.textContent=s; t.el.style.fontSize = (t.w<30 && s.length>2) ? '.66rem' : '';}
+function moveTile(t,x,y){t.x=x;t.y=y;t.el.style.left=x+'px';t.el.style.top=y+'px';}
+function removeTile(t,anim){
+  tiles=tiles.filter(x=>x!==t);
+  if(anim){t.el.classList.add('gone');setTimeout(()=>t.el.remove(),460);} else t.el.remove();
+}
+function clearBoard(){tiles.forEach(t=>t.el.remove());tiles=[];clearLabels();board.querySelectorAll('.edge,.frame').forEach(e=>e.remove());lastGroups=null;userMoved=false;}
+function clearLabels(){labels.forEach(l=>l.remove());labels=[];}
+function addLabel(text,x,y,cls){const d=document.createElement('div');d.className='lbl '+(cls||'');d.textContent=text;d.style.left=x+'px';d.style.top=y+'px';board.appendChild(d);labels.push(d);return d;}
+function setBoardH(h){board.style.height=Math.max(MINH,Math.ceil(h))+'px';}
+
+/* Arrange tiles of one kind so they can be counted at a glance (subitising):
+   small squares go in rows of 5, two rows make a ten (like a ten frame);
+   long tiles stack in columns of 5, two columns make a ten; tens sit side by side. */
+const G5=4, G10=10, GT=22;
+function cluster(ts,maxW){
+  const pos=[]; let W=0,H=0;
+  if(!ts.length) return {w:0,h:0,pos};
+  const tw=ts[0].w, th=ts[0].h, long=ts[0].kind==='A'||ts[0].kind==='B';
+  const tenW=long?2*tw+G10:5*tw+4*G5, tenH=long?5*th+4*G5:2*th+G10;
+  const perLine=Math.max(1,Math.floor((maxW+GT)/(tenW+GT)));
+  ts.forEach((t,i)=>{
+    const five=Math.floor(i/5), k=i%5, ten=Math.floor(five/2), half=five%2;
+    const ox=(ten%perLine)*(tenW+GT), oy=Math.floor(ten/perLine)*(tenH+GT);
+    const x=ox+(long?half*(tw+G10):k*(tw+G5)), y=oy+(long?k*(th+G5):half*(th+G10));
+    pos.push([x,y]); W=Math.max(W,x+t.w); H=Math.max(H,y+t.h);
+  });
+  return {w:W,h:H,pos};
+}
+/* Lay groups out in rows. Each group: {parts:[{tiles,caption}] or tiles, label, after, newline}.
+   Each part is counted as its own cluster, so pupils see part + part = whole. */
+function flow(groups){
+  lastGroups=groups; userMoved=false; clearLabels();
+  const PG=30, GG=40, LH=24, CH=22, W=board.clientWidth-PAD-(bin.hidden?0:70);
+  let x=PAD, y=PAD+LH, rowH=U;
+  const nl=()=>{x=PAD;y+=rowH+LH+18;rowH=U;};
+  groups.forEach((g,gi)=>{
+    const parts=(g.parts||[{tiles:g.tiles||[]}]).filter(p=>p.tiles.length);
+    if(!parts.length) return;
+    if(gi>0 && x>PAD && g.newline) nl();
+    const capH=parts.some(p=>p.caption)?CH:0;
+    let first=true, last=null;
+    parts.forEach(p=>{
+      const c=cluster(p.tiles,W-PAD);
+      if(x>PAD && x+c.w>W) nl();
+      if(first&&g.label) addLabel(g.label,x,y-LH+2,g.cls||'');
+      first=false;
+      p.tiles.forEach((t,i)=>moveTile(t,x+c.pos[i][0],y+c.pos[i][1]));
+      if(p.caption) addLabel(p.caption,x,y+c.h+4,'part');
+      rowH=Math.max(rowH,c.h+capH); last={x,c};
+      x+=c.w+PG;
+    });
+    if(g.after){addLabel(g.after,last.x+last.c.w+14,y+Math.min(last.c.h,U*5)/2-11,'after'); x=last.x+last.c.w+14+g.after.length*12+20;}
+    x+=GG-PG;
+  });
+  setBoardH(y+rowH+PAD+(bin.hidden?0:20));
+}
+/* mode: 'parts' = each term kept as its own cluster; 'whole' = all tiles of a kind together; 'count' = whole + total */
+function groupByKind(mode){
+  return KINDS.map(k=>{
+    const ts=tiles.filter(t=>t.kind===k);
+    const pos=ts.filter(t=>!t.neg), neg=ts.filter(t=>t.neg);
+    const n=pos.length-neg.length;
+    let parts;
+    if(mode==='parts'){
+      const byTerm=new Map();
+      ts.forEach(t=>{const id=t.term!=null?'t'+t.term:(t.neg?'n':'p');if(!byTerm.has(id))byTerm.set(id,[]);byTerm.get(id).push(t);});
+      parts=[...byTerm.values()].map(list=>({tiles:list,caption:list[0].term!=null?list[0].cap:termStr(list[0].neg?-list.length:list.length,keyOfKind(k),true)}));
+    } else parts=[{tiles:pos},{tiles:neg}];
+    return {parts,newline:true,
+      label:ts.length?(k==='1'?'number tiles':kindLabel(k)+' tiles'):'',
+      after:mode==='count'&&ts.length?'= '+(n===0?'0':termStr(n,keyOfKind(k),true)):''};
+  }).filter(g=>g.parts.some(p=>p.tiles.length));
+}
+function boardMap(){const m={};tiles.forEach(t=>{const k=keyOfKind(t.kind);m[k]=(m[k]||0)+(t.neg?-1:1);});for(const k in m)if(m[k]===0)delete m[k];return m;}
+function zeroPairs(){
+  const out=[];
+  KINDS.forEach(k=>{const pos=tiles.filter(t=>t.kind===k&&!t.neg),neg=tiles.filter(t=>t.kind===k&&t.neg);
+    for(let i=0;i<Math.min(pos.length,neg.length);i++) out.push(pos[i],neg[i]);});
+  return out;
+}
+
+/* ---------- Page state ---------- */
+const $=id=>document.getElementById(id);
+const workEl=$('work'), sayEl=$('say'), qIn=$('q'), valsEl=$('vals');
+let mode='tiles', plan={stages:[],i:0}, work=[];
+function say(t,err){sayEl.innerHTML=t;sayEl.className='say'+(err?' err':'');}
+function showWork(){workEl.innerHTML=work.map((w,i)=>`<span class="${i===work.length-1&&i>0?'last':''}">${i>0?'= ':''}${w}</span>`).join('');}
+function updateStepbar(){
+  const end=plan.i>=plan.stages.length-1;
+  $('next').disabled=end||!plan.stages.length;
+  $('stepcount').textContent=plan.stages.length?`Step ${plan.i} of ${plan.stages.length-1}`:'';
+}
+function next(){ if(plan.i<plan.stages.length-1){plan.i++;plan.stages[plan.i]();updateStepbar();updateReadout();sendHeight();} }
+function begin(stages){plan={stages,i:0};stages[0]();updateStepbar();updateReadout();sendHeight();}
+function updateReadout(){
+  $('readout').innerHTML = mode==='tiles' && tiles.length ? `On the board: <b>${fmtMap(boardMap())}</b>` : '';
+}
+
+/* ---------- Mode: collect like terms ---------- */
+const MAXT=12;
+function setupTiles(q){
+  clearBoard(); bin.hidden=false;
+  const terms=parseExpr(q);
+  if(!terms){work=[];showWork();plan={stages:[],i:0};updateStepbar();setLetters(lettersIn([]));buildTray();say('I can’t read that expression. Try something like 3a + 2b + 5a − b.',true);return;}
+  const ls=lettersIn(terms);
+  if(ls.length>2||terms.some(t=>degree(t.key)>2||!['',...ls,...ls.map(l=>l+'2'),ls.join('')].includes(t.key))){
+    setLetters([]);buildTray();plan={stages:[],i:0};updateStepbar();work=[];showWork();
+    say('The tiles can show up to two letters, with squares like x² and products like xy.',true);return;}
+  if(terms.some(t=>Math.abs(t.c)>MAXT)||terms.reduce((p,t)=>p+Math.abs(t.c),0)>40){say('That needs too many tiles. Try numbers up to 12.',true);return;}
+  setLetters(ls); buildTray();
+  const sorted=[...terms].sort((p,q)=>KINDS.indexOf(kindOf(p.key))-KINDS.indexOf(kindOf(q.key)));
+  const ans=fmtMap(collect(terms));
+  const hasPairs=KINDS.some(k=>terms.some(t=>kindOf(t.key)===k&&t.c>0)&&terms.some(t=>kindOf(t.key)===k&&t.c<0));
+  const many=new Set(terms.map(t=>t.key)).size<terms.length;
+  const stages=[
+    ()=>{clearBoard();work=[fmtList(terms)];showWork();setBoardH(MINH);
+      say('Press <b>Next step</b> to make each term with tiles.');},
+    ()=>{clearBoard();
+      const groups=terms.map((t,i)=>{const k=kindOf(t.key),ts=[];for(let j=0;j<Math.abs(t.c);j++)ts.push(Object.assign(makeTile(k,t.c<0,PAD,PAD),{term:i,cap:termStr(t.c,t.key,true)}));
+        return {tiles:ts,label:termStr(t.c,t.key,true),cls:'term'};});
+      requestAnimationFrame(()=>flow(groups));
+      say(`Each term becomes tiles. The tile’s shape shows the letters: ${describeKinds(terms)}. ${terms.some(t=>t.c<0)?'Negative terms use red dashed tiles.':''}`);}
+  ];
+  if(many||terms.length>1) stages.push(()=>{flow(groupByKind('parts'));work.push(fmtList(sorted));showWork();
+      say('<b>Like terms</b> have exactly the same letters and powers, so their tiles are the same shape. Put them together. Each term stays as its own part, set out in fives so you can see how many without counting one by one.');});
+  if(hasPairs){
+    stages.push(()=>{zeroPairs().forEach(t=>t.el.classList.add('pair'));
+      say('A positive tile and a negative tile of the same kind cancel out: together they make <b>zero</b>. These are zero pairs.');});
+    stages.push(()=>{zeroPairs().forEach(t=>removeTile(t,true));setTimeout(()=>{flow(groupByKind('whole'));updateReadout();},480);
+      say('Take away the zero pairs. What is left is the same amount.');});
+  }
+  stages.push(()=>{flow(groupByKind('count'));work.push(ans);showWork();
+    say(ans==='0'?'Everything cancelled out, so the answer is 0.':`Put the parts together to make the whole. Look for fives and tens. Answer: <b>${ans}</b>`+(ans.includes('²')&&ans.match(/[a-z](?!²)/)?'. x² and x are <b>not</b> like terms: different shapes.':''));});
+  begin(stages);
+}
+function describeKinds(terms){
+  const seen=[...new Set(terms.map(t=>kindOf(t.key)))];
+  const name={'1':'small squares are 1',A:`long tiles are ${L[0]}`,B:`shorter tiles are ${L[1]}`,A2:`big squares are ${L[0]}²`,B2:`middle squares are ${L[1]}²`,AB:`rectangles are ${L[0]}${L[1]}`};
+  return seen.map(k=>name[k]).join(', ');
+}
+
+/* Tray (build your own) */
+function buildTray(){
+  const add=$('trayAdd');
+  add.innerHTML='<span>Add a tile</span>'+KINDS.slice().reverse().map(k=>{
+    const [w,h]=size(k),sc=.42;
+    const sw=`<i style="width:${Math.round(w*sc)}px;height:${Math.round(h*sc)}px;background:${COL[k]}"></i>`;
+    return `<button class="tbtn" data-k="${k}" data-n="0" title="Add ${kindLabel(k)}">${sw}${kindLabel(k)}</button>`+
+           `<button class="tbtn n" data-k="${k}" data-n="1" title="Add −${kindLabel(k)}">${sw}−${kindLabel(k)}</button>`;
+  }).join('');
+  $('key').innerHTML=KINDS.slice().reverse().map(k=>{const [w,h]=size(k),sc=.5;
+    return `<span><i style="width:${w*sc}px;height:${h*sc}px;background:${COL[k]}"></i>${kindLabel(k)}</span>`;}).join('')+
+    `<span><i style="width:${LA*.5}px;height:${U*.5}px;background:#F7D5CC;border:1.5px dashed #B23B3B"></i>negative</span>`;
+}
+$('trayAdd').addEventListener('click',e=>{
+  const b=e.target.closest('[data-k]'); if(!b) return;
+  const k=b.dataset.k, neg=b.dataset.n==='1', [w,h]=size(k);
+  const same=tiles.filter(t=>t.kind===k&&t.neg===neg);
+  let x=PAD,y;
+  const W=board.clientWidth-PAD-70;
+  if(same.length){const last=same.reduce((p,q)=>(q.y>p.y||(q.y===p.y&&q.x>p.x))?q:p); x=last.x+last.w+5; y=last.y; if(x+w>W){x=PAD;y=bottom()+14;}}
+  else y=tiles.length?bottom()+14:PAD+10;
+  const t=makeTile(k,neg,x,y,w,h); userMoved=true;
+  if(y+h+PAD>board.clientHeight) setBoardH(y+h+PAD+20);
+  t.el.classList.add('flash'); updateReadout(); sendHeight();
+});
+const bottom=()=>tiles.reduce((m,t)=>Math.max(m,t.y+t.h),0);
+let selected=null;
+function select(t){if(selected)selected.el.classList.remove('sel');selected=t;if(t)t.el.classList.add('sel');}
+function flip(t){t.neg=!t.neg;delete t.term;t.el.classList.toggle('neg',t.neg);setText(t,(t.neg?'−':'')+kindLabel(t.kind));t.el.classList.remove('pair');updateReadout();}
+$('tFlip').onclick=()=>{if(selected)flip(selected);else say('Press a tile to select it first.');};
+$('tGroup').onclick=()=>{if(tiles.length){flow(groupByKind('parts'));say('Like terms grouped together.');}};
+$('tZero').onclick=()=>{const zp=zeroPairs();if(!zp.length){say('There are no zero pairs on the board.');return;}
+  zp.forEach(t=>t.el.classList.add('pair'));setTimeout(()=>{zp.forEach(t=>removeTile(t,true));setTimeout(()=>{flow(groupByKind('whole'));updateReadout();},480);},600);
+  say(`${zp.length/2} zero pair${zp.length>2?'s':''} removed.`);};
+$('tClear').onclick=()=>{clearBoard();setBoardH(MINH);work=[];showWork();plan={stages:[],i:0};updateStepbar();updateReadout();say('Board cleared. Add tiles to build your own expression.');};
+
+/* Dragging */
+let drag=null;
+board.addEventListener('pointerdown',e=>{
+  const el=e.target.closest('.tile'); if(!el||mode!=='tiles') return;
+  const t=el._t, r=board.getBoundingClientRect();
+  drag={t,dx:e.clientX-r.left-t.x,dy:e.clientY-r.top-t.y,moved:false,sx:e.clientX,sy:e.clientY};
+  el.setPointerCapture(e.pointerId); e.preventDefault();
+});
+board.addEventListener('pointermove',e=>{
+  if(!drag) return;
+  if(!drag.moved && Math.hypot(e.clientX-drag.sx,e.clientY-drag.sy)<4) return;
+  drag.moved=true; drag.t.el.classList.add('drag');
+  const r=board.getBoundingClientRect(), t=drag.t;
+  moveTile(t,Math.max(0,Math.min(r.width-t.w,e.clientX-r.left-drag.dx)),Math.max(0,Math.min(r.height-t.h,e.clientY-r.top-drag.dy)));
+  bin.classList.toggle('hot',overBin(e));
+});
+board.addEventListener('pointerup',e=>{
+  if(!drag) return; const t=drag.t; t.el.classList.remove('drag');
+  if(!drag.moved) select(selected===t?null:t);
+  else { userMoved=true; clearLabels(); if(overBin(e)){ if(selected===t)select(null); removeTile(t,true); } }
+  bin.classList.remove('hot'); drag=null; updateReadout();
+});
+board.addEventListener('dblclick',e=>{const el=e.target.closest('.tile');if(el&&mode==='tiles')flip(el._t);});
+function overBin(e){if(bin.hidden)return false;const r=bin.getBoundingClientRect();return e.clientX>=r.left&&e.clientX<=r.right&&e.clientY>=r.top&&e.clientY<=r.bottom;}
+document.addEventListener('keydown',e=>{if(selected&&(e.key==='Delete'||e.key==='Backspace')&&document.activeElement.tagName!=='INPUT'){removeTile(selected,true);select(null);updateReadout();}});
+
+/* ---------- Mode: multiply ---------- */
+function parseMono(s){const m=norm(s).match(/^(\d*)([a-z]?)$/);if(!m||(!m[1]&&!m[2]))return null;return {c:m[1]?+m[1]:1,l:m[2]};}
+function setupMul(q){
+  clearBoard(); bin.hidden=true;
+  const parts=norm(q).replace(/[×*x·](?=\d)|×|\*|·/g,'|').split('|');
+  // allow "4a×5b", "3×2a", "a×a"
+  let f=parts.length===2?parts.map(parseMono):null;
+  if(!f||f.some(x=>!x)){plan={stages:[],i:0};updateStepbar();work=[];showWork();say('Type a multiplication of two terms, such as 4a × 5b, 3 × 2x or a × a.',true);return;}
+  if(f.some(x=>x.c>6)){say('Use numbers up to 6 so the rectangle fits on the board.',true);return;}
+  setLetters([...new Set(f.map(x=>x.l).filter(Boolean))].sort());
+  const [r,c]=f, len=l=>l===''?U:(l===L[0]?LA:LB), kk=l=>l===''?'1':(l===L[0]?'A':'B');
+  const pw={}; if(r.l)pw[r.l]=(pw[r.l]||0)+1; if(c.l)pw[c.l]=(pw[c.l]||0)+1;
+  const key=keyOf(pw), coef=r.c*c.c, ans=termStr(coef,key,true);
+  const fs=x=>(x.c===1&&x.l?'':x.c)+x.l;
+  const qText=`${fs(r)} × ${fs(c)}`;
+  const ox=PAD+46, oy=PAD+44, cw=len(c.l), rh=len(r.l), W=c.c*cw, H=r.c*rh;
+  const cellKind=kindOf(key);
+  const stages=[
+    ()=>{clearBoard();work=[qText];showWork();setBoardH(MINH);say('Multiplying is like finding the area of a rectangle. Press <b>Next step</b>.');},
+    ()=>{clearBoard();
+      for(let i=0;i<c.c;i++){const d=document.createElement('div');d.className='edge';Object.assign(d.style,{left:ox+i*cw+'px',top:oy-16+'px',width:cw+'px',height:'12px',background:COL[kk(c.l)]});board.appendChild(d);
+        addLabel(c.l||"1",ox+i*cw+cw/2-5,oy-42,"edge");}
+      for(let j=0;j<r.c;j++){const d=document.createElement('div');d.className='edge';Object.assign(d.style,{left:ox-16+'px',top:oy+j*rh+'px',width:'12px',height:rh+'px',background:COL[kk(r.l)]});board.appendChild(d);
+        addLabel(r.l||"1",ox-40,oy+j*rh+rh/2-10,"edge");}
+      const fr=document.createElement('div');fr.className='frame';Object.assign(fr.style,{left:ox-1+'px',top:oy-1+'px',width:W+2+'px',height:H+2+'px'});board.appendChild(fr);
+      setBoardH(oy+H+PAD+10);
+      say(`The rectangle is <b>${fs(c)}</b> wide (${c.c} lot${c.c>1?'s':''} of ${c.l||'1'}) and <b>${fs(r)}</b> tall (${r.c} lot${r.c>1?'s':''} of ${r.l||'1'}).`);},
+    ()=>{let n=0;
+      for(let j=0;j<r.c;j++)for(let i=0;i<c.c;i++){const t=makeTile(cellKind,false,ox+i*cw,oy+j*rh,cw,rh);t.el.classList.add('gone');t.el.style.cursor='default';
+        setTimeout(()=>t.el.classList.remove('gone'),60+40*n++);}
+      say(`Fill the rectangle with tiles. Each tile is ${r.l||'1'} × ${c.l||'1'} = <b>${fmtKey(key)||'1'}</b>.`);},
+    ()=>{work.push([...(coef>1?[r.c,c.c]:[]),...[r.l,c.l].filter(Boolean)].join(' × ')||'1');showWork();
+      say(coef===1?'There is just <b>1</b> tile.':`Count the tiles: ${r.c} row${r.c>1?'s':''} of ${c.c} is <b>${coef}</b> tiles. Multiply the numbers, then multiply the letters.`);},
+    ()=>{work.push(ans);showWork();say(`Answer: <b>${ans}</b>`+(r.l&&r.l===c.l?`. ${r.l} × ${r.l} is a square: ${r.l}².`:''));}
+  ];
+  begin(stages);
+}
+
+/* ---------- Mode: substitute ---------- */
+let subVals={};
+function buildVals(q,given){
+  const terms=parseExpr(q)||[]; const ls=lettersIn(terms).slice(0,2);
+  ls.forEach(l=>{ if(given&&given[l]!=null) subVals[l]=given[l]; else if(subVals[l]==null) subVals[l]=rnd(2,6); });
+  valsEl.innerHTML=ls.map(l=>`<label for="v_${l}">${l} =</label><input id="v_${l}" data-l="${l}" value="${N(subVals[l])}" inputmode="numeric">`).join('');
+}
+valsEl.addEventListener('input',e=>{const i=e.target.closest('input');if(!i)return;const v=parseInt(norm(i.value),10);if(!isNaN(v))subVals[i.dataset.l]=v;});
+function valOf(key){const pw=powersOf(key);let v=1;for(const l in pw)v*=Math.pow(subVals[l],pw[l]);return v;}
+function subText(t,first){
+  const pw=powersOf(t.key), a=Math.abs(t.c);
+  const parts=[]; if(a!==1||t.key==='')parts.push(a);
+  Object.keys(pw).sort().forEach(l=>{for(let i=0;i<pw[l];i++)parts.push(B(subVals[l]));});
+  const body=parts.join(' × ');
+  return first?(t.c<0?'−':'')+body:(t.c<0?' − ':' + ')+body;
+}
+function setupSub(q){
+  clearBoard(); bin.hidden=true;
+  const terms=parseExpr(q);
+  const ls=terms?lettersIn(terms):[];
+  if(!terms||ls.length>2||terms.some(t=>degree(t.key)>2)){plan={stages:[],i:0};updateStepbar();work=[];showWork();say('Type an expression with up to two letters, such as 3a + 2b or x² − 4.',true);return;}
+  if(terms.some(t=>Math.abs(t.c)>MAXT)){say('Use numbers up to 12 so the tiles fit.',true);return;}
+  if(ls.some(l=>subVals[l]==null||isNaN(subVals[l]))){say('Type a value for each letter.',true);return;}
+  setLetters(ls);
+  const vals=terms.map(t=>t.c*valOf(t.key)), total=vals.reduce((p,q)=>p+q,0);
+  const when=ls.map(l=>`${l} = ${N(subVals[l])}`).join(' and ');
+  let groups=[];
+  const stages=[
+    ()=>{clearBoard();work=[fmtList(terms)];showWork();setBoardH(MINH);say(`Find the value when <b>${when}</b>. Press <b>Next step</b>.`);},
+    ()=>{clearBoard();
+      groups=terms.map(t=>{const k=kindOf(t.key),ts=[];for(let j=0;j<Math.abs(t.c);j++)ts.push(makeTile(k,t.c<0,PAD,PAD));return {tiles:ts,label:termStr(t.c,t.key,true),cls:'term',newline:true};});
+      requestAnimationFrame(()=>flow(groups));
+      say('Make each term with tiles.');},
+    ()=>{tiles.forEach(t=>{const v=valOf(keyOfKind(t.kind))*(t.neg?-1:1);setText(t,N(v));t.el.classList.add('flash');});
+      work.push(terms.map((t,i)=>subText(t,i===0)).join(''));showWork();
+      const notes=ls.filter(l=>terms.some(t=>t.key===l)).map(l=>`every ${l} tile is worth ${N(subVals[l])}`);
+      terms.forEach(t=>{if(degree(t.key)<2)return;const pw=powersOf(t.key),fs=[];
+        Object.keys(pw).sort().forEach(l=>{for(let i=0;i<pw[l];i++)fs.push(B(subVals[l]));});
+        notes.push(`every ${fmtKey(t.key)} tile is worth ${fs.join(' × ')} = ${N(valOf(t.key))}`);});
+      say(`Swap each letter for its value: ${[...new Set(notes)].join(', ')}.`);},
+    ()=>{groups.forEach((g,i)=>g.after='= '+N(vals[i]));flow(groups);
+      work.push(vals.map((v,i)=>i===0?N(v):(v<0?' − '+(-v):' + '+v)).join(''));showWork();
+      say('Work out each term. Remember: multiply before you add.');},
+    ()=>{work.push(N(total));showWork();say(`Answer: <b>${N(total)}</b>`);}
+  ];
+  if(terms.length===1) stages.splice(3,1);
+  begin(stages);
+}
+
+/* ---------- Random questions ---------- */
+const PAIRS=[['a','b'],['x','y'],['p','q'],['m','n']];
+function randomTiles(){
+  const [p,q]=pick(PAIRS);
+  if(rnd(0,2)===0){const ts=[{c:rnd(1,4),key:p+'2'},{c:nz(-5,5),key:p},{c:nz(-3,2),key:p+'2'},{c:nz(-6,6),key:''}];return fmtList(ts);}
+  let ts;do{ts=[];for(let i=0;i<rnd(3,4);i++)ts.push({c:nz(-6,7),key:pick([p,q,p,q,''])});ts[0].c=Math.abs(ts[0].c);}
+  while(new Set(ts.map(t=>t.key)).size===ts.length||!Object.keys(collect(ts)).length);
+  return fmtList(ts);
+}
+function randomMul(){const [p,q]=pick(PAIRS);return pick([`${rnd(2,5)} × ${rnd(2,4)}${p}`,`${rnd(2,4)}${p} × ${rnd(2,5)}${q}`,`${p} × ${p}`,`${rnd(2,3)}${p} × ${rnd(2,3)}${p}`,`${p} × ${q}`]);}
+function randomSub(){
+  const [p,q]=pick(PAIRS);
+  const t=pick([[{c:rnd(2,5),key:p},{c:rnd(1,4),key:q}],[{c:rnd(2,5),key:p},{c:-rnd(1,4),key:q}],[{c:1,key:p+'2'},{c:rnd(1,9),key:''}],[{c:rnd(2,4),key:p+q},{c:-rnd(1,5),key:''}],[{c:rnd(2,4),key:p},{c:rnd(1,8),key:''}]]);
+  const neg=rnd(0,2)===0; subVals={}; subVals[p]=neg?-rnd(1,5):rnd(1,6); subVals[q]=rnd(1,6);
+  return fmtList(t);
+}
+
+/* ---------- Wiring ---------- */
+function setMode(m){
+  mode=m;
+  document.querySelectorAll('[data-mode]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.mode===m)));
+  $('tray').hidden=m!=='tiles'; valsEl.hidden=m!=='sub';
+  $('qLab').textContent=m==='mul'?'Multiply':'Expression';
+  qIn.placeholder=m==='mul'?'e.g. 4a × 5b':m==='sub'?'e.g. 3a + 2b':'e.g. 3a + 2b + 5a − b';
+}
+function run(){
+  select(null);
+  if(mode==='tiles') setupTiles(qIn.value);
+  else if(mode==='mul') setupMul(qIn.value);
+  else { setupSub(qIn.value); }
+  writeHash();
+}
+document.querySelector('.seg').addEventListener('click',e=>{const b=e.target.closest('[data-mode]');if(!b)return;setMode(b.dataset.mode);newQuestion();});
+function newQuestion(){
+  qIn.value=mode==='tiles'?randomTiles():mode==='mul'?randomMul():randomSub();
+  if(mode==='sub') buildVals(qIn.value,subVals);
+  run();
+}
+$('newQ').onclick=newQuestion;
+$('go').onclick=()=>{if(mode==='sub')buildVals(qIn.value,subVals);run();};
+qIn.addEventListener('input',()=>{if(mode==='sub')buildVals(qIn.value);});
+qIn.addEventListener('keydown',e=>{if(e.key==='Enter')$('go').click();});
+valsEl.addEventListener('keydown',e=>{if(e.key==='Enter')$('go').click();});
+$('next').onclick=next;
+$('again').onclick=()=>{if(plan.stages.length){select(null);plan.i=0;plan.stages[0]();updateStepbar();updateReadout();sendHeight();}};
+window.addEventListener('resize',()=>{clearTimeout(window._rt);window._rt=setTimeout(()=>{if(lastGroups&&!userMoved)flow(lastGroups);},150);});
+
+/* Start from a link like ...html#mode=tiles&q=3a%2B2b  (sub: &v=a:4,b:5; add "embed" when shown inside the topic page) */
+let writing=false;
+function writeHash(){
+  if(document.body.classList.contains('embed')) return;
+  const h=`mode=${mode}&q=${encodeURIComponent(qIn.value)}`+(mode==='sub'?'&v='+Object.keys(subVals).map(l=>l+':'+subVals[l]).join(','):'');
+  writing=true; history.replaceState(null,'','#'+h); writing=false;
+}
+function fromHash(){
+  const h=location.hash.slice(1);
+  document.body.classList.toggle('embed',/(^|&)embed(&|$)/.test(h));
+  const p={}; h.split('&').forEach(kv=>{const i=kv.indexOf('=');if(i>0)p[kv.slice(0,i)]=decodeURIComponent(kv.slice(i+1));});
+  setMode(['tiles','mul','sub'].includes(p.mode)?p.mode:'tiles');
+  if(p.v){subVals={};p.v.split(',').forEach(x=>{const [l,v]=x.split(':');if(l&&!isNaN(+v))subVals[l]=+v;});}
+  if(p.q){qIn.value=p.q; if(mode==='sub')buildVals(p.q,subVals); run();}
+  else newQuestion();
+}
+window.addEventListener('hashchange',()=>{if(!writing)fromHash();});
+function sendHeight(){ if(window.parent!==window){ try{ window.parent.postMessage({toolHeight:Math.ceil(document.querySelector('.wrap').getBoundingClientRect().bottom+window.scrollY)},'*'); }catch(e){} } }
+if('ResizeObserver' in window) new ResizeObserver(sendHeight).observe(document.body);
+fromHash();
+</script>
+<script>window.PUPIL_SITE={"root": "../../../..", "home": "s1/index.html", "homes": {"s1": "s1/index.html", "s2": "s2/index.html", "s3": "s3/index.html", "nat2": "nat2/index.html", "nat5": "nat5/index.html", "higher": "higher/index.html"}, "published": ["files/bge/2 S1/T1 01 Number Work/Multiplying and Dividing by multiples of 10 100 1000 MNU 3-03b/multiply-divide-by-10-100-1000 scaffold for every question_B.pdf", "files/bge/2 S1/T1 01 Number Work/Multiplying and Dividing by multiples of 10 100 1000 MNU 3-03b/multiply-divide-by-10-100-1000-table_G_E.pdf", "files/bge/2 S1/T1 01 Number Work/Topic page - Multiply and divide by 10 100 1000.html", "files/bge/2 S1/T1 03 Measurement Angles/Angles_Practice_MTH_3-17a_v2 (1).html", "files/bge/2 S1/T1 03 Measurement Angles/Making_180_Angles_Workbooklet.pdf", "files/bge/2 S1/T2 01 Integers/Integers teaching tool - counters and number line.html", "files/bge/2 S1/T2 01 Integers/Negative Numbers - Bridging Through Zero (MNU 3-04a).pdf", "files/bge/2 S1/T2 01 Integers/Topic page - Integers.html", "files/bge/2 S1/T2 02 Area and Perimeter/Area and perimeter teaching tool - shapes on a grid.html", "files/bge/2 S1/T2 02 Area and Perimeter/Compound area of rectangles worksheet MTH 3-11a.pdf", "files/bge/2 S1/T2 02 Area and Perimeter/Topic page - Area and Perimeter.html", "files/bge/2 S1/T2 03 Coordinates/Coordinates teaching tool - points on a grid.html", "files/bge/2 S1/T2 03 Coordinates/Topic page - Coordinates.html", "files/bge/2 S1/T2 04 Algebra/Algebra teaching tool - algebra tiles.html", "files/bge/2 S1/T2 04 Algebra/Topic page - Algebra.html", "files/bge/3 S2/T2 01 Multiplying and Dividing Fractions/Fractions teaching tool - area model.html", "files/bge/3 S2/T2 01 Multiplying and Dividing Fractions/H) Fractions/Summary Sheets/Operations with fractions summary sheet pdf.pdf", "files/bge/3 S2/T2 01 Multiplying and Dividing Fractions/Topic page - Multiplying and Dividing Fractions.html", "files/bge/3 S2/T2 02 Scale Drawing and Bearings/Topic page - Scale Drawing and Bearings.html", "files/bge/3 S2/T2 03 Statistics/Statistics teaching tool - which average.html", "files/bge/3 S2/T2 03 Statistics/Topic page - Statistics.html", "files/bge/4 S3/T2 01 Powers, roots and scientific notation/Powers, roots and scientific notation teaching tool.html", "files/bge/4 S3/T2 01 Powers, roots and scientific notation/Topic page - Powers, roots and scientific notation.html", "files/bge/4 S3/T2 02 Pythagoras/Pythagoras teaching tool - squares on the sides.html", "files/bge/4 S3/T2 02 Pythagoras/Topic page - Pythagoras.html", "files/bge/4 S3/T2 03 SOHCAHTOA/SOHCAHTOA teaching tool - label and solve.html", "files/bge/4 S3/T2 03 SOHCAHTOA/Topic page - SOHCAHTOA.html", "files/bge/4 S3/T3 01 Percentages and Probability/Reverse-Percentage-Change-Non-Calculator-Worksheet-B-A4 (1).pdf", "files/bge/4 S3/T3 01 Percentages and Probability/Reverse-Percentage-Change-Non-Calculator-Worksheet-C-A4.pdf", "files/bge/4 S3/T3 01 Percentages and Probability/Reverse-Percentage-Change-Non-Calculator-Worksheet-D-A4.pdf", "files/bge/5 Assessments/S1 Term 1/S1_Term1_Assessment_Preparation_Pack_MNU3-01a_3-03a_3-03b_MTH3-17a.pdf", "files/bge/5 Assessments/S1 Term 1/S1_Term1_Assessment_Reflection_MNU3-01a_3-03a_3-03b_MTH3-17a.pdf", "files/bge/5 Assessments/S1 Term 1/S1_Term1_Assessment_Reflection_Supported_MNU3-01a_3-03a_3-03b_MTH3-17a.pdf", "files/bge/5 Assessments/S1 Term 2/S1_Term2_Assessment_Preparation_Pack_MNU3-04a_3-11a_MTH3-11b_3-14a_3-18a_3-19a.pdf", "files/bge/5 Assessments/S1 Term 2/S1_Term2_Assessment_Preparation_Pack_Supported_MNU3-04a_3-11a_MTH3-11b_3-14a_3-18a_3-19a.pdf", "files/bge/5 Assessments/S1 Term 2/S1_Term2_Assessment_Reflection.pdf", "files/bge/5 Assessments/S1 Term 2/S1_Term2_Assessment_Reflection_Supported.pdf", "files/bge/5 Assessments/S1 Term 3/S1_Term3_Assessment_Preparation_Pack_FDP_Ratio_Circles_Volume_Money_MNU3-07a_3-08a_MTH4-16b_MNU3-11a_3-09a.pdf", "files/bge/5 Assessments/S1 Term 3/S1_Term3_Assessment_Reflection.pdf", "files/bge/5 Assessments/S1 Term 3/S1_Term3_Assessment_Reflection_Supported.pdf", "files/bge/5 Assessments/S1 Term 4/S1_End_of_Year_Assessment_Preparation_Pack_All_S1_Topics.pdf", "files/bge/5 Assessments/S1 Term 4/S1_End_of_Year_Assessment_Reflection.pdf", "files/bge/5 Assessments/S1 Term 4/S1_End_of_Year_Assessment_Reflection_Supported.pdf", "files/bge/5 Assessments/S2 Term 1/S2_Term1_Assessment_Prep_MTH3-05a_MTH3-06a_MTH3-13a.pdf", "files/bge/5 Assessments/S2 Term 1/S2_Term1_Assessment_Reflection.pdf", "files/bge/5 Assessments/S2 Term 2/S2_Term2_Assessment_Preparation_Pack_Fractions_Scale_Bearings_Statistics_MTH3-07bc_3-17bc_3-20b_3-21a.pdf", "files/bge/5 Assessments/S2 Term 2/S2_Term2_Assessment_Reflection.pdf", "files/bge/5 Assessments/S2 Term 2/S2_Term2_Assessment_Reflection_Supported.pdf", "files/bge/5 Assessments/S2 Term 3/S2_Term3_Third_Level_Assessment_Preparation_Pack_Whole_Course.pdf", "files/bge/5 Assessments/S2 Term 3/S2_Term3_Third_Level_Assessment_Reflection.pdf", "files/bge/5 Assessments/S2 Term 3/S2_Term3_Third_Level_Assessment_Reflection_Supported.pdf", "files/bge/5 Assessments/S2 Term 4/S2_Term4_Assessment_Preparation_Pack_Brackets_Finance_Straight_Line_MTH4-14ab_MNU4-09abc_MTH4-13abcd.pdf", "files/bge/5 Assessments/S2 Term 4/S2_Term4_Assessment_Reflection.pdf", "files/bge/5 Assessments/S2 Term 4/S2_Term4_Assessment_Reflection_Supported.pdf", "files/bge/5 Assessments/S3 Term 1/S3_Term1_Assessment_Preparation_Pack_Tolerance_Equations_Fractions_SDT_Areas_Volumes.pdf", "files/bge/5 Assessments/S3 Term 1/S3_Term1_Assessment_Reflection.pdf", "files/bge/5 Assessments/S3 Term 1/S3_Term1_Assessment_Reflection_Supported.pdf", "files/bge/5 Assessments/S3 Term 2/S3_Term2_Assessment_Preparation_Pack_Powers_SciNotation_Pythagoras_Trig_MTH4-06ab_MTH4-16a.pdf", "files/bge/5 Assessments/S3 Term 2/S3_Term2_Assessment_Reflection.pdf", "files/bge/5 Assessments/S3 Term 2/S3_Term2_Assessment_Reflection_Supported.pdf", "files/bge/5 Assessments/S3 Term 3/S3_Term3_Fourth_Level_Assessment_Preparation_Pack_Whole_Course.pdf", "files/bge/5 Assessments/S3 Term 3/S3_Term3_Fourth_Level_Assessment_Reflection.pdf", "files/bge/5 Assessments/S3 Term 3/S3_Term3_Fourth_Level_Assessment_Reflection_Supported.pdf", "files/bge/5 Assessments/S3 Term 4/S3_Term4_Assessment_Preparation_Pack_Circles_Factorising_Indices_Surds_MTH4-17a_4-16a_4-14b_4-06a.pdf", "files/bge/5 Assessments/S3 Term 4/S3_Term4_Assessment_Reflection.pdf", "files/bge/5 Assessments/S3 Term 4/S3_Term4_Assessment_Reflection_Supported.pdf", "files/higher/Assessments/2 December prelim/Practice/Higher_December_Prelim_Prep_Pack.pdf", "files/higher/Homework/Term 2 (2026-27)/Homework 1 - Differentiation.pdf", "files/higher/Homework/Term 2 (2026-27)/Homework 2 - Differentiation.pdf", "files/higher/Homework/Term 2 (2026-27)/Homework 3 - Polynomials.pdf", "files/higher/Homework/Term 2 (2026-27)/Homework 4 - Polynomials.pdf", "files/higher/Homework/Term 2 (2026-27)/Homework 5 - Quadratics.pdf", "files/higher/Homework/Term 2 (2026-27)/Homework 6 - Quadratics.pdf", "files/higher/Homework/Term 2 (2026-27)/Homework 7 - Integration.pdf", "files/higher/Revision/december-prelim-revision-pack.pdf", "files/higher/Revision/formulae-list-pupil.pdf", "files/higher/Revision/formulae-to-learn.pdf", "files/higher/Revision/revision-cards.pdf", "files/higher/topics/applications-of-calculus/applications-of-calculus-notes.pdf", "files/higher/topics/circle/circle-notes.pdf", "files/higher/topics/differentiation/differentiation-explorer.html", "files/higher/topics/differentiation/differentiation-notes.pdf", "files/higher/topics/functions-and-graphs/composite-inverse-functions-questions.pdf", "files/higher/topics/functions-and-graphs/functions-notes.pdf", "files/higher/topics/functions-and-graphs/trig-graph-transformations.pdf", "files/higher/topics/integration/integration-explorer.html", "files/higher/topics/integration/integration-notes.pdf", "files/higher/topics/logs-and-exponentials/logs-and-exponentials-notes.pdf", "files/higher/topics/polynomials/polynomials-notes.pdf", "files/higher/topics/quadratics/quadratics-explorer.html", "files/higher/topics/quadratics/quadratics-notes.pdf", "files/higher/topics/recurrence-relations/recurrence-relations-notes.pdf", "files/higher/topics/recurrence-relations/recurrence-relations-summary-sheet.pdf", "files/higher/topics/straight-line/straight-line-notes.pdf", "files/higher/topics/trig-equations/trig-equations-notes.pdf", "files/higher/topics/trig-expressions/degrees-radians-war-card-game.pdf", "files/higher/topics/trig-expressions/trig-expressions-notes.pdf", "files/higher/topics/vectors/vectors-notes.pdf", "files/nat2/1 Number and Number Processes/Number - Topic page.html", "files/nat2/1 Number and Number Processes/Numeracy Booklet/Number and Number Processes - Numeracy Booklet.pdf", "files/nat2/1 Number and Number Processes/Skill Booklets/Number and Number Processes - Skill Booklet 1 - Whole numbers.pdf", "files/nat2/1 Number and Number Processes/Skill Booklets/Number and Number Processes - Skill Booklet 2 - Adding and taking away.pdf", "files/nat2/1 Number and Number Processes/Skill Booklets/Number and Number Processes - Skill Booklet 3 - Groups and sharing.pdf", "files/nat2/1 Number and Number Processes/Skill Booklets/Number and Number Processes - Skill Booklet 4 - Halves and quarters.pdf", "files/nat2/1 Number and Number Processes/Skill Booklets/Number and Number Processes - Skill Booklet 5 - Which sum - make a decision.pdf", "files/nat2/2 Shape, Space and Data/Numeracy Booklet/Shape, Space and Data - Numeracy Booklet.pdf", "files/nat2/2 Shape, Space and Data/Shape, Space and Data - Topic page.html", "files/nat2/2 Shape, Space and Data/Skill Booklets/Shape, Space and Data - Skill Booklet 1 - 2D shapes.pdf", "files/nat2/2 Shape, Space and Data/Skill Booklets/Shape, Space and Data - Skill Booklet 2 - 3D shapes.pdf", "files/nat2/2 Shape, Space and Data/Skill Booklets/Shape, Space and Data - Skill Booklet 3 - Where is it - position.pdf", "files/nat2/2 Shape, Space and Data/Skill Booklets/Shape, Space and Data - Skill Booklet 4 - Bigger or smaller - size and weight.pdf", "files/nat2/2 Shape, Space and Data/Skill Booklets/Shape, Space and Data - Skill Booklet 5 - Patterns.pdf", "files/nat2/2 Shape, Space and Data/Skill Booklets/Shape, Space and Data - Skill Booklet 6 - Menus and bills.pdf", "files/nat2/2 Shape, Space and Data/Skill Booklets/Shape, Space and Data - Skill Booklet 7 - Making a bar graph.pdf", "files/nat2/2 Shape, Space and Data/Skill Booklets/Shape, Space and Data - Skill Booklet 8 - Most likely - chance.pdf", "files/nat2/3 Money/Money - Topic page.html", "files/nat2/3 Money/Numeracy Booklet/Money - Numeracy Booklet.pdf", "files/nat2/3 Money/Practice Worksheets/Money - Practice Worksheet 1 - Counting the Tin.pdf", "files/nat2/3 Money/Practice Worksheets/Money - Practice Worksheet 2 - Counting the Tin (2).pdf", "files/nat2/3 Money/Practice Worksheets/Money - Practice Worksheet 3 - Adding Up Lunch.pdf", "files/nat2/3 Money/Practice Worksheets/Money - Practice Worksheet 4 - Paying With Notes and Coins.pdf", "files/nat2/3 Money/Practice Worksheets/Money - Practice Worksheet 5 - Working Out Change.pdf", "files/nat2/3 Money/Practice Worksheets/Money - Practice Worksheet 6 - Travel Costs.pdf", "files/nat2/3 Money/Practice Worksheets/Money - Practice Worksheet 7 - Travel Costs (2).pdf", "files/nat2/4 Time/Numeracy Booklet/Time - Numeracy Booklet.pdf", "files/nat2/4 Time/Skill Booklets/Time - Skill Booklet 1 - Days and months.pdf", "files/nat2/4 Time/Skill Booklets/Time - Skill Booklet 2 - O'clock and half past.pdf", "files/nat2/4 Time/Skill Booklets/Time - Skill Booklet 3 - Quarter past and quarter to.pdf", "files/nat2/4 Time/Skill Booklets/Time - Skill Booklet 4 - Putting times in order.pdf", "files/nat2/4 Time/Skill Booklets/Time - Skill Booklet 5 - Calendars - counting days.pdf", "files/nat2/4 Time/Skill Booklets/Time - Skill Booklet 6 - How long does it take.pdf", "files/nat2/4 Time/Time - Topic page.html", "files/nat2/5 Measurement/Measurement - Topic page.html", "files/nat2/5 Measurement/Numeracy Booklet/Measurement - Numeracy Booklet.pdf", "files/nat2/5 Measurement/Skill Booklets/Measurement - Skill Booklet 1 - Choosing the right tool.pdf", "files/nat2/5 Measurement/Skill Booklets/Measurement - Skill Booklet 2 - Length.pdf", "files/nat2/5 Measurement/Skill Booklets/Measurement - Skill Booklet 3 - Weight.pdf", "files/nat2/5 Measurement/Skill Booklets/Measurement - Skill Booklet 4 - Capacity.pdf", "files/nat2/5 Measurement/Skill Booklets/Measurement - Skill Booklet 5 - Temperature.pdf", "files/nat5/Assessments/Practice Assessments/Nat5_December_Prelim_Prep_Pack.pdf", "files/nat5/Assessments/Practice Assessments/Nat5_Term1_Assessment_Prep_Pack.pdf", "files/nat5/Homework/Term 1/Term1_Homework_Pupil.pdf", "files/nat5/Homework/Term 2/Term2_Homework_Pupil.pdf", "files/nat5/Revision/december-prelim-revision-pack.pdf", "files/nat5/Revision/formulae-list-pupil.pdf", "files/nat5/Revision/revision-cards.pdf", "files/nat5/topics/algebraic-fractions/algebraic-fractions-explorer.html", "files/nat5/topics/algebraic-fractions/algebraic-fractions-notes.pdf", "files/nat5/topics/algebraic-fractions/algebraic-fractions-topic-page.html", "files/nat5/topics/angles-and-circles/angles-and-circles-explorer.html", "files/nat5/topics/angles-and-circles/angles-and-circles-notes.pdf", "files/nat5/topics/arcs-sectors-and-volume/arcs-sectors-and-volume-explorer.html", "files/nat5/topics/arcs-sectors-and-volume/arcs-sectors-and-volume-notes.pdf", "files/nat5/topics/changing-the-subject/changing-the-subject-explorer.html", "files/nat5/topics/changing-the-subject/changing-the-subject-notes.pdf", "files/nat5/topics/equations-and-inequations/equations-and-inequations-explorer.html", "files/nat5/topics/equations-and-inequations/equations-and-inequations-notes.pdf", "files/nat5/topics/expanding-and-factorising/expanding-and-factorising-explorer.html", "files/nat5/topics/expanding-and-factorising/expanding-and-factorising-notes.pdf", "files/nat5/topics/fractions/fractions-explorer.html", "files/nat5/topics/fractions/fractions-notes.pdf", "files/nat5/topics/function-notation/function-notation-explorer.html", "files/nat5/topics/function-notation/function-notation-notes.pdf", "files/nat5/topics/percentages/percentages-explorer.html", "files/nat5/topics/percentages/percentages-notes.pdf", "files/nat5/topics/pythagoras/pythagoras-explorer.html", "files/nat5/topics/pythagoras/pythagoras-notes.pdf", "files/nat5/topics/quadratic-equations/quadratic-equations-notes.pdf", "files/nat5/topics/quadratic-functions/quadratic-functions-notes.pdf", "files/nat5/topics/similarity/similarity-explorer.html", "files/nat5/topics/similarity/similarity-notes.pdf", "files/nat5/topics/simultaneous-equations/balance-scales.html", "files/nat5/topics/simultaneous-equations/simultaneous-equations-explorer.html", "files/nat5/topics/simultaneous-equations/simultaneous-equations-notes.pdf", "files/nat5/topics/simultaneous-equations/simultaneous-equations-topic-page.html", "files/nat5/topics/statistics/statistics-explorer.html", "files/nat5/topics/statistics/statistics-notes.pdf", "files/nat5/topics/straight-line/straight-line-explorer.html", "files/nat5/topics/straight-line/straight-line-notes.pdf", "files/nat5/topics/surds-and-indices/surds-and-indices-explorer.html", "files/nat5/topics/surds-and-indices/surds-and-indices-notes.pdf", "files/nat5/topics/trig-graphs-and-equations/trig-graph-transformations.html", "files/nat5/topics/trig-graphs-and-equations/trig-graphs-and-equations-explorer.html", "files/nat5/topics/trig-graphs-and-equations/trig-graphs-and-equations-notes.pdf", "files/nat5/topics/trigonometry/trigonometry-explorer.html", "files/nat5/topics/trigonometry/trigonometry-notes.pdf", "files/nat5/topics/vectors/vectors-explorer.html", "files/nat5/topics/vectors/vectors-notes.pdf"]};</script><script src="../../../../assets/embed.js"></script>
+</body>
+</html>

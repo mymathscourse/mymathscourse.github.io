@@ -1,0 +1,1135 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head><meta name="robots" content="noindex">
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Algebraic fractions</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&family=Lexend:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#F3F6F5; --paper:#FFFFFF; --ink:#17262E; --muted:#55666E;
+  --sea:#1C6670; --sea-soft:#DCEDEC; --deep:#0E3A42; --sand:#F3C64F; --sand-soft:#FCEFC4; --line:#D3DCDB;
+  --good:#2E7D4F; --bad:#B23B3B; --mid:#8A6100; --neg:#B4532A; --neg-soft:#F8E1D6;
+  --head:"Lexend", "Segoe UI", system-ui, sans-serif;
+  --body:"Atkinson Hyperlegible", "Segoe UI", Verdana, system-ui, sans-serif;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}*{transition:none!important;animation:none!important}}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--body);font-size:1.0625rem;line-height:1.55}
+h1,h2,h3{font-family:var(--head);line-height:1.2;margin:0}
+a{color:var(--sea)}
+button,input,select{font:inherit}
+:focus-visible{outline:3px solid var(--sand);outline-offset:2px}
+[hidden]{display:none!important}
+
+/* Stacked fractions: written [top|bottom] in the data */
+.fr{display:inline-flex;flex-direction:column;vertical-align:middle;text-align:center;margin:0 .12em;font-size:.9em;line-height:1.25}
+.fr>span{padding:0 .2em;white-space:nowrap}
+.fr>span:first-child{border-bottom:2px solid currentColor;padding-bottom:.08em}
+.fr>span:last-child{padding-top:.08em}
+
+.topbar{background:var(--paper);border-bottom:1px solid var(--line);padding:.7rem 1.5rem;display:flex;align-items:center;gap:1rem;flex-wrap:wrap}
+.brand{font-family:var(--head);font-weight:700;font-size:1.15rem;color:var(--deep);text-decoration:none}
+.crumbs{color:var(--muted);font-size:.95rem}
+.crumbs a{color:var(--muted)}
+
+.layout{display:grid;grid-template-columns:minmax(300px,360px) 1fr;min-height:calc(100vh - 52px)}
+@media (max-width:900px){.layout{grid-template-columns:1fr}}
+
+/* Learning sequence */
+.sequence{background:var(--deep);color:#E8F1F0;padding:1.75rem 1.1rem 2rem}
+@media (min-width:901px){.sequence{position:sticky;top:0;height:100vh;overflow-y:auto}}
+.sequence h2{font-size:1.25rem;color:#fff;padding:0 .3rem}
+.sequence .hint{font-size:.92rem;color:#A9C4C3;margin:.35rem .3rem 1rem}
+.wk{font-family:var(--head);font-size:.8rem;font-weight:600;letter-spacing:.06em;text-transform:uppercase;color:#A9C4C3;margin:1rem .3rem .3rem}
+.wk:first-of-type{margin-top:0}
+.steps{list-style:none;margin:0;padding:0;position:relative}
+.steps::before{content:"";position:absolute;left:25px;top:20px;bottom:20px;width:2px;background:#2C5F67}
+.step{width:100%;text-align:left;background:transparent;border:2px solid transparent;color:#E8F1F0;border-radius:10px;
+  display:grid;grid-template-columns:32px 1fr;gap:.75rem;align-items:start;padding:.55rem .55rem;cursor:pointer;position:relative}
+.step:hover{background:#174C55}
+.step[aria-current="true"]{background:#174C55;border-color:var(--sand)}
+.num{width:32px;height:32px;border-radius:50%;background:var(--sand);color:var(--deep);font-family:var(--head);font-weight:700;display:grid;place-items:center;font-size:.8rem;position:relative}
+.step .txt{font-size:.98rem;line-height:1.4}
+.step .eg{display:block;color:#A9C4C3;font-size:.88rem;margin-top:.2rem}
+.whole{margin-top:1rem;border-top:1px solid #2C5F67;padding-top:1rem}
+.whole .num{background:#E8F1F0;font-size:1.1rem}
+
+/* Main */
+main{padding:1.75rem clamp(1rem,3vw,2.75rem) 3rem;max-width:1150px;min-width:0}
+.kicker{font-family:var(--head);font-weight:600;color:var(--sea);font-size:.95rem;margin:0 0 .3rem}
+.hero h1{font-size:clamp(1.5rem,3vw,2.2rem);color:var(--deep);max-width:30ch}
+.hero p.eg{color:var(--muted);margin:.5rem 0 0;font-size:1.05rem;max-width:65ch}
+.stepnav{display:flex;gap:.5rem;flex-wrap:wrap}
+.jump{display:flex;flex-wrap:wrap;gap:.5rem;margin:1rem 0 0;padding:0;list-style:none;align-items:center}
+.jump a{display:block;padding:.4rem .85rem;border:1.5px solid var(--line);border-radius:999px;background:var(--paper);text-decoration:none;color:var(--ink);font-size:.95rem}
+.jump a:hover{border-color:var(--sea);color:var(--sea)}
+
+section.block{margin-top:2.25rem;scroll-margin-top:1rem}
+.block-head{display:flex;align-items:baseline;justify-content:space-between;gap:1rem;flex-wrap:wrap;border-bottom:2px solid var(--deep);padding-bottom:.4rem;margin-bottom:1rem}
+.block-head h2{font-size:1.45rem;color:var(--deep)}
+.block-head p{margin:0;color:var(--muted);font-size:.95rem}
+
+.btn{border:0;border-radius:8px;padding:.55rem 1rem;cursor:pointer;font-weight:700;background:var(--sea);color:#fff}
+.btn:hover{background:var(--deep)}
+.btn.alt{background:var(--paper);color:var(--deep);border:1.5px solid var(--deep)}
+.btn.alt:hover{background:var(--sand-soft)}
+.btn:disabled{opacity:.35;cursor:not-allowed}
+
+/* Worked examples */
+.exs{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:1rem}
+.ex{background:var(--paper);border:1px solid var(--line);border-left:5px solid var(--sand);border-radius:8px;padding:1rem 1.1rem}
+.ex .exq{font-family:var(--head);font-size:1.25rem;font-weight:700;color:var(--deep);line-height:1.6}
+.ex .exq.long{font-family:var(--body);font-size:1.05rem;line-height:1.5}
+.ex ol{margin:.5rem 0;padding-left:1.3rem}
+.ex li{margin:.35rem 0;line-height:1.7}
+.ex .exa{font-family:var(--head);font-weight:700;font-size:1.15rem;color:var(--sea);line-height:1.7}
+.ex .note{background:var(--sand-soft);border-radius:6px;padding:.45rem .7rem;font-size:.95rem;margin-top:.5rem;line-height:1.7}
+
+/* Questions */
+.panel{background:var(--paper);border:1px solid var(--line);border-radius:10px;padding:1.25rem}
+.controls{display:flex;flex-wrap:wrap;gap:.6rem 1.25rem;align-items:center;margin-bottom:1rem}
+.chips{display:flex;flex-wrap:wrap;gap:.35rem;align-items:center}
+.chips span{font-size:.92rem;color:var(--muted);margin-right:.25rem}
+.chip{min-width:40px;height:34px;padding:0 .4rem;border-radius:999px;border:1.5px solid var(--line);background:var(--paper);cursor:pointer;font-family:var(--head);font-weight:600;color:var(--muted);font-size:.9rem}
+.chip[aria-pressed="true"]{background:var(--sand);border-color:var(--sand);color:var(--deep)}
+.controls label{font-size:.95rem;color:var(--muted)}
+.controls select{padding:.3rem .4rem;border-radius:6px;border:1.5px solid var(--line)}
+.btn-row{display:flex;gap:.5rem;flex-wrap:wrap;margin-left:auto}
+.qs{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:.75rem;counter-reset:q}
+.qs li{counter-increment:q;border:1px solid var(--line);border-radius:8px;padding:.8rem 1rem;display:flex;flex-direction:column;gap:.3rem;background:#FBFCFC}
+.qs.wordy{grid-template-columns:repeat(auto-fill,minmax(330px,1fr))}
+@media (max-width:560px){.qs.wordy{grid-template-columns:1fr}}
+.qs li::before{content:counter(q);font-family:var(--head);font-weight:700;color:var(--sea);font-size:.9rem}
+.qs .q{font-family:var(--head);font-size:1.3rem;font-weight:600;line-height:1.7;font-variant-numeric:tabular-nums}
+.qs .q.long{font-family:var(--body);font-size:1.05rem;font-weight:400;line-height:1.55}
+.qs .a{font-family:var(--head);font-size:1.2rem;color:var(--sea);font-weight:700;visibility:hidden;margin-top:auto;padding-top:.3rem;line-height:1.7}
+.qs.show .a{visibility:visible}
+.qs .from{font-size:.8rem;color:var(--muted)}
+#qPanel:fullscreen{background:var(--bg);padding:2rem;overflow:auto}
+#qPanel:fullscreen .qs .q,#qPanel:fullscreen .qs .a{font-size:2rem}
+#qPanel:fullscreen .qs .q.long{font-size:1.5rem}
+
+/* Scaffolds */
+.scaffold h3{font-size:1.15rem;color:var(--deep)}
+.scaffold .sub{color:var(--muted);margin:.25rem 0 1rem;font-size:.95rem}
+.feedback{font-weight:700;min-height:1.6rem;margin-top:.6rem;line-height:1.8}
+.feedback.ok{color:var(--good)}.feedback.no{color:var(--bad)}.feedback.mid{color:var(--mid)}
+.bd-q{font-family:var(--head);font-size:1.5rem;font-weight:700;color:var(--deep);line-height:1.7}
+.bd-q.long{font-family:var(--body);font-size:1.15rem;line-height:1.55;max-width:60ch;font-weight:400}
+.bd-steps{margin:.75rem 0;padding-left:1.4rem}
+.bd-steps li{margin:.35rem 0;line-height:1.8}
+.bd-answer{display:flex;gap:.5rem;flex-wrap:wrap;align-items:center;margin-top:.75rem}
+.bd-answer label{display:inline-flex;gap:.45rem;align-items:center;font-family:var(--head);font-weight:600;color:var(--deep)}
+.ans-in{width:min(17rem,100%);padding:.45rem .6rem;border:1.5px solid var(--line);border-radius:6px;font-family:var(--head);font-size:1.1rem}
+.typing{font-size:.88rem;color:var(--muted);margin:.4rem 0 0}
+.typing code{background:var(--sea-soft);border-radius:4px;padding:0 .3rem;font-family:var(--head);color:var(--deep)}
+.pre{background:var(--sea-soft);border-radius:8px;padding:.5rem .8rem;margin:.75rem 0 0;line-height:1.9}
+
+/* Cancel tiles */
+.tf{display:flex;flex-direction:column;align-items:center;gap:.55rem;margin:1rem auto .25rem;max-width:100%;width:max-content;min-width:12rem}
+.tf-row{display:flex;gap:.45rem;flex-wrap:wrap;justify-content:center;min-height:3.2rem;align-items:center}
+.tf-bar{height:3px;background:var(--ink);align-self:stretch;border-radius:2px}
+.tile{min-width:3rem;height:3rem;padding:0 .65rem;border-radius:8px;border:2px solid var(--deep);font-family:var(--head);font-weight:700;font-size:1.25rem;color:var(--deep);cursor:pointer;box-shadow:0 3px 0 var(--deep)}
+.tile.n{background:var(--sand-soft)}
+.tile.v{background:var(--sea-soft)}
+.tile.l{background:var(--neg-soft)}
+.tile[aria-pressed="true"]{background:var(--sand);transform:translateY(-3px);box-shadow:0 6px 0 var(--deep)}
+.tile.gone{opacity:.35;text-decoration:line-through;text-decoration-thickness:3px;cursor:default;box-shadow:none;border-style:dashed}
+.tile:disabled{cursor:default}
+
+/* Build the single fraction */
+.bu{display:flex;flex-direction:column;gap:1rem;margin-top:1rem}
+.bu-row{display:flex;flex-wrap:wrap;gap:.5rem .75rem;align-items:center;font-family:var(--head);font-size:1.2rem;color:var(--deep)}
+.bu-row .lbl{font-family:var(--body);font-size:.98rem;color:var(--muted);min-width:11rem}
+.bu-row .fr input{width:9rem;text-align:center;margin-bottom:.15rem}
+.bu-row .fr .den{display:block;padding-top:.15rem;min-width:3rem}
+.bu input{padding:.35rem .5rem;border:1.5px solid var(--line);border-radius:6px;font-family:var(--head);font-size:1.05rem;width:10rem}
+.bu input.good,.ans-in.good{border-color:var(--good);background:#E3F2E8}
+.bu input.bad,.ans-in.bad{border-color:var(--bad);background:var(--neg-soft)}
+
+/* Flashcards */
+.fc-wrap{display:flex;flex-direction:column;align-items:center;gap:1rem}
+.fc-top{display:flex;flex-wrap:wrap;gap:.6rem 1rem;align-items:center;justify-content:space-between;width:100%}
+.fc-top label{color:var(--muted);font-size:.95rem}
+.fc-top select{padding:.3rem .4rem;border-radius:6px;border:1.5px solid var(--line);margin-left:.3rem}
+.fc-count{font-family:var(--head);color:var(--muted);font-size:.95rem}
+.fc-card{width:min(580px,100%);height:280px;perspective:1200px;cursor:pointer;border:0;background:none;padding:0}
+.fc-inner{position:relative;width:100%;height:100%;transition:transform .5s ease;transform-style:preserve-3d}
+.fc-card.flipped .fc-inner{transform:rotateY(180deg)}
+.fc-face{position:absolute;inset:0;backface-visibility:hidden;-webkit-backface-visibility:hidden;border-radius:14px;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:1.5rem;text-align:center}
+.fc-front{background:var(--paper);border:2px solid var(--deep);box-shadow:0 6px 0 var(--deep)}
+.fc-back{background:var(--sand);border:2px solid #C99C25;box-shadow:0 6px 0 #C99C25;transform:rotateY(180deg)}
+.fc-side{position:absolute;top:.8rem;left:1rem;font-size:.85rem;color:var(--muted)}
+.fc-back .fc-side{color:#6B5413}
+.fc-text{font-family:var(--head);font-weight:600;font-size:clamp(1.05rem,2.4vw,1.45rem);color:var(--deep);line-height:1.6;max-width:34ch}
+.fc-tap{position:absolute;bottom:.8rem;font-size:.85rem;color:var(--muted)}
+.fc-btns{display:flex;flex-wrap:wrap;gap:.5rem;justify-content:center}
+.btn.got{background:var(--good)}.btn.got:hover{background:#215C3A}
+.btn.notyet{background:var(--bad)}.btn.notyet:hover{background:#8A2D2D}
+.fc-end{text-align:center}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+.fc-end p{font-family:var(--head);font-size:1.4rem;color:var(--deep);margin:0 0 .75rem}
+
+/* Cards */
+.cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:1rem}
+.card{background:var(--paper);border:1px solid var(--line);border-radius:10px;padding:1rem 1.1rem;display:flex;flex-direction:column;gap:.4rem}
+.card h3{font-size:1.05rem;color:var(--deep)}
+.card p{margin:0;color:var(--muted);font-size:.95rem}
+.card p.task{color:var(--ink);line-height:1.8}
+.card a.open{margin-top:auto;font-weight:700;padding-top:.5rem}
+.card .kind{font-size:.78rem;font-weight:700;color:var(--sea);text-transform:uppercase;letter-spacing:.04em}
+.card details{margin-top:auto;font-size:.95rem;line-height:1.8}
+.card summary{cursor:pointer;font-weight:700;color:var(--sea)}
+.card.empty{background:transparent;border:2px dashed #BFCBCA;justify-content:center;min-height:120px}
+.card.empty h3{color:var(--muted)}
+.pattern{font-family:var(--head);font-variant-numeric:tabular-nums;margin:.2rem 0;line-height:2}
+
+/* Word scramble */
+.ws-top{display:flex;flex-wrap:wrap;gap:.6rem 1rem;align-items:center;margin-bottom:1rem}
+.ws-top .fc-count{margin-left:auto}
+.seg{display:inline-flex;border:1.5px solid var(--deep);border-radius:8px;overflow:hidden}
+.seg button{border:0;background:var(--paper);color:var(--deep);padding:.45rem .9rem;font-weight:700;cursor:pointer}
+.seg button[aria-pressed="true"]{background:var(--deep);color:#fff}
+.tog{display:inline-flex;gap:.4rem;align-items:center;font-size:.95rem;color:var(--muted);cursor:pointer}
+.tog input{width:1.1rem;height:1.1rem;accent-color:var(--sea)}
+.ws-one{text-align:center}
+.ws-tiles{display:flex;flex-wrap:wrap;justify-content:center;gap:.35rem;margin:.5rem 0 1rem}
+.ws-tiles .gap{width:1.2rem}
+.ws-tiles span.t{width:2.6rem;height:3rem;display:grid;place-items:center;background:var(--sand);border-radius:8px;font-family:var(--head);font-weight:700;font-size:1.6rem;color:var(--deep);box-shadow:0 3px 0 #C99C25}
+.ws-def{background:var(--sand-soft);border-radius:8px;padding:.6rem .9rem;max-width:52ch;margin:0 auto 1rem;text-align:left}
+.ws-def b{font-family:var(--head);color:var(--deep)}
+.ws-ans{display:flex;gap:.5rem;flex-wrap:wrap;justify-content:center;align-items:center}
+.ws-ans input{width:min(16rem,100%);padding:.45rem .6rem;border:1.5px solid var(--line);border-radius:6px;font-family:var(--head);font-size:1.1rem;text-transform:uppercase}
+.ws-list{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:.75rem;counter-reset:w}
+.ws-list li{counter-increment:w;border:1px solid var(--line);border-radius:8px;padding:.8rem 1rem;background:#FBFCFC}
+.ws-list li::before{content:counter(w);font-family:var(--head);font-weight:700;color:var(--sea);font-size:.9rem;display:block}
+.ws-list .scr{font-family:var(--head);font-weight:700;font-size:1.45rem;letter-spacing:.12em;color:var(--deep)}
+.ws-list .word{font-family:var(--head);font-weight:700;color:var(--sea);font-size:1.15rem;visibility:hidden}
+.ws-list.show .word{visibility:visible}
+.ws-list .d{font-size:.92rem;color:var(--muted);margin-top:.2rem}
+#vocab:fullscreen{background:var(--bg);padding:2rem;overflow:auto}
+#vocab:fullscreen .ws-list .scr{font-size:2rem}
+
+footer{color:var(--muted);font-size:.85rem;margin-top:3rem}
+</style>
+</head>
+<body>
+
+<header class="topbar">
+  <a class="brand" href="../../index.html#algebraic-fractions">National 5 Maths</a>
+  <nav class="crumbs" aria-label="Breadcrumb"><a href="../../index.html#algebraic-fractions">Hub</a> › Expressions and formulae › Algebraic fractions</nav>
+</header>
+
+<div class="layout">
+  <aside class="sequence" aria-labelledby="seq-title">
+    <h2 id="seq-title">Learning sequence</h2>
+    <p class="hint">Choose a step to see examples, questions, help and links for that step.</p>
+    <div id="seqWrap"></div>
+    <div class="whole">
+      <button class="step" data-view="all"><span class="num">★</span><span class="txt">Whole topic<span class="eg">Mixed check in, flashcards, rich tasks</span></span></button>
+    </div>
+  </aside>
+
+  <main id="main">
+    <div class="hero">
+      <p class="kicker" id="kicker"></p>
+      <h1 id="title"></h1>
+      <p class="eg" id="heroEg"></p>
+      <ul class="jump" id="jump"></ul>
+    </div>
+
+    <section class="block" id="examples" data-for="step" aria-labelledby="ex-title">
+      <div class="block-head"><h2 id="ex-title">Worked examples</h2><p>Read these first, step by step.</p></div>
+      <div class="exs" id="exs"></div>
+    </section>
+
+    <section class="block" id="questions" aria-labelledby="q-title">
+      <div class="block-head"><h2 id="q-title">Questions</h2><p id="qSub"></p></div>
+      <div class="panel" id="qPanel">
+        <div class="controls">
+          <div class="chips" id="chips"><span>Steps</span></div>
+          <label>Questions
+            <select id="count"><option>4</option><option selected>6</option><option>8</option><option>10</option><option>12</option></select>
+          </label>
+          <div class="btn-row">
+            <button class="btn" id="newQs">New questions</button>
+            <button class="btn alt" id="showAns" aria-pressed="false">Show answers</button>
+            <button class="btn alt" id="fullBtn">Full screen</button>
+          </div>
+        </div>
+        <ol class="qs" id="qs"></ol>
+      </div>
+    </section>
+
+    <section class="block" id="scaffold" data-for="step" aria-labelledby="sc-title">
+      <div class="block-head"><h2 id="sc-title">Practise with a scaffold</h2><p>Use this while you're learning, then try without.</p></div>
+
+      <!-- Cancel the factors -->
+      <div class="panel scaffold" id="sc-cancel">
+        <h3>Cancel the common factors</h3>
+        <p class="sub">Click a factor on the top, then the same factor on the bottom, to cancel them. Only whole factors can cancel.</p>
+        <div class="bd-q" id="cQ"></div>
+        <div class="pre" id="cPre"></div>
+        <p style="margin:.75rem 0 0"><button class="btn alt" id="cShow">Show the factors</button></p>
+        <div id="cTiles">
+          <div class="tf" aria-label="The fraction written as factors">
+            <div class="tf-row" id="cTop"></div>
+            <div class="tf-bar"></div>
+            <div class="tf-row" id="cBot"></div>
+          </div>
+        </div>
+        <div class="bd-answer">
+          <label for="cIn">Your answer</label>
+          <input class="ans-in" id="cIn" autocomplete="off" spellcheck="false">
+          <button class="btn" id="cCheck">Check</button>
+          <button class="btn alt" id="cReveal">Show the answer</button>
+          <button class="btn alt" id="cNew">New question</button>
+        </div>
+        <p class="typing">Type fractions with brackets and powers with ^, e.g. <code>(x+3)/(x-2)</code> or <code>2x^2/3</code>.</p>
+        <div class="feedback" id="cFb" role="status"></div>
+      </div>
+
+      <!-- Build the single fraction -->
+      <div class="panel scaffold" id="sc-build">
+        <h3>Build the single fraction</h3>
+        <p class="sub">Work down the boxes, then press Check. Any common denominator works, but the lowest one keeps the numbers small.</p>
+        <div class="bd-q" id="buQ"></div>
+        <div class="bu">
+          <div class="bu-row"><span class="lbl">1. Common denominator</span><input id="buD" autocomplete="off" spellcheck="false" aria-label="Common denominator"></div>
+          <div class="bu-row"><span class="lbl">2. Change each fraction</span>
+            <span id="buF1"></span> = <span class="fr"><span><input id="buN1" autocomplete="off" spellcheck="false" aria-label="New top of the first fraction"></span><span class="den"></span></span>
+            <span style="margin-left:.75rem" id="buF2"></span> = <span class="fr"><span><input id="buN2" autocomplete="off" spellcheck="false" aria-label="New top of the second fraction"></span><span class="den"></span></span></div>
+          <div class="bu-row"><span class="lbl">3. Put the tops together, multiply out and simplify</span>
+            <span class="fr"><span><input id="buN" autocomplete="off" spellcheck="false" aria-label="Top of the single fraction"></span><span class="den"></span></span></div>
+        </div>
+        <ol class="bd-steps" id="buSteps"></ol>
+        <div class="bd-answer">
+          <button class="btn" id="buCheck">Check</button>
+          <button class="btn alt" id="buHint">Show a hint</button>
+          <button class="btn alt" id="buNew">New question</button>
+        </div>
+        <p class="typing">Type powers with ^ and use brackets, e.g. <code>x(x+2)</code>, <code>3(x-1)</code>, <code>x^2</code>.</p>
+        <div class="feedback" id="buFb" role="status"></div>
+      </div>
+
+      <!-- Break it down -->
+      <div class="panel scaffold" id="sc-bd">
+        <h3>Break it down</h3>
+        <p class="sub">Try the question. If you're stuck, reveal a hint one step at a time.</p>
+        <div class="bd-q long" id="bdQ"></div>
+        <ol class="bd-steps" id="bdSteps"></ol>
+        <div class="bd-answer">
+          <label for="bdIn">Your answer</label>
+          <input class="ans-in" id="bdIn" autocomplete="off" spellcheck="false">
+          <button class="btn" id="bdCheck">Check</button>
+          <button class="btn alt" id="bdHint">Show a hint</button>
+          <button class="btn alt" id="bdNew">New question</button>
+        </div>
+        <p class="typing">Type fractions with brackets and powers with ^, e.g. <code>(100x+300)/(x(x+5))</code>.</p>
+        <div class="feedback" id="bdFb" role="status"></div>
+      </div>
+    </section>
+
+    <section class="block" id="flashcards" aria-labelledby="fc-title">
+      <div class="block-head"><h2 id="fc-title">Flashcards</h2><p>Read the question, say or jot your answer, then flip to check.</p></div>
+      <div class="panel fc-wrap">
+        <div class="fc-top">
+          <label>Deck <select id="fcDeck"></select></label>
+          <span class="fc-count" id="fcCount" aria-live="polite"></span>
+          <button class="btn alt" id="fcRestart">Shuffle and start again</button>
+        </div>
+        <button class="fc-card" id="fcCard" aria-label="Flashcard. Press to flip.">
+          <div class="fc-inner">
+            <div class="fc-face fc-front"><span class="fc-side">Question</span><div class="fc-text" id="fcFront"></div><span class="fc-tap">Press the card to flip</span></div>
+            <div class="fc-face fc-back"><span class="fc-side">Answer</span><div class="fc-text" id="fcBack"></div></div>
+          </div>
+        </button>
+        <div class="fc-btns" id="fcBtns">
+          <button class="btn alt" id="fcFlip">Flip</button>
+          <button class="btn notyet" id="fcNo" disabled>Not yet</button>
+          <button class="btn got" id="fcYes" disabled>Got it</button>
+        </div>
+        <div class="fc-end" id="fcEnd" hidden></div>
+      </div>
+    </section>
+
+    <section class="block" id="vocab" data-for="vocab" aria-labelledby="ws-title">
+      <div class="block-head"><h2 id="ws-title">Word scramble</h2><p>Unscramble the key words for this topic.</p></div>
+      <div class="panel">
+        <div class="ws-top">
+          <div class="seg" role="group" aria-label="Layout">
+            <button id="wsModeOne" aria-pressed="true">One at a time</button>
+            <button id="wsModeAll" aria-pressed="false">Whole list</button>
+          </div>
+          <label class="tog"><input type="checkbox" id="wsDefs"> Show the definitions</label>
+          <span class="fc-count" id="wsCount" aria-live="polite"></span>
+        </div>
+
+        <div class="ws-one" id="wsOne">
+          <div class="ws-tiles" id="wsTiles" aria-label="Scrambled letters"></div>
+          <div class="ws-def" id="wsDef" hidden></div>
+          <div class="ws-ans">
+            <label for="wsIn" class="sr">Your word</label>
+            <input id="wsIn" autocomplete="off" spellcheck="false" placeholder="Type the word">
+            <button class="btn" id="wsCheck">Check</button>
+            <button class="btn alt" id="wsDefBtn">Show the definition</button>
+            <button class="btn alt" id="wsReveal">Reveal</button>
+            <button class="btn alt" id="wsNext">Next word</button>
+          </div>
+          <div class="feedback" id="wsFb" role="status"></div>
+        </div>
+
+        <div id="wsAll" hidden>
+          <div class="controls">
+            <div class="btn-row" style="margin-left:0">
+              <button class="btn" id="wsReshuffle">New scramble</button>
+              <button class="btn alt" id="wsShowAll" aria-pressed="false">Show answers</button>
+              <button class="btn alt" id="wsFull">Full screen</button>
+            </div>
+          </div>
+          <ol class="ws-list" id="wsList"></ol>
+        </div>
+      </div>
+    </section>
+
+    <section class="block" id="links" data-for="step" aria-labelledby="ln-title">
+      <div class="block-head"><h2 id="ln-title">Useful links and files</h2><p>Websites open in a new tab.</p></div>
+      <div class="cards" id="linkCards"></div>
+    </section>
+
+    <section class="block" id="tasks" data-for="all" aria-labelledby="rt-title">
+      <div class="block-head"><h2 id="rt-title">Rich tasks</h2><p>Think hard, explain your reasoning.</p></div>
+      <div class="cards">
+        <div class="card"><span class="kind">Spot the mistake</span><h3>What went wrong?</h3>
+          <p class="task m">Ross simplifies [x + 5|x + 2] and gets [5|2].</p>
+          <p>Find his mistake. Put x = 1 into both to prove he's wrong. Can [x + 5|x + 2] be simplified at all?</p>
+          <details><summary>Answer</summary><span class="m">He cancelled x terms, not factors. With x = 1: [6|3] = 2, but [5|2] = 2.5. It doesn't simplify: there are no common factors.</span></details></div>
+        <div class="card"><span class="kind">Always, sometimes, never</span><h3>True or false?</h3>
+          <div class="pattern m">A: [2x + 4|2] = x + 4<br>B: [x² − 9|x − 3] = x + 3<br>C: [a|b] + [c|d] = [a + c|b + d]</div>
+          <p>Is each one always, sometimes or never true? Test with numbers, then explain.</p>
+          <details><summary>Answer</summary><span class="m">A: never, it's x + 2 (the 2 divides both terms). B: always (as long as x ≠ 3). C: hardly ever, but it can happen: try a = 1, b = 2, c = −4, d = 4. Never use it as a rule.</span></details></div>
+        <div class="card"><span class="kind">Make it work</span><h3>Fill the gaps</h3>
+          <p class="task m">Fill in the gaps so that [x² + ☐x + ☐|x² − 9] simplifies to [x + 2|x − 3].</p>
+          <p>Then make up one of your own for a partner to solve.</p>
+          <details><summary>Answer</summary><span class="m">x² − 9 = (x − 3)(x + 3), so the top must be (x + 2)(x + 3) = x² + 5x + 6.</span></details></div>
+        <div class="card"><span class="kind">Investigate</span><h3>A pattern of differences</h3>
+          <p class="task m">Write [1|x] − [1|x + 1] as a single fraction.</p>
+          <p class="m">Use it to work out [1|2] + [1|6] + [1|12] + [1|20] without adding fractions the usual way. What would the first 99 terms add up to?</p>
+          <details><summary>Answer</summary><span class="m">[1|x(x + 1)]. So [1|2] = 1 − [1|2], [1|6] = [1|2] − [1|3], and so on: the middle terms cancel. 4 terms: 1 − [1|5] = [4|5]. 99 terms: [99|100].</span></details></div>
+        <div class="card"><span class="kind">Challenge</span><h3>Find a and b</h3>
+          <p class="task m">[a|x − 1] + [b|x + 1] = [5x + 1|x² − 1]</p>
+          <p>Find a and b. You'll need simultaneous equations.</p>
+          <details><summary>Answer</summary>a(x + 1) + b(x − 1) = 5x + 1, so a + b = 5 and a − b = 1. a = 3, b = 2.</details></div>
+      </div>
+    </section>
+
+    <section class="block" id="games" data-for="all" aria-labelledby="gm-title">
+      <div class="block-head"><h2 id="gm-title">Tools and files</h2><p>Practice for the whole topic.</p></div>
+      <div class="cards">
+        <div class="card"><span class="kind">Explorer</span><h3>Algebraic fractions explorer</h3><p>Worked examples revealed one step at a time, and practice questions with worked solutions under every tab.</p>
+          <a class="open" href="algebraic-fractions-explorer.html" target="_blank" rel="noopener">Open explorer</a></div>
+        <div class="card"><span class="kind">Notes</span><h3>Algebraic fractions: pupil notes</h3><p>Key facts, Examples 1–15 each with a “Your turn”, a test-yourself table and answers.</p>
+          <a class="open" href="algebraic-fractions-notes.pdf" target="_blank" rel="noopener">Open file</a></div>
+        <div class="card"><span class="kind">Need a reminder?</span><h3>Expanding and factorising explorer</h3><p>Algebraic fractions need good factorising: common factor, difference of two squares and trinomials.</p>
+          <a class="open" href="../expanding-and-factorising/expanding-and-factorising-explorer.html" target="_blank" rel="noopener">Open explorer</a></div>
+        <div class="card empty"><h3>Add a game</h3><p>Title, one line on how to play, and a link or file.</p></div>
+      </div>
+    </section>
+
+    <footer>National 5 · Expressions and formulae · Algebraic fractions</footer>
+  </main>
+</div>
+
+<script>
+/* =====================================================================
+   EDIT HERE: steps, worked examples, links and files
+   Step codes (1.1, 2.1 …) match the teacher sequence.
+   Fractions are written [top|bottom], e.g. "[x + 3|x − 2]".
+   ===================================================================== */
+const SECTIONS = [
+  {label:"1 · Simplifying",                          steps:["1.1","1.2","1.3"]},
+  {label:"2 · Multiplying and dividing",             steps:["2.1","2.2","2.3"]},
+  {label:"3 · Adding and subtracting",               steps:["3.1","3.2","3.3"]},
+  {label:"4 · Adding and subtracting with brackets", steps:["4.1","4.2","4.3"]}
+];
+const STEPS = {
+  "1.1":{s:"I can simplify a fraction by cancelling numbers and letters.", eg:"e.g. [8x³|12x] = [2x²|3]"},
+  "1.2":{s:"I can factorise the top and the bottom, then cancel a common bracket.", eg:"e.g. [x² − 1|x − 1] = x + 1"},
+  "1.3":{s:"I can factorise fully before cancelling.", eg:"e.g. [3x² − 12|x² − x − 2]"},
+  "2.1":{s:"I can multiply algebraic fractions.", eg:"e.g. [5|x] × [x³|10]"},
+  "2.2":{s:"I can divide algebraic fractions.", eg:"e.g. [3b|7] ÷ [6b|14]"},
+  "2.3":{s:"I can factorise first, then divide.", eg:"e.g. [x² − 9|x] ÷ [x − 3|x²]"},
+  "3.1":{s:"I can add and subtract fractions with number denominators.", eg:"e.g. [x + 2|3] + [x − 1|2]"},
+  "3.2":{s:"I can add and subtract fractions with letter denominators.", eg:"e.g. [4|a] + [1|b]"},
+  "3.3":{s:"I can use the lowest common denominator when the denominators are related.", eg:"e.g. [1|x] + [4|x²]"},
+  "4.1":{s:"I can add fractions with brackets in the denominator.", eg:"e.g. [2|x + 1] + [3|x]"},
+  "4.2":{s:"I can subtract fractions with brackets in the denominator.", eg:"e.g. [3|x − 1] − [2|x + 2]"},
+  "4.3":{s:"I can write and combine algebraic fractions from a context.", eg:"e.g. the total time for a journey in two parts"}
+};
+const CODES = SECTIONS.flatMap(s=>s.steps);
+// Scaffold for each step: cancel = factor tiles, build = common denominator boxes, bd = break it down
+const SCAFFOLD = {"1.1":"cancel","1.2":"cancel","1.3":"cancel","2.1":"cancel","2.2":"cancel","2.3":"cancel",
+                  "3.1":"build","3.2":"build","3.3":"build","4.1":"build","4.2":"build","4.3":"bd"};
+
+const LINKS = [
+  {steps:["1.2","1.3","2.3"], title:"Factorising reminder", text:"The expanding and factorising explorer: common factor, difference of two squares, trinomials.", url:"../expanding-and-factorising/expanding-and-factorising-explorer.html", kind:"Explorer"},
+  {steps:CODES, title:"BBC Bitesize", text:"Search for “National 5 algebraic fractions” for revision notes and a test.", url:"https://www.bbc.co.uk/bitesize"},
+  {steps:CODES, title:"Corbettmaths", text:"Videos and practice questions. Search for “algebraic fractions”.", url:"https://corbettmaths.com/contents/"}
+];
+const FILES = [
+  {steps:["1.1"], kind:"Notes", title:"Pupil notes: Example 1", path:"algebraic-fractions-notes.pdf"},
+  {steps:["1.2"], kind:"Notes", title:"Pupil notes: Examples 2–4", path:"algebraic-fractions-notes.pdf"},
+  {steps:["1.3"], kind:"Notes", title:"Pupil notes: Example 5", path:"algebraic-fractions-notes.pdf"},
+  {steps:["2.1"], kind:"Notes", title:"Pupil notes: Examples 6 and 8", path:"algebraic-fractions-notes.pdf"},
+  {steps:["2.2"], kind:"Notes", title:"Pupil notes: Example 7", path:"algebraic-fractions-notes.pdf"},
+  {steps:["2.3"], kind:"Notes", title:"Pupil notes: Example 9", path:"algebraic-fractions-notes.pdf"},
+  {steps:["3.1"], kind:"Notes", title:"Pupil notes: Examples 10 and 12", path:"algebraic-fractions-notes.pdf"},
+  {steps:["3.2"], kind:"Notes", title:"Pupil notes: Example 11", path:"algebraic-fractions-notes.pdf"},
+  {steps:["3.3"], kind:"Notes", title:"Pupil notes: Example 13", path:"algebraic-fractions-notes.pdf"},
+  {steps:["4.1"], kind:"Notes", title:"Pupil notes: Example 14", path:"algebraic-fractions-notes.pdf"},
+  {steps:["4.2"], kind:"Notes", title:"Pupil notes: Example 15", path:"algebraic-fractions-notes.pdf"},
+  {steps:["4.3"], kind:"Notes", title:"Pupil notes: key facts and test yourself", path:"algebraic-fractions-notes.pdf"},
+  {steps:["1.1","1.2","1.3"], kind:"Explorer", title:"Explorer: Simplifying tab", path:"algebraic-fractions-explorer.html"},
+  {steps:["2.1","2.2","2.3"], kind:"Explorer", title:"Explorer: Multiplying and dividing tab", path:"algebraic-fractions-explorer.html"},
+  {steps:["3.1","3.2","3.3","4.1","4.2"], kind:"Explorer", title:"Explorer: Adding and subtracting tab", path:"algebraic-fractions-explorer.html"},
+  {steps:["4.3"], kind:"Explorer", title:"Explorer: Mixed practice tab", path:"algebraic-fractions-explorer.html"}
+];
+
+/* Worked examples (from the pupil notes and the teacher sequence) */
+const WE = {
+ "1.1":[
+   {q:"Simplify [6x²|9x]", steps:["Write the top and the bottom as factors: [2 × 3 × x × x|3 × 3 × x]","Cancel a 3 and an x from the top and the bottom."],
+    a:"[2x|3]", note:"Cancel common factors of the numbers and the letters."},
+   {q:"Simplify [14ab²|21a²b]", steps:["Numbers: the highest common factor of 14 and 21 is 7. 14 ÷ 7 = 2 and 21 ÷ 7 = 3.","a: one on top, two on the bottom. Cancel one a, so one a is left on the bottom.","b: two on top, one on the bottom. Cancel one b, so one b is left on top."],
+    a:"[2b|3a]", note:"If everything on the top cancels, write 1 on the top, not 0."}],
+ "1.2":[
+   {q:"Simplify [x² − 9|x + 3]", steps:["Factorise the top (difference of two squares): x² − 9 = (x − 3)(x + 3)","[(x − 3)(x + 3)|x + 3]: cancel the whole bracket (x + 3)."],
+    a:"x − 3", note:"You can only cancel a whole bracket (a factor), never part of one."},
+   {q:"Simplify [x² + 5x + 6|x² − 4]", steps:["Factorise the top: (x + 2)(x + 3)","Factorise the bottom: (x − 2)(x + 2)","Cancel (x + 2)."],
+    a:"[x + 3|x − 2]", note:"[x + 3|x − 2] won't simplify any more. You can't cancel the x's, or the 3 and the 2: they are terms, not factors."},
+   {q:"Simplify [4x + 8|x² + 2x]", steps:["Common factor on the top: 4(x + 2)","Common factor on the bottom: x(x + 2)","Cancel (x + 2)."], a:"[4|x]"}],
+ "1.3":[
+   {q:"Simplify [2x² − 8|x² + x − 6]", steps:["Common factor on the top first: 2(x² − 4)","Then difference of two squares: 2(x − 2)(x + 2)","Factorise the bottom: (x + 3)(x − 2)","Cancel (x − 2)."],
+    a:"[2(x + 2)|x + 3]", note:"Factorise fully: take out the common factor, then look at what's left in the bracket."},
+   {q:"Simplify [3x² − 12|x² − x − 2]", steps:["Top: 3(x² − 4) = 3(x − 2)(x + 2)","Bottom: (x − 2)(x + 1)","Cancel (x − 2)."], a:"[3(x + 2)|x + 1]"}],
+ "2.1":[
+   {q:"Simplify [3|x] × [x²|6]", steps:["Multiply the tops and multiply the bottoms: [3x²|6x]","Cancel the common factor 3x."],
+    a:"[x|2]", note:"Multiply the tops, multiply the bottoms, then cancel. (Or cancel first.)"},
+   {q:"Simplify [x + 1|3] × [6|(x + 1)²]", steps:["Multiply: [6(x + 1)|3(x + 1)²]","(x + 1)² = (x + 1)(x + 1), so cancel one (x + 1) and the 3."],
+    a:"[2|x + 1]", note:"Treat (x + 1) like a single letter. Don't multiply out the brackets."}],
+ "2.2":[
+   {q:"Simplify [2a|5] ÷ [4a|15]", steps:["Flip the second fraction and multiply: [2a|5] × [15|4a]","Multiply: [30a|20a]","Cancel the common factor 10a."],
+    a:"[3|2]", note:"Flip the second fraction, never the first."},
+   {q:"Simplify [3y|4] ÷ [9y|8]", steps:["Flip and multiply: [3y|4] × [8|9y]","Multiply: [24y|36y]","Cancel the common factor 12y."], a:"[2|3]"}],
+ "2.3":[
+   {q:"Simplify [x² − 1|x] ÷ [x + 1|x²]", steps:["Factorise: x² − 1 = (x − 1)(x + 1)","Flip and multiply: [(x − 1)(x + 1)|x] × [x²|x + 1]","Cancel (x + 1) and one x."],
+    a:"x(x − 1)", note:"Factorise, flip, then cancel."},
+   {q:"Simplify [x² − 4|3x] ÷ [x − 2|6]", steps:["Factorise: x² − 4 = (x − 2)(x + 2)","Flip and multiply: [(x − 2)(x + 2)|3x] × [6|x − 2]","Cancel (x − 2) and 3."], a:"[2(x + 2)|x]"}],
+ "3.1":[
+   {q:"Write [x|3] + [x|4] as a single fraction", steps:["The common denominator is 12.","[4x|12] + [3x|12]"], a:"[7x|12]", note:"Exactly the same as adding number fractions."},
+   {q:"Write [x + 1|2] + [x − 3|5] as a single fraction", steps:["The common denominator is 10.","[5(x + 1) + 2(x − 3)|10]","Multiply out: [5x + 5 + 2x − 6|10]"],
+    a:"[7x − 1|10]", note:"Put each numerator in a bracket before you multiply."},
+   {q:"Write [x + 4|3] − [x − 2|4] as a single fraction", steps:["The common denominator is 12: [4(x + 4) − 3(x − 2)|12]","Multiply out: [4x + 16 − 3x + 6|12]"],
+    a:"[x + 22|12]", note:"After a minus sign the bracket matters: −3(x − 2) = −3x + 6."}],
+ "3.2":[
+   {q:"Write [3|a] + [2|b] as a single fraction", steps:["The common denominator is ab.","[3b|ab] + [2a|ab]"], a:"[3b + 2a|ab]", note:"Multiply each top by the other bottom."},
+   {q:"Write [5|p] − [4|q] as a single fraction", steps:["The common denominator is pq.","[5q|pq] − [4p|pq]"], a:"[5q − 4p|pq]"}],
+ "3.3":[
+   {q:"Write [2|x] + [3|x²] as a single fraction", steps:["The lowest common denominator is x², not x³.","[2x|x²] + [3|x²]"], a:"[2x + 3|x²]", note:"x goes into x², so x² is a common denominator already."},
+   {q:"Write [5|2x] − [1|x] as a single fraction", steps:["The lowest common denominator is 2x.","[5|2x] − [2|2x]"], a:"[3|2x]"}],
+ "4.1":[
+   {q:"Write [3|x + 2] + [1|x] as a single fraction", steps:["The common denominator is x(x + 2).","[3x|x(x + 2)] + [x + 2|x(x + 2)]","Add the tops: 3x + x + 2 = 4x + 2"], a:"[4x + 2|x(x + 2)]", note:"Leave the bottom factorised."},
+   {q:"Write [2|x + 1] + [3|x] as a single fraction", steps:["The common denominator is x(x + 1).","[2x + 3(x + 1)|x(x + 1)]","Multiply out: 2x + 3x + 3 = 5x + 3"], a:"[5x + 3|x(x + 1)]"}],
+ "4.2":[
+   {q:"Write [5|x + 1] − [2|x − 3] as a single fraction", steps:["The common denominator is (x + 1)(x − 3).","[5(x − 3) − 2(x + 1)|(x + 1)(x − 3)]","Multiply out: 5x − 15 − 2x − 2 = 3x − 17"],
+    a:"[3x − 17|(x + 1)(x − 3)]", note:"The minus applies to the whole second numerator: −2(x + 1) = −2x − 2."},
+   {q:"Write [3|x − 1] − [2|x + 2] as a single fraction", steps:["The common denominator is (x − 1)(x + 2).","[3(x + 2) − 2(x − 1)|(x − 1)(x + 2)]","Multiply out: 3x + 6 − 2x + 2 = x + 8"], a:"[x + 8|(x − 1)(x + 2)]"}],
+ "4.3":[
+   {q:"A car travels 60 km at x km/h, then 40 km at (x + 5) km/h.\nWrite the total time, in hours, as a single fraction.", long:true,
+    steps:["Time = distance ÷ speed.","First part: [60|x] hours. Second part: [40|x + 5] hours.","[60(x + 5) + 40x|x(x + 5)]","Multiply out: 60x + 300 + 40x = 100x + 300"],
+    a:"[100x + 300|x(x + 5)] hours", note:"Time = distance ÷ speed. Don't multiply them."},
+   {q:"A rectangle has area 12 cm² and length (x + 1) cm.\nWrite its perimeter as a single fraction.", long:true,
+    steps:["Breadth = area ÷ length = [12|x + 1]","Perimeter = 2(x + 1) + [24|x + 1]","Over a common denominator: [2(x + 1)² + 24|x + 1]","Multiply out: 2(x² + 2x + 1) + 24 = 2x² + 4x + 26"],
+    a:"[2x² + 4x + 26|x + 1] cm"}]
+};
+
+const RULES = [
+  {q:"How do you simplify an algebraic fraction?",a:"Factorise the top and the bottom fully,\nthen cancel common factors."},
+  {q:"Does [x + 3|x] simplify?",a:"No.\nx is a term on the top, not a factor."},
+  {q:"Can you cancel the x's in [x + 5|x + 2]?",a:"No. Only whole factors cancel.\nTest with x = 1: [6|3] = 2, not [5|2]."},
+  {q:"[a|b] × [c|d] = ?",a:"[ac|bd]\nMultiply the tops, multiply the bottoms."},
+  {q:"How do you divide by a fraction?",a:"Flip the second fraction and multiply.\n[a|b] ÷ [c|d] = [a|b] × [d|c]"},
+  {q:"Factorise x² − 9",a:"(x − 3)(x + 3)\nDifference of two squares"},
+  {q:"[x² − 4|x − 2] simplifies to?",a:"x + 2"},
+  {q:"Common denominator of [1|x] and [1|x²]?",a:"x²\nUse the lowest one."},
+  {q:"Common denominator of [1|x + 1] and [2|x]?",a:"x(x + 1)\nLeave it factorised."},
+  {q:"Adding fractions: what do you do with each numerator first?",a:"Put it in a bracket,\nthen multiply."},
+  {q:"−2(x − 3) = ?",a:"−2x + 6\nThe minus applies to everything in the bracket."},
+  {q:"How can you check your answer?",a:"Put a number in, e.g. x = 2,\ninto the question and your answer.\nThey should give the same value."}
+];
+const WORDS = [
+  {q:"Numerator",a:"The top of a fraction."},
+  {q:"Denominator",a:"The bottom of a fraction."},
+  {q:"Factorise",a:"Write as a product (a multiplication), e.g. x² + 3x = x(x + 3)."},
+  {q:"Factor",a:"Something that multiplies, e.g. 3 and (x + 2) are factors of 3(x + 2)."},
+  {q:"Term",a:"Part of an expression separated by + or −, e.g. x and 3 in x + 3."},
+  {q:"Cancel",a:"Divide the top and the bottom by the same factor."},
+  {q:"Simplify",a:"Write in its simplest form, with no common factors left."},
+  {q:"Reciprocal",a:"A fraction flipped upside down: the reciprocal of [2|3] is [3|2]."},
+  {q:"Equivalent",a:"Equal in value, e.g. [x|2] and [3x|6]."},
+  {q:"Expression",a:"Numbers and letters joined by operations, with no equals sign."},
+  {q:"Common denominator",a:"A denominator that both fractions can be written over."},
+  {q:"Bracket",a:"Keeps a whole expression together, e.g. (x + 1). Cancel whole brackets only."}
+];
+
+/* ---------- Helpers ---------- */
+const rnd=(a,b)=>Math.floor(Math.random()*(b-a+1))+a;
+const pick=a=>a[rnd(0,a.length-1)];
+const shuffle=a=>{a=[...a];for(let i=a.length-1;i>0;i--){const j=rnd(0,i);[a[i],a[j]]=[a[j],a[i]];}return a;};
+const N=v=>v<0?'−'+(-v):String(v);
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+// Text with [top|bottom] fractions → HTML
+const M=s=>esc(s).replace(/\n/g,'<br>').replace(/\[([^\[\]|]*)\|([^\[\]]*)\]/g,'<span class="fr"><span>$1</span><span>$2</span></span>');
+const gcd=(a,b)=>b?gcd(b,a%b):Math.abs(a);
+const lcm=(a,b)=>Math.abs(a*b)/gcd(a,b);
+const SUP={1:'',2:'²',3:'³',4:'⁴',5:'⁵',6:'⁶'};
+const sup=n=>SUP[n]??'^'+n;
+const rN=()=>pick([-6,-5,-4,-3,-2,-1,1,2,3,4,5,6]);
+
+// Terms like [[3,'x'],[-2,'y'],[5,'']] → "3x − 2y + 5"
+function T(list){
+  let out='';
+  for(const [n,l] of list){
+    if(n===0) continue;
+    const mag=Math.abs(n)===1&&l?'':String(Math.abs(n));
+    out+= out ? (n<0?' − ':' + ')+mag+l : (n<0?'−':'')+mag+l;
+  }
+  return out||'0';
+}
+const linS=r=>`x ${r<0?'−':'+'} ${Math.abs(r)}`;
+const mulS=(m,e)=>m===1?`(${e})`:`${m}(${e})`;
+
+/* Factors: {t:'n',v:2} a prime number, {t:'v',v:'x'} a letter, {t:'l',r:3} the bracket (x + 3) */
+const primes=n=>{const o=[];for(let p=2;n>1;p++)while(n%p===0){o.push(p);n/=p;}return o;};
+const Nf=v=>primes(v).map(p=>({t:'n',v:p}));
+const V=l=>({t:'v',v:l});
+const X=(l,e)=>Array.from({length:e},()=>V(l));
+const Lin=r=>({t:'l',r});
+const lab=f=>f.t==='n'?String(f.v):f.t==='v'?f.v:`(${linS(f.r)})`;
+function prodS(items){            // factors written as a product: 3x²(x − 2)
+  let k=1;const lets={},lins=[];
+  for(const f of items){
+    if(f.t==='n') k*=f.v;
+    else if(f.t==='v') lets[f.v]=(lets[f.v]||0)+1;
+    else {const e=lins.find(z=>z.r===f.r); e?e.p++:lins.push({r:f.r,p:1});}
+  }
+  const L=Object.keys(lets).sort().map(l=>l+sup(lets[l])).join('');
+  if(k===1&&!L&&lins.length===1&&lins[0].p===1) return linS(lins[0].r);
+  const B=lins.map(z=>`(${linS(z.r)})${sup(z.p)}`).join('');
+  return (k===1&&(L||B)?'':String(k))+L+B;
+}
+const fracS=(top,bot)=>{const t=prodS(top),b=prodS(bot);return b==='1'?t:`[${t}|${b}]`;};
+const pmul=(a,b)=>{const r=Array(a.length+b.length-1).fill(0);a.forEach((x,i)=>b.forEach((y,j)=>r[i+j]+=x*y));return r;};
+const polyOf=items=>items.reduce((p,f)=>pmul(p,f.t==='n'?[f.v]:f.t==='v'?[0,1]:[f.r,1]),[1]);
+function polyS(c){const t=[];for(let d=c.length-1;d>=0;d--) if(c[d]) t.push([c[d],d===0?'':'x'+sup(d)]);return T(t);}
+function cancelAll(top,bot){
+  const used=new Set(),rest=[],can=[];
+  for(const f of top){const j=bot.findIndex((g,i)=>!used.has(i)&&lab(g)===lab(f)); if(j>=0){used.add(j);can.push(f);} else rest.push(f);}
+  return {top:rest,bot:bot.filter((_,i)=>!used.has(i)),can};
+}
+function factorStr(items){        // "3(x² − 4) = 3(x − 2)(x + 2)" when there is a common factor first
+  const full=prodS(items),cf=items.filter(f=>f.t!=='l'),rest=items.filter(f=>f.t==='l');
+  return cf.length&&rest.length>=2?`${prodS(cf)}(${polyS(polyOf(rest))}) = ${full}`:full;
+}
+const canS=items=>items.length===1&&items[0].t==='l'?lab(items[0]):prodS(items);   // keep the bracket: (x + 6)
+
+/* ---------- Reading typed answers ---------- */
+function parse(src){
+  const s=String(src).toLowerCase().replace(/\[([^\[\]|]*)\|([^\[\]]*)\]/g,'(($1)/($2))')
+    .replace(/[−–—]/g,'-').replace(/[×·]/g,'*').replace(/÷/g,'/')
+    .replace(/²/g,'^2').replace(/³/g,'^3').replace(/⁴/g,'^4').replace(/\s+/g,'');
+  const toks=s.match(/\d+(\.\d+)?|[a-z]|[-+*/^()]/g)||[];
+  if(!s||toks.join('')!==s) throw new Error('bad');
+  let i=0;const peek=()=>toks[i],next=()=>toks[i++];
+  const expr=()=>{let f=term();while(peek()==='+'||peek()==='-'){const op=next(),g=term(),h=f;f=op==='+'?e=>h(e)+g(e):e=>h(e)-g(e);}return f;};
+  const term=()=>{let f=imp();while(peek()==='*'||peek()==='/'){const op=next(),g=imp(),h=f;f=op==='*'?e=>h(e)*g(e):e=>h(e)/g(e);}return f;};
+  const imp=()=>{let f=unary();while(peek()!==undefined&&/^[a-z(]$/.test(peek())){const g=power(),h=f;f=e=>h(e)*g(e);}return f;};  // 2x, 3(x+1), x(x+2): binds before ÷
+  const unary=()=>{if(peek()==='-'){next();const g=unary();return e=>-g(e);}if(peek()==='+'){next();return unary();}return power();};
+  const power=()=>{const f=atom();if(peek()==='^'){next();let neg=false;if(peek()==='-'){next();neg=true;}const g=atom();return e=>Math.pow(f(e),neg?-g(e):g(e));}return f;};
+  const atom=()=>{const t=next();if(t===undefined) throw new Error('bad');
+    if(t==='('){const f=expr();if(next()!==')') throw new Error('bad');return f;}
+    if(/^\d/.test(t)){const v=+t;return ()=>v;}
+    if(/^[a-z]$/.test(t)) return e=>e[t];
+    throw new Error('bad');};
+  const f=expr(); if(i!==toks.length) throw new Error('bad'); return f;
+}
+// Same value for lots of random values of every letter?
+function equiv(u,v){
+  const f=parse(u),g=parse(v);let n=0;
+  for(let t=0;t<60&&n<8;t++){
+    const e={};for(const c of 'abcdefghijklmnopqrstuvwxyz') e[c]=Math.round((Math.random()*9-4.5)*1000)/1000+0.0173;
+    const a=f(e),b=g(e);
+    if(!isFinite(a)||!isFinite(b)||Math.abs(b)>1e7) continue;
+    n++; if(Math.abs(a-b)>1e-7*Math.max(1,Math.abs(a),Math.abs(b))) return false;
+  }
+  return n>=4;
+}
+const slen=s=>String(s).replace(/\[([^\[\]|]*)\|([^\[\]]*)\]/g,'$1/$2').replace(/²/g,'^2').replace(/³/g,'^3').replace(/[\s()*×]/g,'').length;
+function setFb(el,htmlMsg,state){el.innerHTML=htmlMsg;el.className='feedback'+(state?' '+state:'');}
+function checkAns(input,model,fb){
+  const raw=input.value; input.classList.remove('good','bad');
+  if(!raw.trim()){setFb(fb,'Type your answer first.','no');return;}
+  let ok;
+  try{ok=equiv(raw,model);}catch(e){setFb(fb,"I can't read that. Use brackets, e.g. (x+3)/(x-2), and ^ for powers, e.g. x^2.",'no');return;}
+  input.classList.add(ok?'good':'bad');
+  if(!ok){setFb(fb,'Not yet. Check your factors and your signs, or show a hint.','no');return;}
+  if(slen(raw)>slen(model)+1) setFb(fb,`That's equal to the answer, but it can be written more simply: ${M(model)}`,'mid');
+  else setFb(fb,`Correct: ${M(model)}`,'ok');
+}
+
+/* ---------- Question generators: {q, a, steps (hints), tiles | build, long} ---------- */
+function simpQ(top,bot,pre){
+  const T1=polyS(polyOf(top)),B1=polyS(polyOf(bot)),c=cancelAll(top,bot),a=fracS(c.top,c.bot);
+  const fT=prodS(top),fB=prodS(bot);
+  return {q:`Simplify [${T1}|${B1}]`,a,
+    steps:[T1===fT?`The top, ${T1}, doesn't factorise.`:`Factorise the top: ${T1} = ${factorStr(top)}`,
+           B1===fB?`The bottom, ${B1}, doesn't factorise.`:`Factorise the bottom: ${B1} = ${factorStr(bot)}`,
+           `[${fT}|${fB}]: cancel the common factor ${canS(c.can)}.`,`Answer: ${a}`],
+    tiles:{top,bot,hide:true,pre}};
+}
+function addQ(o){
+  const parts=s=>s.match(/^\[([^|]*)\|([^\]]*)\]$/);
+  o.d1=parts(o.f1)[2]; o.d2=parts(o.f2)[2];
+  const a=`[${o.num}|${o.L}]`;
+  return {q:o.q||`Write ${o.f1} ${o.op} ${o.f2} as a single fraction`,a,long:!!o.q,unit:o.unit||'',
+    steps:[...(o.pre||[]),`The common denominator is ${o.L}.`,`${o.f1} = [${o.N1}|${o.L}] and ${o.f2} = [${o.N2}|${o.L}]`,
+      `${o.op==='+'?'Add':'Subtract'} the tops: ${o.N1} ${o.op} ${o.N2} = ${o.num}`,`Answer: ${a}${o.unit?' '+o.unit:''}`],
+    build:o};
+}
+function bracketQ(op){
+  const sg=op==='+'?1:-1;
+  for(let t=0;t<500;t++){
+    const r=rN(), s=op==='+'&&Math.random()<.4?0:rN(); if(s===r) continue;
+    const A=rnd(1,6),B=rnd(1,6),cx=A+sg*B,c0=A*s+sg*B*r;
+    if(cx<0||(cx===0&&c0===0)) continue;
+    const d1=linS(r),d2=s===0?'x':linS(s);
+    return addQ({f1:`[${A}|${d1}]`,f2:`[${B}|${d2}]`,op,L:s===0?`x(${d1})`:`(${d1})(${d2})`,
+      N1:s===0?T([[A,'x']]):mulS(A,d2),N2:mulS(B,d1),num:T([[cx,'x'],[c0,'']])});
+  }
+}
+const GEN = {
+ "1.1":()=>{
+   for(;;){
+     const g=rnd(2,7),p=rnd(1,6),q=rnd(1,6); if(gcd(p,q)!==1||(p===1&&q===1)||g*p>40||g*q>40) continue;
+     const L=Math.random()<.35?pick([['a','b'],['x','y'],['p','q']]):[pick(['x','x','y','a'])];
+     const top=Nf(g*p),bot=Nf(g*q),ex=[];
+     for(const l of L){const et=rnd(1,4),eb=rnd(1,3);ex.push([l,et,eb]);top.push(...X(l,et));bot.push(...X(l,eb));}
+     const c=cancelAll(top,bot),a=fracS(c.top,c.bot),h=gcd(g*p,g*q);
+     const steps=[`Numbers: the highest common factor of ${g*p} and ${g*q} is ${h}. ${g*p} ÷ ${h} = ${g*p/h} and ${g*q} ÷ ${h} = ${g*q/h}.`];
+     for(const [l,et,eb] of ex){const m=Math.min(et,eb);
+       steps.push(`${l}: ${l}${sup(et)} on the top and ${l}${sup(eb)} on the bottom. Cancel ${l}${sup(m)} from both`+
+         (et===eb?`, so there is no ${l} left.`:`, leaving ${l}${sup(Math.abs(et-eb))} on the ${et>eb?'top':'bottom'}.`));}
+     steps.push(`Answer: ${a}`);
+     return {q:`Simplify [${prodS(top)}|${prodS(bot)}]`,a,steps,tiles:{top,bot,hide:false,pre:'The top and the bottom are written as factors below. Cancel the pairs that match.'}};
+   }},
+ "1.2":()=>{
+   const v=rnd(0,3);let top,bot;
+   if(v===0){const k=rnd(1,9);top=[Lin(-k),Lin(k)];bot=[Lin(pick([k,-k]))];}
+   else if(v===1){const c=rnd(2,6),r=rN();top=[...Nf(c),Lin(r)];bot=[V('x'),Lin(r)];if(Math.random()<.4)[top,bot]=[bot,top];}
+   else if(v===2){const k=rnd(1,6);let r;do r=rN();while(Math.abs(r)===k);top=[Lin(pick([k,-k])),Lin(r)];bot=[Lin(-k),Lin(k)];if(Math.random()<.3)[top,bot]=[bot,top];}
+   else {const s=rN();let r,t;do{r=rN();t=rN();}while(r===s||t===s||r===t);top=[Lin(s),Lin(r)];bot=[Lin(s),Lin(t)];}
+   return simpQ(top,bot,'Factorise the top and the bottom first. Try it on paper, then press Show the factors.');
+ },
+ "1.3":()=>{
+   const v=rnd(0,2),c=pick([2,3,4,5]);let top,bot;
+   if(v===0){const k=rnd(1,5);let r;do r=rN();while(Math.abs(r)===k);top=[...Nf(c),Lin(-k),Lin(k)];bot=[Lin(pick([k,-k])),Lin(r)];}
+   else if(v===1){const r=rnd(1,6)*pick([1,-1]);top=[...Nf(c),V('x'),Lin(r)];bot=[Lin(-Math.abs(r)),Lin(Math.abs(r))];}
+   else {const k=rnd(1,5);top=[...Nf(c),Lin(-k),Lin(k)];bot=[...Nf(pick([2,3,4,5,6].filter(z=>z!==c))),Lin(pick([k,-k]))];}
+   if(Math.random()<.25)[top,bot]=[bot,top];
+   return simpQ(top,bot,'Factorise fully: take out any common factor first, then factorise what is left in the bracket. Try it on paper, then press Show the factors.');
+ },
+ "2.1":()=>{
+   for(;;){
+     let f1,f2;
+     if(Math.random()<.6){
+       const l=pick(['x','a','y']),a1=rnd(1,9),b1=rnd(2,10),a2=rnd(1,9),b2=rnd(2,10),e1=rnd(1,3),e2=rnd(1,3);
+       if(gcd(a1*a2,b1*b2)===1||a1*a2>60||b1*b2>60) continue;
+       f1=[[...Nf(a1),...X(l,e1)],Nf(b1)]; f2=[Nf(a2),[...Nf(b2),...X(l,e2)]];
+     } else {
+       const r=rN(),g=rnd(2,5),p=rnd(1,4),q=rnd(1,4); if(gcd(p,q)!==1) continue;
+       f1=[[Lin(r)],Nf(g*p)]; f2=[Nf(g*q),[Lin(r),Lin(r)]];
+       if(Math.random()<.5){f1=[Nf(g*p),[Lin(r)]];f2=[[Lin(r),Lin(r)],Nf(g*q)];}
+     }
+     if(Math.random()<.5)[f1,f2]=[f2,f1];
+     const top=[...f1[0],...f2[0]],bot=[...f1[1],...f2[1]],c=cancelAll(top,bot),a=fracS(c.top,c.bot);
+     return {q:`Simplify [${prodS(f1[0])}|${prodS(f1[1])}] × [${prodS(f2[0])}|${prodS(f2[1])}]`,a,
+       steps:[`Multiply the tops and multiply the bottoms: [${prodS(top)}|${prodS(bot)}]`,`Cancel the common factor ${canS(c.can)}.`,`Answer: ${a}`],
+       tiles:{top,bot,hide:false,pre:`Multiply: all the factors from both tops go on the top, and all the factors from both bottoms go on the bottom.`}};
+   }},
+ "2.2":()=>{
+   for(;;){
+     const l=pick(['a','x','y','m','b']),p=rnd(1,9),q=rnd(2,9),r=rnd(1,9),s=rnd(2,15),e1=rnd(1,2),e2=rnd(1,2);
+     if(gcd(p*s,q*r)===1||p*s>90||q*r>90||(p===r&&q===s)) continue;
+     const f1=[[...Nf(p),...X(l,e1)],Nf(q)],f2=[[...Nf(r),...X(l,e2)],Nf(s)];
+     const top=[...f1[0],...f2[1]],bot=[...f1[1],...f2[0]],c=cancelAll(top,bot),a=fracS(c.top,c.bot);
+     const flip=`[${prodS(f1[0])}|${prodS(f1[1])}] × [${prodS(f2[1])}|${prodS(f2[0])}]`;
+     return {q:`Simplify [${prodS(f1[0])}|${prodS(f1[1])}] ÷ [${prodS(f2[0])}|${prodS(f2[1])}]`,a,
+       steps:[`Flip the second fraction and multiply: ${flip}`,`Multiply: [${prodS(top)}|${prodS(bot)}]`,`Cancel the common factor ${canS(c.can)}.`,`Answer: ${a}`],
+       tiles:{top,bot,hide:false,pre:`Flip the second fraction and multiply: ${flip}`}};
+   }},
+ "2.3":()=>{
+   const v=rnd(0,2);let f1,f2;
+   if(v===0){const k=rnd(1,6);f1=[[Lin(-k),Lin(k)],X('x',1)];f2=[[Lin(pick([k,-k]))],X('x',pick([1,2]))];}
+   else if(v===1){const r=rN(),c1=pick([2,3,4,5]),c2=c1*pick([2,3]);f1=[[V('x'),Lin(r)],Nf(c1)];f2=[[Lin(r)],Nf(c2)];if(Math.random()<.5){f1[1]=Nf(c2);f2[1]=Nf(c1);}}
+   else {const k=rnd(1,5),c1=pick([2,3,4]),c2=c1*pick([2,3]);f1=[[Lin(-k),Lin(k)],[...Nf(c1),V('x')]];f2=[[Lin(pick([k,-k]))],Nf(c2)];}
+   const top=[...f1[0],...f2[1]],bot=[...f1[1],...f2[0]],c=cancelAll(top,bot),a=fracS(c.top,c.bot);
+   const show=f=>`[${polyS(polyOf(f[0]))}|${prodS(f[1])}]`;
+   return {q:`Simplify ${show(f1)} ÷ ${show(f2)}`,a,
+     steps:[`Factorise: ${polyS(polyOf(f1[0]))} = ${prodS(f1[0])}`,`Flip the second fraction and multiply: [${prodS(f1[0])}|${prodS(f1[1])}] × [${prodS(f2[1])}|${prodS(f2[0])}]`,
+       `Cancel the common factor ${canS(c.can)}.`,`Answer: ${a}`],
+     tiles:{top,bot,hide:true,pre:'Factorise, then flip the second fraction and multiply. Try it on paper, then press Show the factors.'}};
+ },
+ "3.1":()=>{
+   for(;;){
+     const d1=rnd(2,7),d2=rnd(2,7); if(d1===d2||d1%d2===0&&Math.random()<.5) continue;
+     const L=lcm(d1,d2),m1=L/d1,m2=L/d2,op=pick(['+','+','−']),sg=op==='+'?1:-1;
+     if(Math.random()<.45){
+       const a=rnd(1,5),b=rnd(1,5),c=a*m1+sg*b*m2; if(c<=0||gcd(c,L)>1) continue;
+       return addQ({f1:`[${T([[a,'x']])}|${d1}]`,f2:`[${T([[b,'x']])}|${d2}]`,op,L:String(L),N1:T([[a*m1,'x']]),N2:T([[b*m2,'x']]),num:T([[c,'x']])});
+     }
+     const r=rN(),s=rN(),cx=m1+sg*m2,c0=m1*r+sg*m2*s;
+     if(cx<=0||gcd(gcd(cx,Math.abs(c0)),L)>1) continue;
+     return addQ({f1:`[${linS(r)}|${d1}]`,f2:`[${linS(s)}|${d2}]`,op,L:String(L),N1:mulS(m1,linS(r)),N2:mulS(m2,linS(s)),num:T([[cx,'x'],[c0,'']])});
+   }},
+ "3.2":()=>{
+   const [u,w]=pick([['a','b'],['x','y'],['p','q'],['m','n'],['a','c']]),A=rnd(1,7),B=rnd(1,7),op=pick(['+','−']),sg=op==='+'?1:-1;
+   return addQ({f1:`[${A}|${u}]`,f2:`[${B}|${w}]`,op,L:u+w,N1:T([[A,w]]),N2:T([[B,u]]),num:T([[A,w],[sg*B,u]])});
+ },
+ "3.3":()=>{
+   for(;;){
+     const l=pick(['x','a','y']),op=pick(['+','−']),sg=op==='+'?1:-1;
+     if(Math.random()<.5){const A=rnd(1,7),B=rnd(1,7);
+       return addQ({f1:`[${A}|${l}]`,f2:`[${B}|${l}²]`,op,L:l+'²',N1:T([[A,l]]),N2:String(B),num:T([[A,l],[sg*B,'']])});}
+     const k=rnd(2,5),A=rnd(1,9),B=rnd(1,5),c=A+sg*B*k; if(c<=0||gcd(c,k)>1) continue;
+     return addQ({f1:`[${A}|${k}${l}]`,f2:`[${B}|${l}]`,op,L:`${k}${l}`,N1:String(A),N2:String(B*k),num:String(c)});
+   }},
+ "4.1":()=>bracketQ('+'),
+ "4.2":()=>bracketQ('−'),
+ "4.3":()=>{
+   const t=rnd(0,2);
+   if(t===0){
+     const who=pick(['A cyclist rides','A car travels','A runner runs','A bus travels']),d1=rnd(2,9)*10,d2=rnd(2,9)*10,k=pick([2,3,4,5,10]);
+     const unit=who.includes('runner')||who.includes('cyclist')?'km':'km';
+     return addQ({q:`${who} ${d1} ${unit} at x km/h, then ${d2} ${unit} at (x + ${k}) km/h.\nWrite the total time, in hours, as a single fraction.`,
+       pre:['Time = distance ÷ speed.'],f1:`[${d1}|x]`,f2:`[${d2}|x + ${k}]`,op:'+',L:`x(x + ${k})`,N1:`${d1}(x + ${k})`,N2:`${d2}x`,
+       num:T([[d1+d2,'x'],[d1*k,'']]),unit:'hours'});
+   }
+   if(t===1){
+     const P=rnd(5,12)*10,Q=rnd(2,P/10-2)*10,k=rnd(1,4);
+     return addQ({q:`£${P} is shared equally between x people.\n£${Q} is shared equally between (x + ${k}) people.\nWrite the difference between one share of each as a single fraction.`,
+       pre:['Each share = total ÷ number of people.'],f1:`[${P}|x]`,f2:`[${Q}|x + ${k}]`,op:'−',L:`x(x + ${k})`,N1:`${P}(x + ${k})`,N2:`${Q}x`,
+       num:T([[P-Q,'x'],[P*k,'']]),unit:'pounds'});
+   }
+   const A=rnd(6,30),r=rnd(1,5),a=`[${T([[2,'x²'],[4*r,'x'],[2*r*r+2*A,'']])}|x + ${r}]`;
+   return {q:`A rectangle has area ${A} cm² and length (x + ${r}) cm.\nWrite its perimeter as a single fraction.`,long:true,a,unit:'cm',
+     steps:[`Breadth = area ÷ length = [${A}|x + ${r}]`,`Perimeter = 2(x + ${r}) + [${2*A}|x + ${r}]`,`Over a common denominator: [2(x + ${r})² + ${2*A}|x + ${r}]`,
+       `Multiply out: 2(x² + ${2*r}x + ${r*r}) + ${2*A} = ${T([[2,'x²'],[4*r,'x'],[2*r*r+2*A,'']])}`,`Answer: ${a} cm`]};
+ }
+};
+function makeQs(steps,n){
+  const out=[],seen=new Set(),order=shuffle(steps);let i=0,guard=0;
+  while(out.length<n&&guard++<400){const st=order[i++%order.length];const g=GEN[st]();if(seen.has(g.q))continue;seen.add(g.q);out.push({...g,st});}
+  return out;
+}
+
+/* ---------- Sidebar ---------- */
+const seqWrap=document.getElementById('seqWrap');
+seqWrap.innerHTML=SECTIONS.map(w=>`<p class="wk">${esc(w.label)}</p><ol class="steps">`+
+  w.steps.map(c=>`<li><button class="step" data-view="${c}"><span class="num">${c}</span>
+    <span class="txt">${esc(STEPS[c].s)}<span class="eg">${M(STEPS[c].eg)}</span></span></button></li>`).join('')+'</ol>').join('');
+document.querySelector('.sequence').addEventListener('click',e=>{
+  const b=e.target.closest('[data-view]'); if(!b) return;
+  location.hash = b.dataset.view==='all' ? 'whole-topic' : 'step-'+b.dataset.view;
+});
+
+/* ---------- Views ---------- */
+let view='all';
+const qSel=new Set(CODES);
+function showView(v){
+  view=v;
+  const isStep=v!=='all',at=CODES.indexOf(v);
+  document.querySelectorAll('.step').forEach(b=>b.setAttribute('aria-current',String(b.dataset.view===v)));
+  document.querySelectorAll('[data-for]').forEach(s=>s.hidden = s.dataset.for==='vocab' ? !(v==='all'||v==='1.1') : (s.dataset.for==='step')!==isStep);
+  const jumps=isStep
+    ? [['examples','Worked examples'],['questions','Questions'],['scaffold','Scaffold'],['flashcards','Flashcards'],...(v==='1.1'?[['vocab','Word scramble']]:[]),['links','Links and files']]
+    : [['questions','Check in'],['flashcards','Flashcards'],['vocab','Word scramble'],['tasks','Rich tasks'],['games','Tools and files']];
+  document.getElementById('jump').innerHTML=jumps.map(([id,t])=>`<li><a href="#${id}" data-jump>${t}</a></li>`).join('')+
+    (isStep?`<li class="stepnav">${at>0?`<button class="btn alt" data-go="${CODES[at-1]}">← Step ${CODES[at-1]}</button>`:''}${at<CODES.length-1?`<button class="btn" data-go="${CODES[at+1]}">Step ${CODES[at+1]} →</button>`:''}</li>`:'');
+  const kicker=document.getElementById('kicker'),title=document.getElementById('title'),heroEg=document.getElementById('heroEg');
+  if(isStep){
+    const sec=SECTIONS.find(s=>s.steps.includes(v));
+    kicker.textContent=`Step ${v} · Section ${sec.label}`;
+    title.textContent=STEPS[v].s; heroEg.innerHTML=M(STEPS[v].eg);
+    renderExamples(v); renderScaffold(v); renderLinks(v);
+    document.getElementById('q-title').textContent='Questions';
+    document.getElementById('qSub').textContent=`New questions for step ${v} every time. Give each answer in its simplest form.`;
+  } else {
+    kicker.textContent='National 5 · Expressions and formulae';
+    title.textContent='Algebraic fractions';
+    heroEg.textContent='Fractions with letters follow exactly the same rules as number fractions. Factorise and cancel to simplify, then multiply, divide, add and subtract them.';
+    document.getElementById('q-title').textContent='Check in';
+    document.getElementById('qSub').textContent='Mixed questions. Choose which steps to include.';
+  }
+  document.getElementById('chips').hidden=isStep;
+  buildDeckMenu(v);
+  newChecks();
+}
+document.getElementById('jump').addEventListener('click',e=>{
+  const g=e.target.closest('[data-go]'); if(g) location.hash='step-'+g.dataset.go;
+  const j=e.target.closest('[data-jump]'); if(j){e.preventDefault();document.getElementById(j.getAttribute('href').slice(1)).scrollIntoView();}
+});
+function fromHash(){
+  const m=location.hash.match(/^#step-(\d\.\d)$/);
+  const v=m&&STEPS[m[1]]?m[1]:'all';
+  showView(v);
+  if(m||location.hash==='#whole-topic') window.scrollTo(0,0);
+}
+window.addEventListener('hashchange',fromHash);
+
+/* ---------- Worked examples ---------- */
+function renderExamples(c){
+  document.getElementById('exs').innerHTML=(WE[c]||[]).map(ex=>`
+    <div class="ex">
+      <div class="exq${ex.long?' long':''}">${M(ex.q)}</div>
+      <ol>${ex.steps.map(s=>`<li>${M(s)}</li>`).join('')}</ol>
+      <div class="exa">Answer: ${M(ex.a)}</div>
+      ${ex.note?`<div class="note">${M(ex.note)}</div>`:''}
+    </div>`).join('');
+}
+
+/* ---------- Questions ---------- */
+const chips=document.getElementById('chips'),qsEl=document.getElementById('qs');
+CODES.forEach(c=>{const b=document.createElement('button');
+  b.className='chip';b.textContent=c;b.setAttribute('aria-pressed','true');b.setAttribute('aria-label',`Include step ${c}`);
+  b.onclick=()=>{qSel.has(c)?qSel.delete(c):qSel.add(c);b.setAttribute('aria-pressed',qSel.has(c));newChecks();};
+  chips.appendChild(b);});
+function newChecks(){
+  const steps=view==='all'?CODES.filter(c=>qSel.has(c)):[view];
+  if(!steps.length){qsEl.innerHTML='<li style="grid-column:1/-1">Choose at least one step to make questions.</li>';return;}
+  const out=makeQs(steps,+document.getElementById('count').value);
+  qsEl.classList.toggle('wordy',out.some(g=>g.long));
+  qsEl.innerHTML=out.map(g=>`<li><span class="q${g.long?' long':''}">${M(g.q)}</span><span class="a">${M(g.a)}${g.unit?' '+esc(g.unit):''}</span>${view==='all'?`<span class="from">Step ${g.st}</span>`:''}</li>`).join('');
+}
+document.getElementById('newQs').onclick=newChecks;
+document.getElementById('count').onchange=newChecks;
+const showBtn=document.getElementById('showAns');
+showBtn.onclick=()=>{const on=qsEl.classList.toggle('show');showBtn.setAttribute('aria-pressed',on);showBtn.textContent=on?'Hide answers':'Show answers';};
+document.getElementById('fullBtn').onclick=()=>{const el=document.getElementById('qPanel');document.fullscreenElement?document.exitFullscreen():el.requestFullscreen&&el.requestFullscreen();};
+
+/* ---------- Scaffolds ---------- */
+function renderScaffold(c){
+  const k=SCAFFOLD[c];
+  ['cancel','build','bd'].forEach(id=>document.getElementById('sc-'+id).hidden=k!==id);
+  if(k==='cancel') newCancel();
+  if(k==='build') newBuild();
+  if(k==='bd') newBD();
+}
+
+/* Cancel the factors */
+const $=id=>document.getElementById(id);
+const cQ=$('cQ'),cPre=$('cPre'),cShow=$('cShow'),cTiles=$('cTiles'),cTop=$('cTop'),cBot=$('cBot'),cIn=$('cIn'),cFb=$('cFb');
+let cz=null;
+function newCancel(){
+  cz=GEN[view](); cz.sel=null; cz.gone=new Set(); cz.shown=!cz.tiles.hide;
+  cQ.innerHTML=M(cz.q); cPre.innerHTML=M(cz.tiles.pre);
+  cIn.value=''; cIn.classList.remove('good','bad'); setFb(cFb,'');
+  drawTiles();
+}
+const czItem=id=>(id[0]==='t'?cz.tiles.top:cz.tiles.bot)[+id.slice(1)];
+function drawTiles(){
+  cShow.parentElement.hidden=cz.shown; cTiles.hidden=!cz.shown;
+  const row=(arr,side)=>arr.map((f,i)=>{const id=side+i,gone=cz.gone.has(id);
+    return `<button class="tile ${f.t}${gone?' gone':''}" data-id="${id}" aria-pressed="${cz.sel===id}"${gone?' disabled':''} aria-label="${gone?'Cancelled ':''}${esc(lab(f))}">${esc(lab(f))}</button>`;}).join('');
+  cTop.innerHTML=row(cz.tiles.top,'t'); cBot.innerHTML=row(cz.tiles.bot,'b');
+}
+function pairsLeft(){
+  const t=cz.tiles.top.filter((_,i)=>!cz.gone.has('t'+i)),b=cz.tiles.bot.filter((_,i)=>!cz.gone.has('b'+i));
+  return cancelAll(t,b).can.length;
+}
+cShow.onclick=()=>{cz.shown=true;drawTiles();setFb(cFb,'Here are the factors. Now cancel the pairs that match.','');};
+cTiles.addEventListener('click',e=>{
+  const b=e.target.closest('.tile'); if(!b||b.disabled) return;
+  const id=b.dataset.id;
+  if(!cz.sel||cz.sel[0]===id[0]||cz.sel===id){cz.sel=cz.sel===id?null:id;drawTiles();return;}
+  const A=lab(czItem(cz.sel)),B=lab(czItem(id));
+  if(A===B){
+    cz.gone.add(cz.sel);cz.gone.add(id);cz.sel=null;drawTiles();
+    pairsLeft()? setFb(cFb,`Cancelled ${esc(A)}. Keep going.`,'ok')
+               : setFb(cFb,'All the common factors are cancelled. Write what is left as your answer below.','ok');
+  } else {cz.sel=null;drawTiles();setFb(cFb,`${esc(A)} and ${esc(B)} are not the same factor, so they can't cancel.`,'no');}
+});
+$('cCheck').onclick=()=>checkAns(cIn,cz.a,cFb);
+cIn.addEventListener('keydown',e=>{if(e.key==='Enter')$('cCheck').click();});
+$('cReveal').onclick=()=>setFb(cFb,`Answer: ${M(cz.a)}`,'');
+$('cNew').onclick=newCancel;
+
+/* Build the single fraction */
+const buD=$('buD'),buN1=$('buN1'),buN2=$('buN2'),buN=$('buN'),buFb=$('buFb'),buSteps=$('buSteps'),buHint=$('buHint');
+let bu=null,buShown=0;
+function newBuild(){
+  bu=GEN[view](); buShown=0;
+  $('buQ').innerHTML=M(bu.q); $('buQ').classList.toggle('long',!!bu.long);
+  $('buF1').innerHTML=M(bu.build.f1); $('buF2').innerHTML=M(bu.build.f2);
+  [buD,buN1,buN2,buN].forEach(i=>{i.value='';i.classList.remove('good','bad');});
+  buSteps.innerHTML=''; buHint.disabled=false; buHint.textContent='Show a hint'; setFb(buFb,''); buDen();
+}
+function buDen(){document.querySelectorAll('#sc-build .den').forEach(d=>d.textContent=buD.value.trim()||'?');}
+buD.addEventListener('input',buDen);
+const mark=(el,ok)=>{el.classList.remove('good','bad');if(ok!==null)el.classList.add(ok?'good':'bad');};
+function tryEq(u,v){try{return equiv(u,v);}catch(e){return false;}}
+$('buCheck').onclick=()=>{
+  const b=bu.build,D=buD.value.trim();
+  if(!D){mark(buD,false);setFb(buFb,'Start with the common denominator.','no');return;}
+  let note='';
+  const okD=tryEq(D,b.L)||(tryEq(D,`(${b.d1})*(${b.d2})`)&&(note=`That works, but ${M(b.L)} is the lowest common denominator. It keeps the numbers smaller. `,true));
+  mark(buD,okD);
+  if(!okD){[buN1,buN2,buN].forEach(i=>mark(i,null));setFb(buFb,`${esc(D)} isn't a common denominator: ${esc(b.d1)} and ${esc(b.d2)} must both go into it exactly.`,'no');return;}
+  const chk=(el,target)=>{const v=el.value.trim();if(!v){mark(el,null);return null;}const ok=tryEq(`(${v})/(${D})`,target);mark(el,ok);return ok;};
+  const r1=chk(buN1,b.f1),r2=chk(buN2,b.f2),r3=chk(buN,`(${b.f1})${b.op==='+'?'+':'-'}(${b.f2})`);
+  if(r1===false){setFb(buFb,note+`Not yet: what do you multiply ${esc(b.d1)} by to get ${esc(D)}? Multiply the top of ${M(b.f1)} by the same.`,'no');return;}
+  if(r2===false){setFb(buFb,note+`Not yet: what do you multiply ${esc(b.d2)} by to get ${esc(D)}? Multiply the top of ${M(b.f2)} by the same.`,'no');return;}
+  if(r1===null||r2===null){setFb(buFb,note+'Good. Now write each fraction over the common denominator.','mid');return;}
+  if(r3===null){setFb(buFb,note+`Good. Now ${b.op==='+'?'add':'subtract'} the two new tops.`,'mid');return;}
+  if(r3===false){setFb(buFb,note+(b.op==='−'?'Not yet. Remember the minus applies to the whole second top: put it in a bracket.':'Not yet. Check your multiplying out.'),'no');return;}
+  if(/\(/.test(buN.value)){setFb(buFb,note+'Right, now multiply out the brackets and collect like terms.','mid');return;}
+  setFb(buFb,note+`Correct: ${M(bu.a)}`,'ok');
+};
+[buD,buN1,buN2,buN].forEach(i=>i.addEventListener('keydown',e=>{if(e.key==='Enter')$('buCheck').click();}));
+buHint.onclick=()=>{
+  if(buShown<bu.steps.length){const li=document.createElement('li');li.innerHTML=M(bu.steps[buShown++]);buSteps.appendChild(li);}
+  if(buShown>=bu.steps.length){buHint.disabled=true;buHint.textContent='No more hints';}
+};
+$('buNew').onclick=newBuild;
+
+/* Break it down */
+let bd=null,bdShown=0;
+const bdQ=$('bdQ'),bdSteps=$('bdSteps'),bdIn=$('bdIn'),bdFb=$('bdFb'),bdHint=$('bdHint');
+function newBD(){
+  bd=GEN[view==='all'?'4.3':view](); bdShown=0;
+  bdQ.innerHTML=M(bd.q); bdQ.classList.toggle('long',!!bd.long);
+  bdSteps.innerHTML=''; bdIn.value=''; bdIn.classList.remove('good','bad'); setFb(bdFb,'');
+  bdHint.disabled=false; bdHint.textContent='Show a hint';
+}
+bdHint.onclick=()=>{
+  if(bdShown<bd.steps.length){const li=document.createElement('li');li.innerHTML=M(bd.steps[bdShown++]);bdSteps.appendChild(li);}
+  if(bdShown>=bd.steps.length){bdHint.disabled=true;bdHint.textContent='No more hints';}
+};
+$('bdCheck').onclick=()=>checkAns(bdIn,bd.a,bdFb);
+bdIn.addEventListener('keydown',e=>{if(e.key==='Enter')$('bdCheck').click();});
+$('bdNew').onclick=newBD;
+
+/* ---------- Links and files ---------- */
+function renderLinks(c){
+  const web=LINKS.filter(l=>l.steps.includes(c)).map(l=>`<div class="card"><span class="kind">${esc(l.kind||'Website')}</span><h3>${esc(l.title)}</h3><p>${esc(l.text)}</p><a class="open" href="${esc(l.url)}" target="_blank" rel="noopener">Open ${esc(l.title)}</a></div>`);
+  const files=FILES.filter(f=>f.steps.includes(c)).map(f=>`<div class="card"><span class="kind">${esc(f.kind)}</span><h3>${esc(f.title)}</h3><a class="open" href="${esc(encodeURI(f.path))}" target="_blank" rel="noopener">Open file</a></div>`);
+  document.getElementById('linkCards').innerHTML=[...web,...files].join('')+`<div class="card empty"><h3>Add a link</h3><p>Title, one line on what it's for, and the web address.</p></div>`;
+}
+
+/* ---------- Flashcards ---------- */
+const fcCard=$('fcCard'),fcFront=$('fcFront'),fcBack=$('fcBack'),fcCount=$('fcCount'),fcYes=$('fcYes'),fcNo=$('fcNo'),
+      fcBtns=$('fcBtns'),fcEnd=$('fcEnd'),fcDeck=$('fcDeck');
+let fc={deck:[],i:0,known:0,again:[],flipped:false};
+function buildDeckMenu(v){
+  const opts=v==='all'
+    ? [['mixed','Mixed questions (all steps)'],['rules','Rules'],['words','Key words']]
+    : [['step',`Step ${v} questions`],['rules','Rules'],...(v==='1.1'?[['words','Key words']]:[])];
+  fcDeck.innerHTML=opts.map(([k,t])=>`<option value="${k}">${t}</option>`).join('');
+  fcStart(makeDeck(fcDeck.value));
+}
+function makeDeck(type){
+  if(type==='rules') return shuffle(RULES);
+  if(type==='words') return shuffle(WORDS);
+  const steps=type==='step'?[view]:CODES;
+  return makeQs(steps,10).map(g=>({q:g.q,a:g.a+(g.unit?' '+g.unit:'')}));
+}
+function fcStart(cards){fc={deck:cards,i:0,known:0,again:[],flipped:false};fcEnd.hidden=true;fcCard.hidden=false;fcBtns.hidden=false;fcShow();}
+function fcSetFlip(on){fc.flipped=on;fcCard.classList.toggle('flipped',on);fcYes.disabled=fcNo.disabled=!on;}
+function fcShow(){
+  if(fc.i>=fc.deck.length){fcFinish();return;}
+  const c=fc.deck[fc.i]; fcSetFlip(false); fcFront.innerHTML=M(c.q);
+  setTimeout(()=>{fcBack.innerHTML=M(c.a);},250);
+  fcCount.textContent=`Card ${fc.i+1} of ${fc.deck.length}`;
+}
+function fcFinish(){
+  fcCard.hidden=true;fcBtns.hidden=true;fcEnd.hidden=false;fcCount.textContent='';
+  const left=fc.again.length;
+  fcEnd.innerHTML=`<p>You knew ${fc.known} out of ${fc.deck.length}.</p>`+(left?`<button class="btn" id="fcAgain">Practise the ${left} card${left>1?'s':''} again</button>`:`<button class="btn" id="fcAgain">Start a new round</button>`);
+  $('fcAgain').onclick=()=>fcStart(left?shuffle(fc.again):makeDeck(fcDeck.value));
+}
+function fcMark(knew){if(!fc.flipped)return;knew?fc.known++:fc.again.push(fc.deck[fc.i]);fc.i++;fcShow();}
+fcCard.onclick=()=>fcSetFlip(!fc.flipped);
+$('fcFlip').onclick=()=>fcSetFlip(!fc.flipped);
+fcYes.onclick=()=>fcMark(true); fcNo.onclick=()=>fcMark(false);
+$('fcRestart').onclick=()=>fcStart(makeDeck(fcDeck.value));
+fcDeck.onchange=()=>fcStart(makeDeck(fcDeck.value));
+
+/* ---------- Word scramble (uses WORDS) ---------- */
+const wsDefs=$('wsDefs'),wsTiles=$('wsTiles'),wsDef=$('wsDef'),wsIn=$('wsIn'),wsFb=$('wsFb'),wsCount=$('wsCount'),wsDefBtn=$('wsDefBtn'),wsList=$('wsList');
+function scramble(word){
+  return word.toUpperCase().split(' ').map(w=>{
+    if(w.length<2) return w; let s,g=0; do{s=shuffle([...w]).join('');}while(s===w&&g++<50); return s;}).join(' ');
+}
+let ws={order:[],i:0,solved:0,defOn:false};
+function wsStart(){ws={order:shuffle(WORDS),i:0,solved:0,defOn:false};wsShow();wsBuildList();}
+function wsShow(){
+  const w=ws.order[ws.i];
+  wsTiles.innerHTML=scramble(w.q).split('').map(c=>c===' '?'<span class="gap"></span>':`<span class="t">${esc(c)}</span>`).join('');
+  wsDef.innerHTML=`<b>Definition:</b> ${M(w.a)}`;
+  ws.defOn=wsDefs.checked; wsDefSync();
+  wsIn.value=''; wsFb.textContent=''; wsFb.className='feedback';
+  wsCount.textContent=`Word ${ws.i+1} of ${ws.order.length} · ${ws.solved} solved`;
+}
+function wsDefSync(){wsDef.hidden=!ws.defOn;wsDefBtn.textContent=ws.defOn?'Hide the definition':'Show the definition';}
+const norm=s=>s.toUpperCase().replace(/[^A-Z]/g,'');
+$('wsCheck').onclick=()=>{
+  const w=ws.order[ws.i];
+  if(!wsIn.value.trim()){wsFb.textContent='Type your word first.';wsFb.className='feedback no';return;}
+  if(norm(wsIn.value)===norm(w.q)){
+    if(!wsFb.classList.contains('ok')) ws.solved++;
+    wsFb.textContent=`Correct: ${w.q.toUpperCase()}`;wsFb.className='feedback ok';
+    ws.defOn=true;wsDefSync();
+    wsCount.textContent=`Word ${ws.i+1} of ${ws.order.length} · ${ws.solved} solved`;
+  } else {wsFb.textContent='Not yet. Try the definition for a clue.';wsFb.className='feedback no';}
+};
+wsIn.addEventListener('keydown',e=>{if(e.key==='Enter')$('wsCheck').click();});
+wsDefBtn.onclick=()=>{ws.defOn=!ws.defOn;wsDefSync();};
+$('wsReveal').onclick=()=>{const w=ws.order[ws.i];wsFb.textContent=`The word is ${w.q.toUpperCase()}`;wsFb.className='feedback';ws.defOn=true;wsDefSync();};
+$('wsNext').onclick=()=>{ws.i=(ws.i+1)%ws.order.length;if(ws.i===0){ws.order=shuffle(WORDS);ws.solved=0;}wsShow();};
+function wsBuildList(){
+  wsList.innerHTML=shuffle(WORDS).map(w=>`<li><div class="scr">${esc(scramble(w.q))}</div><div class="word">${esc(w.q.toUpperCase())}</div>${wsDefs.checked?`<div class="d">${M(w.a)}</div>`:''}</li>`).join('');
+}
+wsDefs.onchange=()=>{ws.defOn=wsDefs.checked;wsDefSync();
+  wsList.querySelectorAll('li').forEach(li=>{const word=li.querySelector('.word').textContent,w=WORDS.find(x=>x.q.toUpperCase()===word);
+    let d=li.querySelector('.d'); if(wsDefs.checked&&!d){d=document.createElement('div');d.className='d';d.innerHTML=M(w.a);li.appendChild(d);} if(!wsDefs.checked&&d) d.remove();});};
+const modeOne=$('wsModeOne'),modeAll=$('wsModeAll');
+function wsMode(all){modeOne.setAttribute('aria-pressed',!all);modeAll.setAttribute('aria-pressed',all);
+  $('wsOne').hidden=all;$('wsAll').hidden=!all;wsCount.hidden=all;}
+modeOne.onclick=()=>wsMode(false); modeAll.onclick=()=>wsMode(true);
+$('wsReshuffle').onclick=wsBuildList;
+const wsShowAll=$('wsShowAll');
+wsShowAll.onclick=()=>{const on=wsList.classList.toggle('show');wsShowAll.setAttribute('aria-pressed',on);wsShowAll.textContent=on?'Hide answers':'Show answers';};
+$('wsFull').onclick=()=>{const el=$('vocab');document.fullscreenElement?document.exitFullscreen():el.requestFullscreen&&el.requestFullscreen();};
+wsStart();
+
+// Fractions written [top|bottom] in the fixed text (rich tasks)
+document.querySelectorAll('.m').forEach(el=>{el.innerHTML=el.innerHTML.replace(/\[([^\[\]|]*)\|([^\[\]]*)\]/g,'<span class="fr"><span>$1</span><span>$2</span></span>');});
+
+fromHash();
+</script>
+<script>window.PUPIL_SITE={"root": "../../../..", "home": "nat5/index.html", "homes": {"s1": "s1/index.html", "s2": "s2/index.html", "s3": "s3/index.html", "nat2": "nat2/index.html", "nat5": "nat5/index.html", "higher": "higher/index.html"}, "published": ["files/bge/2 S1/T1 01 Number Work/Multiplying and Dividing by multiples of 10 100 1000 MNU 3-03b/multiply-divide-by-10-100-1000 scaffold for every question_B.pdf", "files/bge/2 S1/T1 01 Number Work/Multiplying and Dividing by multiples of 10 100 1000 MNU 3-03b/multiply-divide-by-10-100-1000-table_G_E.pdf", "files/bge/2 S1/T1 01 Number Work/Topic page - Multiply and divide by 10 100 1000.html", "files/bge/2 S1/T1 03 Measurement Angles/Angles_Practice_MTH_3-17a_v2 (1).html", "files/bge/2 S1/T1 03 Measurement Angles/Making_180_Angles_Workbooklet.pdf", "files/bge/2 S1/T2 01 Integers/Integers teaching tool - counters and number line.html", "files/bge/2 S1/T2 01 Integers/Negative Numbers - Bridging Through Zero (MNU 3-04a).pdf", "files/bge/2 S1/T2 01 Integers/Topic page - Integers.html", "files/bge/2 S1/T2 02 Area and Perimeter/Area and perimeter teaching tool - shapes on a grid.html", "files/bge/2 S1/T2 02 Area and Perimeter/Compound area of rectangles worksheet MTH 3-11a.pdf", "files/bge/2 S1/T2 02 Area and Perimeter/Topic page - Area and Perimeter.html", "files/bge/2 S1/T2 03 Coordinates/Coordinates teaching tool - points on a grid.html", "files/bge/2 S1/T2 03 Coordinates/Topic page - Coordinates.html", "files/bge/2 S1/T2 04 Algebra/Algebra teaching tool - algebra tiles.html", "files/bge/2 S1/T2 04 Algebra/Topic page - Algebra.html", "files/bge/3 S2/T2 01 Multiplying and Dividing Fractions/Fractions teaching tool - area model.html", "files/bge/3 S2/T2 01 Multiplying and Dividing Fractions/H) Fractions/Summary Sheets/Operations with fractions summary sheet pdf.pdf", "files/bge/3 S2/T2 01 Multiplying and Dividing Fractions/Topic page - Multiplying and Dividing Fractions.html", "files/bge/3 S2/T2 02 Scale Drawing and Bearings/Topic page - Scale Drawing and Bearings.html", "files/bge/3 S2/T2 03 Statistics/Statistics teaching tool - which average.html", "files/bge/3 S2/T2 03 Statistics/Topic page - Statistics.html", "files/bge/4 S3/T2 01 Powers, roots and scientific notation/Powers, roots and scientific notation teaching tool.html", "files/bge/4 S3/T2 01 Powers, roots and scientific notation/Topic page - Powers, roots and scientific notation.html", "files/bge/4 S3/T2 02 Pythagoras/Pythagoras teaching tool - squares on the sides.html", "files/bge/4 S3/T2 02 Pythagoras/Topic page - Pythagoras.html", "files/bge/4 S3/T2 03 SOHCAHTOA/SOHCAHTOA teaching tool - label and solve.html", "files/bge/4 S3/T2 03 SOHCAHTOA/Topic page - SOHCAHTOA.html", "files/bge/4 S3/T3 01 Percentages and Probability/Reverse-Percentage-Change-Non-Calculator-Worksheet-B-A4 (1).pdf", "files/bge/4 S3/T3 01 Percentages and Probability/Reverse-Percentage-Change-Non-Calculator-Worksheet-C-A4.pdf", "files/bge/4 S3/T3 01 Percentages and Probability/Reverse-Percentage-Change-Non-Calculator-Worksheet-D-A4.pdf", "files/bge/5 Assessments/S1 Term 1/S1_Term1_Assessment_Preparation_Pack_MNU3-01a_3-03a_3-03b_MTH3-17a.pdf", "files/bge/5 Assessments/S1 Term 1/S1_Term1_Assessment_Reflection_MNU3-01a_3-03a_3-03b_MTH3-17a.pdf", "files/bge/5 Assessments/S1 Term 1/S1_Term1_Assessment_Reflection_Supported_MNU3-01a_3-03a_3-03b_MTH3-17a.pdf", "files/bge/5 Assessments/S1 Term 2/S1_Term2_Assessment_Preparation_Pack_MNU3-04a_3-11a_MTH3-11b_3-14a_3-18a_3-19a.pdf", "files/bge/5 Assessments/S1 Term 2/S1_Term2_Assessment_Preparation_Pack_Supported_MNU3-04a_3-11a_MTH3-11b_3-14a_3-18a_3-19a.pdf", "files/bge/5 Assessments/S1 Term 2/S1_Term2_Assessment_Reflection.pdf", "files/bge/5 Assessments/S1 Term 2/S1_Term2_Assessment_Reflection_Supported.pdf", "files/bge/5 Assessments/S1 Term 3/S1_Term3_Assessment_Preparation_Pack_FDP_Ratio_Circles_Volume_Money_MNU3-07a_3-08a_MTH4-16b_MNU3-11a_3-09a.pdf", "files/bge/5 Assessments/S1 Term 3/S1_Term3_Assessment_Reflection.pdf", "files/bge/5 Assessments/S1 Term 3/S1_Term3_Assessment_Reflection_Supported.pdf", "files/bge/5 Assessments/S1 Term 4/S1_End_of_Year_Assessment_Preparation_Pack_All_S1_Topics.pdf", "files/bge/5 Assessments/S1 Term 4/S1_End_of_Year_Assessment_Reflection.pdf", "files/bge/5 Assessments/S1 Term 4/S1_End_of_Year_Assessment_Reflection_Supported.pdf", "files/bge/5 Assessments/S2 Term 1/S2_Term1_Assessment_Prep_MTH3-05a_MTH3-06a_MTH3-13a.pdf", "files/bge/5 Assessments/S2 Term 1/S2_Term1_Assessment_Reflection.pdf", "files/bge/5 Assessments/S2 Term 2/S2_Term2_Assessment_Preparation_Pack_Fractions_Scale_Bearings_Statistics_MTH3-07bc_3-17bc_3-20b_3-21a.pdf", "files/bge/5 Assessments/S2 Term 2/S2_Term2_Assessment_Reflection.pdf", "files/bge/5 Assessments/S2 Term 2/S2_Term2_Assessment_Reflection_Supported.pdf", "files/bge/5 Assessments/S2 Term 3/S2_Term3_Third_Level_Assessment_Preparation_Pack_Whole_Course.pdf", "files/bge/5 Assessments/S2 Term 3/S2_Term3_Third_Level_Assessment_Reflection.pdf", "files/bge/5 Assessments/S2 Term 3/S2_Term3_Third_Level_Assessment_Reflection_Supported.pdf", "files/bge/5 Assessments/S2 Term 4/S2_Term4_Assessment_Preparation_Pack_Brackets_Finance_Straight_Line_MTH4-14ab_MNU4-09abc_MTH4-13abcd.pdf", "files/bge/5 Assessments/S2 Term 4/S2_Term4_Assessment_Reflection.pdf", "files/bge/5 Assessments/S2 Term 4/S2_Term4_Assessment_Reflection_Supported.pdf", "files/bge/5 Assessments/S3 Term 1/S3_Term1_Assessment_Preparation_Pack_Tolerance_Equations_Fractions_SDT_Areas_Volumes.pdf", "files/bge/5 Assessments/S3 Term 1/S3_Term1_Assessment_Reflection.pdf", "files/bge/5 Assessments/S3 Term 1/S3_Term1_Assessment_Reflection_Supported.pdf", "files/bge/5 Assessments/S3 Term 2/S3_Term2_Assessment_Preparation_Pack_Powers_SciNotation_Pythagoras_Trig_MTH4-06ab_MTH4-16a.pdf", "files/bge/5 Assessments/S3 Term 2/S3_Term2_Assessment_Reflection.pdf", "files/bge/5 Assessments/S3 Term 2/S3_Term2_Assessment_Reflection_Supported.pdf", "files/bge/5 Assessments/S3 Term 3/S3_Term3_Fourth_Level_Assessment_Preparation_Pack_Whole_Course.pdf", "files/bge/5 Assessments/S3 Term 3/S3_Term3_Fourth_Level_Assessment_Reflection.pdf", "files/bge/5 Assessments/S3 Term 3/S3_Term3_Fourth_Level_Assessment_Reflection_Supported.pdf", "files/bge/5 Assessments/S3 Term 4/S3_Term4_Assessment_Preparation_Pack_Circles_Factorising_Indices_Surds_MTH4-17a_4-16a_4-14b_4-06a.pdf", "files/bge/5 Assessments/S3 Term 4/S3_Term4_Assessment_Reflection.pdf", "files/bge/5 Assessments/S3 Term 4/S3_Term4_Assessment_Reflection_Supported.pdf", "files/higher/Assessments/2 December prelim/Practice/Higher_December_Prelim_Prep_Pack.pdf", "files/higher/Homework/Term 2 (2026-27)/Homework 1 - Differentiation.pdf", "files/higher/Homework/Term 2 (2026-27)/Homework 2 - Differentiation.pdf", "files/higher/Homework/Term 2 (2026-27)/Homework 3 - Polynomials.pdf", "files/higher/Homework/Term 2 (2026-27)/Homework 4 - Polynomials.pdf", "files/higher/Homework/Term 2 (2026-27)/Homework 5 - Quadratics.pdf", "files/higher/Homework/Term 2 (2026-27)/Homework 6 - Quadratics.pdf", "files/higher/Homework/Term 2 (2026-27)/Homework 7 - Integration.pdf", "files/higher/Revision/december-prelim-revision-pack.pdf", "files/higher/Revision/formulae-list-pupil.pdf", "files/higher/Revision/formulae-to-learn.pdf", "files/higher/Revision/revision-cards.pdf", "files/higher/topics/applications-of-calculus/applications-of-calculus-notes.pdf", "files/higher/topics/circle/circle-notes.pdf", "files/higher/topics/differentiation/differentiation-explorer.html", "files/higher/topics/differentiation/differentiation-notes.pdf", "files/higher/topics/functions-and-graphs/composite-inverse-functions-questions.pdf", "files/higher/topics/functions-and-graphs/functions-notes.pdf", "files/higher/topics/functions-and-graphs/trig-graph-transformations.pdf", "files/higher/topics/integration/integration-explorer.html", "files/higher/topics/integration/integration-notes.pdf", "files/higher/topics/logs-and-exponentials/logs-and-exponentials-notes.pdf", "files/higher/topics/polynomials/polynomials-notes.pdf", "files/higher/topics/quadratics/quadratics-explorer.html", "files/higher/topics/quadratics/quadratics-notes.pdf", "files/higher/topics/recurrence-relations/recurrence-relations-notes.pdf", "files/higher/topics/recurrence-relations/recurrence-relations-summary-sheet.pdf", "files/higher/topics/straight-line/straight-line-notes.pdf", "files/higher/topics/trig-equations/trig-equations-notes.pdf", "files/higher/topics/trig-expressions/degrees-radians-war-card-game.pdf", "files/higher/topics/trig-expressions/trig-expressions-notes.pdf", "files/higher/topics/vectors/vectors-notes.pdf", "files/nat2/1 Number and Number Processes/Number - Topic page.html", "files/nat2/1 Number and Number Processes/Numeracy Booklet/Number and Number Processes - Numeracy Booklet.pdf", "files/nat2/1 Number and Number Processes/Skill Booklets/Number and Number Processes - Skill Booklet 1 - Whole numbers.pdf", "files/nat2/1 Number and Number Processes/Skill Booklets/Number and Number Processes - Skill Booklet 2 - Adding and taking away.pdf", "files/nat2/1 Number and Number Processes/Skill Booklets/Number and Number Processes - Skill Booklet 3 - Groups and sharing.pdf", "files/nat2/1 Number and Number Processes/Skill Booklets/Number and Number Processes - Skill Booklet 4 - Halves and quarters.pdf", "files/nat2/1 Number and Number Processes/Skill Booklets/Number and Number Processes - Skill Booklet 5 - Which sum - make a decision.pdf", "files/nat2/2 Shape, Space and Data/Numeracy Booklet/Shape, Space and Data - Numeracy Booklet.pdf", "files/nat2/2 Shape, Space and Data/Shape, Space and Data - Topic page.html", "files/nat2/2 Shape, Space and Data/Skill Booklets/Shape, Space and Data - Skill Booklet 1 - 2D shapes.pdf", "files/nat2/2 Shape, Space and Data/Skill Booklets/Shape, Space and Data - Skill Booklet 2 - 3D shapes.pdf", "files/nat2/2 Shape, Space and Data/Skill Booklets/Shape, Space and Data - Skill Booklet 3 - Where is it - position.pdf", "files/nat2/2 Shape, Space and Data/Skill Booklets/Shape, Space and Data - Skill Booklet 4 - Bigger or smaller - size and weight.pdf", "files/nat2/2 Shape, Space and Data/Skill Booklets/Shape, Space and Data - Skill Booklet 5 - Patterns.pdf", "files/nat2/2 Shape, Space and Data/Skill Booklets/Shape, Space and Data - Skill Booklet 6 - Menus and bills.pdf", "files/nat2/2 Shape, Space and Data/Skill Booklets/Shape, Space and Data - Skill Booklet 7 - Making a bar graph.pdf", "files/nat2/2 Shape, Space and Data/Skill Booklets/Shape, Space and Data - Skill Booklet 8 - Most likely - chance.pdf", "files/nat2/3 Money/Money - Topic page.html", "files/nat2/3 Money/Numeracy Booklet/Money - Numeracy Booklet.pdf", "files/nat2/3 Money/Practice Worksheets/Money - Practice Worksheet 1 - Counting the Tin.pdf", "files/nat2/3 Money/Practice Worksheets/Money - Practice Worksheet 2 - Counting the Tin (2).pdf", "files/nat2/3 Money/Practice Worksheets/Money - Practice Worksheet 3 - Adding Up Lunch.pdf", "files/nat2/3 Money/Practice Worksheets/Money - Practice Worksheet 4 - Paying With Notes and Coins.pdf", "files/nat2/3 Money/Practice Worksheets/Money - Practice Worksheet 5 - Working Out Change.pdf", "files/nat2/3 Money/Practice Worksheets/Money - Practice Worksheet 6 - Travel Costs.pdf", "files/nat2/3 Money/Practice Worksheets/Money - Practice Worksheet 7 - Travel Costs (2).pdf", "files/nat2/4 Time/Numeracy Booklet/Time - Numeracy Booklet.pdf", "files/nat2/4 Time/Skill Booklets/Time - Skill Booklet 1 - Days and months.pdf", "files/nat2/4 Time/Skill Booklets/Time - Skill Booklet 2 - O'clock and half past.pdf", "files/nat2/4 Time/Skill Booklets/Time - Skill Booklet 3 - Quarter past and quarter to.pdf", "files/nat2/4 Time/Skill Booklets/Time - Skill Booklet 4 - Putting times in order.pdf", "files/nat2/4 Time/Skill Booklets/Time - Skill Booklet 5 - Calendars - counting days.pdf", "files/nat2/4 Time/Skill Booklets/Time - Skill Booklet 6 - How long does it take.pdf", "files/nat2/4 Time/Time - Topic page.html", "files/nat2/5 Measurement/Measurement - Topic page.html", "files/nat2/5 Measurement/Numeracy Booklet/Measurement - Numeracy Booklet.pdf", "files/nat2/5 Measurement/Skill Booklets/Measurement - Skill Booklet 1 - Choosing the right tool.pdf", "files/nat2/5 Measurement/Skill Booklets/Measurement - Skill Booklet 2 - Length.pdf", "files/nat2/5 Measurement/Skill Booklets/Measurement - Skill Booklet 3 - Weight.pdf", "files/nat2/5 Measurement/Skill Booklets/Measurement - Skill Booklet 4 - Capacity.pdf", "files/nat2/5 Measurement/Skill Booklets/Measurement - Skill Booklet 5 - Temperature.pdf", "files/nat5/Assessments/Practice Assessments/Nat5_December_Prelim_Prep_Pack.pdf", "files/nat5/Assessments/Practice Assessments/Nat5_Term1_Assessment_Prep_Pack.pdf", "files/nat5/Homework/Term 1/Term1_Homework_Pupil.pdf", "files/nat5/Homework/Term 2/Term2_Homework_Pupil.pdf", "files/nat5/Revision/december-prelim-revision-pack.pdf", "files/nat5/Revision/formulae-list-pupil.pdf", "files/nat5/Revision/revision-cards.pdf", "files/nat5/topics/algebraic-fractions/algebraic-fractions-explorer.html", "files/nat5/topics/algebraic-fractions/algebraic-fractions-notes.pdf", "files/nat5/topics/algebraic-fractions/algebraic-fractions-topic-page.html", "files/nat5/topics/angles-and-circles/angles-and-circles-explorer.html", "files/nat5/topics/angles-and-circles/angles-and-circles-notes.pdf", "files/nat5/topics/arcs-sectors-and-volume/arcs-sectors-and-volume-explorer.html", "files/nat5/topics/arcs-sectors-and-volume/arcs-sectors-and-volume-notes.pdf", "files/nat5/topics/changing-the-subject/changing-the-subject-explorer.html", "files/nat5/topics/changing-the-subject/changing-the-subject-notes.pdf", "files/nat5/topics/equations-and-inequations/equations-and-inequations-explorer.html", "files/nat5/topics/equations-and-inequations/equations-and-inequations-notes.pdf", "files/nat5/topics/expanding-and-factorising/expanding-and-factorising-explorer.html", "files/nat5/topics/expanding-and-factorising/expanding-and-factorising-notes.pdf", "files/nat5/topics/fractions/fractions-explorer.html", "files/nat5/topics/fractions/fractions-notes.pdf", "files/nat5/topics/function-notation/function-notation-explorer.html", "files/nat5/topics/function-notation/function-notation-notes.pdf", "files/nat5/topics/percentages/percentages-explorer.html", "files/nat5/topics/percentages/percentages-notes.pdf", "files/nat5/topics/pythagoras/pythagoras-explorer.html", "files/nat5/topics/pythagoras/pythagoras-notes.pdf", "files/nat5/topics/quadratic-equations/quadratic-equations-notes.pdf", "files/nat5/topics/quadratic-functions/quadratic-functions-notes.pdf", "files/nat5/topics/similarity/similarity-explorer.html", "files/nat5/topics/similarity/similarity-notes.pdf", "files/nat5/topics/simultaneous-equations/balance-scales.html", "files/nat5/topics/simultaneous-equations/simultaneous-equations-explorer.html", "files/nat5/topics/simultaneous-equations/simultaneous-equations-notes.pdf", "files/nat5/topics/simultaneous-equations/simultaneous-equations-topic-page.html", "files/nat5/topics/statistics/statistics-explorer.html", "files/nat5/topics/statistics/statistics-notes.pdf", "files/nat5/topics/straight-line/straight-line-explorer.html", "files/nat5/topics/straight-line/straight-line-notes.pdf", "files/nat5/topics/surds-and-indices/surds-and-indices-explorer.html", "files/nat5/topics/surds-and-indices/surds-and-indices-notes.pdf", "files/nat5/topics/trig-graphs-and-equations/trig-graph-transformations.html", "files/nat5/topics/trig-graphs-and-equations/trig-graphs-and-equations-explorer.html", "files/nat5/topics/trig-graphs-and-equations/trig-graphs-and-equations-notes.pdf", "files/nat5/topics/trigonometry/trigonometry-explorer.html", "files/nat5/topics/trigonometry/trigonometry-notes.pdf", "files/nat5/topics/vectors/vectors-explorer.html", "files/nat5/topics/vectors/vectors-notes.pdf"]};</script><script src="../../../../assets/embed.js"></script>
+</body>
+</html>

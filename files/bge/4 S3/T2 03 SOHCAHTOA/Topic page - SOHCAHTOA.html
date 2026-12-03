@@ -1,0 +1,1145 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head><meta name="robots" content="noindex">
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SOHCAHTOA</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&family=Lexend:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#F3F6F5; --paper:#FFFFFF; --ink:#17262E; --muted:#55666E;
+  --sea:#1C6670; --sea-soft:#DCEDEC; --deep:#0E3A42; --sand:#F3C64F; --sand-soft:#FCEFC4; --line:#D3DCDB;
+  --good:#2E7D4F; --bad:#B23B3B;
+  --head:"Lexend", "Segoe UI", system-ui, sans-serif;
+  --body:"Atkinson Hyperlegible", "Segoe UI", Verdana, system-ui, sans-serif;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}*{transition:none!important;animation:none!important}}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--body);font-size:1.0625rem;line-height:1.55}
+h1,h2,h3{font-family:var(--head);line-height:1.2;margin:0}
+a{color:var(--sea)}
+button,input,select{font:inherit}
+:focus-visible{outline:3px solid var(--sand);outline-offset:2px}
+[hidden]{display:none!important}
+
+.topbar{background:var(--paper);border-bottom:1px solid var(--line);padding:.7rem 1.5rem;display:flex;align-items:center;gap:1rem;flex-wrap:wrap}
+.brand{font-family:var(--head);font-weight:700;font-size:1.15rem;color:var(--deep);text-decoration:none}
+.crumbs{color:var(--muted);font-size:.95rem}
+.crumbs a{color:var(--muted)}
+
+.layout{display:grid;grid-template-columns:minmax(300px,360px) 1fr;min-height:calc(100vh - 52px)}
+@media (max-width:900px){.layout{grid-template-columns:1fr}}
+
+/* Learning sequence */
+.sequence{background:var(--deep);color:#E8F1F0;padding:1.75rem 1.1rem 2rem}
+@media (min-width:901px){.sequence{position:sticky;top:0;height:100vh;overflow-y:auto}}
+.sequence h2{font-size:1.25rem;color:#fff;padding:0 .3rem}
+.sequence .hint{font-size:.92rem;color:#A9C4C3;margin:.35rem .3rem 1rem}
+.wk{font-family:var(--head);font-size:.8rem;font-weight:600;letter-spacing:.06em;text-transform:uppercase;color:#A9C4C3;margin:1rem .3rem .3rem}
+.wk:first-of-type{margin-top:0}
+.steps{list-style:none;margin:0;padding:0;position:relative}
+.steps::before{content:"";position:absolute;left:25px;top:20px;bottom:20px;width:2px;background:#2C5F67}
+.step{width:100%;text-align:left;background:transparent;border:2px solid transparent;color:#E8F1F0;border-radius:10px;
+  display:grid;grid-template-columns:32px 1fr;gap:.75rem;align-items:start;padding:.55rem .55rem;cursor:pointer;position:relative}
+.step:hover{background:#174C55}
+.step[aria-current="true"]{background:#174C55;border-color:var(--sand)}
+.num{width:32px;height:32px;border-radius:50%;background:var(--sand);color:var(--deep);font-family:var(--head);font-weight:700;display:grid;place-items:center;font-size:.95rem;position:relative}
+.step .txt{font-size:.98rem;line-height:1.4}
+.step .eg{display:block;color:#A9C4C3;font-size:.88rem;margin-top:.2rem}
+.whole{margin-top:1rem;border-top:1px solid #2C5F67;padding-top:1rem}
+.whole .num{background:#E8F1F0;font-size:1.1rem}
+
+/* Main */
+main{padding:1.75rem clamp(1rem,3vw,2.75rem) 3rem;max-width:1150px;min-width:0}
+.kicker{font-family:var(--head);font-weight:600;color:var(--sea);font-size:.95rem;margin:0 0 .3rem}
+.hero h1{font-size:clamp(1.5rem,3vw,2.2rem);color:var(--deep);max-width:30ch}
+.hero p.eg{color:var(--muted);margin:.5rem 0 0;font-size:1.05rem;max-width:65ch}
+.stepnav{display:flex;gap:.5rem;flex-wrap:wrap}
+.jump{display:flex;flex-wrap:wrap;gap:.5rem;margin:1rem 0 0;padding:0;list-style:none;align-items:center}
+.jump a{display:block;padding:.4rem .85rem;border:1.5px solid var(--line);border-radius:999px;background:var(--paper);text-decoration:none;color:var(--ink);font-size:.95rem}
+.jump a:hover{border-color:var(--sea);color:var(--sea)}
+
+section.block{margin-top:2.25rem;scroll-margin-top:1rem}
+.block-head{display:flex;align-items:baseline;justify-content:space-between;gap:1rem;flex-wrap:wrap;border-bottom:2px solid var(--deep);padding-bottom:.4rem;margin-bottom:1rem}
+.block-head h2{font-size:1.45rem;color:var(--deep)}
+.block-head p{margin:0;color:var(--muted);font-size:.95rem}
+
+.btn{border:0;border-radius:8px;padding:.55rem 1rem;cursor:pointer;font-weight:700;background:var(--sea);color:#fff}
+.btn:hover{background:var(--deep)}
+.btn.alt{background:var(--paper);color:var(--deep);border:1.5px solid var(--deep)}
+.btn.alt:hover{background:var(--sand-soft)}
+.btn:disabled{opacity:.35;cursor:not-allowed}
+
+/* Triangle pictures */
+svg.tri{display:block;width:100%;max-width:230px;height:auto;margin:.3rem auto}
+svg.tri text{font-family:var(--head)}
+.sdg{cursor:pointer}
+.sdg:hover .vis{stroke:var(--sand)}
+.sdg.right .vis{stroke:var(--good)}
+.sdg.wrong .vis{stroke:var(--bad)}
+
+/* Worked examples */
+.exs{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:1rem}
+.ex{background:var(--paper);border:1px solid var(--line);border-left:5px solid var(--sand);border-radius:8px;padding:1rem 1.1rem}
+.ex .exq{font-family:var(--head);font-size:1.5rem;font-weight:700;color:var(--deep)}
+.ex .exq.long{font-family:var(--body);font-size:1.05rem;font-weight:700;line-height:1.5}
+.ex ol{margin:.4rem 0;padding-left:1.3rem}
+.ex li{margin:.25rem 0}
+.ex .exa{font-family:var(--head);font-weight:700;font-size:1.15rem;color:var(--sea)}
+.ex .note{background:var(--sand-soft);border-radius:6px;padding:.45rem .7rem;font-size:.95rem;margin-top:.5rem}
+.ex .try{margin-top:.6rem}
+.hinge{border-left-color:var(--sea)}
+.hinge .opts{list-style:none;margin:.4rem 0;padding:0;display:grid;grid-template-columns:1fr 1fr;gap:.3rem .8rem;font-family:var(--head)}
+.hinge .opts b{color:var(--sea)}
+.hinge details{margin-top:.4rem}
+.hinge summary{cursor:pointer;font-weight:700;color:var(--sea)}
+.kind-h{display:block;font-size:.78rem;font-weight:700;color:var(--sea);text-transform:uppercase;letter-spacing:.04em;margin-bottom:.2rem}
+
+/* Questions */
+.panel{background:var(--paper);border:1px solid var(--line);border-radius:10px;padding:1.25rem}
+.controls{display:flex;flex-wrap:wrap;gap:.6rem 1.25rem;align-items:center;margin-bottom:1rem}
+.chips{display:flex;flex-wrap:wrap;gap:.35rem;align-items:center}
+.chips span{font-size:.92rem;color:var(--muted);margin-right:.25rem}
+.chip{width:34px;height:34px;border-radius:50%;border:1.5px solid var(--line);background:var(--paper);cursor:pointer;font-family:var(--head);font-weight:600;color:var(--muted)}
+.chip[aria-pressed="true"]{background:var(--sand);border-color:var(--sand);color:var(--deep)}
+.controls label{font-size:.95rem;color:var(--muted)}
+.controls select{padding:.3rem .4rem;border-radius:6px;border:1.5px solid var(--line)}
+.btn-row{display:flex;gap:.5rem;flex-wrap:wrap;margin-left:auto}
+.qs{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:.75rem;counter-reset:q}
+.qs li{counter-increment:q;border:1px solid var(--line);border-radius:8px;padding:.8rem 1rem;display:flex;flex-direction:column;gap:.3rem;background:#FBFCFC}
+.qs.wordy{grid-template-columns:repeat(auto-fill,minmax(330px,1fr))}
+@media (max-width:560px){.qs.wordy{grid-template-columns:1fr}}
+.qs li::before{content:counter(q);font-family:var(--head);font-weight:700;color:var(--sea);font-size:.9rem}
+.qs .q{font-family:var(--body);font-size:1.1rem;line-height:1.5}
+.qs .a{font-family:var(--head);font-size:1.4rem;color:var(--sea);font-weight:700;visibility:hidden;margin-top:auto}
+.qs .a.long{font-size:1.05rem}
+.qs.show .a{visibility:visible}
+.qs .from{font-size:.8rem;color:var(--muted)}
+.qask{margin:-.25rem 0 .8rem;font-weight:700;color:var(--deep)}
+#qPanel:fullscreen{background:var(--bg);padding:2rem;overflow:auto}
+#qPanel:fullscreen .qs .q{font-size:1.6rem}
+#qPanel:fullscreen .qs .a{font-size:2rem}
+#qPanel:fullscreen .qs .a.long{font-size:1.5rem}
+#qPanel:fullscreen svg.tri{max-width:340px}
+
+/* Scaffolds */
+.sc-stack{display:flex;flex-direction:column;gap:1rem}
+.scaffold h3{font-size:1.15rem;color:var(--deep)}
+.scaffold .sub{color:var(--muted);margin:.25rem 0 1rem;font-size:.95rem}
+.feedback{font-weight:700;min-height:1.6rem;margin-top:.5rem}
+.feedback.ok{color:var(--good)}.feedback.no{color:var(--bad)}
+.tool-head{display:flex;justify-content:space-between;align-items:flex-start;gap:1rem;flex-wrap:wrap}
+.tool-head .btn{text-decoration:none;white-space:nowrap}
+#toolFrame{display:block;width:100%;height:1500px;border:0;margin-top:.25rem}
+.bd-q{font-family:var(--body);font-size:1.25rem;font-weight:700;line-height:1.5;max-width:60ch;color:var(--deep)}
+.bd-q svg.tri{max-width:280px;margin:.5rem 0}
+.bd-steps{margin:.75rem 0;padding-left:1.4rem}
+.bd-steps li{margin:.35rem 0}
+.bd-answer{display:flex;gap:.5rem;flex-wrap:wrap;align-items:center}
+.bd-answer input{width:12rem;padding:.45rem .6rem;border:1.5px solid var(--line);border-radius:6px;font-family:var(--head);font-size:1.1rem}
+.bd-tip{font-size:.9rem;color:var(--muted);margin-top:.4rem}
+.hy-fig svg.tri{max-width:360px}
+
+/* Flashcards */
+.fc-wrap{display:flex;flex-direction:column;align-items:center;gap:1rem}
+.fc-top{display:flex;flex-wrap:wrap;gap:.6rem 1rem;align-items:center;justify-content:space-between;width:100%}
+.fc-top label{color:var(--muted);font-size:.95rem}
+.fc-top select{padding:.3rem .4rem;border-radius:6px;border:1.5px solid var(--line);margin-left:.3rem}
+.fc-count{font-family:var(--head);color:var(--muted);font-size:.95rem}
+.fc-card{width:min(580px,100%);height:300px;perspective:1200px;cursor:pointer;border:0;background:none;padding:0}
+.fc-inner{position:relative;width:100%;height:100%;transition:transform .5s ease;transform-style:preserve-3d}
+.fc-card.flipped .fc-inner{transform:rotateY(180deg)}
+.fc-face{position:absolute;inset:0;backface-visibility:hidden;-webkit-backface-visibility:hidden;border-radius:14px;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:1.5rem;text-align:center}
+.fc-front{background:var(--paper);border:2px solid var(--deep);box-shadow:0 6px 0 var(--deep)}
+.fc-back{background:var(--sand);border:2px solid #C99C25;box-shadow:0 6px 0 #C99C25;transform:rotateY(180deg)}
+.fc-side{position:absolute;top:.8rem;left:1rem;font-size:.85rem;color:var(--muted)}
+.fc-back .fc-side{color:#6B5413}
+.fc-text{font-family:var(--head);font-weight:600;font-size:clamp(1.05rem,2.3vw,1.45rem);color:var(--deep);line-height:1.45;max-width:34ch;white-space:pre-line}
+.fc-text svg.tri{max-width:190px;margin:.3rem auto 0}
+.fc-tap{position:absolute;bottom:.8rem;font-size:.85rem;color:var(--muted)}
+.fc-btns{display:flex;flex-wrap:wrap;gap:.5rem;justify-content:center}
+.btn.got{background:var(--good)}.btn.got:hover{background:#215C3A}
+.btn.notyet{background:var(--bad)}.btn.notyet:hover{background:#8A2D2D}
+.fc-end{text-align:center}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+.fc-end p{font-family:var(--head);font-size:1.4rem;color:var(--deep);margin:0 0 .75rem}
+
+/* Cards */
+.cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:1rem}
+.card{background:var(--paper);border:1px solid var(--line);border-radius:10px;padding:1rem 1.1rem;display:flex;flex-direction:column;gap:.4rem}
+.card h3{font-size:1.05rem;color:var(--deep)}
+.card p{margin:0;color:var(--muted);font-size:.95rem}
+.card p.task{color:var(--ink)}
+.card a.open{margin-top:auto;font-weight:700;padding-top:.5rem}
+.card .kind{font-size:.78rem;font-weight:700;color:var(--sea);text-transform:uppercase;letter-spacing:.04em}
+.card details{margin-top:auto;font-size:.95rem}
+.card summary{cursor:pointer;font-weight:700;color:var(--sea)}
+.card.empty{background:transparent;border:2px dashed #BFCBCA;justify-content:center;min-height:120px}
+.card.empty h3{color:var(--muted)}
+.card.wide{grid-column:span 2}
+@media (max-width:640px){.card.wide{grid-column:auto}}
+.card svg.pic{display:block;width:100%;max-width:240px;height:auto;margin:.3rem auto}
+
+/* Add or subtract game */
+.bs-btns{display:flex;gap:.5rem;flex-wrap:wrap}
+.bs-score{font-family:var(--head);color:var(--muted);font-size:.95rem}
+.as-fig svg.tri{max-width:260px}
+
+/* Word scramble */
+.ws-top{display:flex;flex-wrap:wrap;gap:.6rem 1rem;align-items:center;margin-bottom:1rem}
+.ws-top .fc-count{margin-left:auto}
+.seg{display:inline-flex;border:1.5px solid var(--deep);border-radius:8px;overflow:hidden}
+.seg button{border:0;background:var(--paper);color:var(--deep);padding:.45rem .9rem;font-weight:700;cursor:pointer}
+.seg button[aria-pressed="true"]{background:var(--deep);color:#fff}
+.tog{display:inline-flex;gap:.4rem;align-items:center;font-size:.95rem;color:var(--muted);cursor:pointer}
+.tog input{width:1.1rem;height:1.1rem;accent-color:var(--sea)}
+.ws-one{text-align:center}
+.ws-tiles{display:flex;flex-wrap:wrap;justify-content:center;gap:.35rem;margin:.5rem 0 1rem}
+.ws-tiles .gap{width:1.2rem}
+.ws-tiles span.t{width:2.6rem;height:3rem;display:grid;place-items:center;background:var(--sand);border-radius:8px;font-family:var(--head);font-weight:700;font-size:1.6rem;color:var(--deep);box-shadow:0 3px 0 #C99C25}
+.ws-def{background:var(--sand-soft);border-radius:8px;padding:.6rem .9rem;max-width:52ch;margin:0 auto 1rem;text-align:left}
+.ws-def b{font-family:var(--head);color:var(--deep)}
+.ws-ans{display:flex;gap:.5rem;flex-wrap:wrap;justify-content:center;align-items:center}
+.ws-ans input{width:min(16rem,100%);padding:.45rem .6rem;border:1.5px solid var(--line);border-radius:6px;font-family:var(--head);font-size:1.1rem;text-transform:uppercase}
+.ws-list{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:.75rem;counter-reset:w}
+.ws-list li{counter-increment:w;border:1px solid var(--line);border-radius:8px;padding:.8rem 1rem;background:#FBFCFC}
+.ws-list li::before{content:counter(w);font-family:var(--head);font-weight:700;color:var(--sea);font-size:.9rem;display:block}
+.ws-list .scr{font-family:var(--head);font-weight:700;font-size:1.45rem;letter-spacing:.12em;color:var(--deep)}
+.ws-list .word{font-family:var(--head);font-weight:700;color:var(--sea);font-size:1.15rem;visibility:hidden}
+.ws-list.show .word{visibility:visible}
+.ws-list .d{font-size:.92rem;color:var(--muted);margin-top:.2rem}
+#vocab:fullscreen{background:var(--bg);padding:2rem;overflow:auto}
+#vocab:fullscreen .ws-list .scr{font-size:2rem}
+
+ol.talkq{margin:.2rem 0 .4rem;padding-left:1.3rem;font-size:.95rem}
+ol.talkq li{margin:.2rem 0}
+footer{color:var(--muted);font-size:.85rem;margin-top:3rem}
+
+/* Ratio table */
+.tb-ctl{display:flex;flex-wrap:wrap;gap:.6rem 1rem;align-items:flex-end;margin-bottom:.6rem}
+.tb-ctl label{display:flex;flex-direction:column;font-size:.85rem;font-weight:700;color:var(--muted)}
+.tb-ctl input,.tb-ctl select{width:6.5rem;padding:.4rem .5rem;border:1.5px solid var(--line);border-radius:6px;font-family:var(--head);font-size:1.05rem}
+.tb-wrap{max-height:360px;overflow:auto;border:1px solid var(--line);border-radius:8px;position:relative}
+table.rt{border-collapse:collapse;width:100%;font-family:var(--head);font-variant-numeric:tabular-nums}
+table.rt th{position:sticky;top:0;background:var(--deep);color:#fff;padding:.4rem .8rem;text-align:right;font-weight:600}
+table.rt th:first-child,table.rt td:first-child{text-align:left}
+table.rt td{padding:.22rem .8rem;text-align:right;border-bottom:1px solid #EEF2F1}
+table.rt tr.five td{border-bottom:1.5px solid var(--line)}
+table.rt tr.hit td{background:var(--sand-soft)}
+table.rt td.hit{background:var(--sand)!important;font-weight:700}
+.talk-tbl{border-collapse:collapse;font-family:var(--head);font-size:.95rem;margin:.3rem auto;font-variant-numeric:tabular-nums}
+.talk-tbl th,.talk-tbl td{border:1px solid var(--line);padding:.25rem .55rem;text-align:center}
+.talk-tbl th{background:var(--sea-soft);color:var(--deep)}
+</style>
+</head>
+<body>
+
+<header class="topbar">
+  <a class="brand" href="../../index.html">BGE Maths</a>
+  <nav class="crumbs" aria-label="Breadcrumb"><a href="../../index.html#S3-t2-sohcahtoa">Hub</a> › S3 Term 2 › SOHCAHTOA</nav>
+</header>
+
+<div class="layout">
+  <aside class="sequence" aria-labelledby="seq-title">
+    <h2 id="seq-title">Learning sequence</h2>
+    <p class="hint">Choose a step to see examples, questions, help and links for that step.</p>
+    <div id="seqWrap"></div>
+    <div class="whole">
+      <button class="step" data-view="all"><span class="num">★</span><span class="txt">Whole topic<span class="eg">Mixed check in, rich tasks and games</span></span></button>
+    </div>
+  </aside>
+
+  <main id="main">
+    <div class="hero">
+      <p class="kicker" id="kicker"></p>
+      <h1 id="title"></h1>
+      <p class="eg" id="heroEg"></p>
+      <ul class="jump" id="jump"></ul>
+    </div>
+
+    <section class="block" id="examples" data-for="step" aria-labelledby="ex-title">
+      <div class="block-head"><h2 id="ex-title">Worked examples</h2><p>Read these first, step by step. Then try the quick check.</p></div>
+      <div class="exs" id="exs"></div>
+    </section>
+
+    <section class="block" id="questions" aria-labelledby="q-title">
+      <div class="block-head"><h2 id="q-title">Questions</h2><p id="qSub"></p></div>
+      <div class="panel" id="qPanel">
+        <div class="controls">
+          <div class="chips" id="chips"><span>Steps</span></div>
+          <label>Questions
+            <select id="count"><option>4</option><option selected>6</option><option>8</option><option>10</option><option>12</option></select>
+          </label>
+          <div class="btn-row">
+            <button class="btn" id="newQs">New questions</button>
+            <button class="btn alt" id="showAns" aria-pressed="false">Show answers</button>
+            <button class="btn alt" id="fullBtn">Full screen</button>
+          </div>
+        </div>
+        <p class="qask" id="qAsk"></p>
+        <ol class="qs" id="qs"></ol>
+      </div>
+    </section>
+
+    <section class="block" id="scaffold" data-for="step" aria-labelledby="sc-title">
+      <div class="block-head"><h2 id="sc-title">Practise with a scaffold</h2><p>Use this while you're learning, then try without.</p></div>
+      <div class="sc-stack">
+
+      <!-- Label the sides -->
+      <div class="panel scaffold" id="sc-lab">
+        <h3>Label the sides</h3>
+        <p class="sub" id="labAsk"></p>
+        <div class="hy-fig" id="labFig"></div>
+        <div class="feedback" id="labFb" role="status"></div>
+        <div class="bs-btns"><button class="btn alt" id="labNew">New triangle</button> <span class="bs-score" id="labScore"></span></div>
+      </div>
+
+      <!-- Ratio table -->
+      <div class="panel scaffold" id="sc-tbl">
+        <h3>Ratio table</h3>
+        <p class="sub">sin, cos and tan of every whole angle, to 3 decimal places. Type an angle to find its row, or type a value to find the closest angle.</p>
+        <div class="tb-ctl">
+          <label>Angle (°)<input id="tbAng" inputmode="numeric" autocomplete="off"></label>
+          <button class="btn" id="tbGoA">Find the row</button>
+          <label>Value<input id="tbVal" inputmode="decimal" autocomplete="off"></label>
+          <label>Column<select id="tbFn"><option>sin</option><option>cos</option><option>tan</option></select></label>
+          <button class="btn" id="tbGoV">Closest angle</button>
+        </div>
+        <div class="feedback" id="tbFb" role="status"></div>
+        <div class="tb-wrap" id="tbWrap"><table class="rt"><thead><tr><th>Angle</th><th>sin</th><th>cos</th><th>tan</th></tr></thead><tbody id="tbBody"></tbody></table></div>
+      </div>
+
+      <!-- Teaching tool -->
+      <div class="panel scaffold" id="sc-tool">
+        <div class="tool-head">
+          <div><h3>Label and solve</h3>
+            <p class="sub">Type your own numbers or press <b>New question</b>, then press <b>Next step</b> to label the triangle, choose SOH, CAH or TOA and build the written method one step at a time.</p></div>
+          <a class="btn alt" id="toolOpen" href="#" target="_blank" rel="noopener">Open full size ↗</a>
+        </div>
+        <iframe id="toolFrame" title="SOHCAHTOA teaching tool: label and solve"></iframe>
+      </div>
+
+      <!-- Break it down -->
+      <div class="panel scaffold" id="sc-bd">
+        <h3>Break it down</h3>
+        <p class="sub">Try the question. If you're stuck, reveal a hint one step at a time.</p>
+        <div class="bd-q" id="bdQ"></div>
+        <ol class="bd-steps" id="bdSteps"></ol>
+        <div class="bd-answer">
+          <label for="bdIn">Your answer</label>
+          <input id="bdIn" inputmode="text" autocomplete="off">
+          <button class="btn" id="bdCheck">Check</button>
+          <button class="btn alt" id="bdHint">Show a hint</button>
+          <button class="btn alt" id="bdNew">New question</button>
+        </div>
+        <p class="bd-tip">Give sides and angles to 1 decimal place (angles from the ratio table to the nearest degree, bearings as 3 figures). You don't need to type the units or °.</p>
+        <div class="feedback" id="bdFb" role="status"></div>
+      </div>
+      </div>
+    </section>
+
+    <section class="block" id="flashcards" aria-labelledby="fc-title">
+      <div class="block-head"><h2 id="fc-title">Flashcards</h2><p>Read the question, say your answer, then flip to check.</p></div>
+      <div class="panel fc-wrap">
+        <div class="fc-top">
+          <label>Deck <select id="fcDeck"></select></label>
+          <span class="fc-count" id="fcCount" aria-live="polite"></span>
+          <button class="btn alt" id="fcRestart">Shuffle and start again</button>
+        </div>
+        <button class="fc-card" id="fcCard" aria-label="Flashcard. Press to flip.">
+          <div class="fc-inner">
+            <div class="fc-face fc-front"><span class="fc-side">Question</span><div class="fc-text" id="fcFront"></div><span class="fc-tap">Press the card to flip</span></div>
+            <div class="fc-face fc-back"><span class="fc-side">Answer</span><div class="fc-text" id="fcBack"></div></div>
+          </div>
+        </button>
+        <div class="fc-btns" id="fcBtns">
+          <button class="btn alt" id="fcFlip">Flip</button>
+          <button class="btn notyet" id="fcNo" disabled>Not yet</button>
+          <button class="btn got" id="fcYes" disabled>Got it</button>
+        </div>
+        <div class="fc-end" id="fcEnd" hidden></div>
+      </div>
+    </section>
+
+    <section class="block" id="vocab" data-for="vocab" aria-labelledby="ws-title">
+      <div class="block-head"><h2 id="ws-title">Word scramble</h2><p>Unscramble the key words for this topic.</p></div>
+      <div class="panel">
+        <div class="ws-top">
+          <div class="seg" role="group" aria-label="Layout">
+            <button id="wsModeOne" aria-pressed="true">One at a time</button>
+            <button id="wsModeAll" aria-pressed="false">Whole list</button>
+          </div>
+          <label class="tog"><input type="checkbox" id="wsDefs"> Show the definitions</label>
+          <span class="fc-count" id="wsCount" aria-live="polite"></span>
+        </div>
+
+        <div class="ws-one" id="wsOne">
+          <div class="ws-tiles" id="wsTiles" aria-label="Scrambled letters"></div>
+          <div class="ws-def" id="wsDef" hidden></div>
+          <div class="ws-ans">
+            <label for="wsIn" class="sr">Your word</label>
+            <input id="wsIn" autocomplete="off" spellcheck="false" placeholder="Type the word">
+            <button class="btn" id="wsCheck">Check</button>
+            <button class="btn alt" id="wsDefBtn">Show the definition</button>
+            <button class="btn alt" id="wsReveal">Reveal</button>
+            <button class="btn alt" id="wsNext">Next word</button>
+          </div>
+          <div class="feedback" id="wsFb" role="status"></div>
+        </div>
+
+        <div id="wsAll" hidden>
+          <div class="controls">
+            <div class="btn-row" style="margin-left:0">
+              <button class="btn" id="wsReshuffle">New scramble</button>
+              <button class="btn alt" id="wsShowAll" aria-pressed="false">Show answers</button>
+              <button class="btn alt" id="wsFull">Full screen</button>
+            </div>
+          </div>
+          <ol class="ws-list" id="wsList"></ol>
+        </div>
+      </div>
+    </section>
+
+    <section class="block" id="links" data-for="step" aria-labelledby="ln-title">
+      <div class="block-head"><h2 id="ln-title">Useful links and files</h2><p>Websites open in a new tab.</p></div>
+      <div class="cards" id="linkCards"></div>
+    </section>
+
+    <section class="block" id="tasks" data-for="all" aria-labelledby="rt-title">
+      <div class="block-head"><h2 id="rt-title">Rich tasks</h2><p>Think hard, explain your reasoning.</p></div>
+      <div class="cards" id="taskCards"></div>
+    </section>
+
+    <section class="block" id="talks" data-for="all" aria-labelledby="pt-title">
+      <div class="block-head"><h2 id="pt-title">Picture talks</h2><p>What do you notice? Why does it work?</p></div>
+      <p style="margin:0 0 1rem;color:var(--muted)">Look at the picture on your own first, then share your thinking. There is often more than one way to see it.</p>
+      <div class="cards">
+        <div class="card"><span class="kind">Talk 1</span><h3>Same angle, different size</h3>
+          <svg class="pic" viewBox="0 0 300 215" role="img" aria-label="Three right-angled triangles with the same angle at the bottom left: 4 by 3, 8 by 6 and 12 by 9">
+            <polygon points="20,195 260,195 260,15" fill="#E4B8E6" stroke="#A0109F" stroke-width="2" stroke-linejoin="round"/>
+            <polygon points="20,195 180,195 180,75" fill="#FFBDBD" stroke="#E84C4C" stroke-width="2" stroke-linejoin="round"/>
+            <polygon points="20,195 100,195 100,135" fill="#C3C8F6" stroke="#4B57E0" stroke-width="2" stroke-linejoin="round"/>
+            <polyline points="250,195 250,185 260,185" fill="none" stroke="#17262E" stroke-width="1.5"/>
+            <polyline points="170,195 170,185 180,185" fill="none" stroke="#17262E" stroke-width="1.5"/>
+            <polyline points="90,195 90,185 100,185" fill="none" stroke="#17262E" stroke-width="1.5"/>
+            <path d="M58,195 A38 38 0 0 0 50.4,172.2" fill="none" stroke="#17262E" stroke-width="2"/>
+            <g font-family="Lexend,sans-serif" font-weight="700" font-size="14">
+              <text x="62" y="186" fill="#17262E">37°</text>
+              <text x="106" y="170" fill="#4B57E0">3</text><text x="186" y="140" fill="#E84C4C">6</text><text x="266" y="110" fill="#A0109F">9</text>
+              <text x="100" y="211" fill="#4B57E0" text-anchor="middle">4</text><text x="180" y="211" fill="#E84C4C" text-anchor="middle">8</text><text x="260" y="211" fill="#A0109F" text-anchor="middle">12</text>
+            </g>
+          </svg>
+          <ol class="talkq"><li>Work out opposite ÷ adjacent for each triangle. What do you notice?</li><li>What would it be for a triangle 100 times as big?</li><li>Why does this mean tan 37° is always about 0.75, whatever size the triangle is?</li></ol>
+          <details><summary>Answer</summary>3 ÷ 4 = 6 ÷ 8 = 9 ÷ 12 = 0.75 every time. The triangles are enlargements of each other (similar), so the sides grow in the same ratio and O ÷ A stays the same. It only depends on the angle, so tan 37° ≈ 0.75 for every right-angled triangle with a 37° angle. That is why sin, cos and tan work.</details></div>
+        <div class="card"><span class="kind">Talk 2</span><h3>Odd one out</h3>
+          <p class="task" style="font-family:var(--head);font-size:1.15rem">sin 30° &nbsp;·&nbsp; cos 60° &nbsp;·&nbsp; tan 45° &nbsp;·&nbsp; 1 ÷ 2</p>
+          <ol class="talkq"><li>Which is the odd one out? Convince me.</li><li>Can you find a reason for a different one to be the odd one out?</li></ol>
+          <details><summary>Answer</summary>tan 45° = 1, and the other three are all 0.5. Other answers: 1 ÷ 2 is the only one without sin, cos or tan; cos 60° is the only cos; sin 30° is the only one with an angle under 45°. Accept any reason that is convincing.</details></div>
+        <div class="card"><span class="kind">Talk 3</span><h3>Watch the angle grow</h3>
+          <table class="talk-tbl"><tr><th>Angle</th><td>10°</td><td>30°</td><td>50°</td><td>70°</td><td>85°</td></tr>
+            <tr><th>sin</th><td>0.17</td><td>0.50</td><td>0.77</td><td>0.94</td><td>1.00</td></tr>
+            <tr><th>tan</th><td>0.18</td><td>0.58</td><td>1.19</td><td>2.75</td><td>11.43</td></tr></table>
+          <ol class="talkq"><li>What happens to sin as the angle grows? What about tan?</li><li>Why can sin never be more than 1, but tan can?</li><li>What do you think happens to cos?</li></ol>
+          <details><summary>Answer</summary>Both grow. sin = O ÷ H and the hypotenuse is always the longest side, so O ÷ H is always less than 1 (it gets close to 1 near 90°). tan = O ÷ A, and as the angle nears 90° the adjacent gets tiny, so tan gets huge. cos goes the other way: it starts at 1 and shrinks towards 0.</details></div>
+        <div class="card"><span class="kind">Talk 4</span><h3>Estimate first</h3>
+          <p class="task">The sun is 40° above the horizon. A tree casts a shadow 10 m long on flat ground.</p>
+          <ol class="talkq"><li>Is the tree taller or shorter than 10 m? How do you know without a calculator?</li><li>At what angle would the tree be exactly as tall as its shadow?</li><li>Now work it out.</li></ol>
+          <details><summary>Answer</summary>Shorter. At 45° the tree and its shadow would be equal (tan 45° = 1). 40° is less than 45°, so the opposite is less than the adjacent. Height = 10 × tan 40° = 8.4 m.</details></div>
+      </div>
+    </section>
+
+    <section class="block" id="games" data-for="all" aria-labelledby="gm-title">
+      <div class="block-head"><h2 id="gm-title">Games and activities</h2><p>Quick practice for the whole class or on your own.</p></div>
+      <div class="cards">
+        <div class="card"><span class="kind">Teaching tool</span><h3>Label and solve</h3><p>Label H, O and A, cross off the side you don't need, choose SOH, CAH or TOA, then solve for a side or an angle, step by step. Use calculator values or the ratio table. Type your own numbers or make up a question.</p>
+          <a class="open" href="SOHCAHTOA%20teaching%20tool%20-%20label%20and%20solve.html" target="_blank" rel="noopener">Open tool</a></div>
+        <div class="card wide"><span class="kind">Quick-fire game</span><h3>SOH, CAH or TOA?</h3>
+          <p>Don't work it out! Which ratio do you need to find x?</p>
+          <div class="as-fig" id="scFig"></div>
+          <div class="bs-btns">
+            <button class="btn" data-pick="sin">SOH (sin)</button>
+            <button class="btn" data-pick="cos">CAH (cos)</button>
+            <button class="btn" data-pick="tan">TOA (tan)</button>
+            <button class="btn alt" id="scNext">Next</button>
+          </div>
+          <div class="feedback" id="scFb" role="status"></div>
+          <span class="bs-score" id="scScore"></span></div>
+        <div class="card empty"><h3>Add a game</h3><p>Title, one line on how to play, and a link or file.</p></div>
+      </div>
+    </section>
+
+    <footer>S3 Term 2 · SOHCAHTOA · MTH 4-16a</footer>
+  </main>
+</div>
+
+<script>
+/* =====================================================================
+   EDIT HERE: steps, worked examples, links and files
+   ===================================================================== */
+const WEEKS = [
+  {label:"Week 5 · SOHCAHTOA", from:1, to:3},
+  {label:"Week 6 · SOHCAHTOA (continued)", from:4, to:6},
+  {label:"Week 7 · SOHCAHTOA (continued)", from:7, to:9}
+];
+const STEPS = [
+  {s:"I can label the hypotenuse, opposite and adjacent sides from a given angle.", eg:"e.g. H is opposite the right angle, O is across from the angle, A is next to it"},
+  {s:"I can find a side using a ratio table.", eg:"e.g. sin 35° = 0.574, so x = 12 × 0.574 = 6.9 cm"},
+  {s:"I can find a side using a calculator.", eg:"e.g. x = 15 × cos 40° = 11.5 m, or x = 7 ÷ sin 30° = 14 cm"},
+  {s:"I can find an angle using a ratio table.", eg:"e.g. tan x° = 7 ÷ 10 = 0.7, and tan 35° = 0.700, so x = 35°"},
+  {s:"I can find an angle using a calculator.", eg:"e.g. sin x° = 5 ÷ 8, x = sin⁻¹(0.625) = 38.7°"},
+  {s:"I can choose whether to use sin, cos or tan.", eg:"e.g. I know A and want H: cross off O, so CAH"},
+  {s:"I can solve problems that take more than one step.", eg:"e.g. split an isosceles triangle in half; find two sides, then the area"},
+  {s:"I can use angles of elevation and depression.", eg:"e.g. 30 m from a tree, angle of elevation 25°: height = 30 × tan 25° = 14.0 m"},
+  {s:"I can solve bearings problems with Pythagoras and trigonometry.", eg:"e.g. 20 km on a bearing of 060° is 17.3 km east and 10 km north"}
+];
+// What pupils do with each step's questions (shown above the questions)
+const ASK = {1:"Use the angle marked. Find H first, then O and A.",2:"Use the ratio table (scaffold below). Give answers to 1 decimal place.",3:"Use a calculator in degrees. Give answers to 1 decimal place.",
+  4:"Use the ratio table. Give the angle to the nearest degree.",5:"Use a calculator in degrees. Give angles to 1 decimal place.",6:"Label the sides, then choose sin, cos or tan. Round to 1 decimal place.",
+  7:"Draw a sketch, then each right-angled triangle on its own. Round to 1 decimal place at the end.",8:"Draw a sketch. Mark the horizontal and the right angle. Round to 1 decimal place.",
+  9:"Draw a sketch with a north line. Give bearings as 3 figures, to the nearest degree."};
+// Scaffolds for each step (in order): lab = label the sides, tbl = ratio table, tool = teaching tool, bd = break it down
+const SCAFFOLD = {1:["lab","tool"],2:["tbl","tool","bd"],3:["tool","bd"],4:["tbl","tool","bd"],5:["tool","bd"],6:["tool","bd"],7:["bd","tool"],8:["bd","tool"],9:["bd","tool"]};
+// What the teaching tool shows first on each step (add &table to use the ratio table)
+const TOOL_START = {1:"label,35,ACB",2:"side,35,12,H,O,cm&table",3:"side,40,15,H,A,m",4:"angle,7,O,10,A,cm&table",5:"angle,5,O,8,H,cm",6:"side,28,9,A,H,cm",7:"angle,6,A,10,H,cm",8:"side,25,30,A,O,m",9:"side,60,20,H,O,km"};
+const VOCAB_STEPS = [1,6];
+
+const LINKS = [
+  {steps:[1,2,3,4,5,6,7,8,9], title:"Corbettmaths", text:"Videos and practice questions. Search for “trigonometry”.", url:"https://corbettmaths.com/contents/"},
+  {steps:[1,2,3,4,5,6], title:"Maths is Fun", text:"Sine, cosine and tangent explained with pictures.", url:"https://www.mathsisfun.com/sine-cosine-tangent.html"},
+  {steps:[3,5,6,7,8,9], title:"Desmos scientific calculator", text:"An online scientific calculator if you don't have yours. Set it to degrees (DEG) first.", url:"https://www.desmos.com/scientific"},
+  {steps:[7,8,9], title:"NRICH", text:"Trigonometry puzzles and problems. Search for “trigonometry”.", url:"https://nrich.maths.org"}
+];
+const FILES = [
+  {steps:[7,9], kind:"Topic page", title:"Pythagoras topic page (revisit)", path:"../T2 02 Pythagoras/Topic page - Pythagoras.html"},
+  {steps:[6,7,8,9], kind:"Assessment prep", title:"S3 Term 2 assessment preparation pack", path:"../../5 Assessments/S3 Term 2/S3_Term2_Assessment_Preparation_Pack_Powers_SciNotation_Pythagoras_Trig_MTH4-06ab_MTH4-16a.pdf"}
+];
+
+// fig: [adjacent, opposite, [labels: adjacent, opposite, hypotenuse], angle label] draws a right-angled triangle with the angle marked; tool: what to show in the teaching tool
+const WE = {
+ 1:[{q:"Triangle ABC has a right angle at C. Label the sides from angle A.",steps:["The hypotenuse is opposite the right angle at C: it doesn't touch C. That is AB.","The opposite is across from angle A: it doesn't touch A. That is BC.","The adjacent touches angle A and isn't the hypotenuse. That is AC."],a:"H = AB, O = BC, A = AC",tool:"label,35,ACB"},
+    {q:"The same triangle. Label the sides from angle B.",steps:["The hypotenuse doesn't change: AB.","The opposite doesn't touch angle B: AC.","The adjacent touches angle B: BC."],a:"H = AB, O = AC, A = BC",tool:"label,55,BCA",
+     note:"The hypotenuse never changes. The opposite and adjacent swap when you use the other angle."},
+    {q:"Write sin x°, cos x° and tan x° as fractions.",fig:[4,3,["4 cm","3 cm","5 cm"],"x°"],steps:["H = 5 cm (opposite the right angle).","O = 3 cm (across from x°). A = 4 cm (next to x°).","sin = O/H, cos = A/H, tan = O/A"],a:"sin x° = 3/5, cos x° = 4/5, tan x° = 3/4",
+     note:"SOH CAH TOA: Sin = Opposite ÷ Hypotenuse, Cos = Adjacent ÷ Hypotenuse, Tan = Opposite ÷ Adjacent."}],
+ 2:[{q:"Find x. Use the ratio table.",fig:[9.83,6.88,["","x","12 cm"],"35°"],steps:["Label from 35°: 12 cm is H, x is O. O and H → SOH: use sin.","sin 35° = x/12","From the table, sin 35° = 0.574.","x = 12 × 0.574 = 6.888"],a:"6.9 cm",tool:"side,35,12,H,O,cm&table",
+     note:"x is on top of the fraction, so multiply."},
+    {q:"Find x. Use the ratio table.",fig:[8,9.54,["8 cm","x",""],"50°"],steps:["Label from 50°: 8 cm is A, x is O. O and A → TOA: use tan.","tan 50° = x/8","From the table, tan 50° = 1.192.","x = 8 × 1.192 = 9.536"],a:"9.5 cm",tool:"side,50,8,A,O,cm&table"},
+    {q:"Find x. Use the ratio table.",fig:[18.1,8.45,["x","","20 cm"],"25°"],steps:["Label from 25°: 20 cm is H, x is A. A and H → CAH: use cos.","cos 25° = x/20","From the table, cos 25° = 0.906.","x = 20 × 0.906 = 18.12"],a:"18.1 cm",tool:"side,25,20,H,A,cm&table"}],
+ 3:[{q:"Find x.",fig:[11.49,9.64,["x","","15 m"],"40°"],steps:["Label from 40°: 15 m is H, x is A. A and H → CAH: use cos.","cos 40° = x/15","x is on top, so multiply: x = 15 × cos 40°","x = 11.490…"],a:"11.5 m",tool:"side,40,15,H,A,m",
+     note:"Check your calculator is in degrees first: tan 45 should give 1."},
+    {q:"Find x.",fig:[12.12,7,["","7 cm","x"],"30°"],steps:["Label from 30°: 7 cm is O, x is H. O and H → SOH: use sin.","sin 30° = 7/x","x is on the bottom: x × sin 30° = 7, so x = 7 ÷ sin 30°","x = 7 ÷ 0.5 = 14"],a:"14 cm",tool:"side,30,7,O,H,cm",
+     note:"If x is on top, multiply. If x is on the bottom, divide."},
+    {q:"Find x.",fig:[5,9.4,["5 cm","x",""],"62°"],steps:["Label from 62°: 5 cm is A, x is O. O and A → TOA: use tan.","tan 62° = x/5","x = 5 × tan 62°","x = 9.403…"],a:"9.4 cm",tool:"side,62,5,A,O,cm"}],
+ 4:[{q:"Find x. Use the ratio table.",fig:[10,7,["10 cm","7 cm",""],"x°"],steps:["Label from x°: 7 cm is O, 10 cm is A. O and A → TOA: use tan.","tan x° = 7/10 = 0.7","Look down the tan column for 0.7: tan 35° = 0.700."],a:"x = 35°",tool:"angle,7,O,10,A,cm&table"},
+    {q:"Find x. Use the ratio table.",fig:[6.245,5,["","5 cm","8 cm"],"x°"],steps:["Label from x°: 5 cm is O, 8 cm is H. O and H → SOH: use sin.","sin x° = 5/8 = 0.625","In the sin column: sin 38° = 0.616 and sin 39° = 0.629.","0.629 is closer to 0.625."],a:"x = 39°",tool:"angle,5,O,8,H,cm&table",
+     note:"Pick the closest value in the table. The answer is to the nearest degree."}],
+ 5:[{q:"Find x.",fig:[6.245,5,["","5 cm","8 cm"],"x°"],steps:["5 cm is O, 8 cm is H → SOH: use sin.","sin x° = 5/8 = 0.625","Undo sin with sin⁻¹ (SHIFT then sin): x = sin⁻¹(0.625)","x = 38.682…"],a:"38.7°",tool:"angle,5,O,8,H,cm",
+     note:"Compare with the ratio table answer of 39°. The calculator is more accurate."},
+    {q:"Find x.",fig:[9,9.38,["9 cm","","13 cm"],"x°"],steps:["9 cm is A, 13 cm is H → CAH: use cos.","cos x° = 9/13 = 0.692…","x = cos⁻¹(9 ÷ 13) = 46.186…"],a:"46.2°",tool:"angle,9,A,13,H,cm",
+     note:"Type cos⁻¹(9 ÷ 13) in one go so you don't round too early."},
+    {q:"Find x.",fig:[5,12,["5 cm","12 cm",""],"x°"],steps:["12 cm is O, 5 cm is A → TOA: use tan.","tan x° = 12/5 = 2.4","x = tan⁻¹(2.4) = 67.380…"],a:"67.4°",tool:"angle,12,O,5,A,cm"}],
+ 6:[{q:"Find x.",fig:[9,4.79,["9 cm","","x"],"28°"],steps:["Label from 28°: 9 cm is A, x is H. We don't need O, so cross it off.","A and H → CAH: cos 28° = 9/x","x is on the bottom, so divide: x = 9 ÷ cos 28°","x = 10.193…"],a:"10.2 cm",tool:"side,28,9,A,H,cm",
+     note:"Cross off the side you don't need. The two letters left choose the ratio."},
+    {q:"Find x.",fig:[6,4.5,["6 m","4.5 m",""],"x°"],steps:["4.5 m is O, 6 m is A. We don't need H.","O and A → TOA: tan x° = 4.5/6 = 0.75","x = tan⁻¹(0.75) = 36.869…"],a:"36.9°",tool:"angle,4.5,O,6,A,m"},
+    {q:"Find x.",fig:[11.47,16.38,["","x","20 cm"],"55°"],steps:["20 cm is H, x is O. We don't need A.","O and H → SOH: sin 55° = x/20","x = 20 × sin 55° = 16.383…"],a:"16.4 cm",tool:"side,55,20,H,O,cm"}],
+ 7:[{q:"An isosceles triangle has two sides of 10 cm and a base of 12 cm. Find the size of each base angle.",steps:["Split it down the middle into two right-angled triangles. Each has a base of 6 cm and a hypotenuse of 10 cm.","From the base angle: 6 cm is A, 10 cm is H → CAH.","cos x° = 6/10 = 0.6","x = cos⁻¹(0.6) = 53.130…"],a:"53.1°",tool:"angle,6,A,10,H,cm",
+     note:"An isosceles triangle doesn't have a right angle. Make one by splitting it in half."},
+    {q:"A right-angled triangle has a hypotenuse of 10 cm and an angle of 30°. Find its area.",steps:["Opposite: 10 × sin 30° = 5 cm","Adjacent: 10 × cos 30° = 8.660… cm","The two shorter sides are the base and the height: area = ½ × 5 × 8.660… = 21.65…"],a:"21.7 cm²",tool:"side,30,10,H,A,cm",
+     note:"Don't use the hypotenuse as the base or the height."},
+    {q:"A 6 m ladder is safest at 75° to the ground. How high up the wall does it reach, and how far is its foot from the wall?",steps:["The ladder is H. The height is O and the distance along the ground is A.","Height = 6 × sin 75° = 5.795… m","Foot = 6 × cos 75° = 1.552… m","Check with Pythagoras: 5.795² + 1.552² = 36 = 6² ✓"],a:"5.8 m up the wall, foot 1.6 m from the wall",tool:"side,75,6,H,O,m"}],
+ 8:[{q:"You stand 30 m from a tree. The angle of elevation to the top is 25°. How tall is the tree?",steps:["Sketch it. The angle of elevation is measured up from the horizontal, at your feet.","30 m is A, the height h is O → TOA.","tan 25° = h/30, so h = 30 × tan 25°","h = 13.989…"],a:"14.0 m",tool:"side,25,30,A,O,m"},
+    {q:"From the top of a 50 m cliff, the angle of depression to a boat is 18°. How far is the boat from the foot of the cliff?",steps:["The angle of depression is measured down from the horizontal at the top of the cliff.","It equals the angle of elevation from the boat (alternate angles), so the angle at the boat is 18°.","From the boat: 50 m is O, the distance d is A → TOA. tan 18° = 50/d","d is on the bottom: d = 50 ÷ tan 18° = 153.884…"],a:"153.9 m",tool:"side,18,50,O,A,m",
+     note:"Put the angle at the boat, not at the top of the cliff, so the cliff is the opposite."}],
+ 9:[{q:"A ship sails 20 km on a bearing of 060°. How far east and how far north of its start is it?",steps:["Sketch it with a north line at the start. The angle between north and the path is 60°.","The path is H. East is opposite the 60° angle and north is adjacent.","East = 20 × sin 60° = 17.320…","North = 20 × cos 60° = 10"],a:"17.3 km east and 10 km north",tool:"side,60,20,H,O,km"},
+    {q:"A walker goes 5 km east, then 3 km north. How far are they from the start, and on what bearing?",steps:["Distance (Pythagoras): d² = 5² + 3² = 34, so d = √34 = 5.830…","Angle at the start, from north: 5 km east is O and 3 km north is A → TOA.","tan x° = 5/3, so x = tan⁻¹(5 ÷ 3) = 59.036…","Bearings are measured clockwise from north, with 3 figures."],a:"5.8 km on a bearing of 059°",tool:"angle,5,O,3,A,km",
+     note:"Pythagoras for the distance, trigonometry for the angle."}]
+};
+
+// Hinge questions: every wrong answer shows a common mistake
+const HINGE = {
+ 1:[{q:"Triangle ABC has a right angle at C. The side opposite angle A is:",o:["AB","AC","BC","It depends on the lengths"],c:2,why:"A: AB is the hypotenuse (opposite the right angle). B: AC touches A, so it is the adjacent. D: labels come from the angles, not the lengths."}],
+ 2:[{q:"From the table, sin 40° = 0.643. The hypotenuse is 10 cm. The opposite side is:",o:["6.4 cm","15.6 cm","7.7 cm","0.06 cm"],c:0,why:"B: divided instead of multiplying. C: used cos 40° instead of sin 40°. D: divided 0.643 by 10."}],
+ 3:[{q:"cos 50° = 8/x. Then x is:",o:["12.4","5.1","10.4","0.08"],c:0,why:"B: multiplied, but x is on the bottom so divide. C: used sin 50° instead of cos 50°. D: worked out cos 50° ÷ 8."}],
+ 4:[{q:"tan x° = 0.700. From the ratio table, x is:",o:["35°","0.7°","70°","44°"],c:0,why:"B: the ratio isn't the angle. C: multiplied by 100. D: looked in the sin column."}],
+ 5:[{q:"The opposite is 5 cm and the hypotenuse is 8 cm. The angle x is:",o:["38.7°","51.3°","32.0°","0.6°"],c:0,why:"B: used cos⁻¹. C: used tan⁻¹. D: gave the ratio 5 ÷ 8, not the angle."}],
+ 6:[{q:"You know an angle of 40° and the hypotenuse. To find the adjacent side, use:",o:["sin","cos","tan","Pythagoras"],c:1,why:"A: sin uses O and H. C: tan uses O and A. D: Pythagoras needs two sides, and we only know one."}],
+ 7:[{q:"A right-angled triangle has a hypotenuse of 10 cm and an angle of 30°. Its area is:",o:["21.7 cm²","43.3 cm²","25 cm²","12.5 cm²"],c:0,why:"B: forgot to halve. C: used the hypotenuse as the base: ½ × 10 × 5. D: used 5 cm as both the base and the height."}],
+ 8:[{q:"From the top of a 40 m cliff the angle of depression to a boat is 25°. The boat is how far from the foot of the cliff?",o:["85.8 m","18.7 m","94.6 m","44.1 m"],c:0,why:"B: multiplied, but the distance is on the bottom so divide. C: used sin. D: used cos."}],
+ 9:[{q:"You walk 6 km east, then 8 km north. The bearing of where you finish from where you started is:",o:["037°","053°","10 km","323°"],c:0,why:"B: measured the angle from east, not north. C: that's the distance, not a bearing. D: turned anticlockwise from north."}]
+};
+
+const RULES = [
+  {st:[1],q:"What is the hypotenuse?",a:"The longest side.\nIt is opposite the right angle."},
+  {st:[1],q:"What is the opposite side?",a:"The side across from the angle.\nIt doesn't touch the angle."},
+  {st:[1],q:"What is the adjacent side?",a:"The side next to the angle\nthat isn't the hypotenuse."},
+  {st:[1,2,3,4,5,6],q:"SOH CAH TOA",a:"sin = O ÷ H\ncos = A ÷ H\ntan = O ÷ A"},
+  {st:[1],q:"You use the other angle. What changes?",a:"O and A swap.\nH stays the same."},
+  {st:[2,4],q:"What is a ratio table?",a:"A list of sin, cos and tan\nfor every angle, e.g. sin 30° = 0.500"},
+  {st:[2,3,6],q:"x is on top of the fraction",a:"Multiply.\nsin 35° = x/12, so x = 12 × sin 35°"},
+  {st:[3,6],q:"x is on the bottom of the fraction",a:"Divide.\ncos 40° = 8/x, so x = 8 ÷ cos 40°"},
+  {st:[3,5,6],q:"Before you start on the calculator…",a:"Check it is in degrees: D on the screen.\ntan 45 should give 1."},
+  {st:[4],q:"Finding an angle with the ratio table",a:"Work out the ratio, then find the\nclosest number in the right column."},
+  {st:[5,6],q:"How do you find an angle on the calculator?",a:"Use the inverse: sin⁻¹, cos⁻¹ or tan⁻¹\n(SHIFT then sin, cos or tan)."},
+  {st:[5],q:"tan x° = 0.75. Find x.",a:"x = tan⁻¹(0.75) = 36.9°"},
+  {st:[2,3,5],q:"Can sin or cos be more than 1?",a:"No. H is the longest side,\nso O ÷ H and A ÷ H are less than 1."},
+  {st:[6],q:"How do you choose sin, cos or tan?",a:"Label the sides. Cross off the one you don't need.\nThe two that are left choose the ratio."},
+  {st:[6,7],q:"When do you use Pythagoras instead?",a:"When you know two sides, want the third,\nand no angle is involved."},
+  {st:[7],q:"An isosceles triangle",a:"Split it down the middle into\ntwo right-angled triangles."},
+  {st:[8],q:"Angle of elevation",a:"Measured up from the horizontal."},
+  {st:[8],q:"Angle of depression",a:"Measured down from the horizontal.\nIt equals the angle of elevation from below."},
+  {st:[9],q:"How are bearings measured?",a:"Clockwise from north,\nwith 3 figures, e.g. 059°."},
+  {st:[9],q:"Bearings with trigonometry",a:"Draw a north line at the start.\nThe angle from north goes at the start."},
+  {st:[2,3,5,6,7,8,9],q:"When do you round?",a:"Only at the very end.\nGive the answer to 1 decimal place."}
+];
+const WORDS = [
+  {q:"Hypotenuse",a:"The longest side of a right-angled triangle, opposite the right angle."},
+  {q:"Opposite",a:"The side across from the angle you are using. It doesn't touch the angle."},
+  {q:"Adjacent",a:"The side next to the angle you are using, that isn't the hypotenuse."},
+  {q:"Sine",a:"sin: opposite ÷ hypotenuse."},
+  {q:"Cosine",a:"cos: adjacent ÷ hypotenuse."},
+  {q:"Tangent",a:"tan: opposite ÷ adjacent."},
+  {q:"Ratio",a:"A comparison of two amounts, found by dividing one by the other."},
+  {q:"Inverse",a:"The opposite operation. sin⁻¹ undoes sin and gives the angle."},
+  {q:"Trigonometry",a:"The maths of the sides and angles of triangles."},
+  {q:"Elevation",a:"An angle of elevation is measured up from the horizontal."},
+  {q:"Depression",a:"An angle of depression is measured down from the horizontal."},
+  {q:"Horizontal",a:"Level, flat, like the horizon."},
+  {q:"Bearing",a:"A direction measured clockwise from north, with 3 figures, e.g. 059°."},
+  {q:"Degrees",a:"The unit for measuring angles. Your calculator must be in degrees mode."},
+  {q:"Right angle",a:"An angle of exactly 90°, shown with a small square."},
+  {q:"Clinometer",a:"A tool for measuring angles of elevation."}
+];
+
+// Rich tasks. step = the step after which to use it.
+const TASKS = [
+  {step:1,title:"Who's opposite?",task:"In triangle PQR the right angle is at Q. Side PQ is the adjacent.",extra:"Which angle are you using? Can one side be the opposite for one angle and the adjacent for another? Can the hypotenuse ever be the opposite?",ans:"Angle P: PQ touches P and isn't the hypotenuse. Yes: QR is opposite angle P but adjacent to angle R. The hypotenuse is opposite the right angle, so it is never the opposite for the other two angles."},
+  {step:2,title:"Make your own table",task:"Draw right-angled triangles with a hypotenuse of 10 cm and angles of 10°, 20°, 30°, … 80°. Measure the opposite side each time.",extra:"Divide each by 10. Compare with the sin column of the ratio table.",ans:"You should get about 1.7, 3.4, 5.0, 6.4, 7.7, 8.7, 9.4 and 9.8 cm, so 0.17, 0.34, 0.50, 0.64, 0.77, 0.87, 0.94 and 0.98. These are sin 10°, sin 20°, … to 2 decimal places."},
+  {step:3,title:"Always, sometimes, never",task:"“sin x° is less than 1.”\n“tan x° is less than 1.”\n“sin x° + cos x° = 1.”",extra:"x is between 0 and 90. Test some angles, then explain.",ans:"Always: O is shorter than H. Sometimes: tan x° is less than 1 only when x is less than 45, because then O is shorter than A. Never: sin x° + cos x° is always more than 1, because O + A is longer than H (two sides of a triangle add up to more than the third)."},
+  {step:5,title:"Partners",task:"sin 30° = cos 60°\nsin 20° = cos 70°",extra:"Find more pairs like this. What do you notice? Use a right-angled triangle to explain.",ans:"sin x° = cos (90 − x)°. The two smaller angles in a right-angled triangle add up to 90°, and the opposite of one angle is the adjacent of the other."},
+  {step:6,title:"Three ways",task:"A right-angled triangle has sides of 6 cm, 8 cm and 10 cm. Find the smallest angle using sin, then cos, then tan.",extra:"Do you get the same answer each time? Why?",ans:"sin x° = 6/10, cos x° = 8/10, tan x° = 6/8. All three give 36.9°, because they describe the same triangle."},
+  {step:8,title:"Make a clinometer",task:"Make a clinometer from a protractor, a straw and a weight on a string. Measure the angle of elevation to the top of a tall building or tree.",extra:"Measure how far away you are and the height of your eyes. Work out the height.",ans:"Height = distance × tan(angle) + eye height. Compare answers in the class: whose method was most accurate, and why?"},
+  {step:9,title:"Lost at sea",task:"A boat sails 12 km on a bearing of 050°, then 8 km on a bearing of 140°.",extra:"How far is it from the start? Hint: what is the angle between the two parts of the journey?",ans:"140° − 50° = 90°, so the two parts meet at a right angle. Distance = √(12² + 8²) = √208 = 14.4 km."},
+  {step:9,title:"Challenge: exact values",task:"Draw an equilateral triangle with sides of 2 cm and cut it in half.",extra:"Use it to find sin 30°, cos 30° and tan 60° without a calculator.",ans:"Each half has sides 1, √3 and 2, and angles 30°, 60° and 90°. sin 30° = 1/2, cos 30° = √3/2, tan 60° = √3/1 = √3."}
+];
+
+/* ---------- Helpers ---------- */
+const rnd=(a,b)=>Math.floor(Math.random()*(b-a+1))+a;
+const pick=a=>a[rnd(0,a.length-1)];
+const shuffle=a=>{a=[...a];for(let i=a.length-1;i>0;i--){const j=rnd(0,i);[a[i],a[j]]=[a[j],a[i]];}return a;};
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const isLong=s=>s.length>26||/[a-z]{3}/i.test(s);
+/* Numbers: up to 6 decimal places, a proper minus sign */
+const fx=v=>{const r=Math.round(v*1e6)/1e6;return (r<0?'−':'')+String(Math.abs(r));};
+const d1=v=>(Math.round(v*10)/10).toFixed(1);
+const cut=v=>(Math.floor(v*1000+1e-9)/1000).toFixed(3)+'…';
+const near=(v,dp)=>Math.abs(v*10**dp-Math.round(v*10**dp))<1e-6;
+const r1=v=>near(v,1)?fx(v):d1(v);                                   // the answer: exact, or to 1 d.p.
+const last=(nm,v,u,deg)=>near(v,1)?`${nm} = ${fx(v)}${deg?'°':' '+u}`:`${nm} = ${cut(v)} = ${d1(v)}${deg?'°':' '+u} (1 d.p.)`;
+/* Trigonometry in degrees */
+const DEG=Math.PI/180;
+const FN={sin:a=>Math.sin(a*DEG),cos:a=>Math.cos(a*DEG),tan:a=>Math.tan(a*DEG)};
+const INV={sin:v=>Math.asin(v)/DEG,cos:v=>Math.acos(v)/DEG,tan:v=>Math.atan(v)/DEG};
+const tb=(f,a)=>Math.round(FN[f](a)*1000)/1000;                      // the ratio table: 3 decimal places
+const t3=v=>v.toFixed(3);
+function nearestA(f,r){let best=0,bd=1e9;for(let a=0;a<=(f==='tan'?89:90);a++){const d=Math.abs(tb(f,a)-r);if(d<bd){bd=d;best=a;}}return best;}
+const RATIO={sin:['O','H'],cos:['A','H'],tan:['O','A']}, CARD={sin:'SOH',cos:'CAH',tan:'TOA'};
+const NAME={H:'hypotenuse',O:'opposite',A:'adjacent'};
+const which=(p,q)=>[p,q].includes('H')?([p,q].includes('O')?'sin':'cos'):'tan';
+const third=(p,q)=>['H','O','A'].find(t=>t!==p&&t!==q);
+const SEL=['H','O','A'];
+const WHOLE=[[3,4,5],[5,12,13],[8,15,17],[7,24,25],[6,8,10],[9,12,15],[12,16,20],[20,21,29]];
+const pad3=v=>String(Math.round(v)).padStart(3,'0')+'°';
+
+/* A right-angled triangle picture with an angle marked. Right angle at the first corner, the angle at the second.
+   a = adjacent, b = opposite, lab = [adjacent, opposite, hypotenuse], ang = the angle's label.
+   o.ang turns it (degrees, a random quarter turn if left out), o.flip mirrors it, o.click makes the sides pressable. */
+const sub=(p,q)=>[p[0]-q[0],p[1]-q[1]], unit=p=>{const l=Math.hypot(p[0],p[1])||1;return [p[0]/l,p[1]/l];};
+function trigFig(a,b,lab,ang,o={}){
+  const k=Math.max(a,b)/Math.min(a,b); if(k>2.6){ if(a>b) b=a/2.6; else a=b/2.6; }   // very thin triangles are drawn less thin
+  const th=(o.ang!==undefined?o.ang:rnd(0,3)*90)*Math.PI/180, fl=o.flip!==undefined?o.flip:rnd(0,1);
+  const P=[[0,0],[a,0],[0,b]].map(([x,y])=>{if(fl)x=-x;return [x*Math.cos(th)-y*Math.sin(th),x*Math.sin(th)+y*Math.cos(th)];});
+  const W=o.w||230,H=o.h||170,pad=o.pad||40;
+  const xs=P.map(p=>p[0]),ys=P.map(p=>p[1]),x0=Math.min(...xs),x1=Math.max(...xs),y0=Math.min(...ys),y1=Math.max(...ys);
+  const sc=Math.min((W-2*pad)/(x1-x0),(H-2*pad)/(y1-y0)), ox=(W-sc*(x1-x0))/2, oy=(H-sc*(y1-y0))/2;
+  const S=P.map(([x,y])=>[ox+(x-x0)*sc,oy+(y1-y)*sc]), G=[(S[0][0]+S[1][0]+S[2][0])/3,(S[0][1]+S[1][1]+S[2][1])/3];
+  const pt=p=>`${p[0].toFixed(1)},${p[1].toFixed(1)}`;
+  let s=`<svg class="tri" viewBox="0 0 ${W} ${H}" overflow="visible" role="img" aria-label="${esc(o.aria||'Right-angled triangle with an angle of '+ang+(lab?', sides labelled '+lab.filter(Boolean).join(', '):''))}">`;
+  s+=`<polygon points="${S.map(pt).join(' ')}" fill="#FBFCFC" stroke="#17262E" stroke-width="2.5" stroke-linejoin="round"/>`;
+  const e1=unit(sub(S[1],S[0])),e2=unit(sub(S[2],S[0])),m=W>300?16:11, q1=[S[0][0]+e1[0]*m,S[0][1]+e1[1]*m], q3=[S[0][0]+e2[0]*m,S[0][1]+e2[1]*m];
+  s+=`<polyline points="${pt(q1)} ${pt([q1[0]+e2[0]*m,q1[1]+e2[1]*m])} ${pt(q3)}" fill="none" stroke="#17262E" stroke-width="1.8"/>`;
+  /* the angle at the second corner */
+  const f1=unit(sub(S[0],S[1])),f2=unit(sub(S[2],S[1])),R=W>300?30:22, A1=[S[1][0]+f1[0]*R,S[1][1]+f1[1]*R], A2=[S[1][0]+f2[0]*R,S[1][1]+f2[1]*R];
+  const sweep=(f1[0]*f2[1]-f1[1]*f2[0])>0?1:0, bi=unit([f1[0]+f2[0],f1[1]+f2[1]]), T=[S[1][0]+bi[0]*(R+(W>300?20:15)),S[1][1]+bi[1]*(R+(W>300?20:15))];
+  s+=`<path d="M${pt(A1)} A${R} ${R} 0 0 ${sweep} ${pt(A2)}" fill="none" stroke="#1C6670" stroke-width="2"/>`;
+  if(ang) s+=`<text x="${T[0].toFixed(1)}" y="${(T[1]+5).toFixed(1)}" font-size="${W>300?17:14}" font-weight="700" text-anchor="middle" fill="#1C6670" stroke="#FBFCFC" stroke-width="4" paint-order="stroke">${esc(ang)}</text>`;
+  [[0,1,'A'],[0,2,'O'],[1,2,'H']].forEach(([i,j,id],k)=>{
+    const A=S[i],B=S[j],M=[(A[0]+B[0])/2,(A[1]+B[1])/2];
+    let n=unit([-(B[1]-A[1]),B[0]-A[0]]); if(n[0]*(G[0]-M[0])+n[1]*(G[1]-M[1])>0) n=[-n[0],-n[1]];
+    if(o.click) s+=`<g class="sdg" data-side="${id}"><line class="vis" x1="${A[0].toFixed(1)}" y1="${A[1].toFixed(1)}" x2="${B[0].toFixed(1)}" y2="${B[1].toFixed(1)}" stroke="#17262E" stroke-width="5" stroke-linecap="round"/><line x1="${A[0].toFixed(1)}" y1="${A[1].toFixed(1)}" x2="${B[0].toFixed(1)}" y2="${B[1].toFixed(1)}" stroke="transparent" stroke-width="26"/></g>`;
+    const t=lab&&lab[k];
+    if(t){ const anc=n[0]>0.45?'start':n[0]<-0.45?'end':'middle';
+      s+=`<text x="${(M[0]+n[0]*12).toFixed(1)}" y="${(M[1]+n[1]*12+5+n[1]*5).toFixed(1)}" font-size="15" font-weight="700" text-anchor="${anc}" fill="${/^[a-z]$/.test(t)?'#1C6670':'#17262E'}">${esc(t)}</text>`; }
+  });
+  return s+'</svg>';
+}
+
+/* ---------- Question builders ----------
+   Each returns {q, a, n: the number to check, alt: another number to accept, steps (hints), fig (optional picture), tool (optional)} */
+/* Find a side. th: the angle, k: the side we know, kt: which side it is (H, O or A), wt: which side we want */
+function sideQ(th,k,kt,wt,u,o={}){
+  const f=which(kt,wt),[top,bot]=RATIO[f],onTop=wt===top,tbl=!!o.table;
+  const val=tbl?tb(f,th):FN[f](th), x=onTop?k*val:k/val, xc=onTop?k*FN[f](th):k/FN[f](th);
+  const ks=fx(k), ff=`${f} ${fx(th)}°`, nm=o.nm||'x', S=T=>T===kt?ks:nm, use=tbl?t3(val):ff;
+  const steps=[...(o.pre||[]),
+    `${nm} is the ${NAME[wt]} (${wt}) and ${ks} ${u} is the ${NAME[kt]} (${kt}). ${kt} and ${wt} → ${CARD[f]}: use ${f}.`,
+    `${ff} = ${S(top)}/${S(bot)}`+(tbl?`. From the table, ${ff} = ${t3(val)}.`:''),
+    onTop?`${nm} is on top, so multiply: ${nm} = ${ks} × ${use}`:`${nm} is on the bottom, so divide: ${nm} = ${ks} ÷ ${use}`,
+    last(nm,x,u)];
+  const L=T=>T===kt?`${ks} ${u}`:T===wt?nm:'';
+  return {q:o.q||(tbl?`Find ${nm}. Use the ratio table.`:`Find ${nm}.`), fig:o.q?undefined:trigFig(Math.cos(th*DEG),Math.sin(th*DEG),[L('A'),L('O'),L('H')],`${fx(th)}°`),
+    a:`${r1(x)} ${u}`, n:+r1(x), alt:+r1(xc), steps, tool:`side,${th},${k},${kt},${wt},${u}`+(tbl?'&table':'')};
+}
+/* Find an angle from two sides: l1 is side t1, l2 is side t2 */
+function angleQ(l1,t1,l2,t2,u,o={}){
+  const f=which(t1,t2),[top,bot]=RATIO[f], tl=t1===top?l1:l2, bl=t1===top?l2:l1, r=tl/bl, th=INV[f](r), tbl=!!o.table;
+  const A=tbl?nearestA(f,r):null, rs=near(r,4)?fx(r):cut(r), nm=o.nm||'x';
+  const steps=[...(o.pre||[]),
+    `${fx(l1)} ${u} is the ${NAME[t1]} (${t1}) and ${fx(l2)} ${u} is the ${NAME[t2]} (${t2}). ${t1} and ${t2} → ${CARD[f]}: use ${f}.`,
+    `${f} ${nm}° = ${fx(tl)}/${fx(bl)} = ${rs}`,
+    tbl?`Look down the ${f} column for the number closest to ${rs}: ${f} ${A}° = ${t3(tb(f,A))}. So ${nm} = ${A}°.`
+       :`${nm} = ${f}⁻¹(${rs}) = ${cut(th)} = ${d1(th)}° (1 d.p.)`];
+  const L=T=>T===t1?`${fx(l1)} ${u}`:T===t2?`${fx(l2)} ${u}`:'';
+  return {q:o.q||(tbl?`Find ${nm}. Use the ratio table.`:`Find ${nm}.`), fig:o.q?undefined:trigFig(Math.cos(th*DEG),Math.sin(th*DEG),[L('A'),L('O'),L('H')],`${nm}°`),
+    a:tbl?`${A}°`:`${d1(th)}°`, n:tbl?A:+d1(th), alt:tbl?+d1(th):undefined, steps, tool:`angle,${l1},${t1},${l2},${t2},${u}`+(tbl?'&table':'')};
+}
+const len=()=>rnd(0,3)?rnd(4,25):rnd(25,150)/10;
+const uOf=k=>Number.isInteger(k)?'cm':'m';
+
+/* ---------- Question generators ---------- */
+const GEN = {
+ 1:()=>{
+   const t=rnd(0,5);
+   if(t<=1){ const tri=pick(['ABC','PQR','XYZ','KLM','DEF','STU']), [Av,Rv,Ov]=shuffle(tri.split('')), nm=(p,q)=>[p,q].sort().join('');
+     const S={H:nm(Av,Ov),O:nm(Rv,Ov),A:nm(Av,Rv)}, ask=pick(SEL);
+     const q=`Triangle ${tri} has a right angle at ${Rv}. `+(ask==='H'?'Which side is the hypotenuse?':`Which side is ${ask==='O'?'opposite':'adjacent to'} angle ${Av}?`);
+     const why={H:`The hypotenuse is opposite the right angle at ${Rv}: it doesn't touch ${Rv}.`,O:`The opposite side doesn't touch angle ${Av} (or the right angle).`,A:`The adjacent side touches angle ${Av} and isn't the hypotenuse (${S.H}).`}[ask];
+     return {q,a:S[ask],steps:[why]};}
+   if(t===2){ const th=rnd(20,70), Lt=shuffle(['p','q','r']), ask=pick(SEL), idx={A:0,O:1,H:2};
+     return {q:`Which letter is the ${NAME[ask]}?`, fig:trigFig(Math.cos(th*DEG),Math.sin(th*DEG),Lt,`${th}°`), a:Lt[idx[ask]], steps:['Find H first: opposite the right angle. Then O: across from the angle. A is the one left.']};}
+   if(t===3||t===4){ const T=pick(WHOLE), i=rnd(0,1), O=T[i], A=T[1-i], H=T[2], f=pick(['sin','cos','tan']), [tp,bt]=RATIO[f], v={O,A,H};
+     return {q:`Write ${f} x° as a fraction.`, fig:trigFig(A,O,[`${A} cm`,`${O} cm`,`${H} cm`],'x°'), a:`${f} x° = ${v[tp]}/${v[bt]}`, steps:[`H = ${H}, O = ${O}, A = ${A}.`,`${CARD[f]}: ${f} = ${tp}/${bt}`]};}
+   const f=pick(['sin','cos','tan']), [tp,bt]=RATIO[f];
+   return rnd(0,1)?{q:`Which ratio uses the ${NAME[tp]} and the ${NAME[bt]}?`,a:f,steps:['SOH CAH TOA']}
+                  :{q:`Complete: ${f} x° = ?`,a:`${tp}/${bt}`,steps:[`${CARD[f]}`]};
+ },
+ 2:()=>{
+   const th=rnd(15,75), [kt,wt]=pick([['H','O'],['H','A'],['A','O']]), k=rnd(4,25);
+   if(kt==='H'&&rnd(0,3)===0) return sideQ(th,k,'H',wt,'m',{table:true,nm:wt==='O'?'h':'d',
+     q:`A ${k} m ladder leans against a wall at ${th}° to the ground. Use the ratio table to find ${wt==='O'?'how high up the wall it reaches':'how far its foot is from the wall'}.`});
+   return sideQ(th,k,kt,wt,'cm',{table:true});
+ },
+ 3:()=>{
+   const c=rnd(0,5);
+   if(c===0){const L=rnd(20,80),e=rnd(25,70);return sideQ(e,L,'H','O','m',{nm:'h',q:`A kite string is ${L} m long and makes an angle of ${e}° with the ground. How high is the kite above the hand holding the string?`});}
+   if(c===1){const a=rnd(30,120)/10,e=rnd(5,20);return sideQ(e,a,'A','H','m',{nm:'s',q:`A ramp rises at ${e}° to the ground and covers ${fx(a)} m along the ground. How long is the sloping surface of the ramp?`});}
+   const th=rnd(12,78), [kt,wt]=shuffle(SEL).slice(0,2), k=len();
+   return sideQ(th,k,kt,wt,uOf(k));
+ },
+ 4:()=>{
+   const a=rnd(12,78), pr=pick([['O','H'],['A','H'],['O','A']]); let l1,l2;
+   if(pr[1]==='H'){ l2=rnd(5,20); l1=Math.round(l2*(pr[0]==='O'?Math.sin(a*DEG):Math.cos(a*DEG))*10)/10; }
+   else { l2=rnd(4,20); l1=Math.round(l2*Math.tan(a*DEG)*10)/10; }
+   if(!(l1>0)||(pr[1]==='H'&&l1>=l2)) return GEN[4]();
+   return rnd(0,1)?angleQ(l2,pr[1],l1,pr[0],'cm',{table:true}):angleQ(l1,pr[0],l2,pr[1],'cm',{table:true});
+ },
+ 5:()=>{
+   const c=rnd(0,5);
+   if(c===0){const H=rnd(4,9),A=rnd(10,H*10-15)/10;return angleQ(H,'H',A,'A','m',{q:`A ${H} m ladder leans against a wall with its foot ${fx(A)} m from the wall. Find the angle between the ladder and the ground.`});}
+   if(c===1){const O=rnd(3,15)/10,A=rnd(4,12);return angleQ(O,'O',A,'A','m',{q:`A ramp rises ${fx(O)} m over ${A} m along the ground. Find the angle between the ramp and the ground.`});}
+   const [t1,t2]=shuffle(SEL).slice(0,2); let l1,l2;
+   if(t1==='H'){l1=rnd(6,20);l2=rnd(2,l1-1);} else if(t2==='H'){l2=rnd(6,20);l1=rnd(2,l2-1);} else {l1=rnd(2,15);l2=rnd(2,15);}
+   return angleQ(l1,t1,l2,t2,'cm');
+ },
+ 6:()=>rnd(0,1)?GEN[3]():GEN[5](),
+ 7:()=>{
+   const t=rnd(0,4);
+   if(t===0){ const s=rnd(6,15), b=2*rnd(3,s-1), r=(b/2)/s, x=Math.acos(r)/DEG, rs=near(r,4)?fx(r):cut(r);
+     return {q:`An isosceles triangle has two sides of ${s} cm and a base of ${b} cm. Find the size of each base angle.`,a:`${d1(x)}°`,n:+d1(x),tool:`angle,${b/2},A,${s},H,cm`,
+       steps:[`Split it down the middle. Each half has a base of ${b/2} cm and a hypotenuse of ${s} cm.`,`From the base angle: ${b/2} cm is A and ${s} cm is H → CAH.`,`cos x° = ${b/2}/${s} = ${rs}`,last('x',x,'',true)]};}
+   if(t===1){ const s=rnd(6,15), th=rnd(25,70), h=s*Math.cos(th*DEG), B=2*h;
+     return {q:`An isosceles triangle has two sides of ${s} cm. Each base angle is ${th}°. Find the length of the base.`,a:`${d1(B)} cm`,n:+d1(B),tool:`side,${th},${s},H,A,cm`,
+       steps:['Split it down the middle into two right-angled triangles.',`In one half: ${s} cm is H and half the base is A → CAH.`,`half the base = ${s} × cos ${th}° = ${cut(h)}`,`base = 2 × ${cut(h)} = ${d1(B)} cm (1 d.p.)`]};}
+   if(t===2){ const H=rnd(6,20), th=rnd(20,70), o=H*Math.sin(th*DEG), a=H*Math.cos(th*DEG), A=o*a/2;
+     return {q:`A right-angled triangle has a hypotenuse of ${H} cm and an angle of ${th}°. Find its area.`,a:`${d1(A)} cm²`,n:+d1(A),tool:`side,${th},${H},H,O,cm`,
+       steps:[`Opposite = ${H} × sin ${th}° = ${cut(o)}`,`Adjacent = ${H} × cos ${th}° = ${cut(a)}`,`The two shorter sides are the base and the height: area = ½ × ${cut(o)} × ${cut(a)} = ${d1(A)} cm² (1 d.p.)`]};}
+   if(t===3){ const c=rnd(8,20), B=rnd(30,70), Cc=rnd(25,70), ad=c*Math.sin(B*DEG), ac=ad/Math.sin(Cc*DEG);
+     return {q:`In triangle ABC, D is on BC and AD is at right angles to BC. AB = ${c} cm, angle ABC = ${B}° and angle ACB = ${Cc}°. Find AC.`,a:`${d1(ac)} cm`,n:+d1(ac),tool:`side,${B},${c},H,O,cm`,
+       steps:['Sketch it: two right-angled triangles, ABD and ACD, share the side AD.',`Triangle ABD: AB is H and AD is O from angle B → SOH. AD = ${c} × sin ${B}° = ${cut(ad)}`,`Triangle ACD: AD is O and AC is H from angle C → SOH. sin ${Cc}° = AD/AC, so AC = AD ÷ sin ${Cc}°`,`AC = ${cut(ac)} = ${d1(ac)} cm (1 d.p.)`]};}
+   const A=rnd(4,15), th=rnd(20,70), o=A*Math.tan(th*DEG), h=A/Math.cos(th*DEG), P=A+o+h;
+   return {q:`A right-angled triangle has an angle of ${th}°. The side next to that angle (not the hypotenuse) is ${A} cm. Find the perimeter.`,a:`${d1(P)} cm`,n:+d1(P),tool:`side,${th},${A},A,O,cm`,
+     steps:[`${A} cm is A. Opposite = ${A} × tan ${th}° = ${cut(o)}`,`Hypotenuse = ${A} ÷ cos ${th}° = ${cut(h)} (or use Pythagoras)`,`Perimeter = ${A} + ${cut(o)} + ${cut(h)} = ${d1(P)} cm (1 d.p.)`]};
+ },
+ 8:()=>{
+   const t=rnd(0,4);
+   if(t===0){ const d=rnd(10,60), e=rnd(15,60);
+     return sideQ(e,d,'A','O','m',{nm:'h',q:`You stand ${d} m from the foot of a building. The angle of elevation to the top is ${e}°. How tall is the building?`,
+       pre:['Sketch it: the ground, the building and your line of sight make a right-angled triangle. The angle of elevation is at your feet.']}); }
+   if(t===1){ const h=rnd(20,120), e=rnd(10,50);
+     return sideQ(e,h,'O','A','m',{nm:'d',q:`From the top of a ${h} m cliff, the angle of depression to a boat is ${e}°. How far is the boat from the foot of the cliff?`,
+       pre:[`The angle of depression is measured down from the horizontal. It equals the angle of elevation from the boat (alternate angles), so the angle at the boat is ${e}°.`]}); }
+   if(t===2){ const h=rnd(8,80), d=rnd(10,100);
+     return angleQ(h,'O',d,'A','m',{q:`A tower is ${h} m tall. You stand ${d} m from its foot. Find the angle of elevation to the top of the tower.`,
+       pre:['Sketch it. The angle of elevation is at your feet, between the ground and the line to the top.']}); }
+   if(t===3){ const L=rnd(20,80), e=rnd(25,70);
+     return sideQ(e,L,'H','O','m',{nm:'h',q:`A kite on a ${L} m string flies at an angle of elevation of ${e}°. How high is the kite above the hand holding the string?`}); }
+   const d=rnd(5,40), e=rnd(20,60), eye=rnd(14,18)/10, h=d*Math.tan(e*DEG), H=h+eye;
+   return {q:`Sam's eyes are ${fx(eye)} m above the ground. Sam stands ${d} m from a tree and measures the angle of elevation to the top as ${e}°. How tall is the tree?`,a:`${d1(H)} m`,n:+d1(H),tool:`side,${e},${d},A,O,m`,
+     steps:[`From Sam's eyes: ${d} m is A and the height above eye level is O → TOA.`,`height above Sam's eyes = ${d} × tan ${e}° = ${cut(h)}`,`Add Sam's eye height: ${cut(h)} + ${fx(eye)} = ${d1(H)} m (1 d.p.)`]};
+ },
+ 9:()=>{
+   const t=rnd(0,3);
+   if(t===0){ const d=rnd(5,40), b=rnd(2,8)*10+pick([0,5]), east=rnd(0,1), v=east?d*Math.sin(b*DEG):d*Math.cos(b*DEG);
+     return {q:`A ship sails ${d} km on a bearing of ${pad3(b)}. How far ${east?'east':'north'} of its start is it?`,a:`${d1(v)} km`,n:+d1(v),tool:`side,${b},${d},H,${east?'O':'A'},km`,
+       steps:[`Sketch it with a north line at the start. The angle between north and the path is ${b}°.`,`The path (${d} km) is H. ${east?'East is opposite':'North is adjacent to'} the ${b}° angle → ${east?'SOH':'CAH'}.`,`${east?'east':'north'} = ${d} × ${east?'sin':'cos'} ${b}° = ${cut(v)} = ${d1(v)} km (1 d.p.)`]};}
+   if(t===1){ const d=rnd(5,40), b=rnd(10,17)*10, a=180-b, v=d*Math.cos(a*DEG);
+     return {q:`A plane flies ${d} km on a bearing of ${pad3(b)}. How far south of its start is it?`,a:`${d1(v)} km`,n:+d1(v),tool:`side,${a},${d},H,A,km`,
+       steps:[`Sketch it. The angle between the path and south is 180° − ${b}° = ${a}°.`,`The path (${d} km) is H. South is adjacent to the ${a}° angle → CAH.`,`south = ${d} × cos ${a}° = ${cut(v)} = ${d1(v)} km (1 d.p.)`]};}
+   const e=rnd(2,15), n=rnd(2,15), x=Math.atan(e/n)/DEG, north=t===2, B=north?x:180-x;
+   return {q:`A walker goes ${e} km east, then ${n} km ${north?'north':'south'}. Find the bearing of the walker from the start.`,a:pad3(B),n:Math.round(B),tool:`angle,${e},O,${n},A,km`,
+     steps:['Sketch it with a north line at the start. The straight line back makes a right-angled triangle.',`From the ${north?'north':'south'} line at the start: ${e} km east is O and ${n} km ${north?'north':'south'} is A → TOA.`,`tan x° = ${e}/${n}, so x = tan⁻¹(${e} ÷ ${n}) = ${cut(x)}`,
+       north?`Bearings are measured clockwise from north: ${pad3(B)}.`:`That angle is measured from south. Bearing = 180° − ${d1(x)}° = ${pad3(B)}.`]};
+ }
+};
+function makeQs(steps,n){
+  const out=[],seen=new Set(),order=shuffle(steps); let i=0,guard=0;
+  while(out.length<n && guard++<400){const st=order[i++%order.length];const g=GEN[st]();const key=g.q+g.a;if(seen.has(key))continue;seen.add(key);out.push({...g,st});}
+  return out;
+}
+
+/* ---------- Sidebar ---------- */
+const seqWrap=document.getElementById('seqWrap');
+seqWrap.innerHTML=WEEKS.map(w=>`<p class="wk">${esc(w.label)}</p><ol class="steps" start="${w.from}">`+
+  STEPS.slice(w.from-1,w.to).map((st,k)=>{const n=w.from+k;return `<li><button class="step" data-view="${n}"><span class="num">${n}</span>
+    <span class="txt">${esc(st.s)}${st.eg?`<span class="eg">${esc(st.eg)}</span>`:''}</span></button></li>`;}).join('')+'</ol>').join('');
+document.querySelector('.sequence').addEventListener('click',e=>{
+  const b=e.target.closest('[data-view]'); if(!b) return;
+  location.hash = b.dataset.view==='all' ? 'whole-topic' : 'step-'+b.dataset.view;
+});
+
+/* ---------- Views ---------- */
+let view='all';
+const qSel=new Set(STEPS.map((_,i)=>i+1));
+function showView(v){
+  view=v;
+  const isStep=v!=='all';
+  document.querySelectorAll('.step').forEach(b=>b.setAttribute('aria-current', String(b.dataset.view===String(v))));
+  document.querySelectorAll('[data-for]').forEach(s=>s.hidden = s.dataset.for==='vocab' ? !(v==='all'||VOCAB_STEPS.includes(v)) : (s.dataset.for==='step')!==isStep);
+  const jumps=isStep
+    ? [['examples','Worked examples'],['questions','Questions'],['scaffold','Scaffold'],['flashcards','Flashcards'],...(VOCAB_STEPS.includes(v)?[['vocab','Word scramble']]:[]),['links','Links and files']]
+    : [['questions','Check in'],['flashcards','Flashcards'],['vocab','Word scramble'],['tasks','Rich tasks'],['talks','Picture talks'],['games','Games']];
+  document.getElementById('jump').innerHTML=jumps.map(([id,t])=>`<li><a href="#${id}" data-jump>${t}</a></li>`).join('')+
+    (isStep?`<li class="stepnav">${v>1?`<button class="btn alt" data-go="${v-1}">← Step ${v-1}</button>`:''}${v<STEPS.length?`<button class="btn" data-go="${v+1}">Step ${v+1} →</button>`:''}</li>`:'');
+  const kicker=document.getElementById('kicker'),title=document.getElementById('title'),heroEg=document.getElementById('heroEg');
+  if(isStep){
+    const wk=WEEKS.find(w=>v>=w.from&&v<=w.to);
+    kicker.textContent=`Step ${v} of ${STEPS.length} · ${wk.label}`;
+    title.textContent=STEPS[v-1].s; heroEg.textContent=STEPS[v-1].eg||'';
+    renderExamples(v); renderScaffold(v); renderLinks(v);
+    document.getElementById('q-title').textContent='Questions';
+    document.getElementById('qSub').textContent=`New questions for step ${v} every time.`;
+    document.getElementById('qAsk').textContent=ASK[v]||'';
+  } else {
+    kicker.textContent='S3 Term 2 · Weeks 5–7 · MTH 4-16a';
+    title.textContent='SOHCAHTOA';
+    heroEg.textContent='Labelling the sides of a right-angled triangle, then using sin, cos and tan to find missing sides and angles: with a ratio table, with a calculator, and in problems with elevation, depression and bearings.';
+    document.getElementById('q-title').textContent='Check in';
+    document.getElementById('qSub').textContent='Mixed questions. Choose which steps to include.';
+    document.getElementById('qAsk').textContent='Use a calculator in degrees (or the ratio table where it says). Give answers to 1 decimal place.';
+  }
+  document.getElementById('chips').hidden=isStep;
+  buildDeckMenu(v);
+  newChecks();
+}
+document.getElementById('jump').addEventListener('click',e=>{
+  const g=e.target.closest('[data-go]'); if(g) location.hash='step-'+g.dataset.go;
+  const j=e.target.closest('[data-jump]'); if(j){e.preventDefault();document.getElementById(j.getAttribute('href').slice(1)).scrollIntoView();}
+});
+function fromHash(){
+  const m=location.hash.match(/^#step-(\d+)$/);
+  const v=m&&+m[1]>=1&&+m[1]<=STEPS.length?+m[1]:'all';
+  showView(v);
+  if(m||location.hash==='#whole-topic') window.scrollTo(0,0);
+}
+window.addEventListener('hashchange',fromHash);
+
+/* ---------- Worked examples and hinge questions ---------- */
+function renderExamples(n){
+  const ex=(WE[n]||[]).map((ex,i)=>{const L=!!ex.fig||isLong(ex.q);return `
+    <div class="ex">
+      <div class="exq${L?' long':''}">${esc(ex.q)}</div>
+      ${ex.fig?trigFig(ex.fig[0],ex.fig[1],ex.fig[2],ex.fig[3],{ang:0,flip:0}):''}
+      <ol>${ex.steps.map(s=>`<li>${esc(s)}</li>`).join('')}</ol>
+      <div class="exa">Answer: ${esc(ex.a)}</div>
+      ${ex.note?`<div class="note">${esc(ex.note)}</div>`:''}
+      ${ex.tool?`<button class="btn alt try" data-ex="${i}">Show it step by step</button>`:''}
+    </div>`;});
+  const hg=(HINGE[n]||[]).map(h=>`
+    <div class="ex hinge"><span class="kind-h">Quick check · hinge question</span>
+      <div class="exq long">${esc(h.q)}</div>
+      <ul class="opts">${h.o.map((o,i)=>`<li><b>${'ABCD'[i]}</b>  ${esc(o)}</li>`).join('')}</ul>
+      <details><summary>Answer</summary><b>${'ABCD'[h.c]}: ${esc(h.o[h.c])}</b><br>${esc(h.why)}</details>
+    </div>`);
+  document.getElementById('exs').innerHTML=[...ex,...hg].join('');
+}
+document.getElementById('exs').addEventListener('click',e=>{
+  const t=e.target.closest('[data-ex]'); if(!t) return;
+  const ex=WE[view][+t.dataset.ex];
+  if((SCAFFOLD[view]||[]).includes('tool')){ toolLoad(ex.tool); document.getElementById('sc-tool').scrollIntoView(); }
+  else window.open(encodeURI(TOOL)+'#q='+ex.tool,'_blank','noopener');
+});
+
+/* ---------- Questions ---------- */
+const chips=document.getElementById('chips'),qsEl=document.getElementById('qs');
+STEPS.forEach((_,i)=>{const n=i+1,b=document.createElement('button');
+  b.className='chip';b.textContent=n;b.setAttribute('aria-pressed','true');b.setAttribute('aria-label',`Include step ${n}`);
+  b.onclick=()=>{qSel.has(n)?qSel.delete(n):qSel.add(n);b.setAttribute('aria-pressed',qSel.has(n));newChecks();};
+  chips.appendChild(b);});
+function newChecks(){
+  const steps=view==='all'?[...qSel]:[view];
+  if(!steps.length){qsEl.innerHTML='<li style="grid-column:1/-1">Choose at least one step to make questions.</li>';return;}
+  const out=makeQs(steps,+document.getElementById('count').value);
+  qsEl.classList.toggle('wordy',out.some(g=>g.q.length>45));
+  qsEl.innerHTML=out.map(g=>`<li><span class="q">${esc(g.q)}</span>${g.fig||''}<span class="a${g.a.length>14?' long':''}">${esc(g.a)}</span>${view==='all'?`<span class="from">Step ${g.st}</span>`:''}</li>`).join('');
+}
+document.getElementById('newQs').onclick=newChecks;
+document.getElementById('count').onchange=newChecks;
+const showBtn=document.getElementById('showAns');
+showBtn.onclick=()=>{const on=qsEl.classList.toggle('show');showBtn.setAttribute('aria-pressed',on);showBtn.textContent=on?'Hide answers':'Show answers';};
+document.getElementById('fullBtn').onclick=()=>{const el=document.getElementById('qPanel');document.fullscreenElement?document.exitFullscreen():el.requestFullscreen&&el.requestFullscreen();};
+
+/* ---------- Scaffolds ---------- */
+function renderScaffold(n){
+  const ks=SCAFFOLD[n]||[], stack=document.querySelector('.sc-stack');
+  ['lab','tbl','tool','bd'].forEach(id=>document.getElementById('sc-'+id).hidden=!ks.includes(id));
+  ks.forEach(id=>stack.appendChild(document.getElementById('sc-'+id)));   // show them in the order listed
+  if(ks.includes('lab')) labNew();
+  if(ks.includes('tool')) toolLoad(TOOL_START[n]);
+  if(ks.includes('bd')) newBD();
+}
+
+/* Teaching tool (separate file, shown in a frame) */
+const TOOL='SOHCAHTOA teaching tool - label and solve.html';
+const toolFrame=document.getElementById('toolFrame');
+function toolLoad(h){
+  document.getElementById('toolOpen').href=encodeURI(TOOL)+'#q='+h;
+  toolFrame.src=encodeURI(TOOL)+'#embed&q='+h;   // only the # part changes after the first load, so the tool updates without reloading
+}
+window.addEventListener('message',e=>{ if(e.data && e.data.toolHeight) toolFrame.style.height=(e.data.toolHeight+4)+'px'; });
+
+/* Label the sides: press the side asked for */
+const labFig=document.getElementById('labFig'),labFb=document.getElementById('labFb');
+let lab={score:0,done:0,locked:false,target:'H'};
+function labNew(){
+  const th=rnd(20,70); lab.target=pick(SEL);
+  document.getElementById('labAsk').innerHTML=`Press the <b>${NAME[lab.target]}</b> side, using the angle marked. H is opposite the right angle, O is across from the angle, and A is next to the angle (but isn't H).`;
+  labFig.innerHTML=trigFig(Math.cos(th*DEG),Math.sin(th*DEG),null,`${th}°`,{ang:rnd(0,359),click:true,w:360,h:260,pad:34,aria:`Right-angled triangle with an angle of ${th}° marked. Press the ${NAME[lab.target]}.`});
+  lab.locked=false; labFb.textContent=''; labFb.className='feedback';
+}
+labFig.addEventListener('click',e=>{
+  const g=e.target.closest('.sdg'); if(!g||lab.locked) return;
+  lab.locked=true; lab.done++; const ok=g.dataset.side===lab.target; if(ok) lab.score++;
+  g.classList.add(ok?'right':'wrong'); if(!ok) labFig.querySelector(`.sdg[data-side="${lab.target}"]`).classList.add('right');
+  const why={H:'The hypotenuse is opposite the right angle: it doesn\'t touch the little square.',O:'The opposite is across from the marked angle: it doesn\'t touch it.',A:'The adjacent touches the marked angle and the right angle.'}[lab.target];
+  labFb.textContent=(ok?'Yes! ':`Not this time: that was the ${NAME[g.dataset.side]}. The ${NAME[lab.target]} is green. `)+why;
+  labFb.className='feedback '+(ok?'ok':'no');
+  document.getElementById('labScore').textContent=`Score: ${lab.score} out of ${lab.done}`;
+});
+document.getElementById('labNew').onclick=labNew;
+
+/* Ratio table */
+const tbBody=document.getElementById('tbBody'),tbWrap=document.getElementById('tbWrap'),tbFb=document.getElementById('tbFb');
+tbBody.innerHTML=Array.from({length:91},(_,a)=>`<tr id="rt${a}"${a%5===4?' class="five"':''}><td>${a}°</td><td>${t3(tb('sin',a))}</td><td>${t3(tb('cos',a))}</td><td>${a===90?'–':t3(tb('tan',a))}</td></tr>`).join('');
+function tbHit(a,col){
+  tbBody.querySelectorAll('.hit').forEach(x=>x.classList.remove('hit'));
+  const row=document.getElementById('rt'+a); row.classList.add('hit');
+  if(col) row.children[{sin:1,cos:2,tan:3}[col]].classList.add('hit');
+  tbWrap.scrollTop=row.offsetTop-tbWrap.clientHeight/2;
+}
+document.getElementById('tbGoA').onclick=()=>{
+  const a=+document.getElementById('tbAng').value.trim();
+  if(!Number.isInteger(a)||a<0||a>90){tbFb.textContent='Type a whole number of degrees from 0 to 90.';tbFb.className='feedback no';return;}
+  tbHit(a); tbFb.textContent=`${a}°: sin = ${t3(tb('sin',a))}, cos = ${t3(tb('cos',a))}, tan = ${a===90?'not defined':t3(tb('tan',a))}`; tbFb.className='feedback';
+};
+document.getElementById('tbGoV').onclick=()=>{
+  const v=+document.getElementById('tbVal').value.trim().replace(',','.'), f=document.getElementById('tbFn').value;
+  if(!(v>=0)){tbFb.textContent='Type a value, like 0.625';tbFb.className='feedback no';return;}
+  if(f!=='tan'&&v>1){tbFb.textContent=`${f} is never more than 1. Check which side is the hypotenuse.`;tbFb.className='feedback no';return;}
+  const a=nearestA(f,v); tbHit(a,f); tbFb.textContent=`Closest: ${f} ${a}° = ${t3(tb(f,a))}, so the angle is ${a}° to the nearest degree.`; tbFb.className='feedback ok';
+};
+['tbAng','tbVal'].forEach((id,i)=>document.getElementById(id).addEventListener('keydown',e=>{if(e.key==='Enter')document.getElementById(i?'tbGoV':'tbGoA').click();}));
+
+/* Break it down */
+let bd=null,shown=0;
+const bdQ=document.getElementById('bdQ'),bdSteps=document.getElementById('bdSteps'),bdIn=document.getElementById('bdIn'),bdFb=document.getElementById('bdFb'),bdHint=document.getElementById('bdHint');
+function newBD(){
+  let g=0; do{ bd=GEN[view==='all'?pick([2,3,4,5,6,7,8,9]):view](); }while(bd.n===undefined&&g++<50);
+  shown=0; bdQ.innerHTML=esc(bd.q)+(bd.fig||'');
+  bdSteps.innerHTML=''; bdIn.value=''; bdFb.textContent=''; bdFb.className='feedback';
+  bdHint.disabled=false; bdHint.textContent='Show a hint';
+}
+bdHint.onclick=()=>{
+  if(shown<bd.steps.length){const li=document.createElement('li');li.textContent=bd.steps[shown++];bdSteps.appendChild(li);}
+  if(shown>=bd.steps.length){bdHint.disabled=true;bdHint.textContent='No more hints';}
+};
+function checkBD(s){
+  s=s.trim().toLowerCase();
+  const m=s.replace(/,/g,'.').replace(/−/g,'-').match(/-?\d+(\.\d+)?/);
+  if(!m) return {cls:'no',msg:'Type a number, like 11.4'};
+  const v=+m[0], places=m[1]?m[1].length-1:0;
+  if(Math.abs(v-bd.n)<1e-6) return {cls:'ok',msg:`Correct: ${bd.a}`};
+  if(bd.alt!==undefined&&Math.abs(v-bd.alt)<1e-6) return {cls:'ok',msg:`Correct: ${bd.a}${String(bd.tool).includes('table')?' (that is the calculator answer: the table gives '+bd.a+')':''}`};
+  if(Math.abs(v-bd.n)<0.051 && places>1) return {cls:'no',msg:'Nearly! Round to 1 decimal place.'};
+  return {cls:'no',msg:'Not yet. Check your working, or show a hint.'};
+}
+document.getElementById('bdCheck').onclick=()=>{
+  if(!bdIn.value.trim()){bdFb.textContent='Type your answer first.';bdFb.className='feedback no';return;}
+  const r=checkBD(bdIn.value); bdFb.textContent=r.msg; bdFb.className='feedback '+r.cls;
+};
+bdIn.addEventListener('keydown',e=>{if(e.key==='Enter')document.getElementById('bdCheck').click();});
+document.getElementById('bdNew').onclick=newBD;
+
+/* ---------- Links and files ---------- */
+function renderLinks(n){
+  const web=LINKS.filter(l=>l.steps.includes(n)).map(l=>`<div class="card"><span class="kind">Website</span><h3>${esc(l.title)}</h3><p>${esc(l.text)}</p><a class="open" href="${esc(l.url)}" target="_blank" rel="noopener">Open ${esc(l.title)}</a></div>`);
+  const files=FILES.filter(f=>f.steps.includes(n)).map(f=>`<div class="card"><span class="kind">${esc(f.kind)}</span><h3>${esc(f.title)}</h3><a class="open" href="${esc(encodeURI(f.path).replace(/\(/g,'%28').replace(/\)/g,'%29'))}" target="_blank" rel="noopener">Open file</a></div>`);
+  document.getElementById('linkCards').innerHTML=[...web,...files].join('')+`<div class="card empty"><h3>Add a link</h3><p>Title, one line on what it's for, and the web address.</p></div>`;
+}
+
+/* ---------- Rich tasks ---------- */
+document.getElementById('taskCards').innerHTML=TASKS.map(t=>`<div class="card"><span class="kind">${t.step<=3?'Week 5':t.step<=6?'Week 6':'Week 7'} · after step ${t.step}</span><h3>${esc(t.title)}</h3>
+    <p class="task" style="white-space:pre-line">${esc(t.task)}</p>${t.extra?`<p>${esc(t.extra)}</p>`:''}
+    <details><summary>Answer</summary>${esc(t.ans)}</details></div>`).join('');
+
+/* ---------- Flashcards ---------- */
+const fcCard=document.getElementById('fcCard'),fcFront=document.getElementById('fcFront'),fcBack=document.getElementById('fcBack'),
+      fcCount=document.getElementById('fcCount'),fcYes=document.getElementById('fcYes'),fcNo=document.getElementById('fcNo'),
+      fcBtns=document.getElementById('fcBtns'),fcEnd=document.getElementById('fcEnd'),fcDeck=document.getElementById('fcDeck');
+let fc={deck:[],i:0,known:0,again:[],flipped:false};
+function buildDeckMenu(v){
+  const opts=v==='all'
+    ? [['mixed','Mixed questions (all steps)'],['rules','Rules'],['words','Key words']]
+    : [['step',`Step ${v} questions`],['rules',`Rules for step ${v}`],...(VOCAB_STEPS.includes(v)?[['words','Key words']]:[])];
+  fcDeck.innerHTML=opts.map(([k,t])=>`<option value="${k}">${t}</option>`).join('');
+  fcStart(makeDeck(fcDeck.value));
+}
+function makeDeck(type){
+  if(type==='rules') return shuffle(view==='all'?RULES:RULES.filter(r=>r.st.includes(view)));
+  if(type==='words') return shuffle(WORDS);
+  const steps=type==='step'?[view]:STEPS.map((_,i)=>i+1);
+  return makeQs(steps,12).map(g=>({q:g.q,a:g.a,fig:g.fig}));
+}
+function fcStart(cards){fc={deck:cards,i:0,known:0,again:[],flipped:false};fcEnd.hidden=true;fcCard.hidden=false;fcBtns.hidden=false;fcShow();}
+function fcSetFlip(on){fc.flipped=on;fcCard.classList.toggle('flipped',on);fcYes.disabled=fcNo.disabled=!on;}
+function fcShow(){
+  if(fc.i>=fc.deck.length){fcFinish();return;}
+  const c=fc.deck[fc.i]; fcSetFlip(false); fcFront.innerHTML=esc(c.q)+(c.fig||'');
+  setTimeout(()=>{fcBack.textContent=c.a;},250);
+  fcCount.textContent=`Card ${fc.i+1} of ${fc.deck.length}`;
+}
+function fcFinish(){
+  fcCard.hidden=true;fcBtns.hidden=true;fcEnd.hidden=false;fcCount.textContent='';
+  const left=fc.again.length;
+  fcEnd.innerHTML=`<p>You knew ${fc.known} out of ${fc.deck.length}.</p>`+(left?`<button class="btn" id="fcAgain">Practise the ${left} card${left>1?'s':''} again</button>`:`<button class="btn" id="fcAgain">Start a new round</button>`);
+  document.getElementById('fcAgain').onclick=()=>fcStart(left?shuffle(fc.again):makeDeck(fcDeck.value));
+}
+function fcMark(knew){if(!fc.flipped)return;knew?fc.known++:fc.again.push(fc.deck[fc.i]);fc.i++;fcShow();}
+fcCard.onclick=()=>fcSetFlip(!fc.flipped);
+document.getElementById('fcFlip').onclick=()=>fcSetFlip(!fc.flipped);
+fcYes.onclick=()=>fcMark(true); fcNo.onclick=()=>fcMark(false);
+document.getElementById('fcRestart').onclick=()=>fcStart(makeDeck(fcDeck.value));
+fcDeck.onchange=()=>fcStart(makeDeck(fcDeck.value));
+
+/* ---------- Word scramble (uses WORDS) ---------- */
+const wsDefs=document.getElementById('wsDefs'),wsTiles=document.getElementById('wsTiles'),wsDef=document.getElementById('wsDef'),
+      wsIn=document.getElementById('wsIn'),wsFb=document.getElementById('wsFb'),wsCount=document.getElementById('wsCount'),
+      wsDefBtn=document.getElementById('wsDefBtn'),wsList=document.getElementById('wsList');
+function scramble(word){
+  return word.toUpperCase().split(' ').map(w=>{
+    if(w.length<2) return w; let s,g=0; do{s=shuffle([...w]).join('');}while(s===w&&g++<50); return s;}).join(' ');
+}
+let ws={order:[],i:0,solved:0,defOn:false};
+function wsStart(){ws={order:shuffle(WORDS),i:0,solved:0,defOn:false};wsShow();wsBuildList();}
+function wsShow(){
+  const w=ws.order[ws.i];
+  wsTiles.innerHTML=scramble(w.q).split('').map(c=>c===' '?'<span class="gap"></span>':`<span class="t">${esc(c)}</span>`).join('');
+  wsDef.innerHTML=`<b>Definition:</b> ${esc(w.a)}`;
+  ws.defOn=wsDefs.checked; wsDefSync();
+  wsIn.value=''; wsFb.textContent=''; wsFb.className='feedback';
+  wsCount.textContent=`Word ${ws.i+1} of ${ws.order.length} · ${ws.solved} solved`;
+}
+function wsDefSync(){wsDef.hidden=!ws.defOn;wsDefBtn.textContent=ws.defOn?'Hide the definition':'Show the definition';}
+const norm=s=>s.toUpperCase().replace(/[^A-Z]/g,'');
+document.getElementById('wsCheck').onclick=()=>{
+  const w=ws.order[ws.i];
+  if(!wsIn.value.trim()){wsFb.textContent='Type your word first.';wsFb.className='feedback no';return;}
+  if(norm(wsIn.value)===norm(w.q)){
+    if(!wsFb.classList.contains('ok')) ws.solved++;
+    wsFb.textContent=`Correct: ${w.q.toUpperCase()}`;wsFb.className='feedback ok';
+    ws.defOn=true;wsDefSync();
+    wsCount.textContent=`Word ${ws.i+1} of ${ws.order.length} · ${ws.solved} solved`;
+  } else {wsFb.textContent='Not yet. Try the definition for a clue.';wsFb.className='feedback no';}
+};
+wsIn.addEventListener('keydown',e=>{if(e.key==='Enter')document.getElementById('wsCheck').click();});
+wsDefBtn.onclick=()=>{ws.defOn=!ws.defOn;wsDefSync();};
+document.getElementById('wsReveal').onclick=()=>{const w=ws.order[ws.i];wsFb.textContent=`The word is ${w.q.toUpperCase()}`;wsFb.className='feedback';ws.defOn=true;wsDefSync();};
+document.getElementById('wsNext').onclick=()=>{ws.i=(ws.i+1)%ws.order.length;if(ws.i===0){ws.order=shuffle(WORDS);ws.solved=0;}wsShow();};
+
+function wsBuildList(){
+  wsList.innerHTML=shuffle(WORDS).map(w=>`<li><div class="scr">${esc(scramble(w.q))}</div><div class="word">${esc(w.q.toUpperCase())}</div>${wsDefs.checked?`<div class="d">${esc(w.a)}</div>`:''}</li>`).join('');
+}
+wsDefs.onchange=()=>{ws.defOn=wsDefs.checked;wsDefSync();
+  wsList.querySelectorAll('li').forEach(li=>{const word=li.querySelector('.word').textContent,w=WORDS.find(x=>x.q.toUpperCase()===word);
+    let d=li.querySelector('.d'); if(wsDefs.checked&&!d){d=document.createElement('div');d.className='d';d.textContent=w.a;li.appendChild(d);} if(!wsDefs.checked&&d) d.remove();});};
+const modeOne=document.getElementById('wsModeOne'),modeAll=document.getElementById('wsModeAll');
+function wsMode(all){modeOne.setAttribute('aria-pressed',!all);modeAll.setAttribute('aria-pressed',all);
+  document.getElementById('wsOne').hidden=all;document.getElementById('wsAll').hidden=!all;wsCount.hidden=all;}
+modeOne.onclick=()=>wsMode(false); modeAll.onclick=()=>wsMode(true);
+document.getElementById('wsReshuffle').onclick=wsBuildList;
+const wsShowAll=document.getElementById('wsShowAll');
+wsShowAll.onclick=()=>{const on=wsList.classList.toggle('show');wsShowAll.setAttribute('aria-pressed',on);wsShowAll.textContent=on?'Hide answers':'Show answers';};
+document.getElementById('wsFull').onclick=()=>{const el=document.getElementById('vocab');document.fullscreenElement?document.exitFullscreen():el.requestFullscreen&&el.requestFullscreen();};
+wsStart();
+
+/* ---------- SOH, CAH or TOA? ---------- */
+let sc=null,scRight=0,scDone=0;
+function scNew(){
+  const th=rnd(15,75), angle=rnd(0,2)===0, [p,q]=shuffle(SEL).slice(0,2), k1=rnd(3,20), k2=rnd(3,20);
+  let lab;
+  if(angle){ const h=p==='H'?Math.max(k1,k2)+rnd(1,5):k1, o=q==='H'?Math.max(k1,k2)+rnd(1,5):k2;
+    lab=T=>T===p?`${h} cm`:T===q?`${o} cm`:''; }
+  else lab=T=>T===p?`${k1} cm`:T===q?'x':'';
+  sc={f:which(p,q),p,q,angle,un:third(p,q),done:false};
+  document.getElementById('scFig').innerHTML=trigFig(Math.cos(th*DEG),Math.sin(th*DEG),[lab('A'),lab('O'),lab('H')],angle?'x°':`${th}°`,{ang:rnd(0,359)});
+  const fb=document.getElementById('scFb'); fb.textContent=''; fb.className='feedback';
+}
+function scAns(f){
+  if(!sc||sc.done) return; sc.done=true; scDone++;
+  const ok=f===sc.f; if(ok) scRight++;
+  const fb=document.getElementById('scFb');
+  fb.textContent=(ok?'Yes! ':'Not this time. ')+(sc.angle?`The two sides given are ${NAME[sc.p]} and ${NAME[sc.q]}`:`We know the ${NAME[sc.p]} and want the ${NAME[sc.q]}`)+
+    `. Cross off the ${NAME[sc.un]}. ${sc.p} and ${sc.q} → ${CARD[sc.f]}, so use ${sc.f}.`;
+  fb.className='feedback '+(ok?'ok':'no');
+  document.getElementById('scScore').textContent=`Score: ${scRight} out of ${scDone}`;
+}
+document.querySelectorAll('[data-pick]').forEach(b=>b.onclick=()=>scAns(b.dataset.pick));
+document.getElementById('scNext').onclick=scNew;
+scNew();
+
+fromHash();
+</script>
+<script>window.PUPIL_SITE={"root": "../../../..", "home": "s3/index.html", "homes": {"s1": "s1/index.html", "s2": "s2/index.html", "s3": "s3/index.html", "nat2": "nat2/index.html", "nat5": "nat5/index.html", "higher": "higher/index.html"}, "published": ["files/bge/2 S1/T1 01 Number Work/Multiplying and Dividing by multiples of 10 100 1000 MNU 3-03b/multiply-divide-by-10-100-1000 scaffold for every question_B.pdf", "files/bge/2 S1/T1 01 Number Work/Multiplying and Dividing by multiples of 10 100 1000 MNU 3-03b/multiply-divide-by-10-100-1000-table_G_E.pdf", "files/bge/2 S1/T1 01 Number Work/Topic page - Multiply and divide by 10 100 1000.html", "files/bge/2 S1/T1 03 Measurement Angles/Angles_Practice_MTH_3-17a_v2 (1).html", "files/bge/2 S1/T1 03 Measurement Angles/Making_180_Angles_Workbooklet.pdf", "files/bge/2 S1/T2 01 Integers/Integers teaching tool - counters and number line.html", "files/bge/2 S1/T2 01 Integers/Negative Numbers - Bridging Through Zero (MNU 3-04a).pdf", "files/bge/2 S1/T2 01 Integers/Topic page - Integers.html", "files/bge/2 S1/T2 02 Area and Perimeter/Area and perimeter teaching tool - shapes on a grid.html", "files/bge/2 S1/T2 02 Area and Perimeter/Compound area of rectangles worksheet MTH 3-11a.pdf", "files/bge/2 S1/T2 02 Area and Perimeter/Topic page - Area and Perimeter.html", "files/bge/2 S1/T2 03 Coordinates/Coordinates teaching tool - points on a grid.html", "files/bge/2 S1/T2 03 Coordinates/Topic page - Coordinates.html", "files/bge/2 S1/T2 04 Algebra/Algebra teaching tool - algebra tiles.html", "files/bge/2 S1/T2 04 Algebra/Topic page - Algebra.html", "files/bge/3 S2/T2 01 Multiplying and Dividing Fractions/Fractions teaching tool - area model.html", "files/bge/3 S2/T2 01 Multiplying and Dividing Fractions/H) Fractions/Summary Sheets/Operations with fractions summary sheet pdf.pdf", "files/bge/3 S2/T2 01 Multiplying and Dividing Fractions/Topic page - Multiplying and Dividing Fractions.html", "files/bge/3 S2/T2 02 Scale Drawing and Bearings/Topic page - Scale Drawing and Bearings.html", "files/bge/3 S2/T2 03 Statistics/Statistics teaching tool - which average.html", "files/bge/3 S2/T2 03 Statistics/Topic page - Statistics.html", "files/bge/4 S3/T2 01 Powers, roots and scientific notation/Powers, roots and scientific notation teaching tool.html", "files/bge/4 S3/T2 01 Powers, roots and scientific notation/Topic page - Powers, roots and scientific notation.html", "files/bge/4 S3/T2 02 Pythagoras/Pythagoras teaching tool - squares on the sides.html", "files/bge/4 S3/T2 02 Pythagoras/Topic page - Pythagoras.html", "files/bge/4 S3/T2 03 SOHCAHTOA/SOHCAHTOA teaching tool - label and solve.html", "files/bge/4 S3/T2 03 SOHCAHTOA/Topic page - SOHCAHTOA.html", "files/bge/4 S3/T3 01 Percentages and Probability/Reverse-Percentage-Change-Non-Calculator-Worksheet-B-A4 (1).pdf", "files/bge/4 S3/T3 01 Percentages and Probability/Reverse-Percentage-Change-Non-Calculator-Worksheet-C-A4.pdf", "files/bge/4 S3/T3 01 Percentages and Probability/Reverse-Percentage-Change-Non-Calculator-Worksheet-D-A4.pdf", "files/bge/5 Assessments/S1 Term 1/S1_Term1_Assessment_Preparation_Pack_MNU3-01a_3-03a_3-03b_MTH3-17a.pdf", "files/bge/5 Assessments/S1 Term 1/S1_Term1_Assessment_Reflection_MNU3-01a_3-03a_3-03b_MTH3-17a.pdf", "files/bge/5 Assessments/S1 Term 1/S1_Term1_Assessment_Reflection_Supported_MNU3-01a_3-03a_3-03b_MTH3-17a.pdf", "files/bge/5 Assessments/S1 Term 2/S1_Term2_Assessment_Preparation_Pack_MNU3-04a_3-11a_MTH3-11b_3-14a_3-18a_3-19a.pdf", "files/bge/5 Assessments/S1 Term 2/S1_Term2_Assessment_Preparation_Pack_Supported_MNU3-04a_3-11a_MTH3-11b_3-14a_3-18a_3-19a.pdf", "files/bge/5 Assessments/S1 Term 2/S1_Term2_Assessment_Reflection.pdf", "files/bge/5 Assessments/S1 Term 2/S1_Term2_Assessment_Reflection_Supported.pdf", "files/bge/5 Assessments/S1 Term 3/S1_Term3_Assessment_Preparation_Pack_FDP_Ratio_Circles_Volume_Money_MNU3-07a_3-08a_MTH4-16b_MNU3-11a_3-09a.pdf", "files/bge/5 Assessments/S1 Term 3/S1_Term3_Assessment_Reflection.pdf", "files/bge/5 Assessments/S1 Term 3/S1_Term3_Assessment_Reflection_Supported.pdf", "files/bge/5 Assessments/S1 Term 4/S1_End_of_Year_Assessment_Preparation_Pack_All_S1_Topics.pdf", "files/bge/5 Assessments/S1 Term 4/S1_End_of_Year_Assessment_Reflection.pdf", "files/bge/5 Assessments/S1 Term 4/S1_End_of_Year_Assessment_Reflection_Supported.pdf", "files/bge/5 Assessments/S2 Term 1/S2_Term1_Assessment_Prep_MTH3-05a_MTH3-06a_MTH3-13a.pdf", "files/bge/5 Assessments/S2 Term 1/S2_Term1_Assessment_Reflection.pdf", "files/bge/5 Assessments/S2 Term 2/S2_Term2_Assessment_Preparation_Pack_Fractions_Scale_Bearings_Statistics_MTH3-07bc_3-17bc_3-20b_3-21a.pdf", "files/bge/5 Assessments/S2 Term 2/S2_Term2_Assessment_Reflection.pdf", "files/bge/5 Assessments/S2 Term 2/S2_Term2_Assessment_Reflection_Supported.pdf", "files/bge/5 Assessments/S2 Term 3/S2_Term3_Third_Level_Assessment_Preparation_Pack_Whole_Course.pdf", "files/bge/5 Assessments/S2 Term 3/S2_Term3_Third_Level_Assessment_Reflection.pdf", "files/bge/5 Assessments/S2 Term 3/S2_Term3_Third_Level_Assessment_Reflection_Supported.pdf", "files/bge/5 Assessments/S2 Term 4/S2_Term4_Assessment_Preparation_Pack_Brackets_Finance_Straight_Line_MTH4-14ab_MNU4-09abc_MTH4-13abcd.pdf", "files/bge/5 Assessments/S2 Term 4/S2_Term4_Assessment_Reflection.pdf", "files/bge/5 Assessments/S2 Term 4/S2_Term4_Assessment_Reflection_Supported.pdf", "files/bge/5 Assessments/S3 Term 1/S3_Term1_Assessment_Preparation_Pack_Tolerance_Equations_Fractions_SDT_Areas_Volumes.pdf", "files/bge/5 Assessments/S3 Term 1/S3_Term1_Assessment_Reflection.pdf", "files/bge/5 Assessments/S3 Term 1/S3_Term1_Assessment_Reflection_Supported.pdf", "files/bge/5 Assessments/S3 Term 2/S3_Term2_Assessment_Preparation_Pack_Powers_SciNotation_Pythagoras_Trig_MTH4-06ab_MTH4-16a.pdf", "files/bge/5 Assessments/S3 Term 2/S3_Term2_Assessment_Reflection.pdf", "files/bge/5 Assessments/S3 Term 2/S3_Term2_Assessment_Reflection_Supported.pdf", "files/bge/5 Assessments/S3 Term 3/S3_Term3_Fourth_Level_Assessment_Preparation_Pack_Whole_Course.pdf", "files/bge/5 Assessments/S3 Term 3/S3_Term3_Fourth_Level_Assessment_Reflection.pdf", "files/bge/5 Assessments/S3 Term 3/S3_Term3_Fourth_Level_Assessment_Reflection_Supported.pdf", "files/bge/5 Assessments/S3 Term 4/S3_Term4_Assessment_Preparation_Pack_Circles_Factorising_Indices_Surds_MTH4-17a_4-16a_4-14b_4-06a.pdf", "files/bge/5 Assessments/S3 Term 4/S3_Term4_Assessment_Reflection.pdf", "files/bge/5 Assessments/S3 Term 4/S3_Term4_Assessment_Reflection_Supported.pdf", "files/higher/Assessments/2 December prelim/Practice/Higher_December_Prelim_Prep_Pack.pdf", "files/higher/Homework/Term 2 (2026-27)/Homework 1 - Differentiation.pdf", "files/higher/Homework/Term 2 (2026-27)/Homework 2 - Differentiation.pdf", "files/higher/Homework/Term 2 (2026-27)/Homework 3 - Polynomials.pdf", "files/higher/Homework/Term 2 (2026-27)/Homework 4 - Polynomials.pdf", "files/higher/Homework/Term 2 (2026-27)/Homework 5 - Quadratics.pdf", "files/higher/Homework/Term 2 (2026-27)/Homework 6 - Quadratics.pdf", "files/higher/Homework/Term 2 (2026-27)/Homework 7 - Integration.pdf", "files/higher/Revision/december-prelim-revision-pack.pdf", "files/higher/Revision/formulae-list-pupil.pdf", "files/higher/Revision/formulae-to-learn.pdf", "files/higher/Revision/revision-cards.pdf", "files/higher/topics/applications-of-calculus/applications-of-calculus-notes.pdf", "files/higher/topics/circle/circle-notes.pdf", "files/higher/topics/differentiation/differentiation-explorer.html", "files/higher/topics/differentiation/differentiation-notes.pdf", "files/higher/topics/functions-and-graphs/composite-inverse-functions-questions.pdf", "files/higher/topics/functions-and-graphs/functions-notes.pdf", "files/higher/topics/functions-and-graphs/trig-graph-transformations.pdf", "files/higher/topics/integration/integration-explorer.html", "files/higher/topics/integration/integration-notes.pdf", "files/higher/topics/logs-and-exponentials/logs-and-exponentials-notes.pdf", "files/higher/topics/polynomials/polynomials-notes.pdf", "files/higher/topics/quadratics/quadratics-explorer.html", "files/higher/topics/quadratics/quadratics-notes.pdf", "files/higher/topics/recurrence-relations/recurrence-relations-notes.pdf", "files/higher/topics/recurrence-relations/recurrence-relations-summary-sheet.pdf", "files/higher/topics/straight-line/straight-line-notes.pdf", "files/higher/topics/trig-equations/trig-equations-notes.pdf", "files/higher/topics/trig-expressions/degrees-radians-war-card-game.pdf", "files/higher/topics/trig-expressions/trig-expressions-notes.pdf", "files/higher/topics/vectors/vectors-notes.pdf", "files/nat2/1 Number and Number Processes/Number - Topic page.html", "files/nat2/1 Number and Number Processes/Numeracy Booklet/Number and Number Processes - Numeracy Booklet.pdf", "files/nat2/1 Number and Number Processes/Skill Booklets/Number and Number Processes - Skill Booklet 1 - Whole numbers.pdf", "files/nat2/1 Number and Number Processes/Skill Booklets/Number and Number Processes - Skill Booklet 2 - Adding and taking away.pdf", "files/nat2/1 Number and Number Processes/Skill Booklets/Number and Number Processes - Skill Booklet 3 - Groups and sharing.pdf", "files/nat2/1 Number and Number Processes/Skill Booklets/Number and Number Processes - Skill Booklet 4 - Halves and quarters.pdf", "files/nat2/1 Number and Number Processes/Skill Booklets/Number and Number Processes - Skill Booklet 5 - Which sum - make a decision.pdf", "files/nat2/2 Shape, Space and Data/Numeracy Booklet/Shape, Space and Data - Numeracy Booklet.pdf", "files/nat2/2 Shape, Space and Data/Shape, Space and Data - Topic page.html", "files/nat2/2 Shape, Space and Data/Skill Booklets/Shape, Space and Data - Skill Booklet 1 - 2D shapes.pdf", "files/nat2/2 Shape, Space and Data/Skill Booklets/Shape, Space and Data - Skill Booklet 2 - 3D shapes.pdf", "files/nat2/2 Shape, Space and Data/Skill Booklets/Shape, Space and Data - Skill Booklet 3 - Where is it - position.pdf", "files/nat2/2 Shape, Space and Data/Skill Booklets/Shape, Space and Data - Skill Booklet 4 - Bigger or smaller - size and weight.pdf", "files/nat2/2 Shape, Space and Data/Skill Booklets/Shape, Space and Data - Skill Booklet 5 - Patterns.pdf", "files/nat2/2 Shape, Space and Data/Skill Booklets/Shape, Space and Data - Skill Booklet 6 - Menus and bills.pdf", "files/nat2/2 Shape, Space and Data/Skill Booklets/Shape, Space and Data - Skill Booklet 7 - Making a bar graph.pdf", "files/nat2/2 Shape, Space and Data/Skill Booklets/Shape, Space and Data - Skill Booklet 8 - Most likely - chance.pdf", "files/nat2/3 Money/Money - Topic page.html", "files/nat2/3 Money/Numeracy Booklet/Money - Numeracy Booklet.pdf", "files/nat2/3 Money/Practice Worksheets/Money - Practice Worksheet 1 - Counting the Tin.pdf", "files/nat2/3 Money/Practice Worksheets/Money - Practice Worksheet 2 - Counting the Tin (2).pdf", "files/nat2/3 Money/Practice Worksheets/Money - Practice Worksheet 3 - Adding Up Lunch.pdf", "files/nat2/3 Money/Practice Worksheets/Money - Practice Worksheet 4 - Paying With Notes and Coins.pdf", "files/nat2/3 Money/Practice Worksheets/Money - Practice Worksheet 5 - Working Out Change.pdf", "files/nat2/3 Money/Practice Worksheets/Money - Practice Worksheet 6 - Travel Costs.pdf", "files/nat2/3 Money/Practice Worksheets/Money - Practice Worksheet 7 - Travel Costs (2).pdf", "files/nat2/4 Time/Numeracy Booklet/Time - Numeracy Booklet.pdf", "files/nat2/4 Time/Skill Booklets/Time - Skill Booklet 1 - Days and months.pdf", "files/nat2/4 Time/Skill Booklets/Time - Skill Booklet 2 - O'clock and half past.pdf", "files/nat2/4 Time/Skill Booklets/Time - Skill Booklet 3 - Quarter past and quarter to.pdf", "files/nat2/4 Time/Skill Booklets/Time - Skill Booklet 4 - Putting times in order.pdf", "files/nat2/4 Time/Skill Booklets/Time - Skill Booklet 5 - Calendars - counting days.pdf", "files/nat2/4 Time/Skill Booklets/Time - Skill Booklet 6 - How long does it take.pdf", "files/nat2/4 Time/Time - Topic page.html", "files/nat2/5 Measurement/Measurement - Topic page.html", "files/nat2/5 Measurement/Numeracy Booklet/Measurement - Numeracy Booklet.pdf", "files/nat2/5 Measurement/Skill Booklets/Measurement - Skill Booklet 1 - Choosing the right tool.pdf", "files/nat2/5 Measurement/Skill Booklets/Measurement - Skill Booklet 2 - Length.pdf", "files/nat2/5 Measurement/Skill Booklets/Measurement - Skill Booklet 3 - Weight.pdf", "files/nat2/5 Measurement/Skill Booklets/Measurement - Skill Booklet 4 - Capacity.pdf", "files/nat2/5 Measurement/Skill Booklets/Measurement - Skill Booklet 5 - Temperature.pdf", "files/nat5/Assessments/Practice Assessments/Nat5_December_Prelim_Prep_Pack.pdf", "files/nat5/Assessments/Practice Assessments/Nat5_Term1_Assessment_Prep_Pack.pdf", "files/nat5/Homework/Term 1/Term1_Homework_Pupil.pdf", "files/nat5/Homework/Term 2/Term2_Homework_Pupil.pdf", "files/nat5/Revision/december-prelim-revision-pack.pdf", "files/nat5/Revision/formulae-list-pupil.pdf", "files/nat5/Revision/revision-cards.pdf", "files/nat5/topics/algebraic-fractions/algebraic-fractions-explorer.html", "files/nat5/topics/algebraic-fractions/algebraic-fractions-notes.pdf", "files/nat5/topics/algebraic-fractions/algebraic-fractions-topic-page.html", "files/nat5/topics/angles-and-circles/angles-and-circles-explorer.html", "files/nat5/topics/angles-and-circles/angles-and-circles-notes.pdf", "files/nat5/topics/arcs-sectors-and-volume/arcs-sectors-and-volume-explorer.html", "files/nat5/topics/arcs-sectors-and-volume/arcs-sectors-and-volume-notes.pdf", "files/nat5/topics/changing-the-subject/changing-the-subject-explorer.html", "files/nat5/topics/changing-the-subject/changing-the-subject-notes.pdf", "files/nat5/topics/equations-and-inequations/equations-and-inequations-explorer.html", "files/nat5/topics/equations-and-inequations/equations-and-inequations-notes.pdf", "files/nat5/topics/expanding-and-factorising/expanding-and-factorising-explorer.html", "files/nat5/topics/expanding-and-factorising/expanding-and-factorising-notes.pdf", "files/nat5/topics/fractions/fractions-explorer.html", "files/nat5/topics/fractions/fractions-notes.pdf", "files/nat5/topics/function-notation/function-notation-explorer.html", "files/nat5/topics/function-notation/function-notation-notes.pdf", "files/nat5/topics/percentages/percentages-explorer.html", "files/nat5/topics/percentages/percentages-notes.pdf", "files/nat5/topics/pythagoras/pythagoras-explorer.html", "files/nat5/topics/pythagoras/pythagoras-notes.pdf", "files/nat5/topics/quadratic-equations/quadratic-equations-notes.pdf", "files/nat5/topics/quadratic-functions/quadratic-functions-notes.pdf", "files/nat5/topics/similarity/similarity-explorer.html", "files/nat5/topics/similarity/similarity-notes.pdf", "files/nat5/topics/simultaneous-equations/balance-scales.html", "files/nat5/topics/simultaneous-equations/simultaneous-equations-explorer.html", "files/nat5/topics/simultaneous-equations/simultaneous-equations-notes.pdf", "files/nat5/topics/simultaneous-equations/simultaneous-equations-topic-page.html", "files/nat5/topics/statistics/statistics-explorer.html", "files/nat5/topics/statistics/statistics-notes.pdf", "files/nat5/topics/straight-line/straight-line-explorer.html", "files/nat5/topics/straight-line/straight-line-notes.pdf", "files/nat5/topics/surds-and-indices/surds-and-indices-explorer.html", "files/nat5/topics/surds-and-indices/surds-and-indices-notes.pdf", "files/nat5/topics/trig-graphs-and-equations/trig-graph-transformations.html", "files/nat5/topics/trig-graphs-and-equations/trig-graphs-and-equations-explorer.html", "files/nat5/topics/trig-graphs-and-equations/trig-graphs-and-equations-notes.pdf", "files/nat5/topics/trigonometry/trigonometry-explorer.html", "files/nat5/topics/trigonometry/trigonometry-notes.pdf", "files/nat5/topics/vectors/vectors-explorer.html", "files/nat5/topics/vectors/vectors-notes.pdf"]};</script><script src="../../../../assets/embed.js"></script>
+</body>
+</html>

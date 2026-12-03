@@ -1,0 +1,548 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head><meta name="robots" content="noindex">
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SOHCAHTOA: label and solve</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&family=Lexend:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#F3F6F5; --paper:#FFFFFF; --ink:#17262E; --muted:#55666E;
+  --sea:#1C6670; --deep:#0E3A42; --sand:#F3C64F; --sand-soft:#FCEFC4; --line:#D3DCDB;
+  --blue:#4B57E0; --red:#E84C4C; --purp:#A0109F;
+  --head:"Lexend", "Segoe UI", system-ui, sans-serif;
+  --body:"Atkinson Hyperlegible", "Segoe UI", Verdana, system-ui, sans-serif;
+}
+*{box-sizing:border-box}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--body);font-size:1.0625rem;line-height:1.5}
+h1,h2,h3{font-family:var(--head);line-height:1.2;margin:0}
+a{color:var(--sea)}
+button,input,select{font:inherit}
+:focus-visible{outline:3px solid var(--sand);outline-offset:2px}
+[hidden]{display:none!important}
+
+.topbar{background:var(--paper);border-bottom:1px solid var(--line);padding:.6rem 1.5rem;display:flex;align-items:center;gap:1rem;flex-wrap:wrap}
+.brand{font-family:var(--head);font-weight:700;font-size:1.1rem;color:var(--deep);text-decoration:none}
+.crumbs{color:var(--muted);font-size:.95rem}
+.crumbs a{color:var(--muted)}
+.wrap{padding:1.25rem clamp(1rem,2.5vw,2rem) 2.5rem;max-width:1500px;margin:0 auto}
+
+/* Control bar */
+.bar{background:var(--paper);border:1px solid var(--line);border-radius:12px;padding:1rem 1.2rem;display:flex;flex-wrap:wrap;gap:1rem 2rem;align-items:flex-end}
+.grp{display:flex;flex-direction:column;gap:.35rem}
+.grp .lab{font-size:.85rem;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:.04em}
+.row{display:flex;gap:.45rem;flex-wrap:wrap;align-items:flex-end}
+.fld{display:flex;flex-direction:column;gap:.1rem}
+.fld small{font-size:.78rem;font-weight:700;color:var(--muted)}
+.row input{width:5.4rem;padding:.45rem .5rem;border:1.5px solid var(--line);border-radius:8px;font-family:var(--head);font-size:1.2rem;text-align:center}
+.row select{padding:.45rem .5rem;border:1.5px solid var(--line);border-radius:8px;font-family:var(--head);font-size:1.05rem;background:var(--paper)}
+.btn{border:0;border-radius:8px;padding:.55rem 1rem;cursor:pointer;font-weight:700;background:var(--sea);color:#fff}
+.btn:hover{background:var(--deep)}
+.btn.alt{background:var(--paper);color:var(--deep);border:1.5px solid var(--deep)}
+.btn.alt:hover{background:var(--sand-soft)}
+.btn.big{font-size:1.15rem;padding:.65rem 1.3rem}
+.btn:disabled{opacity:.35;cursor:not-allowed}
+.seg{display:inline-flex;border:1.5px solid var(--deep);border-radius:8px;overflow:hidden}
+.seg button{border:0;background:var(--paper);color:var(--deep);padding:.45rem .85rem;font-weight:700;cursor:pointer}
+.seg button+button{border-left:1.5px solid var(--deep)}
+.seg button[aria-pressed="true"]{background:var(--deep);color:#fff}
+.err{color:#B23B3B;font-weight:700;font-size:.95rem;min-height:1.2rem}
+.hintline{font-size:.85rem;color:var(--muted)}
+
+/* Question + stepping */
+.qbar{display:flex;flex-wrap:wrap;align-items:center;gap:1rem 1.5rem;margin:1.25rem 0 1rem}
+.question{font-family:var(--head);font-weight:700;font-size:clamp(1.3rem,2.6vw,1.9rem);color:var(--deep);max-width:44ch;line-height:1.3}
+.question .ans{display:block;color:var(--sea);margin-top:.2rem}
+.steps-ctl{display:flex;gap:.5rem;flex-wrap:wrap;margin-left:auto;align-items:center}
+.stepcount{font-family:var(--head);color:var(--muted);font-size:.95rem;margin-right:.3rem}
+
+/* Panels */
+.panels{display:grid;grid-template-columns:1fr;gap:1.25rem}
+@media (min-width:1100px){.panels{grid-template-columns:3fr 2fr}}
+.panels.one{grid-template-columns:1fr}
+.panel{background:var(--paper);border:1px solid var(--line);border-radius:12px;padding:1.1rem 1.25rem 1.25rem;display:flex;flex-direction:column;min-width:0}
+.panel h2{font-size:1.2rem;color:var(--deep);border-bottom:2px solid var(--deep);padding-bottom:.35rem;margin-bottom:.9rem}
+.stage{display:flex;align-items:center;justify-content:safe center;padding:.25rem 0;overflow-x:auto}
+svg.am{width:100%;height:auto;display:block;max-width:820px;margin:0 auto}
+svg.am text{font-family:var(--head)}
+svg.am .pop{animation:pop .35s ease both}
+@keyframes pop{from{opacity:0}to{opacity:1}}
+.say{list-style:none;margin:.75rem 0 0;padding:0;font-size:1.12rem}
+.say li{padding:.35rem 0 .35rem .9rem;border-left:4px solid var(--line);margin:.3rem 0;animation:in .35s ease both}
+.say li.now{border-left-color:var(--sand)}
+.say li.answer{font-family:var(--head);font-weight:700;color:var(--sea);font-size:1.3rem;border-left-color:var(--sea)}
+.sw{display:inline-block;width:.9em;height:.9em;border-radius:3px;border:1.5px solid var(--ink);vertical-align:-.1em;margin-right:.35em}
+@keyframes in{from{opacity:0;transform:translateY(4px)}to{opacity:1;transform:none}}
+
+/* Written method */
+.wm{font-family:var(--head);font-weight:600;font-size:1.65rem;color:var(--deep);min-height:4rem}
+.wm .wl{padding:.3rem 0;animation:in .35s ease both;white-space:nowrap;overflow-x:auto}
+.wm .wl.txt{font-family:var(--body);font-weight:700;font-size:1.2rem;white-space:normal;line-height:1.4}
+.wm .wl.now{background:var(--sand-soft);border-radius:8px;padding-left:.4rem;margin-left:-.4rem}
+.fr{display:inline-flex;flex-direction:column;vertical-align:middle;text-align:center;font-size:.82em;line-height:1.15;margin:0 .15em}
+.fr span:first-child{border-bottom:2.5px solid currentColor;padding:0 .25em .05em}
+.fr span:last-child{padding:.05em .25em 0}
+.tg{display:inline-grid;place-items:center;width:1.45em;height:1.45em;border-radius:50%;color:#fff;font-family:var(--head);font-weight:700;font-size:.8em;vertical-align:.05em}
+.tip{background:var(--sand-soft);border-radius:8px;padding:.5rem .8rem;margin-top:.6rem;font-size:1rem}
+
+.help{margin-top:1.25rem;color:var(--muted);font-size:.95rem}
+.help b{color:var(--ink)}
+body.embed{background:var(--paper)}
+body.embed .topbar,body.embed .help{display:none}
+body.embed .wrap{padding:0;max-width:none}
+body.embed .bar{background:var(--bg)}
+body.embed .panel{padding:.9rem .9rem 1rem}
+body.embed .qbar{margin:.9rem 0 .8rem}
+body.embed .say{font-size:1.02rem}
+</style>
+</head>
+<body>
+
+<header class="topbar">
+  <a class="brand" href="../../index.html">BGE Maths</a>
+  <nav class="crumbs" aria-label="Breadcrumb"><a href="../../index.html#S3-t2-sohcahtoa">Hub</a> › <a href="Topic%20page%20-%20SOHCAHTOA.html">SOHCAHTOA</a> › Label and solve</nav>
+</header>
+
+<div class="wrap">
+  <div class="bar">
+    <div class="grp">
+      <span class="lab">Type a question</span>
+      <div class="row">
+        <select id="mode" aria-label="Type of question"></select>
+        <span class="row" id="fields"></span>
+        <span class="fld" id="unitBox"><small>Units</small><select id="unit" aria-label="Units"><option>cm</option><option>m</option><option>mm</option><option>km</option></select></span>
+        <button class="btn" id="go">Use these numbers</button>
+      </div>
+      <span class="hintline" id="hintline"></span>
+    </div>
+    <div class="grp">
+      <span class="lab">Or make one up</span>
+      <div class="row">
+        <select id="kind" aria-label="Type of question to make up"></select>
+        <button class="btn" id="rand">New question</button>
+      </div>
+    </div>
+    <div class="grp">
+      <span class="lab">Values from</span>
+      <div class="seg" role="group" aria-label="Where the sin, cos and tan values come from">
+        <button data-vals="calc" aria-pressed="true">Calculator</button>
+        <button data-vals="table" aria-pressed="false">Ratio table</button>
+      </div>
+    </div>
+    <div class="grp">
+      <span class="lab">Show</span>
+      <div class="seg" role="group" aria-label="What to show">
+        <button data-show="both" aria-pressed="true">Both</button>
+        <button data-show="am" aria-pressed="false">Diagram</button>
+        <button data-show="wm" aria-pressed="false">Written method</button>
+      </div>
+    </div>
+    <div class="err" id="err" role="status"></div>
+  </div>
+
+  <div class="qbar">
+    <div class="question" id="question" aria-live="polite"></div>
+    <div class="steps-ctl">
+      <span class="stepcount" id="stepCount"></span>
+      <button class="btn alt" id="back">← Back</button>
+      <button class="btn big" id="next">Next step →</button>
+      <button class="btn alt" id="all">Show all</button>
+      <button class="btn alt" id="reset">Start again</button>
+    </div>
+  </div>
+
+  <div class="panels" id="panels">
+    <section class="panel" id="pAm" aria-labelledby="hAm">
+      <h2 id="hAm">Diagram</h2>
+      <div class="stage" id="amStage"></div>
+      <ul class="say" id="amSay"></ul>
+    </section>
+    <section class="panel" id="pWm" aria-labelledby="hWm">
+      <h2 id="hWm">Written method</h2>
+      <div class="wm" id="wmLines"></div>
+      <ul class="say" id="wmSay"></ul>
+      <div class="tip" id="wmTip" hidden></div>
+    </section>
+  </div>
+
+  <p class="help"><b>Tips:</b> press <b>Next step</b> (or the space bar / right arrow) to label the triangle one side at a time. <b>Purple</b> is the hypotenuse (H), <b>red</b> is the opposite (O) and <b>blue</b> is the adjacent (A). The side you don't need is crossed off, and the two that are left pick SOH, CAH or TOA. Choose <b>Ratio table</b> to use 3 decimal place values from a table instead of a calculator.</p>
+</div>
+
+<script>
+/* ---------- Helpers ---------- */
+const rnd=(a,b)=>Math.floor(Math.random()*(b-a+1))+a;
+const pick=a=>a[rnd(0,a.length-1)];
+const shuffle=a=>{a=[...a];for(let i=a.length-1;i>0;i--){const j=rnd(0,i);[a[i],a[j]]=[a[j],a[i]];}return a;};
+/* A number as it is written: up to 6 decimal places, a proper minus sign */
+const fx=v=>{const r=Math.round(v*1e6)/1e6;return (r<0?'−':'')+String(Math.abs(r));};
+const d1=v=>(Math.round(v*10)/10).toFixed(1);
+const cut=v=>(Math.floor(v*1000+1e-9)/1000).toFixed(3)+'…';
+const near=(v,dp)=>Math.abs(v*10**dp-Math.round(v*10**dp))<1e-6;     // v has at most dp decimal places
+const calc=v=>near(v,3)?fx(v):cut(v);                                   // v as the calculator shows it
+const fin=(v,u)=>near(v,1)?`${fx(v)}${u?' '+u:''}`:`${d1(v)}${u?' '+u:''} (1 d.p.)`;
+const shortA=(v,u)=>`${near(v,1)?fx(v):d1(v)}${u?' '+u:''}`;
+const frac=(n,d)=>`<span class="fr"><span>${n}</span><span>${d}</span></span>`;
+
+/* Trigonometry in degrees */
+const DEG=Math.PI/180;
+const FN={sin:a=>Math.sin(a*DEG),cos:a=>Math.cos(a*DEG),tan:a=>Math.tan(a*DEG)};
+const INV={sin:v=>Math.asin(v)/DEG,cos:v=>Math.acos(v)/DEG,tan:v=>Math.atan(v)/DEG};
+const tb=(f,a)=>Math.round(FN[f](a)*1000)/1000;                         // the ratio table: 3 decimal places
+const t3=v=>v.toFixed(3);
+function nearestA(f,r){let best=0,bd=1e9;for(let a=0;a<=(f==='tan'?89:90);a++){const d=Math.abs(tb(f,a)-r);if(d<bd){bd=d;best=a;}}return best;}
+const RATIO={sin:['O','H'],cos:['A','H'],tan:['O','A']}, CARD={sin:'SOH',cos:'CAH',tan:'TOA'};
+const NAME={H:'hypotenuse',O:'opposite',A:'adjacent'};
+const which=(p,q)=>[p,q].includes('H')?([p,q].includes('O')?'sin':'cos'):'tan';
+const third=(p,q)=>['H','O','A'].find(t=>t!==p&&t!==q);
+
+const C={blue:'#4B57E0',blueL:'#C3C8F6',red:'#E84C4C',redL:'#FFBDBD',purp:'#A0109F',purpL:'#E4B8E6',ink:'#17262E',deep:'#0E3A42',sea:'#1C6670',muted:'#55666E',grid:'#D3DCDB',sand:'#F3C64F',sandL:'#FCEFC4',faint:'#C5CECD'};
+const COL={H:C.purp,O:C.red,A:C.blue};
+const sw=c=>`<i class="sw" style="background:${c}"></i>`;
+const tg=T=>`<span class="tg" style="background:${COL[T]}">${T}</span>`;
+
+/* Vectors */
+const add=(p,q)=>[p[0]+q[0],p[1]+q[1]], sub=(p,q)=>[p[0]-q[0],p[1]-q[1]], mul=(p,k)=>[p[0]*k,p[1]*k];
+const len=p=>Math.hypot(p[0],p[1]), unit=p=>{const l=len(p)||1;return [p[0]/l,p[1]/l];};
+const mid=(p,q)=>[(p[0]+q[0])/2,(p[1]+q[1])/2];
+const centre=ps=>[ps.reduce((s,p)=>s+p[0],0)/ps.length, ps.reduce((s,p)=>s+p[1],0)/ps.length];
+
+/* SVG pieces (screen coordinates) */
+const P2=p=>`${p[0].toFixed(1)},${p[1].toFixed(1)}`;
+const poly=(pts,fill,extra='')=>`<polygon points="${pts.map(P2).join(' ')}" fill="${fill}" ${extra}/>`;
+const L=(p,q,w=2,c=C.ink,extra='')=>`<line x1="${p[0].toFixed(1)}" y1="${p[1].toFixed(1)}" x2="${q[0].toFixed(1)}" y2="${q[1].toFixed(1)}" stroke="${c}" stroke-width="${w}" stroke-linecap="round" ${extra}/>`;
+const TX=(x,y,t,fs,fill,w=700,anchor='middle')=>`<text x="${x.toFixed(1)}" y="${y.toFixed(1)}" font-size="${Math.round(fs)}" font-weight="${w}" fill="${fill}" text-anchor="${anchor}" stroke="#fff" stroke-width="${fs>15?5:4}" paint-order="stroke" stroke-linejoin="round">${t}</text>`;
+function fit(pts,box){
+  const xs=pts.map(p=>p[0]),ys=pts.map(p=>p[1]);
+  const x0=Math.min(...xs),x1=Math.max(...xs),y0=Math.min(...ys),y1=Math.max(...ys);
+  const k=Math.min(box.w/((x1-x0)||1),box.h/((y1-y0)||1));
+  const ox=box.x+(box.w-k*(x1-x0))/2-k*x0, oy=box.y+(box.h-k*(y1-y0))/2+k*y1;
+  return {k,S:p=>[ox+k*p[0],oy-k*p[1]]};
+}
+function rightMark(V,A,B,s=16){
+  const e1=unit(sub(A,V)),e2=unit(sub(B,V)),p=add(V,mul(e1,s)),q=add(p,mul(e2,s)),r=add(V,mul(e2,s));
+  return `<polyline points="${[p,q,r].map(P2).join(' ')}" fill="none" stroke="${C.ink}" stroke-width="2"/>`;
+}
+/* Angle arc at V with its label inside the angle */
+function arcMark(V,A,B,R,lab,col){
+  const e1=unit(sub(A,V)),e2=unit(sub(B,V)),p=add(V,mul(e1,R)),q=add(V,mul(e2,R));
+  const sweep=(e1[0]*e2[1]-e1[1]*e2[0])>0?1:0, b=unit(add(e1,e2)), t=add(V,mul(b,R+26));
+  return `<path d="M${P2(p)} A${R} ${R} 0 0 ${sweep} ${P2(q)}" fill="none" stroke="${col}" stroke-width="2.5"/>`+TX(t[0],t[1]+7,lab,20,col);
+}
+/* Outward normal of side PQ, away from point I */
+function outN(P,Q,I){const M=mid(P,Q),u=sub(Q,P);let n=unit([-u[1],u[0]]);if(n[0]*(I[0]-M[0])+n[1]*(I[1]-M[1])>0)n=mul(n,-1);return [M,n];}
+/* A label written along a side (never upside down), outside the triangle */
+function labAlong(P,Q,I,t,col,fs=19,off=16){
+  const [M,n]=outN(P,Q,I),u=sub(Q,P);
+  let a=Math.atan2(u[1],u[0])*180/Math.PI; if(a>90) a-=180; if(a<-90) a+=180;
+  const x=M[0]+n[0]*off, y=M[1]+n[1]*off;
+  return `<text x="${x.toFixed(1)}" y="${y.toFixed(1)}" transform="rotate(${a.toFixed(1)} ${x.toFixed(1)} ${y.toFixed(1)})" font-size="${fs}" font-weight="700" fill="${col}" text-anchor="middle" dominant-baseline="central" stroke="#fff" stroke-width="5" paint-order="stroke" stroke-linejoin="round">${t}</text>`;
+}
+/* A round H, O or A badge further out from a side */
+function badge(P,Q,I,T,faded,pop,off){
+  const [M,n]=outN(P,Q,I), c=add(M,mul(n,off));
+  return `<g${pop?' class="pop"':''} opacity="${faded?.35:1}"><circle cx="${c[0].toFixed(1)}" cy="${c[1].toFixed(1)}" r="16" fill="${COL[T]}" stroke="#fff" stroke-width="2"/>`+
+    `<text x="${c[0].toFixed(1)}" y="${(c[1]+6).toFixed(1)}" font-size="18" font-weight="700" fill="#fff" text-anchor="middle">${T}</text></g>`;
+}
+/* The SOH CAH TOA cards on the right of the diagram */
+function cards(c){
+  let o='';
+  ['sin','cos','tan'].forEach((f,i)=>{
+    const y=40+i*130, on=c.active===f, op=c.active&&!on?.3:(c.dim?.5:1), [t,b]=RATIO[f], w=CARD[f];
+    o+=`<g opacity="${op}"><rect x="530" y="${y}" width="270" height="112" rx="14" fill="${on?C.sandL:'#fff'}" stroke="${on?C.sand:C.grid}" stroke-width="${on?4:2}"/>`;
+    o+=`<text x="548" y="${y+70}" font-size="40" font-weight="700"><tspan fill="${C.ink}">${w[0]}</tspan><tspan fill="${COL[w[1]]}">${w[1]}</tspan><tspan fill="${COL[w[2]]}">${w[2]}</tspan></text>`;
+    o+=`<text x="722" y="${y+65}" font-size="22" font-weight="700" fill="${C.ink}" text-anchor="end">${f} =</text>`;
+    o+=`<text x="756" y="${y+47}" font-size="26" font-weight="700" fill="${COL[t]}" text-anchor="middle">${t}</text>`+L([736,y+57],[776,y+57],2.5,C.ink)+
+       `<text x="756" y="${y+88}" font-size="26" font-weight="700" fill="${COL[b]}" text-anchor="middle">${b}</text>`;
+    o+='</g>';
+  });
+  return o;
+}
+/* The triangle. Right angle at R, the angle th at P, Q is the third corner.
+   sp: {th, ori:{rot,flip}, show:{H,O,A}, pop, faded, val:{H,O,A}, arcLab, letters:[R,P,Q], card} */
+function drawTri(sp){
+  const W=820,H=460;
+  let pts=[[0,0],[Math.cos(sp.th*DEG),0],[0,Math.sin(sp.th*DEG)]];
+  if(sp.ori.flip) pts=pts.map(([x,y])=>[-x,y]);
+  const a=sp.ori.rot*Math.PI/2; pts=pts.map(([x,y])=>[x*Math.cos(a)-y*Math.sin(a),x*Math.sin(a)+y*Math.cos(a)]);
+  const F=fit(pts,{x:80,y:70,w:370,h:320}), [R,P,Q]=pts.map(F.S), G=centre([R,P,Q]);
+  const SIDES={H:[P,Q],O:[R,Q],A:[R,P]};
+  let o=`<svg class="am" viewBox="0 0 ${W} ${H}" role="img" aria-label="${sp.aria||'Right-angled triangle'}">`;
+  o+=poly([R,P,Q],'#fff',`stroke="${C.ink}" stroke-width="3" stroke-linejoin="round"`);
+  ['H','O','A'].forEach(T=>{const [p,q]=SIDES[T];
+    if(sp.faded===T) o+=L(p,q,6,C.faint,'stroke-dasharray="10 8"');
+    else if(sp.show[T]) o+=`<g${sp.pop===T?' class="pop"':''}>${L(p,q,6,COL[T])}</g>`;
+  });
+  o+=rightMark(R,P,Q,16)+arcMark(P,R,Q,34,sp.arcLab,C.deep);
+  ['H','O','A'].forEach(T=>{const [p,q]=SIDES[T], v=sp.val&&sp.val[T];
+    if(v) o+=labAlong(p,q,G,v,sp.faded===T?C.muted:(sp.show[T]?COL[T]:C.ink));
+    if(sp.show[T]) o+=badge(p,q,G,T,sp.faded===T,sp.pop===T,v?48:26);
+  });
+  if(sp.letters) [R,P,Q].forEach((V,i)=>{const d=unit(sub(V,G));o+=TX(V[0]+d[0]*24,V[1]+d[1]*24+7,sp.letters[i],21,C.ink);});
+  if(sp.card) o+=cards(sp.card);
+  return o+'</svg>';
+}
+/* Which sides are labelled at each step: 0 none, 1 H, 2 H and O, 3 all three */
+const shownAt=lv=>({H:lv>=1,O:lv>=2,A:lv>=3});
+const popAt=lv=>({1:'H',2:'O',3:'A'})[lv];
+
+/* =====================================================================
+   1. Label the sides: H, then O, then A, from the marked angle
+   ===================================================================== */
+function buildLabel([th],u,opt){
+  const [Rv,Pv,Qv]=opt.letters, nm=(p,q)=>[p,q].sort().join('');
+  const S={H:nm(Pv,Qv),O:nm(Rv,Qv),A:nm(Pv,Rv)};
+  const dia=[
+    {say:`Triangle ${[Rv,Pv,Qv].sort().join('')} has a right angle at ${Rv} and an angle of ${fx(th)}° at ${Pv}. Label the sides from the ${fx(th)}° angle.`},
+    {say:`${sw(C.purp)}${S.H} is opposite the right angle at ${Rv}: it doesn't touch ${Rv}. It is the <b>hypotenuse</b>, H, and the longest side.`},
+    {say:`${sw(C.red)}${S.O} is across from the angle at ${Pv}: it doesn't touch ${Pv}. It is the <b>opposite</b>, O.`},
+    {say:`${sw(C.blue)}${S.A} touches the angle at ${Pv} and isn't the hypotenuse. It is the <b>adjacent</b>, A.`},
+    {say:'Sin, cos and tan each use two of the sides: SOH CAH TOA.', answer:true}
+  ];
+  const written=[
+    {h:`Label from the angle at ${Pv}.`, txt:true, say:'Find H first: it is opposite the right angle and never changes.'},
+    {h:`${tg('H')} = ${S.H}`, say:'Opposite the right angle.'},
+    {h:`${tg('O')} = ${S.O}`, say:`Doesn't touch ${Pv}.`},
+    {h:`${tg('A')} = ${S.A}`, say:`Touches ${Pv}, and isn't H.`},
+    {h:`sin = ${frac('O','H')} cos = ${frac('A','H')} tan = ${frac('O','A')}`, say:'Sin = Opposite ÷ Hypotenuse, Cos = Adjacent ÷ Hypotenuse, Tan = Opposite ÷ Adjacent.', answer:true}
+  ];
+  const tip=`From the angle at ${Qv} instead, O and A swap: O = ${S.A} and A = ${S.O}. H stays ${S.H}.`;
+  const draw=lv=>drawTri({aria:'Right-angled triangle with an angle marked',th,ori:opt.ori,show:shownAt(lv),pop:popAt(lv),arcLab:`${fx(th)}°`,letters:[Rv,Pv,Qv],
+    card:lv>=4?{dim:false}:null});
+  return {dia,written,draw,ans:`H = ${S.H}, O = ${S.O}, A = ${S.A}`,tip,title:`Label the sides from the ${fx(th)}° angle at ${Pv}.`};
+}
+
+/* =====================================================================
+   2. Find a side: label, cross off, choose, write the equation,
+      multiply (x on top) or divide (x on the bottom)
+   ===================================================================== */
+function buildSide([th,k,kt,wt],u,opt){
+  const f=which(kt,wt), [top,bot]=RATIO[f], onTop=wt===top, val=opt.table?tb(f,th):FN[f](th), x=onTop?k*val:k/val;
+  const ks=fx(k), ff=`${f} ${fx(th)}°`, un=third(kt,wt), use=opt.table?t3(val):ff, op=onTop?'×':'÷';
+  const S=T=>T===kt?ks:'x', V=T=>T===kt?`${ks} ${u}`:T===wt?'x':'not given';
+  const written=[
+    {h:`Label the sides from the ${fx(th)}° angle.`, txt:true, say:'H first, then O, then A.'},
+    {h:`${tg('H')} ${V('H')}`, say:'Opposite the right angle.'},
+    {h:`${tg('O')} ${V('O')}`, say:`Across from the ${fx(th)}° angle.`},
+    {h:`${tg('A')} ${V('A')}`, say:`Next to the ${fx(th)}° angle.`},
+    {h:`${CARD[f]}: ${f} = ${frac(top,bot)}`, say:`We have ${kt} and want ${wt}. Cross off ${un}. ${kt} and ${wt} are in ${CARD[f]}.`},
+    {h:`${ff} = ${frac(S(top),S(bot))}`, say:'Put in the angle and the sides.'}
+  ];
+  if(onTop) written.push({h:`x = ${ks} × ${ff}`, say:`x is on top, so multiply both sides by ${ks}.`});
+  else written.push({h:`x × ${ff} = ${ks}`, say:'x is on the bottom. Multiply both sides by x.'},{h:`x = ${ks} ÷ ${ff}`, say:`Then divide both sides by ${ff}.`});
+  if(opt.table) written.push({h:`x = ${ks} ${op} ${t3(val)}`, say:`From the ratio table, ${ff} = ${t3(val)}.`});
+  if(near(x,1)) written.push({h:`x = ${fin(x,u)}`, say:opt.table?'Work it out.':'Use the calculator, in degrees (D at the top of the screen).', answer:true});
+  else written.push({h:`x = ${calc(x)}`, say:opt.table?'Work it out.':'Use the calculator, in degrees (D at the top of the screen).'},
+                    {h:`x = ${fin(x,u)}`, say:'Round to 1 decimal place.', answer:true});
+  const last=written.length-1;
+  const dia=[
+    {say:`A right-angled triangle with an angle of ${fx(th)}°. One side is ${ks} ${u}. We want to find x.`},
+    {say:`${sw(C.purp)}<b>H</b>, the hypotenuse, is opposite the right angle. It is always the longest side.`},
+    {say:`${sw(C.red)}<b>O</b>, the opposite, is across from the ${fx(th)}° angle. It doesn't touch it.`},
+    {say:`${sw(C.blue)}<b>A</b>, the adjacent, is next to the ${fx(th)}° angle, and isn't the hypotenuse.`},
+    {say:`We have ${kt} (${ks} ${u}) and want ${wt} (x). We don't need ${un}, so cross it off. ${kt} and ${wt} are together in <b>${CARD[f]}</b>, so use ${f}.`}
+  ];
+  while(dia.length<last) dia.push({say:''});
+  dia.push({say:`${ff} = ${S(top)} ÷ ${S(bot)}, so x = ${ks} ${op} ${use} = ${calc(x)}.`, answer:true});
+  let tip;
+  if(wt==='H') tip=`Check: the hypotenuse is the longest side, and ${shortA(x,u)} is longer than ${ks} ${u} ✓`;
+  else if(kt==='H') tip=`Check: x is shorter than the hypotenuse (${ks} ${u}) ✓`;
+  else tip=`Check: tan ${fx(th)}° is ${th<45?'less':'more'} than 1, so O is ${th<45?'shorter':'longer'} than A ✓`;
+  tip+=onTop?' x was on top, so we multiplied.':' x was on the bottom, so we divided.';
+  const draw=lv=>drawTri({aria:'Right-angled triangle with an angle and sides marked',th,ori:opt.ori,show:shownAt(lv),pop:popAt(lv),faded:lv>=4?un:null,
+    val:{H:V('H')==='not given'?'':(lv>=last&&wt==='H'?`x = ${shortA(x,u)}`:V('H')),O:V('O')==='not given'?'':(lv>=last&&wt==='O'?`x = ${shortA(x,u)}`:V('O')),A:V('A')==='not given'?'':(lv>=last&&wt==='A'?`x = ${shortA(x,u)}`:V('A'))},
+    arcLab:`${fx(th)}°`,card:lv>=4?{active:f}:{dim:true}});
+  return {dia,written,draw,ans:fin(x,u),tip,title:`Find x. The angle is ${fx(th)}° and one side is ${ks} ${u}.`};
+}
+
+/* =====================================================================
+   3. Find an angle: label, choose, divide, then undo with sin⁻¹, cos⁻¹, tan⁻¹
+      (or look up the closest value in the ratio table)
+   ===================================================================== */
+function buildAngle([l1,t1,l2,t2],u,opt){
+  const f=which(t1,t2), [top,bot]=RATIO[f], tl=t1===top?l1:l2, bl=t1===top?l2:l1, r=tl/bl, th=INV[f](r);
+  const A=opt.table?nearestA(f,r):null, rs=near(r,4)?fx(r):cut(r), un=third(t1,t2);
+  const V=T=>T===t1?`${fx(l1)} ${u}`:T===t2?`${fx(l2)} ${u}`:'not given';
+  const ansT=opt.table?`${A}°`:`${d1(th)}°`;
+  const written=[
+    {h:'Label the sides from the angle x°.', txt:true, say:'H first, then O, then A.'},
+    {h:`${tg('H')} ${V('H')}`, say:'Opposite the right angle.'},
+    {h:`${tg('O')} ${V('O')}`, say:'Across from the angle x°.'},
+    {h:`${tg('A')} ${V('A')}`, say:'Next to the angle x°.'},
+    {h:`${CARD[f]}: ${f} = ${frac(top,bot)}`, say:`We have ${t1} and ${t2}. Cross off ${un}. ${t1} and ${t2} are in ${CARD[f]}.`},
+    {h:`${f} x° = ${frac(fx(tl),fx(bl))}`, say:'Put in the sides.'},
+    {h:`${f} x° = ${rs}`, say:`Divide: ${fx(tl)} ÷ ${fx(bl)}.`}
+  ];
+  if(opt.table) written.push({h:`x = ${A}°`, say:`Look down the ${f} column of the ratio table for the number closest to ${rs}: ${f} ${A}° = ${t3(tb(f,A))}.`, answer:true});
+  else written.push({h:`x = ${f}⁻¹(${rs})`, say:`Undo ${f} with ${f}⁻¹: press SHIFT then ${f}.`},
+                    {h:`x = ${d1(th)}° (1 d.p.)`, say:`The calculator shows ${cut(th)}. Round to 1 decimal place.`, answer:true});
+  const last=written.length-1;
+  const dia=[
+    {say:`A right-angled triangle with sides ${fx(l1)} ${u} and ${fx(l2)} ${u}. We want to find the angle x°.`},
+    {say:`${sw(C.purp)}<b>H</b>, the hypotenuse, is opposite the right angle. It is always the longest side.`},
+    {say:`${sw(C.red)}<b>O</b>, the opposite, is across from the angle x°. It doesn't touch it.`},
+    {say:`${sw(C.blue)}<b>A</b>, the adjacent, is next to the angle x°, and isn't the hypotenuse.`},
+    {say:`We have ${t1} and ${t2}. We don't need ${un}, so cross it off. ${t1} and ${t2} are together in <b>${CARD[f]}</b>, so use ${f}.`}
+  ];
+  while(dia.length<last) dia.push({say:''});
+  dia.push({say:`${f} x° = ${fx(tl)} ÷ ${fx(bl)} = ${rs}, so x = ${ansT}.`, answer:true});
+  const tip=opt.table?'The table only goes up in whole degrees, so the answer is to the nearest degree. A calculator gives a more accurate answer.'
+    :(f==='tan'?'Check: if O is shorter than A, the angle is less than 45°.':`${f} is never more than 1, because H is the longest side. If the calculator says Math ERROR, check which side is H.`)+' If your answer looks wrong, check the calculator is in degrees.';
+  const draw=lv=>drawTri({aria:'Right-angled triangle with two sides marked and the angle x',th,ori:opt.ori,show:shownAt(lv),pop:popAt(lv),faded:lv>=4?un:null,
+    val:{H:V('H')==='not given'?'':V('H'),O:V('O')==='not given'?'':V('O'),A:V('A')==='not given'?'':V('A')},
+    arcLab:lv>=last?ansT:'x°',card:lv>=4?{active:f}:{dim:true}});
+  return {dia,written,draw,ans:opt.table?`x = ${A}° (to the nearest degree)`:`x = ${d1(th)}°`,tip,title:`Find the angle x. The sides are ${fx(l1)} ${u} and ${fx(l2)} ${u}.`};
+}
+
+/* ---------- The types of question ---------- */
+const SEL=['H','O','A'];
+const MODES={
+  label:{name:'Label the sides',f:[{n:'Angle (°)'}],def:[35],build:buildLabel,noUnit:true},
+  side:{name:'Find a side',f:[{n:'Angle (°)'},{n:'Side we know'},{n:'It is',sel:SEL},{n:'Find',sel:SEL}],def:[35,12,'H','O'],build:buildSide},
+  angle:{name:'Find an angle',f:[{n:'Side'},{n:'It is',sel:SEL},{n:'Side'},{n:'It is',sel:SEL}],def:[7,'O',10,'A'],build:buildAngle}
+};
+const HINT={label:'Type the angle, from 5° to 85°',side:'Type the angle and the side you know, then say which sides they are (H, O or A)',
+  angle:'Type two sides and say which they are (H, O or A) from the angle you want'};
+
+function check(mode,n){
+  if(n.some(v=>typeof v==='number'&&isNaN(v))) return 'Type a number in every box.';
+  if(mode!=='angle'){ if(!(n[0]>=5&&n[0]<=85)) return 'Use an angle from 5° to 85°.'; if(!near(n[0],1)) return 'Use an angle with up to 1 decimal place.'; }
+  const lens=mode==='side'?[n[1]]:mode==='angle'?[n[0],n[2]]:[];
+  if(lens.some(v=>!(v>0))) return 'Use lengths bigger than 0.';
+  if(lens.some(v=>v>1000)) return 'Keep the lengths up to 1000.';
+  if(lens.some(v=>!near(v,2))) return 'Use up to 2 decimal places.';
+  if(mode==='side'&&n[2]===n[3]) return 'The side you know and the side to find must be different.';
+  if(mode==='angle'){
+    if(n[1]===n[3]) return 'The two sides must be different (H, O or A).';
+    const h=n[1]==='H'?n[0]:n[3]==='H'?n[2]:null, other=n[1]==='H'?n[2]:n[0];
+    if(h!==null&&h<=other) return 'The hypotenuse must be the longest side.';
+    if(Math.max(n[0],n[2])/Math.min(n[0],n[2])>12) return 'Those sides make a very thin triangle. Try them closer together.';
+  }
+  return '';
+}
+
+/* ---------- Narration and drawing ---------- */
+let Q=null, step=0, MODEL=null, TABLE=false;
+function sayList(id,stages,upto){
+  const n=Math.min(upto,stages.length-1);
+  const shown=stages.slice(0,n+1).filter(s=>s.say);
+  document.getElementById(id).innerHTML=shown.map((s,i)=>`<li class="${i===shown.length-1?'now':''}">${s.say}</li>`).join('')+
+    (stages[n].answer?`<li class="answer">Answer: ${MODEL.ans}</li>`:'');
+}
+const maxStep=()=>Math.max(MODEL.dia.length,MODEL.written.length)-1;
+function render(){
+  const done=step>=maxStep();
+  document.getElementById('question').innerHTML=MODEL.title+(done?`<span class="ans">${MODEL.ans}</span>`:'');
+  const ai=Math.min(step,MODEL.dia.length-1);
+  document.getElementById('amStage').innerHTML=MODEL.draw(ai);
+  sayList('amSay',MODEL.dia,ai);
+  const wi=Math.min(step,MODEL.written.length-1);
+  document.getElementById('wmLines').innerHTML=MODEL.written.slice(0,wi+1).map((w,i)=>`<div class="wl${w.txt?' txt':''}${i===wi?' now':''}">${w.h}</div>`).join('');
+  sayList('wmSay',MODEL.written,wi);
+  const tip=document.getElementById('wmTip'); tip.hidden=!(MODEL.tip&&wi===MODEL.written.length-1); tip.textContent=MODEL.tip||'';
+  document.getElementById('stepCount').textContent=`Step ${step+1} of ${maxStep()+1}`;
+  document.getElementById('back').disabled=step===0;
+  document.getElementById('next').disabled=done;
+  document.getElementById('all').disabled=done;
+}
+const LETTERS=['ABC','PQR','XYZ','KLM','DEF','STU'];
+function build(){ MODEL=MODES[Q.mode].build(Q.nums,Q.u||'cm',{table:TABLE,ori:Q.ori,letters:Q.letters}); }
+function load(mode,nums,u,ori,letters){
+  Q={mode,nums,u,ori:ori||{rot:0,flip:0},letters:letters||shuffle(pick(LETTERS).split(''))}; step=0;
+  build();
+  modeSel.value=mode; buildFields(mode,nums); if(!MODES[mode].noUnit) unitSel.value=u||'cm';
+  render();
+}
+const randOri=()=>({rot:rnd(0,3),flip:rnd(0,1)});
+
+/* ---------- Inputs ---------- */
+const modeSel=document.getElementById('mode'), kindSel=document.getElementById('kind'), unitSel=document.getElementById('unit');
+modeSel.innerHTML=Object.entries(MODES).map(([k,m])=>`<option value="${k}">${m.name}</option>`).join('');
+kindSel.innerHTML=`<option value="mix">Any type</option>`+Object.entries(MODES).map(([k,m])=>`<option value="${k}">${m.name}</option>`).join('');
+function buildFields(mode,vals){
+  const M=MODES[mode];
+  document.getElementById('fields').innerHTML=M.f.map((f,i)=>f.sel
+    ? `<span class="fld"><small>${f.n}</small><select data-i="${i}" aria-label="${f.n}">${f.sel.map(s=>`<option${s===vals[i]?' selected':''}>${s}</option>`).join('')}</select></span>`
+    : `<span class="fld"><small>${f.n}</small><input data-i="${i}" value="${fx(vals[i]).replace('−','-')}" aria-label="${f.n}" autocomplete="off" inputmode="decimal"></span>`).join('');
+  document.getElementById('unitBox').hidden=!!M.noUnit;
+  document.getElementById('hintline').textContent=HINT[mode];
+}
+modeSel.onchange=()=>{buildFields(modeSel.value,MODES[modeSel.value].def);document.getElementById('err').textContent='';};
+const parseNum=s=>{s=String(s).trim().replace(/[−–]/g,'-').replace(',','.');return /^-?\d+(\.\d+)?$/.test(s)?+s:NaN;};
+document.getElementById('go').onclick=()=>{
+  const mode=modeSel.value, err=document.getElementById('err');
+  const nums=[...document.querySelectorAll('#fields [data-i]')].map(el=>el.tagName==='SELECT'?el.value:parseNum(el.value));
+  const e=check(mode,nums); if(e){err.textContent=e;return;}
+  err.textContent=''; load(mode,nums,MODES[mode].noUnit?'':unitSel.value,mode==='label'?randOri():{rot:0,flip:0});
+};
+document.getElementById('fields').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();document.getElementById('go').click();}});
+
+/* ---------- Make one up ---------- */
+function makeUp(k){
+  if(k==='mix') k=pick(['label','side','side','angle','angle']);
+  const th=rnd(15,75);
+  if(k==='label') return ['label',[th],''];
+  if(k==='side'){ const [kt,wt]=shuffle(SEL).slice(0,2), kk=rnd(0,2)?rnd(3,25):rnd(15,150)/10; return ['side',[th,kk,kt,wt],Number.isInteger(kk)?'cm':'m']; }
+  const [t1,t2]=shuffle(SEL).slice(0,2); let l1,l2;
+  if(t1==='H'){l1=rnd(6,20);l2=rnd(2,l1-1);} else if(t2==='H'){l2=rnd(6,20);l1=rnd(2,l2-1);} else {l1=rnd(2,15);l2=rnd(2,15);}
+  if(check('angle',[l1,t1,l2,t2])) return makeUp('angle');
+  return ['angle',[l1,t1,l2,t2],'cm'];
+}
+document.getElementById('rand').onclick=()=>{
+  let t,g=0; do{t=makeUp(kindSel.value);}while(g++<20 && Q && t[0]===Q.mode && t[1].join()===Q.nums.join());
+  document.getElementById('err').textContent=''; load(...t,randOri());
+};
+
+/* ---------- Stepping ---------- */
+document.getElementById('next').onclick=()=>{if(step<maxStep()){step++;render();}};
+document.getElementById('back').onclick=()=>{if(step>0){step--;render();}};
+document.getElementById('all').onclick=()=>{step=maxStep();render();};
+document.getElementById('reset').onclick=()=>{step=0;render();};
+document.addEventListener('keydown',e=>{
+  if(/INPUT|SELECT|TEXTAREA/.test(e.target.tagName)) return;
+  if(e.key==='ArrowRight'||e.key===' '){e.preventDefault();document.getElementById('next').click();}
+  if(e.key==='ArrowLeft'){e.preventDefault();document.getElementById('back').click();}
+});
+document.querySelectorAll('[data-show]').forEach(b=>b.onclick=()=>{
+  document.querySelectorAll('[data-show]').forEach(x=>x.setAttribute('aria-pressed',x===b));
+  const v=b.dataset.show;
+  document.getElementById('pAm').hidden=v==='wm'; document.getElementById('pWm').hidden=v==='am';
+  document.getElementById('panels').classList.toggle('one',v!=='both');
+});
+function setTable(on){
+  TABLE=on; document.querySelectorAll('[data-vals]').forEach(x=>x.setAttribute('aria-pressed',(x.dataset.vals==='table')===on));
+}
+document.querySelectorAll('[data-vals]').forEach(b=>b.onclick=()=>{
+  setTable(b.dataset.vals==='table'); if(!Q) return;
+  build(); step=Math.min(step,maxStep()); render();
+});
+
+/* Start from a link like ...html#q=side,35,12,H,O,cm  or  #q=angle,7,O,10,A,cm&table  or  #q=label,35,PQR
+   (label letters: angle, right angle, third corner). Add "embed" when shown inside the topic page. */
+function fromHash(first){
+  document.body.classList.toggle('embed',/embed/.test(location.hash));
+  const m=location.hash.match(/q=([^&]+)/);
+  if(m){
+    setTable(/table/.test(location.hash));
+    let parts=decodeURIComponent(m[1]).split(','), mode=parts[0], letters=null;
+    if(MODES[mode]){
+      const lt=parts.find(p=>/^[A-Z]{3}$/.test(p)); if(lt){ parts=parts.filter(p=>p!==lt); letters=[lt[1],lt[0],lt[2]]; }
+      const u=/^[a-z]+$/.test(parts[parts.length-1])?parts.pop():'cm';
+      const nums=parts.slice(1).map((p,i)=>MODES[mode].f[i]&&MODES[mode].f[i].sel?p:parseNum(p));
+      if(nums.length===MODES[mode].f.length&&!check(mode,nums)){load(mode,nums,MODES[mode].noUnit?'':u,mode==='label'&&!letters?randOri():{rot:0,flip:0},letters);return;}
+    }
+  }
+  if(first) load('side',[35,12,'H','O'],'cm');
+}
+window.addEventListener('hashchange',()=>fromHash(false));
+fromHash(true);
+/* Tell the topic page how tall this is, so its frame fits without scrolling */
+function sendHeight(){ if(window.parent!==window){ try{ window.parent.postMessage({toolHeight:Math.ceil(document.querySelector('.wrap').getBoundingClientRect().bottom+window.scrollY)},'*'); }catch(e){} } }
+if('ResizeObserver' in window) new ResizeObserver(sendHeight).observe(document.body);
+window.addEventListener('load',sendHeight);
+</script>
+<script>window.PUPIL_SITE={"root": "../../../..", "home": "s3/index.html", "homes": {"s1": "s1/index.html", "s2": "s2/index.html", "s3": "s3/index.html", "nat2": "nat2/index.html", "nat5": "nat5/index.html", "higher": "higher/index.html"}, "published": ["files/bge/2 S1/T1 01 Number Work/Multiplying and Dividing by multiples of 10 100 1000 MNU 3-03b/multiply-divide-by-10-100-1000 scaffold for every question_B.pdf", "files/bge/2 S1/T1 01 Number Work/Multiplying and Dividing by multiples of 10 100 1000 MNU 3-03b/multiply-divide-by-10-100-1000-table_G_E.pdf", "files/bge/2 S1/T1 01 Number Work/Topic page - Multiply and divide by 10 100 1000.html", "files/bge/2 S1/T1 03 Measurement Angles/Angles_Practice_MTH_3-17a_v2 (1).html", "files/bge/2 S1/T1 03 Measurement Angles/Making_180_Angles_Workbooklet.pdf", "files/bge/2 S1/T2 01 Integers/Integers teaching tool - counters and number line.html", "files/bge/2 S1/T2 01 Integers/Negative Numbers - Bridging Through Zero (MNU 3-04a).pdf", "files/bge/2 S1/T2 01 Integers/Topic page - Integers.html", "files/bge/2 S1/T2 02 Area and Perimeter/Area and perimeter teaching tool - shapes on a grid.html", "files/bge/2 S1/T2 02 Area and Perimeter/Compound area of rectangles worksheet MTH 3-11a.pdf", "files/bge/2 S1/T2 02 Area and Perimeter/Topic page - Area and Perimeter.html", "files/bge/2 S1/T2 03 Coordinates/Coordinates teaching tool - points on a grid.html", "files/bge/2 S1/T2 03 Coordinates/Topic page - Coordinates.html", "files/bge/2 S1/T2 04 Algebra/Algebra teaching tool - algebra tiles.html", "files/bge/2 S1/T2 04 Algebra/Topic page - Algebra.html", "files/bge/3 S2/T2 01 Multiplying and Dividing Fractions/Fractions teaching tool - area model.html", "files/bge/3 S2/T2 01 Multiplying and Dividing Fractions/H) Fractions/Summary Sheets/Operations with fractions summary sheet pdf.pdf", "files/bge/3 S2/T2 01 Multiplying and Dividing Fractions/Topic page - Multiplying and Dividing Fractions.html", "files/bge/3 S2/T2 02 Scale Drawing and Bearings/Topic page - Scale Drawing and Bearings.html", "files/bge/3 S2/T2 03 Statistics/Statistics teaching tool - which average.html", "files/bge/3 S2/T2 03 Statistics/Topic page - Statistics.html", "files/bge/4 S3/T2 01 Powers, roots and scientific notation/Powers, roots and scientific notation teaching tool.html", "files/bge/4 S3/T2 01 Powers, roots and scientific notation/Topic page - Powers, roots and scientific notation.html", "files/bge/4 S3/T2 02 Pythagoras/Pythagoras teaching tool - squares on the sides.html", "files/bge/4 S3/T2 02 Pythagoras/Topic page - Pythagoras.html", "files/bge/4 S3/T2 03 SOHCAHTOA/SOHCAHTOA teaching tool - label and solve.html", "files/bge/4 S3/T2 03 SOHCAHTOA/Topic page - SOHCAHTOA.html", "files/bge/4 S3/T3 01 Percentages and Probability/Reverse-Percentage-Change-Non-Calculator-Worksheet-B-A4 (1).pdf", "files/bge/4 S3/T3 01 Percentages and Probability/Reverse-Percentage-Change-Non-Calculator-Worksheet-C-A4.pdf", "files/bge/4 S3/T3 01 Percentages and Probability/Reverse-Percentage-Change-Non-Calculator-Worksheet-D-A4.pdf", "files/bge/5 Assessments/S1 Term 1/S1_Term1_Assessment_Preparation_Pack_MNU3-01a_3-03a_3-03b_MTH3-17a.pdf", "files/bge/5 Assessments/S1 Term 1/S1_Term1_Assessment_Reflection_MNU3-01a_3-03a_3-03b_MTH3-17a.pdf", "files/bge/5 Assessments/S1 Term 1/S1_Term1_Assessment_Reflection_Supported_MNU3-01a_3-03a_3-03b_MTH3-17a.pdf", "files/bge/5 Assessments/S1 Term 2/S1_Term2_Assessment_Preparation_Pack_MNU3-04a_3-11a_MTH3-11b_3-14a_3-18a_3-19a.pdf", "files/bge/5 Assessments/S1 Term 2/S1_Term2_Assessment_Preparation_Pack_Supported_MNU3-04a_3-11a_MTH3-11b_3-14a_3-18a_3-19a.pdf", "files/bge/5 Assessments/S1 Term 2/S1_Term2_Assessment_Reflection.pdf", "files/bge/5 Assessments/S1 Term 2/S1_Term2_Assessment_Reflection_Supported.pdf", "files/bge/5 Assessments/S1 Term 3/S1_Term3_Assessment_Preparation_Pack_FDP_Ratio_Circles_Volume_Money_MNU3-07a_3-08a_MTH4-16b_MNU3-11a_3-09a.pdf", "files/bge/5 Assessments/S1 Term 3/S1_Term3_Assessment_Reflection.pdf", "files/bge/5 Assessments/S1 Term 3/S1_Term3_Assessment_Reflection_Supported.pdf", "files/bge/5 Assessments/S1 Term 4/S1_End_of_Year_Assessment_Preparation_Pack_All_S1_Topics.pdf", "files/bge/5 Assessments/S1 Term 4/S1_End_of_Year_Assessment_Reflection.pdf", "files/bge/5 Assessments/S1 Term 4/S1_End_of_Year_Assessment_Reflection_Supported.pdf", "files/bge/5 Assessments/S2 Term 1/S2_Term1_Assessment_Prep_MTH3-05a_MTH3-06a_MTH3-13a.pdf", "files/bge/5 Assessments/S2 Term 1/S2_Term1_Assessment_Reflection.pdf", "files/bge/5 Assessments/S2 Term 2/S2_Term2_Assessment_Preparation_Pack_Fractions_Scale_Bearings_Statistics_MTH3-07bc_3-17bc_3-20b_3-21a.pdf", "files/bge/5 Assessments/S2 Term 2/S2_Term2_Assessment_Reflection.pdf", "files/bge/5 Assessments/S2 Term 2/S2_Term2_Assessment_Reflection_Supported.pdf", "files/bge/5 Assessments/S2 Term 3/S2_Term3_Third_Level_Assessment_Preparation_Pack_Whole_Course.pdf", "files/bge/5 Assessments/S2 Term 3/S2_Term3_Third_Level_Assessment_Reflection.pdf", "files/bge/5 Assessments/S2 Term 3/S2_Term3_Third_Level_Assessment_Reflection_Supported.pdf", "files/bge/5 Assessments/S2 Term 4/S2_Term4_Assessment_Preparation_Pack_Brackets_Finance_Straight_Line_MTH4-14ab_MNU4-09abc_MTH4-13abcd.pdf", "files/bge/5 Assessments/S2 Term 4/S2_Term4_Assessment_Reflection.pdf", "files/bge/5 Assessments/S2 Term 4/S2_Term4_Assessment_Reflection_Supported.pdf", "files/bge/5 Assessments/S3 Term 1/S3_Term1_Assessment_Preparation_Pack_Tolerance_Equations_Fractions_SDT_Areas_Volumes.pdf", "files/bge/5 Assessments/S3 Term 1/S3_Term1_Assessment_Reflection.pdf", "files/bge/5 Assessments/S3 Term 1/S3_Term1_Assessment_Reflection_Supported.pdf", "files/bge/5 Assessments/S3 Term 2/S3_Term2_Assessment_Preparation_Pack_Powers_SciNotation_Pythagoras_Trig_MTH4-06ab_MTH4-16a.pdf", "files/bge/5 Assessments/S3 Term 2/S3_Term2_Assessment_Reflection.pdf", "files/bge/5 Assessments/S3 Term 2/S3_Term2_Assessment_Reflection_Supported.pdf", "files/bge/5 Assessments/S3 Term 3/S3_Term3_Fourth_Level_Assessment_Preparation_Pack_Whole_Course.pdf", "files/bge/5 Assessments/S3 Term 3/S3_Term3_Fourth_Level_Assessment_Reflection.pdf", "files/bge/5 Assessments/S3 Term 3/S3_Term3_Fourth_Level_Assessment_Reflection_Supported.pdf", "files/bge/5 Assessments/S3 Term 4/S3_Term4_Assessment_Preparation_Pack_Circles_Factorising_Indices_Surds_MTH4-17a_4-16a_4-14b_4-06a.pdf", "files/bge/5 Assessments/S3 Term 4/S3_Term4_Assessment_Reflection.pdf", "files/bge/5 Assessments/S3 Term 4/S3_Term4_Assessment_Reflection_Supported.pdf", "files/higher/Assessments/2 December prelim/Practice/Higher_December_Prelim_Prep_Pack.pdf", "files/higher/Homework/Term 2 (2026-27)/Homework 1 - Differentiation.pdf", "files/higher/Homework/Term 2 (2026-27)/Homework 2 - Differentiation.pdf", "files/higher/Homework/Term 2 (2026-27)/Homework 3 - Polynomials.pdf", "files/higher/Homework/Term 2 (2026-27)/Homework 4 - Polynomials.pdf", "files/higher/Homework/Term 2 (2026-27)/Homework 5 - Quadratics.pdf", "files/higher/Homework/Term 2 (2026-27)/Homework 6 - Quadratics.pdf", "files/higher/Homework/Term 2 (2026-27)/Homework 7 - Integration.pdf", "files/higher/Revision/december-prelim-revision-pack.pdf", "files/higher/Revision/formulae-list-pupil.pdf", "files/higher/Revision/formulae-to-learn.pdf", "files/higher/Revision/revision-cards.pdf", "files/higher/topics/applications-of-calculus/applications-of-calculus-notes.pdf", "files/higher/topics/circle/circle-notes.pdf", "files/higher/topics/differentiation/differentiation-explorer.html", "files/higher/topics/differentiation/differentiation-notes.pdf", "files/higher/topics/functions-and-graphs/composite-inverse-functions-questions.pdf", "files/higher/topics/functions-and-graphs/functions-notes.pdf", "files/higher/topics/functions-and-graphs/trig-graph-transformations.pdf", "files/higher/topics/integration/integration-explorer.html", "files/higher/topics/integration/integration-notes.pdf", "files/higher/topics/logs-and-exponentials/logs-and-exponentials-notes.pdf", "files/higher/topics/polynomials/polynomials-notes.pdf", "files/higher/topics/quadratics/quadratics-explorer.html", "files/higher/topics/quadratics/quadratics-notes.pdf", "files/higher/topics/recurrence-relations/recurrence-relations-notes.pdf", "files/higher/topics/recurrence-relations/recurrence-relations-summary-sheet.pdf", "files/higher/topics/straight-line/straight-line-notes.pdf", "files/higher/topics/trig-equations/trig-equations-notes.pdf", "files/higher/topics/trig-expressions/degrees-radians-war-card-game.pdf", "files/higher/topics/trig-expressions/trig-expressions-notes.pdf", "files/higher/topics/vectors/vectors-notes.pdf", "files/nat2/1 Number and Number Processes/Number - Topic page.html", "files/nat2/1 Number and Number Processes/Numeracy Booklet/Number and Number Processes - Numeracy Booklet.pdf", "files/nat2/1 Number and Number Processes/Skill Booklets/Number and Number Processes - Skill Booklet 1 - Whole numbers.pdf", "files/nat2/1 Number and Number Processes/Skill Booklets/Number and Number Processes - Skill Booklet 2 - Adding and taking away.pdf", "files/nat2/1 Number and Number Processes/Skill Booklets/Number and Number Processes - Skill Booklet 3 - Groups and sharing.pdf", "files/nat2/1 Number and Number Processes/Skill Booklets/Number and Number Processes - Skill Booklet 4 - Halves and quarters.pdf", "files/nat2/1 Number and Number Processes/Skill Booklets/Number and Number Processes - Skill Booklet 5 - Which sum - make a decision.pdf", "files/nat2/2 Shape, Space and Data/Numeracy Booklet/Shape, Space and Data - Numeracy Booklet.pdf", "files/nat2/2 Shape, Space and Data/Shape, Space and Data - Topic page.html", "files/nat2/2 Shape, Space and Data/Skill Booklets/Shape, Space and Data - Skill Booklet 1 - 2D shapes.pdf", "files/nat2/2 Shape, Space and Data/Skill Booklets/Shape, Space and Data - Skill Booklet 2 - 3D shapes.pdf", "files/nat2/2 Shape, Space and Data/Skill Booklets/Shape, Space and Data - Skill Booklet 3 - Where is it - position.pdf", "files/nat2/2 Shape, Space and Data/Skill Booklets/Shape, Space and Data - Skill Booklet 4 - Bigger or smaller - size and weight.pdf", "files/nat2/2 Shape, Space and Data/Skill Booklets/Shape, Space and Data - Skill Booklet 5 - Patterns.pdf", "files/nat2/2 Shape, Space and Data/Skill Booklets/Shape, Space and Data - Skill Booklet 6 - Menus and bills.pdf", "files/nat2/2 Shape, Space and Data/Skill Booklets/Shape, Space and Data - Skill Booklet 7 - Making a bar graph.pdf", "files/nat2/2 Shape, Space and Data/Skill Booklets/Shape, Space and Data - Skill Booklet 8 - Most likely - chance.pdf", "files/nat2/3 Money/Money - Topic page.html", "files/nat2/3 Money/Numeracy Booklet/Money - Numeracy Booklet.pdf", "files/nat2/3 Money/Practice Worksheets/Money - Practice Worksheet 1 - Counting the Tin.pdf", "files/nat2/3 Money/Practice Worksheets/Money - Practice Worksheet 2 - Counting the Tin (2).pdf", "files/nat2/3 Money/Practice Worksheets/Money - Practice Worksheet 3 - Adding Up Lunch.pdf", "files/nat2/3 Money/Practice Worksheets/Money - Practice Worksheet 4 - Paying With Notes and Coins.pdf", "files/nat2/3 Money/Practice Worksheets/Money - Practice Worksheet 5 - Working Out Change.pdf", "files/nat2/3 Money/Practice Worksheets/Money - Practice Worksheet 6 - Travel Costs.pdf", "files/nat2/3 Money/Practice Worksheets/Money - Practice Worksheet 7 - Travel Costs (2).pdf", "files/nat2/4 Time/Numeracy Booklet/Time - Numeracy Booklet.pdf", "files/nat2/4 Time/Skill Booklets/Time - Skill Booklet 1 - Days and months.pdf", "files/nat2/4 Time/Skill Booklets/Time - Skill Booklet 2 - O'clock and half past.pdf", "files/nat2/4 Time/Skill Booklets/Time - Skill Booklet 3 - Quarter past and quarter to.pdf", "files/nat2/4 Time/Skill Booklets/Time - Skill Booklet 4 - Putting times in order.pdf", "files/nat2/4 Time/Skill Booklets/Time - Skill Booklet 5 - Calendars - counting days.pdf", "files/nat2/4 Time/Skill Booklets/Time - Skill Booklet 6 - How long does it take.pdf", "files/nat2/4 Time/Time - Topic page.html", "files/nat2/5 Measurement/Measurement - Topic page.html", "files/nat2/5 Measurement/Numeracy Booklet/Measurement - Numeracy Booklet.pdf", "files/nat2/5 Measurement/Skill Booklets/Measurement - Skill Booklet 1 - Choosing the right tool.pdf", "files/nat2/5 Measurement/Skill Booklets/Measurement - Skill Booklet 2 - Length.pdf", "files/nat2/5 Measurement/Skill Booklets/Measurement - Skill Booklet 3 - Weight.pdf", "files/nat2/5 Measurement/Skill Booklets/Measurement - Skill Booklet 4 - Capacity.pdf", "files/nat2/5 Measurement/Skill Booklets/Measurement - Skill Booklet 5 - Temperature.pdf", "files/nat5/Assessments/Practice Assessments/Nat5_December_Prelim_Prep_Pack.pdf", "files/nat5/Assessments/Practice Assessments/Nat5_Term1_Assessment_Prep_Pack.pdf", "files/nat5/Homework/Term 1/Term1_Homework_Pupil.pdf", "files/nat5/Homework/Term 2/Term2_Homework_Pupil.pdf", "files/nat5/Revision/december-prelim-revision-pack.pdf", "files/nat5/Revision/formulae-list-pupil.pdf", "files/nat5/Revision/revision-cards.pdf", "files/nat5/topics/algebraic-fractions/algebraic-fractions-explorer.html", "files/nat5/topics/algebraic-fractions/algebraic-fractions-notes.pdf", "files/nat5/topics/algebraic-fractions/algebraic-fractions-topic-page.html", "files/nat5/topics/angles-and-circles/angles-and-circles-explorer.html", "files/nat5/topics/angles-and-circles/angles-and-circles-notes.pdf", "files/nat5/topics/arcs-sectors-and-volume/arcs-sectors-and-volume-explorer.html", "files/nat5/topics/arcs-sectors-and-volume/arcs-sectors-and-volume-notes.pdf", "files/nat5/topics/changing-the-subject/changing-the-subject-explorer.html", "files/nat5/topics/changing-the-subject/changing-the-subject-notes.pdf", "files/nat5/topics/equations-and-inequations/equations-and-inequations-explorer.html", "files/nat5/topics/equations-and-inequations/equations-and-inequations-notes.pdf", "files/nat5/topics/expanding-and-factorising/expanding-and-factorising-explorer.html", "files/nat5/topics/expanding-and-factorising/expanding-and-factorising-notes.pdf", "files/nat5/topics/fractions/fractions-explorer.html", "files/nat5/topics/fractions/fractions-notes.pdf", "files/nat5/topics/function-notation/function-notation-explorer.html", "files/nat5/topics/function-notation/function-notation-notes.pdf", "files/nat5/topics/percentages/percentages-explorer.html", "files/nat5/topics/percentages/percentages-notes.pdf", "files/nat5/topics/pythagoras/pythagoras-explorer.html", "files/nat5/topics/pythagoras/pythagoras-notes.pdf", "files/nat5/topics/quadratic-equations/quadratic-equations-notes.pdf", "files/nat5/topics/quadratic-functions/quadratic-functions-notes.pdf", "files/nat5/topics/similarity/similarity-explorer.html", "files/nat5/topics/similarity/similarity-notes.pdf", "files/nat5/topics/simultaneous-equations/balance-scales.html", "files/nat5/topics/simultaneous-equations/simultaneous-equations-explorer.html", "files/nat5/topics/simultaneous-equations/simultaneous-equations-notes.pdf", "files/nat5/topics/simultaneous-equations/simultaneous-equations-topic-page.html", "files/nat5/topics/statistics/statistics-explorer.html", "files/nat5/topics/statistics/statistics-notes.pdf", "files/nat5/topics/straight-line/straight-line-explorer.html", "files/nat5/topics/straight-line/straight-line-notes.pdf", "files/nat5/topics/surds-and-indices/surds-and-indices-explorer.html", "files/nat5/topics/surds-and-indices/surds-and-indices-notes.pdf", "files/nat5/topics/trig-graphs-and-equations/trig-graph-transformations.html", "files/nat5/topics/trig-graphs-and-equations/trig-graphs-and-equations-explorer.html", "files/nat5/topics/trig-graphs-and-equations/trig-graphs-and-equations-notes.pdf", "files/nat5/topics/trigonometry/trigonometry-explorer.html", "files/nat5/topics/trigonometry/trigonometry-notes.pdf", "files/nat5/topics/vectors/vectors-explorer.html", "files/nat5/topics/vectors/vectors-notes.pdf"]};</script><script src="../../../../assets/embed.js"></script>
+</body>
+</html>
