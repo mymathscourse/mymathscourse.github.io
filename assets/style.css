@@ -107,3 +107,16 @@ a { color: var(--sea) }
 .res-title { font-weight: 700; text-decoration: underline }
 .res-sum { margin: .3rem 0 0; font-size: .9rem; color: var(--muted) }
 @media print { .top, .foot, .now { display: none } }
+
+/* test preparation */
+.toplink { margin-left: auto; font-weight: 700; color: #8a5a12; text-decoration: none; border: 1.5px solid #e6d3b3; border-radius: 999px; padding: .15rem .8rem; font-size: .95rem }
+.toplink:hover { background: #f6ecdc }
+.prepgrid { list-style: none; padding: 0; margin: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(min(26rem, 100%), 1fr)); gap: .9rem }
+.prepcard { background: var(--paper); border: 1px solid var(--line); border-top: 6px solid #c8913a; border-radius: 12px; padding: 1rem 1.2rem }
+.prepcard h3 { font-size: 1.25rem; margin: 0 0 .35rem }
+.prepcard p { margin: .3rem 0 }
+.prepcard .eyebrow { margin: 0 0 .3rem }
+.prep-covers { color: var(--muted); font-size: .95rem }
+.prephome { border-left-color: #c8913a; max-width: 30rem }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .toplink { color: #F3C64F; border-color: #5c4a2a } }
+:root[data-theme="dark"] .toplink { color: #F3C64F; border-color: #5c4a2a }

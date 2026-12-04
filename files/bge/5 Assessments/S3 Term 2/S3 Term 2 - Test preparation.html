@@ -1,0 +1,804 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head><meta name="robots" content="noindex">
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>S3 Term 2 test preparation</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&family=Lexend:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#F3F6F5; --paper:#FFFFFF; --ink:#17262E; --muted:#55666E;
+  --sea:#1C6670; --sea-soft:#DCEDEC; --deep:#0E3A42; --sand:#F3C64F; --sand-soft:#FCEFC4; --line:#D3DCDB;
+  --good:#2E7D4F; --good-soft:#E4F2E9; --bad:#B23B3B; --assess:#8a5a12; --assess-soft:#f6ecdc;
+  --head:"Lexend", "Segoe UI", system-ui, sans-serif;
+  --body:"Atkinson Hyperlegible", "Segoe UI", Verdana, system-ui, sans-serif;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}*{transition:none!important}}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--body);font-size:1.0625rem;line-height:1.55}
+h1,h2,h3{font-family:var(--head);line-height:1.2;margin:0;color:var(--deep)}
+a{color:var(--sea)}
+button,input,select{font:inherit}
+:focus-visible{outline:3px solid var(--sand);outline-offset:2px}
+[hidden]{display:none!important}
+sup{font-size:.7em;line-height:0}
+
+.topbar{background:var(--paper);border-bottom:1px solid var(--line);padding:.7rem 1.5rem;display:flex;align-items:center;gap:1rem;flex-wrap:wrap}
+.brand{font-family:var(--head);font-weight:700;font-size:1.15rem;color:var(--deep);text-decoration:none}
+.crumbs{color:var(--muted);font-size:.95rem}
+
+.wrap{max-width:1100px;margin:0 auto;padding:0 clamp(1rem,3vw,2.5rem)}
+.hero{padding:2rem 0 1rem}
+.kicker{font-family:var(--head);font-weight:600;color:var(--assess);font-size:.95rem;margin:0 0 .3rem}
+.hero h1{font-size:clamp(1.6rem,3.2vw,2.3rem)}
+.hero p.lede{color:var(--muted);margin:.6rem 0 0;max-width:70ch}
+
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:1rem;margin:1.25rem 0 0}
+.card{background:var(--paper);border:1px solid var(--line);border-radius:10px;padding:1rem 1.15rem}
+.card h2{font-size:1.1rem;margin-bottom:.5rem}
+.card ul{margin:.2rem 0;padding-left:1.15rem}
+.card li{margin:.2rem 0}
+.paperrow{display:flex;justify-content:space-between;gap:.5rem;border-bottom:1px solid var(--line);padding:.35rem 0}
+.paperrow:last-child{border-bottom:0}
+.paperrow b{font-family:var(--head)}
+.badge{display:inline-block;font-size:.8rem;font-weight:700;padding:.05rem .5rem;border-radius:999px;white-space:nowrap}
+.badge.nc{background:var(--sand-soft);color:#6b5208}
+.badge.c{background:var(--sea-soft);color:var(--deep)}
+.links{list-style:none;padding:0!important;margin:0}
+.links li{margin:.35rem 0!important}
+.links a{font-weight:700;text-decoration:none}
+.links a:hover{text-decoration:underline}
+.links span{display:block;color:var(--muted);font-size:.9rem}
+
+section.block{margin-top:2.25rem;scroll-margin-top:5rem}
+.block-head{display:flex;align-items:baseline;justify-content:space-between;gap:1rem;flex-wrap:wrap;border-bottom:2px solid var(--deep);padding-bottom:.4rem;margin-bottom:1rem}
+.block-head h2{font-size:1.45rem}
+.block-head p{margin:0;color:var(--muted);font-size:.95rem}
+
+/* I can checklist */
+.ican{list-style:none;margin:0;padding:0;background:var(--paper);border:1px solid var(--line);border-radius:10px;overflow:hidden}
+.ican li{display:grid;grid-template-columns:1fr auto;gap:.4rem 1rem;align-items:center;padding:.6rem 1rem;border-bottom:1px solid var(--line)}
+.ican li:last-child{border-bottom:0}
+.ican .grp{background:var(--sea-soft);font-family:var(--head);font-weight:700;color:var(--deep);display:block}
+.ican .txt small{display:block;color:var(--muted)}
+.conf{display:flex;gap:.3rem;flex-wrap:wrap}
+.conf button{border:1.5px solid var(--line);background:var(--paper);border-radius:999px;padding:.2rem .7rem;font-size:.88rem;cursor:pointer;color:var(--muted)}
+.conf button[aria-pressed="true"][data-v="0"]{background:#F6DADA;border-color:var(--bad);color:var(--bad);font-weight:700}
+.conf button[aria-pressed="true"][data-v="1"]{background:var(--sand-soft);border-color:var(--sand);color:#6b5208;font-weight:700}
+.conf button[aria-pressed="true"][data-v="2"]{background:var(--good-soft);border-color:var(--good);color:var(--good);font-weight:700}
+@media (max-width:640px){.ican li{grid-template-columns:1fr}}
+
+/* Controls */
+.bar{position:sticky;top:0;z-index:5;background:var(--deep);color:#E8F1F0;margin-top:2rem}
+.bar .wrap{display:flex;flex-wrap:wrap;gap:.6rem 1.2rem;align-items:center;padding-top:.6rem;padding-bottom:.6rem}
+.tabs{display:flex;gap:.3rem;flex-wrap:wrap}
+.tabs button{border:1.5px solid #2C5F67;background:transparent;color:#E8F1F0;border-radius:999px;padding:.3rem .9rem;cursor:pointer;font-weight:700}
+.tabs button[aria-pressed="true"]{background:var(--sand);border-color:var(--sand);color:var(--deep)}
+.switch{display:inline-flex;align-items:center;gap:.5rem;cursor:pointer;font-weight:700}
+.switch input{position:absolute;opacity:0;width:1px;height:1px}
+.switch .track{width:46px;height:26px;border-radius:999px;background:#2C5F67;position:relative;transition:background .2s}
+.switch .track::after{content:"";position:absolute;top:3px;left:3px;width:20px;height:20px;border-radius:50%;background:#fff;transition:left .2s}
+.switch input:checked + .track{background:var(--sand)}
+.switch input:checked + .track::after{left:23px}
+.switch input:focus-visible + .track{outline:3px solid var(--sand);outline-offset:2px}
+.bar .btn-row{display:flex;gap:.5rem;flex-wrap:wrap;margin-left:auto}
+.btn{border:0;border-radius:8px;padding:.5rem .95rem;cursor:pointer;font-weight:700;background:var(--sea);color:#fff}
+.btn:hover{background:var(--deep)}
+.btn.alt{background:var(--paper);color:var(--deep);border:1.5px solid var(--deep)}
+.btn.alt:hover{background:var(--sand-soft)}
+.bar .btn.alt{border-color:var(--paper)}
+.btn.small{padding:.3rem .7rem;font-size:.9rem}
+
+/* Papers and questions */
+.paper-head{display:flex;flex-wrap:wrap;align-items:baseline;gap:.4rem 1rem;margin:2rem 0 1rem;border-bottom:2px solid var(--deep);padding-bottom:.4rem}
+.paper-head h2{font-size:1.5rem}
+.paper-head p{margin:0;color:var(--muted)}
+.ratio{border-collapse:collapse;margin:.3rem 0 1rem;background:var(--paper);font-family:var(--head)}
+.ratio th,.ratio td{border:1px solid var(--line);padding:.3rem .8rem;text-align:center}
+.ratio th{background:var(--sea-soft)}
+.qcard{background:var(--paper);border:1px solid var(--line);border-radius:10px;margin:0 0 1rem;overflow:hidden;scroll-margin-top:5rem}
+.qtop{display:flex;flex-wrap:wrap;align-items:center;gap:.4rem .8rem;padding:.7rem 1.1rem;border-bottom:1px solid var(--line);background:#FBFCFC}
+.qnum{font-family:var(--head);font-weight:700;font-size:1.15rem;color:var(--deep)}
+.qtag{font-size:.82rem;color:var(--muted)}
+.qmarks{font-family:var(--head);font-weight:700;color:var(--assess);margin-left:auto}
+.again{background:none;border:1.5px solid var(--line);border-radius:999px;padding:.15rem .7rem;cursor:pointer;color:var(--sea);font-size:.88rem;font-weight:700}
+.again:hover{border-color:var(--sea)}
+.qbody{padding:1rem 1.1rem;display:grid;grid-template-columns:1fr auto;gap:.5rem 1.5rem;align-items:start}
+.qbody.nofig{grid-template-columns:1fr}
+@media (max-width:700px){.qbody{grid-template-columns:1fr}}
+.qtext p{margin:0 0 .5rem}
+.parts{list-style:none;margin:0;padding:0;display:flex;flex-wrap:wrap;gap:.5rem 2.2rem}
+.parts.stack{flex-direction:column}
+.parts li{display:flex;gap:.45rem;align-items:baseline}
+.parts .lab{font-weight:700;color:var(--sea)}
+.parts .pm{color:var(--assess);font-size:.85rem;font-weight:700}
+.parts.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:1rem 1.5rem}
+.parts.grid li{flex-direction:column;align-items:stretch;gap:.2rem}
+.parts.grid svg.fig{width:100%;max-width:300px}
+svg.fig{display:block;width:280px;max-width:100%;height:auto}
+svg.fig text{font-family:var(--head);font-size:15px;fill:var(--ink)}
+svg.fig .lbl{font-weight:600}
+svg.fig .unk{fill:var(--sea);font-weight:700}
+
+.help{margin:0 1.1rem 1rem;background:var(--sand-soft);border-left:5px solid var(--sand);border-radius:8px;padding:.75rem 1rem}
+.help h3{font-size:.95rem;margin:0 0 .3rem;color:#6b5208}
+.help ol,.help ul{margin:.2rem 0 .2rem;padding-left:1.25rem}
+.help li{margin:.2rem 0}
+.help .pl{font-weight:700;color:#6b5208}
+.blank{display:inline-block;min-width:2.6em;border-bottom:2px solid #6b5208;margin:0 .15em}
+.qfoot{display:flex;flex-wrap:wrap;gap:.5rem;padding:0 1.1rem 1rem}
+
+.sol{margin:0 1.1rem 1.1rem;border:1.5px solid var(--sea);border-radius:8px;overflow:hidden}
+.sol h3{font-size:1rem;background:var(--sea);color:#fff;padding:.45rem .9rem;margin:0;display:flex;justify-content:space-between;flex-wrap:wrap;gap:.5rem}
+.sol h3 span{font-weight:400;font-size:.9rem}
+.solpart{padding:.5rem .9rem;border-bottom:1px solid var(--line)}
+.solpart:last-child{border-bottom:0}
+.solpart .pl{font-weight:700;color:var(--sea)}
+.line{display:grid;grid-template-columns:2.2rem 1fr auto;gap:.5rem;align-items:baseline;padding:.2rem 0}
+.line .mk{font-family:var(--head);font-weight:700;color:var(--assess)}
+.line .tick{display:inline-flex;align-items:center;gap:.3rem;font-size:.85rem;color:var(--muted);cursor:pointer;white-space:nowrap}
+.line .tick input{width:20px;height:20px;accent-color:var(--good);cursor:pointer;margin:0}
+.line.got{background:var(--good-soft);border-radius:4px}
+.line .ans{font-weight:700;color:var(--deep)}
+.watch{background:#FDF0F0;border-radius:6px;padding:.4rem .7rem;margin:.4rem 0 .2rem;font-size:.95rem}
+.watch b{color:var(--bad)}
+.revise{padding:.5rem .9rem;background:var(--sea-soft);font-size:.95rem}
+
+/* Score */
+.score{background:var(--paper);border:1px solid var(--line);border-radius:10px;padding:1rem 1.15rem}
+.score table{border-collapse:collapse;width:100%;max-width:640px}
+.score th,.score td{text-align:left;padding:.4rem .5rem;border-bottom:1px solid var(--line)}
+.score td.n{font-family:var(--head);font-weight:700;white-space:nowrap}
+.meter{height:10px;background:var(--line);border-radius:999px;overflow:hidden;min-width:120px}
+.meter span{display:block;height:100%;background:var(--good)}
+.next{margin:.8rem 0 0;padding-left:1.2rem}
+.muted{color:var(--muted)}
+footer{color:var(--muted);font-size:.9rem;padding:2.5rem 0 3rem}
+
+@media print{
+  .topbar,.bar,.again,.qfoot,.conf,#score,#ican,.cards,.revise,.line .tick{display:none!important}
+  body{background:#fff;font-size:11pt}
+  .qcard{break-inside:avoid;border-color:#999}
+  .sol{break-inside:avoid}
+}
+</style>
+</head>
+<body>
+<header class="topbar">
+  <a class="brand" href="../../index.html#S3-t2-revision-and-class-assessments">BGE Maths</a>
+  <span class="crumbs">S3 · Term 2 · Test preparation</span>
+</header>
+
+<div class="wrap">
+  <section class="hero">
+    <p class="kicker">S3 Term 2 · Test preparation</p>
+    <h1>Get ready for your S3 Term 2 maths test</h1>
+    <p class="lede">Everything for the test is on this page. Check what you can do, try two practice papers set out like the real test,
+      switch on help boxes if you need a start, then mark your work with the worked solutions. The practice papers have
+      different numbers and contexts from the real test. Press <b>New numbers</b> to practise a question again.</p>
+  </section>
+
+  <div class="cards">
+    <div class="card">
+      <h2>What's in the test</h2>
+      <div class="paperrow"><span><b>Paper 1</b> <span class="badge nc">No calculator</span></span><span>40 minutes</span></div>
+      <div class="paperrow"><span><b>Paper 2</b> <span class="badge c">Calculator</span></span><span>50 minutes</span></div>
+      <ul>
+        <li>Powers, roots and scientific notation</li>
+        <li>Pythagoras</li>
+        <li>Trigonometry (SOHCAHTOA)</li>
+      </ul>
+    </div>
+    <div class="card">
+      <h2>On the day</h2>
+      <ul>
+        <li>Bring a pencil, a ruler and a scientific calculator.</li>
+        <li>Check your calculator is in <b>degrees</b>: you should see a small <b>D</b> or <b>DEG</b> on the screen.</li>
+        <li>Show all your working. Marks are given for working, not just answers.</li>
+        <li>Round only at the end, and give the accuracy the question asks for.</li>
+      </ul>
+    </div>
+    <div class="card">
+      <h2>Revise a topic</h2>
+      <ul class="links" id="links"></ul>
+    </div>
+  </div>
+
+  <section class="block" id="ican">
+    <div class="block-head"><h2>What I can do</h2><p>Tick how you feel now, and again after the practice papers. Saved on this device.</p></div>
+    <ul class="ican" id="icanList"></ul>
+  </section>
+</div>
+
+<div class="bar" id="bar">
+  <div class="wrap">
+    <div class="tabs" role="group" aria-label="Show which paper">
+      <button type="button" data-show="1" aria-pressed="true">Paper 1</button>
+      <button type="button" data-show="2" aria-pressed="false">Paper 2</button>
+      <button type="button" data-show="all" aria-pressed="false">Both papers</button>
+    </div>
+    <label class="switch"><input type="checkbox" id="scaff"><span class="track" aria-hidden="true"></span>Help boxes</label>
+    <div class="btn-row">
+      <button type="button" class="btn alt small" id="newAll">New numbers for every question</button>
+      <button type="button" class="btn alt small" id="printBtn">Print</button>
+      <a class="btn small" href="#score" style="text-decoration:none">My marks</a>
+    </div>
+  </div>
+</div>
+
+<div class="wrap">
+  <section id="paper1">
+    <div class="paper-head"><h2>Practice Paper 1</h2><span class="badge nc">No calculator</span><p>40 minutes · <span data-total="1"></span> marks</p></div>
+    <div id="p1"></div>
+  </section>
+  <section id="paper2">
+    <div class="paper-head"><h2>Practice Paper 2</h2><span class="badge c">Calculator</span><p>50 minutes · <span data-total="2"></span> marks</p></div>
+    <div id="p2"></div>
+  </section>
+
+  <section class="block" id="score">
+    <div class="block-head"><h2>My marks</h2><p>Tick the marks you got in each worked solution. Saved on this device.</p></div>
+    <div class="score" id="scoreBox"></div>
+  </section>
+
+  <footer>S3 Term 2 · MTH 4-06a, MTH 4-06b, MTH 4-16a · Sir E Scott School Mathematics</footer>
+</div>
+
+<script>
+/* =====================================================================
+   S3 Term 2 test preparation page.
+   Each question below matches a question type in the real assessment
+   (same paper, same marks) but uses different numbers and contexts.
+   Numbers are made by a seeded generator, so everyone sees the same
+   first version; "New numbers" gives another one.
+   To change the topic links or the I can list, edit LINKS and ICAN.
+   ===================================================================== */
+const KEY = "s3t2-testprep-v1";
+const TOPIC = {
+  pow:  {name:"Powers, roots and scientific notation", page:"../../4 S3/T2 01 Powers, roots and scientific notation/Topic page - Powers, roots and scientific notation.html"},
+  pyth: {name:"Pythagoras", page:"../../4 S3/T2 02 Pythagoras/Topic page - Pythagoras.html"},
+  trig: {name:"Trigonometry (SOHCAHTOA)", page:"../../4 S3/T2 03 SOHCAHTOA/Topic page - SOHCAHTOA.html"}
+};
+const LINKS = [
+  {t:"Powers, roots and scientific notation", d:"Topic page: notes, examples and questions", h:TOPIC.pow.page},
+  {t:"Pythagoras", d:"Topic page: notes, examples and questions", h:TOPIC.pyth.page},
+  {t:"SOHCAHTOA", d:"Topic page: notes, examples and questions", h:TOPIC.trig.page},
+  {t:"Preparation pack (PDF to print)", d:"Checklists, worked examples and practice, answers at the back", h:"S3_Term2_Assessment_Preparation_Pack_Powers_SciNotation_Pythagoras_Trig_MTH4-06ab_MTH4-16a.pdf"},
+  {t:"After the test: reflection sheet", d:"Look back at your marks and plan what to fix", h:"S3_Term2_Assessment_Reflection.pdf"}
+];
+// [group, I can..., topic, topic-page step]
+const ICAN = [
+  ["pow","evaluate powers and roots without a calculator, including decimals","pow",1],
+  ["pow","say which two whole numbers a square root lies between","pow",2],
+  ["pow","use a calculator for powers and roots","pow",3],
+  ["pow","write numbers in scientific notation and change them back","pow",5],
+  ["pow","multiply and divide in scientific notation, with and without a calculator","pow",10],
+  ["pyth","calculate the hypotenuse and a shorter side","pyth",2],
+  ["pyth","calculate the distance between two points","pyth",4],
+  ["pyth","use the converse of Pythagoras to show a triangle is right-angled","pyth",7],
+  ["pyth","use Pythagoras in isosceles triangles, circles and cuboids","pyth",5],
+  ["trig","label the hypotenuse, opposite and adjacent sides","trig",1],
+  ["trig","find a side or an angle using a ratio table (no calculator)","trig",2],
+  ["trig","choose sin, cos or tan and find a side or an angle with a calculator","trig",6],
+  ["trig","use angles of elevation and depression","trig",8],
+  ["trig","solve bearings problems with Pythagoras and trigonometry","trig",9]
+];
+
+/* ---------------------------------------------------------------- helpers */
+function mulberry(a){return()=>{a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296;};}
+function Rng(seed){const f=mulberry(seed*7919+104729);const R={f,
+  int:(a,b)=>a+Math.floor(f()*(b-a+1)),
+  pick:a=>a[Math.floor(f()*a.length)],
+  chance:p=>f()<p,
+  shuffle:a=>{a=[...a];for(let i=a.length-1;i>0;i--){const j=Math.floor(f()*(i+1));[a[i],a[j]]=[a[j],a[i]];}return a;}};return R;}
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const neg=n=>n<0?'−'+Math.abs(n):String(n);
+const sup=e=>`<sup>${neg(e)}</sup>`;
+const sn=(m,e)=>`${m} × 10${sup(e)}`;
+const B=`<span class="blank"></span>`;
+const isInt=v=>Math.abs(v-Math.round(v))<1e-9;
+const tidy=v=>{const r=Math.round(v*1e6)/1e6;return (r<0?'−':'')+String(Math.abs(r));};
+const dp=(v,n)=>v.toFixed(n);
+const cut=(v,n=4)=>Math.abs(v*10**n-Math.round(v*10**n))<1e-7?tidy(v):(Math.floor(v*10**n+1e-9)/10**n).toFixed(n)+'…';
+const show=(v,n)=>isInt(v)?String(Math.round(v)):`${cut(v)} = ${dp(v,n)}`;   // working line: exact, or calculator value then rounded
+const fin=(v,n)=>isInt(v)?String(Math.round(v)):dp(v,n);                       // final answer
+const DEG=Math.PI/180;
+const FN={sin:a=>Math.sin(a*DEG),cos:a=>Math.cos(a*DEG),tan:a=>Math.tan(a*DEG)};
+const INV={sin:v=>Math.asin(v)/DEG,cos:v=>Math.acos(v)/DEG,tan:v=>Math.atan(v)/DEG};
+const RATIO={sin:['O','H'],cos:['A','H'],tan:['O','A']}, CARD={sin:'SOH',cos:'CAH',tan:'TOA'};
+const NAME={H:'hypotenuse',O:'opposite',A:'adjacent'};
+const which=(p,q)=>[p,q].includes('H')?([p,q].includes('O')?'sin':'cos'):'tan';
+const pad3=v=>String(Math.round(v)).padStart(3,'0')+'°';
+
+// group digits: 5 400 000 and 0.000 72 (only when 5 or more digits)
+function grp(s){
+  let [i,d]=s.split('.');
+  if(i.length>=5) i=i.replace(/\B(?=(\d{3})+(?!\d))/g,' ');
+  if(d&&d.length>=5) d=d.replace(/(\d{3})(?=\d)/g,'$1 ');
+  return d?i+'.'+d:i;
+}
+// mantissa string like "3.08" and power of ten -> ordinary number string
+function ordinary(m,e){
+  const digits=m.replace('.',''), p=(m.indexOf('.')<0?m.length:m.indexOf('.'))+e;
+  let out;
+  if(p>=digits.length) out=digits+'0'.repeat(p-digits.length);
+  else if(p<=0) out='0.'+'0'.repeat(-p)+digits;
+  else out=digits.slice(0,p)+'.'+digits.slice(p);
+  if(out.includes('.')) out=out.replace(/0+$/,'').replace(/\.$/,'');
+  return out;
+}
+// number to scientific notation, exact (from toExponential)
+function toSN(v){const [m,e]=v.toExponential(10).split('e');return sn(String(Number(m)),Number(e));}
+function toSNr(v,sf){const [m,e]=v.toExponential(sf-1).split('e');return sn(m,Number(e));}
+
+/* ---------------------------------------------------------------- diagrams */
+const W=280,H=200;
+const u2=(a,b)=>{const x=b[0]-a[0],y=b[1]-a[1],l=Math.hypot(x,y)||1;return [x/l,y/l];};
+const add=(p,v,k)=>[p[0]+v[0]*k,p[1]+v[1]*k];
+const pt=p=>`${p[0].toFixed(1)},${p[1].toFixed(1)}`;
+function txt(p,s,anchor='middle',cls='lbl'){return `<text x="${p[0].toFixed(1)}" y="${p[1].toFixed(1)}" text-anchor="${anchor}" class="${cls}">${s}</text>`;}
+function lab(s){return s===undefined||s===''?'':s;}
+function cls(s){return /\d/.test(String(s))?'lbl':'lbl unk';}
+function arc(V,A,Bp,r,label,rl){
+  const u=u2(V,A),v=u2(V,Bp),p1=add(V,u,r),p2=add(V,v,r),sw=(u[0]*v[1]-u[1]*v[0])>0?1:0;
+  const bi=u2([0,0],[u[0]+v[0],u[1]+v[1]]), deg=Math.acos(Math.max(-1,Math.min(1,u[0]*v[0]+u[1]*v[1])))/DEG;
+  if(!rl) rl=r+15+Math.max(0,45-deg)*1.7;
+  return `<path d="M${pt(p1)} A${r},${r} 0 0 ${sw} ${pt(p2)}" fill="none" stroke="var(--ink)" stroke-width="1.6"/>`+
+    (label?txt(add(add(V,bi,rl),[0,1],5),label,'middle',cls(label)):'');
+}
+function svg(inner,label){return `<svg class="fig" viewBox="0 0 ${W} ${H}" role="img" aria-label="${esc(label||'Diagram')}">${inner}</svg>`;}
+
+// right-angled triangle: right angle R, base R-P (horizontal), height R-Q (vertical)
+function rtri(o){
+  let b=o.b,h=o.h; const k=b/h; if(k>2.3) h=b/2.3; if(k<1/2.3) b=h/2.3;
+  const pad=44, sc=Math.min((W-2*pad)/b,(H-2*pad)/h), sw=b*sc, sh=h*sc, x0=(W-sw)/2, y1=(H+sh)/2;
+  let R=[x0,y1],P=[x0+sw,y1],Q=[x0,y1-sh];
+  if(o.flip){const m=p=>[W-p[0],p[1]];R=m(R);P=m(P);Q=m(Q);}
+  const u=u2(R,P),v=u2(R,Q),s=13;
+  let g=`<polygon points="${pt(R)} ${pt(P)} ${pt(Q)}" fill="#F7FBFB" stroke="var(--deep)" stroke-width="2.2" stroke-linejoin="round"/>`;
+  g+=`<polyline points="${pt(add(R,u,s))} ${pt(add(add(R,u,s),v,s))} ${pt(add(R,v,s))}" fill="none" stroke="var(--deep)" stroke-width="1.5"/>`;
+  const L=o.lab||{};
+  if(lab(L.b)) g+=txt([(R[0]+P[0])/2,R[1]+22],L.b,'middle',cls(L.b));
+  if(lab(L.h)){const d=Math.sign(R[0]-P[0]);g+=txt([R[0]+d*10,(R[1]+Q[1])/2+5],L.h,d<0?'end':'start',cls(L.h));}
+  if(lab(L.c)){const m=[(P[0]+Q[0])/2,(P[1]+Q[1])/2],n=u2(R,m),p=add(m,n,16);g+=txt([p[0],p[1]+5],L.c,n[0]>.3?'start':n[0]<-.3?'end':'middle',cls(L.c));}
+  if(o.ang==='P') g+=arc(P,R,Q,26,o.angLab);
+  if(o.ang==='Q') g+=arc(Q,R,P,26,o.angLab);
+  if(o.vx){const G=[(R[0]+P[0]+Q[0])/3,(R[1]+P[1]+Q[1])/3];[[R,o.vx[0]],[P,o.vx[1]],[Q,o.vx[2]]].forEach(([V,s])=>{if(s){const p=add(V,u2(G,V),15);g+=txt([p[0],p[1]+5],s);}});}
+  return svg(g,o.aria||'Right-angled triangle');
+}
+function iso(o){
+  const hb=o.base/2, ht=Math.sqrt(o.side*o.side-hb*hb), pad=40, sc=Math.min((W-2*pad)/o.base,(H-2*pad)/ht);
+  const bw=o.base*sc, bh=ht*sc, x0=(W-bw)/2, y1=(H+bh)/2;
+  const A=[W/2,y1-bh],L=[x0,y1],Rr=[x0+bw,y1];
+  let g=`<polygon points="${pt(A)} ${pt(L)} ${pt(Rr)}" fill="#F7FBFB" stroke="var(--deep)" stroke-width="2.2" stroke-linejoin="round"/>`;
+  const mk=(a,b)=>{const m=[(a[0]+b[0])/2,(a[1]+b[1])/2],n=[-(b[1]-a[1]),b[0]-a[0]],l=Math.hypot(...n);return `<line x1="${m[0]-n[0]/l*6}" y1="${m[1]-n[1]/l*6}" x2="${m[0]+n[0]/l*6}" y2="${m[1]+n[1]/l*6}" stroke="var(--deep)" stroke-width="1.6"/>`;};
+  g+=mk(A,L)+mk(A,Rr);
+  g+=txt([(A[0]+L[0])/2-12,(A[1]+L[1])/2],o.ls,'end')+txt([(A[0]+Rr[0])/2+12,(A[1]+Rr[1])/2],o.ls,'start')+txt([W/2,y1+22],o.lb);
+  g+=txt([A[0],A[1]-8],o.v[0])+txt([L[0]-10,L[1]+5],o.v[1],'end')+txt([Rr[0]+10,Rr[1]+5],o.v[2],'start');
+  return svg(g,'Isosceles triangle');
+}
+function circ(o){
+  const cx=140,cy=88,rp=78,s=rp/o.r,y=cy+o.d*s,hx=Math.sqrt(o.r*o.r-o.d*o.d)*s;
+  let g=`<circle cx="${cx}" cy="${cy}" r="${rp}" fill="#F7FBFB" stroke="var(--deep)" stroke-width="2.2"/>`;
+  g+=`<line x1="${cx-hx}" y1="${y}" x2="${cx+hx}" y2="${y}" stroke="var(--deep)" stroke-width="2.2"/>`;
+  g+=`<line x1="${cx}" y1="${cy}" x2="${cx}" y2="${y}" stroke="var(--deep)" stroke-width="1.6" stroke-dasharray="5 4"/>`;
+  g+=`<polyline points="${cx+9},${y} ${cx+9},${y-9} ${cx},${y-9}" fill="none" stroke="var(--deep)" stroke-width="1.3"/>`;
+  g+=`<circle cx="${cx}" cy="${cy}" r="3" fill="var(--deep)"/>`;
+  g+=txt([cx-8,cy-6],'O','end')+txt([cx-hx-8,y+5],'A','end')+txt([cx+hx+8,y+5],'B','start')+txt([cx,y+20],'M');
+  return svg(g,'Circle with a chord');
+}
+function cub(o){
+  const dk=.55,dyk=.42,sc=Math.min(175/(o.l+o.w*dk),130/(o.h+o.w*dyk));
+  const fw=o.l*sc,fh=o.h*sc,dx=o.w*sc*dk,dy=o.w*sc*dyk,x0=(W-fw-dx)/2,y0=(H+fh+dy)/2+2;
+  const A=[x0,y0],Bq=[x0+fw,y0],C=[x0+fw,y0-fh],D=[x0,y0-fh],sh=p=>[p[0]+dx,p[1]-dy];
+  const E=sh(A),F=sh(Bq),G=sh(C),Hh=sh(D);
+  const ln=(a,b,d)=>`<line x1="${a[0]}" y1="${a[1]}" x2="${b[0]}" y2="${b[1]}" stroke="var(--deep)" stroke-width="${d?1.3:2}"${d?' stroke-dasharray="5 4"':''}/>`;
+  let g=`<polygon points="${pt(A)} ${pt(Bq)} ${pt(C)} ${pt(D)}" fill="#F7FBFB"/>`;
+  g+=ln(A,Bq)+ln(Bq,C)+ln(C,D)+ln(D,A)+ln(Bq,F)+ln(C,G)+ln(D,Hh)+ln(F,G)+ln(G,Hh)+ln(A,E,1)+ln(E,F,1)+ln(E,Hh,1);
+  g+=`<line x1="${A[0]}" y1="${A[1]}" x2="${G[0]}" y2="${G[1]}" stroke="var(--sea)" stroke-width="2" stroke-dasharray="7 4"/>`;
+  g+=txt([A[0]-8,A[1]+14],'A','end')+txt([G[0]+8,G[1]-4],'G','start');
+  g+=txt([(A[0]+Bq[0])/2,A[1]+22],o.ll)+txt([D[0]-8,(A[1]+D[1])/2+5],o.lh,'end')+txt([(Bq[0]+F[0])/2+10,(Bq[1]+F[1])/2+12],o.lw,'start');
+  return svg(g,'Cuboid with space diagonal AG');
+}
+function elev(o){
+  const gy=178,ex=72,ey=140,ox=242,oy=36;
+  let g=`<line x1="10" y1="${gy}" x2="${W-10}" y2="${gy}" stroke="var(--deep)" stroke-width="2"/>`;
+  g+=`<circle cx="${ex}" cy="${ey}" r="7" fill="none" stroke="var(--deep)" stroke-width="2"/><line x1="${ex}" y1="${ey+7}" x2="${ex}" y2="${gy-14}" stroke="var(--deep)" stroke-width="2"/><line x1="${ex}" y1="${gy-14}" x2="${ex-7}" y2="${gy}" stroke="var(--deep)" stroke-width="2"/><line x1="${ex}" y1="${gy-14}" x2="${ex+7}" y2="${gy}" stroke="var(--deep)" stroke-width="2"/><line x1="${ex-9}" y1="${ey+16}" x2="${ex+9}" y2="${ey+16}" stroke="var(--deep)" stroke-width="2"/>`;
+  if(o.obj==='building') g+=`<rect x="${ox-6}" y="${oy}" width="40" height="${gy-oy}" fill="#E8EEF0" stroke="var(--deep)" stroke-width="2"/>`;
+  else if(o.obj==='tower') g+=`<polygon points="${ox-14},${gy} ${ox},${oy} ${ox+14},${gy}" fill="#E8EEF0" stroke="var(--deep)" stroke-width="2"/>`;
+  else g+=`<line x1="${ox}" y1="${gy}" x2="${ox}" y2="${oy}" stroke="var(--deep)" stroke-width="3"/><polygon points="${ox},${oy} ${ox+30},${oy+9} ${ox},${oy+18}" fill="var(--sand)" stroke="var(--deep)"/>`;
+  const top=[ox-(o.obj==='building'?6:0),oy];
+  g+=`<line x1="${ex}" y1="${ey}" x2="${top[0]}" y2="${ey}" stroke="var(--muted)" stroke-width="1.4" stroke-dasharray="5 4"/>`;
+  g+=`<line x1="${ex}" y1="${ey}" x2="${top[0]}" y2="${top[1]}" stroke="var(--sea)" stroke-width="1.8" stroke-dasharray="7 4"/>`;
+  g+=arc([ex,ey],[top[0],ey],top,34,o.ang,52);
+  g+=txt([(ex+top[0])/2,gy+18],o.d)+txt([ex-14,(ey+gy)/2+5],o.e,'end');
+  return svg(g,'Angle of elevation');
+}
+function dep(o){
+  const gy=178,cx=70,ty=46,bx=246;
+  let g=`<line x1="10" y1="${gy}" x2="${W-10}" y2="${gy}" stroke="var(--deep)" stroke-width="2"/>`;
+  if(o.obj==='lighthouse') g+=`<polygon points="${cx-30},${gy} ${cx-22},${ty} ${cx-2},${ty} ${cx+6},${gy}" fill="#F3E3E3" stroke="var(--deep)" stroke-width="2"/><rect x="${cx-24}" y="${ty-14}" width="24" height="14" fill="var(--sand)" stroke="var(--deep)"/>`;
+  else g+=`<polygon points="10,${gy} 10,${ty} ${cx},${ty} ${cx+8},${gy}" fill="#E8EEE6" stroke="var(--deep)" stroke-width="2"/>`;
+  const T=[o.obj==='lighthouse'?cx-2:cx,ty];
+  g+=`<path d="M${bx-16},${gy-2} L${bx+16},${gy-2} L${bx+10},${gy+6} L${bx-10},${gy+6} Z" fill="var(--sea)"/><line x1="${bx}" y1="${gy-2}" x2="${bx}" y2="${gy-18}" stroke="var(--deep)" stroke-width="1.5"/>`;
+  g+=`<line x1="${T[0]}" y1="${ty}" x2="${W-12}" y2="${ty}" stroke="var(--muted)" stroke-width="1.4" stroke-dasharray="5 4"/>`;
+  g+=`<line x1="${T[0]}" y1="${ty}" x2="${bx}" y2="${gy-4}" stroke="var(--sea)" stroke-width="1.8" stroke-dasharray="7 4"/>`;
+  g+=arc(T,[W-12,ty],[bx,gy-4],40,o.ang,58);
+  g+=txt([o.obj==='lighthouse'?cx+12:cx+16,(ty+gy)/2],o.h,'start');
+  return svg(g,'Angle of depression');
+}
+function bear(o){
+  const sc=Math.min(150/o.a,170/o.b), a=o.a*sc, b=o.b*sc, sy=o.ns==='N'?1:-1, sx=o.ew==='E'?1:-1;
+  const x0=W/2-sx*b/2, y0=H/2+sy*a/2, M=[x0,y0-sy*a], E=[M[0]+sx*b,M[1]];
+  const cxN=sx>0?28:W-28;
+  let g=`<line x1="${cxN}" y1="62" x2="${cxN}" y2="26" stroke="var(--muted)" stroke-width="1.8"/><polygon points="${cxN-6},${34} ${cxN},${20} ${cxN+6},${34}" fill="var(--muted)"/>`+txt([cxN,15],'N');
+  g+=`<polyline points="${x0},${y0} ${pt(M)} ${pt(E)}" fill="none" stroke="var(--deep)" stroke-width="2.2"/>`;
+  g+=`<line x1="${x0}" y1="${y0}" x2="${E[0]}" y2="${E[1]}" stroke="var(--sea)" stroke-width="1.8" stroke-dasharray="7 4"/>`;
+  g+=`<circle cx="${x0}" cy="${y0}" r="4" fill="var(--deep)"/><circle cx="${E[0]}" cy="${E[1]}" r="4" fill="var(--sea)"/>`;
+  g+=txt([x0-sx*10,(y0+M[1])/2+5],o.la,sx>0?'end':'start')+txt([(M[0]+E[0])/2,M[1]+(sy>0?-10:22)],o.lb);
+  g+=txt([x0,y0+(sy>0?22:-12)],o.s)+txt([E[0]+sx*10,E[1]+5],o.e,sx>0?'start':'end');
+  return svg(g,'Journey diagram');
+}
+
+/* ---------------------------------------------------------------- questions
+   Each gen(r) returns {intro, fig, stack, parts:[{lab, q, help:[...], sol:[[mark, html], ...], watch}]}
+   A sol line with mark 1 is a marking point (•). Marks per part = number of marking points. */
+const QS = [
+/* ===== Paper 1: non-calculator ===== */
+{n:1,paper:1,topic:'pow',step:1,gen:r=>{
+  const a=r.pick([2,3,5,6,10]), b=r.pick([81,121,169,196,225]), c=r.pick([8,27,64,216,1000]);
+  const [d1,d2]=r.pick([[2,4],[2,6],[3,4],[10,5],[2,7],[3,3]]), e=r.pick([2,4,5,6,7,8]), f=r.pick([4,16,25,36,64,81]);
+  const pw=(x,n)=>x**n, rt=Math.round(Math.sqrt(b)), cr=Math.round(Math.cbrt(c)), ee=(e*e)/100, ff=Math.sqrt(f)/10;
+  return {intro:'Evaluate:',parts:[
+    {lab:'(a)',q:`${a}${sup(3)}`,sol:[[1,`${a} × ${a} × ${a} = <span class="ans">${pw(a,3)}</span>`]]},
+    {lab:'(b)',q:`√${b}`,sol:[[1,`${rt} × ${rt} = ${b}, so √${b} = <span class="ans">${rt}</span>`]]},
+    {lab:'(c)',q:`∛${c}`,sol:[[1,`${cr} × ${cr} × ${cr} = ${c}, so ∛${c} = <span class="ans">${cr}</span>`]]},
+    {lab:'(d)',q:`${d1}${sup(d2)}`,sol:[[1,`${Array(d2).fill(d1).join(' × ')} = <span class="ans">${pw(d1,d2)}</span>`]]},
+    {lab:'(e)',q:`0.${e}${sup(2)}`,sol:[[1,`0.${e} × 0.${e} = <span class="ans">${tidy(ee)}</span> (${e} × ${e} = ${e*e}, and 2 decimal places)`]]},
+    {lab:'(f)',q:`√${tidy(f/100)}`,sol:[[1,`${tidy(ff)} × ${tidy(ff)} = ${tidy(f/100)}, so √${tidy(f/100)} = <span class="ans">${tidy(ff)}</span>`]]}],
+   help:[`A power tells you how many times to multiply the number by itself: ${a}${sup(3)} = ${a} × ${a} × ${a}, <b>not</b> ${a} × 3.`,
+     `√ asks: what number times itself gives this? ∛ asks: what number times itself <b>three</b> times gives this?`,
+     `Decimals: 0.${e}${sup(2)} = 0.${e} × 0.${e}. Work out ${e} × ${e}, then count the decimal places in the question (two).`,
+     `Square root of a decimal: √${tidy(f/100)}. Think √${f} = ${Math.sqrt(f)}, then check: ${tidy(ff)} × ${tidy(ff)} = ${B}`],
+   watch:`0.${e}${sup(2)} is <b>not</b> ${tidy(e*e/10)} and √${tidy(f/100)} is <b>not</b> ${tidy(Math.sqrt(f)/100)}: always check by multiplying back.`};
+}},
+{n:2,paper:1,topic:'pow',step:1,gen:r=>{
+  let a,b,c; do{a=r.pick([2,4,5,6]);b=r.pick([2,3,5]);c=r.pick([2,3]);}while(a===3&&b===4&&c===2);
+  const ans=a*a+b*c**3;
+  return {intro:'',parts:[{lab:'',q:`Evaluate ${a}${sup(2)} + ${b} × ${c}${sup(3)}.`,
+    help:[`Powers first (the O in BODMAS): ${a}${sup(2)} = ${B} and ${c}${sup(3)} = ${B}`,`Then multiply: ${b} × ${B} = ${B}`,`Then add: ${B} + ${B} = ${B}`],
+    sol:[[1,`Powers first: ${a}${sup(2)} = ${a*a} and ${c}${sup(3)} = ${c**3}, so ${a*a} + ${b} × ${c**3}`],[1,`= ${a*a} + ${b*c**3} = <span class="ans">${ans}</span>`]],
+    watch:`Adding first gives (${a*a} + ${b}) × ${c**3} = ${(a*a+b)*c**3}, which scores no marks.`}]};
+}},
+{n:3,paper:1,topic:'pow',step:5,gen:r=>{
+  let m1,e1; do{m1=`${r.int(1,9)}.${r.int(1,9)}`;e1=r.int(5,8);}while(m1==='5.4'&&e1===6);
+  let m2,e2; do{m2=`${r.int(1,9)}.${r.int(1,9)}`;e2=-r.int(3,5);}while(m2==='7.2'&&e2===-4);
+  const big=grp(ordinary(m1,e1)), small=grp(ordinary(m2,e2));
+  return {intro:'Write in scientific notation:',parts:[
+    {lab:'(a)',q:big,sol:[[1,`The point moves ${e1} places to the left, so the power is ${e1}: <span class="ans">${sn(m1,e1)}</span>`]]},
+    {lab:'(b)',q:small,sol:[[1,`The point moves ${-e2} places to the right (a small number), so the power is ${neg(e2)}: <span class="ans">${sn(m2,e2)}</span>`]]}],
+   help:[`Scientific notation is <b>a number between 1 and 10</b> × 10 to a power.`,`Place the point after the first non-zero digit and count how many places it moved.`,`Big number → positive power. Small number (less than 1) → negative power.`]};
+}},
+{n:4,paper:1,topic:'pow',step:6,gen:r=>{
+  let m1,e1; do{m1=`${r.int(1,9)}.${r.int(0,9)}${r.int(1,9)}`;e1=r.int(4,6);}while(m1==='3.08'&&e1===5);
+  let m2,e2; do{m2=`${r.int(1,9)}.${r.int(1,9)}`;e2=-r.int(2,4);}while(m2==='6.1'&&e2===-3);
+  return {intro:'Write as an ordinary number:',parts:[
+    {lab:'(a)',q:sn(m1,e1),sol:[[1,`Move the point ${e1} places to the right: <span class="ans">${grp(ordinary(m1,e1))}</span>`]]},
+    {lab:'(b)',q:sn(m2,e2),sol:[[1,`Move the point ${-e2} places to the left: <span class="ans">${grp(ordinary(m2,e2))}</span>`]]}],
+   help:[`Positive power: the number is big, so move the point to the <b>right</b>, filling gaps with zeros.`,`Negative power: the number is small, so move the point to the <b>left</b>.`,`Check: count the places you moved the point. It should match the power.`]};
+}},
+{n:5,paper:1,topic:'pow',step:10,gen:r=>{
+  let a,b,m,n; do{[a,b]=r.pick([[2,4],[3,3],[2,3],[4,2],[3,2],[2,2]]);m=r.int(2,6);n=r.int(2,6);}while(a*b===6&&m+n===9);
+  let c,d,p,q; do{[c,d]=r.pick([[5,6],[4,5],[8,5],[6,5],[5,8],[3,5],[4,4],[6,3]]);p=r.int(2,6);q=r.int(2,5);}while(c===5&&d===4&&p===3&&q===2);
+  const cd=c*d, mm=tidy(cd/10);
+  return {intro:'Calculate, giving each answer in scientific notation:',stack:true,parts:[
+    {lab:'(a)',q:`(${sn(a,m)}) × (${sn(b,n)})`,sol:[[1,`Multiply the numbers: ${a} × ${b} = ${a*b}`],[1,`Add the powers: 10${sup(m)} × 10${sup(n)} = 10${sup(m+n)}, so <span class="ans">${sn(a*b,m+n)}</span>`]]},
+    {lab:'(b)',q:`(${sn(c,p)}) × (${sn(d,q)})`,sol:[[1,`${c} × ${d} = ${cd} and 10${sup(p)} × 10${sup(q)} = 10${sup(p+q)}, giving ${sn(cd,p+q)}`],[1,`${cd} is not between 1 and 10: ${cd} = ${sn(mm,1)}, so the answer is <span class="ans">${sn(mm,p+q+1)}</span>`]]}],
+   help:[`Multiply the front numbers: ${B} × ${B} = ${B}`,`Add the powers of 10: 10${sup('a')} × 10${sup('b')} = 10${sup('a + b')}`,`Is the front number between 1 and 10? If not, adjust it, and change the power to match.`],
+   watch:`In (b) the answer ${sn(cd,p+q)} is not in scientific notation, so it loses the last mark.`};
+}},
+{n:6,paper:1,topic:'pow',step:2,gen:r=>{
+  const n=r.pick([20,30,40,45,60,70,75,80,90,110,140]), lo=Math.floor(Math.sqrt(n));
+  return {parts:[{lab:'',q:`Between which two whole numbers does √${n} lie?`,
+    help:[`List some square numbers: 1, 4, 9, 16, 25, 36, 49, 64, 81, 100, 121, 144 …`,`Which two square numbers is ${n} between? ${B} &lt; ${n} &lt; ${B}`,`Now square root them.`],
+    sol:[[1,`${lo*lo} &lt; ${n} &lt; ${(lo+1)**2}, so √${lo*lo} &lt; √${n} &lt; √${(lo+1)**2}: √${n} lies between <span class="ans">${lo} and ${lo+1}</span>`]]}]};
+}},
+{n:7,paper:1,topic:'pyth',step:2,gen:r=>{
+  const [a,b,c]=r.pick([[5,12,13],[9,12,15],[8,15,17],[12,16,20],[3,4,5],[15,20,25],[7,24,25]]), u=r.pick(['cm','m']), fl=r.chance(.5);
+  const [ba,he]=r.chance(.5)?[a,b]:[b,a];
+  return {fig:rtri({b:ba,h:he,lab:{b:`${ba} ${u}`,h:`${he} ${u}`,c:'x'},flip:fl}),parts:[{lab:'',q:`Calculate the length of the hypotenuse, <i>x</i>.`,
+    help:[`The missing side is the hypotenuse (opposite the right angle), so <b>add</b> the squares.`,`x${sup(2)} = ${ba}${sup(2)} + ${he}${sup(2)} = ${B} + ${B} = ${B}`,`x = √${B} = ${B} ${u}`],
+    sol:[[1,`x${sup(2)} = ${ba}${sup(2)} + ${he}${sup(2)} = ${ba*ba} + ${he*he} = ${c*c}`],[1,`x = √${c*c} = <span class="ans">${c} ${u}</span>`]]}]};
+}},
+{n:8,paper:1,topic:'pyth',step:3,gen:r=>{
+  const [a,b,c]=r.pick([[6,8,10],[8,15,17],[9,12,15],[7,24,25],[12,16,20],[3,4,5],[20,21,29]]), u=r.pick(['cm','m']), known=r.chance(.5)?a:b, ans=known===a?b:a;
+  const onBase=r.chance(.5);
+  return {fig:rtri({b:onBase?known:ans,h:onBase?ans:known,lab:{b:onBase?`${known} ${u}`:'y',h:onBase?'y':`${known} ${u}`,c:`${c} ${u}`},flip:r.chance(.5)}),
+   parts:[{lab:'',q:`Calculate the length of side <i>y</i>.`,
+    help:[`The hypotenuse is given (${c} ${u}), so you want a shorter side: <b>subtract</b> the squares.`,`y${sup(2)} = ${c}${sup(2)} − ${known}${sup(2)} = ${B} − ${B} = ${B}`,`y = √${B} = ${B} ${u}`],
+    sol:[[1,`y${sup(2)} = ${c}${sup(2)} − ${known}${sup(2)} = ${c*c} − ${known*known} = ${ans*ans}`],[1,`y = √${ans*ans} = <span class="ans">${ans} ${u}</span>`]],
+    watch:`Check: a shorter side must be less than the hypotenuse. If you added, you would get √${c*c+known*known}, which is longer than ${c} ${u}.`}]};
+}},
+{n:9,paper:1,topic:'pyth',step:4,gen:r=>{
+  let dx,dy,h,x1,y1; do{[dx,dy,h]=r.pick([[3,4,5],[4,3,5],[6,8,10],[8,6,10],[8,15,17],[15,8,17],[9,12,15],[12,9,15]]);x1=r.int(-5,3);y1=r.int(-4,4);}while(x1>=0&&y1>=0);
+  const sy=r.chance(.4)?-1:1, x2=x1+dx, y2=y1+sy*dy, P=r.pick([['A','B'],['P','Q'],['C','D']]);
+  return {parts:[{lab:'',q:`Calculate the distance between the points ${P[0]}(${neg(x1)}, ${neg(y1)}) and ${P[1]}(${neg(x2)}, ${neg(y2)}).`,
+    help:[`Sketch the two points and join them. Draw a right-angled triangle underneath, with a horizontal and a vertical side.`,`Across: from ${neg(x1)} to ${neg(x2)} is ${B} units. Up or down: from ${neg(y1)} to ${neg(y2)} is ${B} units.`,`${P[0]}${P[1]}${sup(2)} = ${B}${sup(2)} + ${B}${sup(2)}`],
+    sol:[[1,`Horizontal distance ${neg(x2)} − (${neg(x1)}) = ${dx}, vertical distance ${dy}`],[1,`${P[0]}${P[1]}${sup(2)} = ${dx}${sup(2)} + ${dy}${sup(2)} = ${dx*dx} + ${dy*dy} = ${h*h}`],[1,`${P[0]}${P[1]} = √${h*h} = <span class="ans">${h} units</span>`]],
+    watch:`Take care with negatives: from −3 to 5 is 8 steps, not 2.`}]};
+}},
+{n:10,paper:1,topic:'pyth',step:7,gen:r=>{
+  const yes=r.chance(.5), [a,b,c]=yes?r.pick([[8,15,17],[7,24,25],[12,16,20],[10,24,26],[6,8,10],[20,21,29]]):r.pick([[7,9,12],[6,10,12],[5,11,12],[8,14,16],[9,10,14],[10,13,17]]);
+  const L=a*a+b*b, Rr=c*c, u=r.pick(['cm','m']);
+  return {parts:[{lab:'',q:`A triangle has sides of length ${a} ${u}, ${b} ${u} and ${c} ${u}.<br>Is the triangle right-angled? Show working to justify your answer.`,
+    help:[`If it is right-angled, the longest side (${c} ${u}) would be the hypotenuse.`,`Work out the two shorter sides squared and added: ${a}${sup(2)} + ${b}${sup(2)} = ${B} + ${B} = ${B}`,`Work out the longest side squared: ${c}${sup(2)} = ${B}`,`Are they equal? Finish with a sentence that says <b>why</b>, using the words <i>converse of Pythagoras</i>.`],
+    sol:[[1,`${a}${sup(2)} + ${b}${sup(2)} = ${a*a} + ${b*b} = ${L}`],[1,`${c}${sup(2)} = ${Rr}`],
+      [1,yes?`<span class="ans">Yes</span>: by the converse of Pythagoras, since ${a}${sup(2)} + ${b}${sup(2)} = ${c}${sup(2)}, the triangle is right-angled.`:`<span class="ans">No</span>: since ${a}${sup(2)} + ${b}${sup(2)} ≠ ${c}${sup(2)} (${L} ≠ ${Rr}), by the converse of Pythagoras the triangle is not right-angled.`]],
+    watch:`The last mark needs a statement. Just writing "yes" or "no" is not enough.`}]};
+}},
+{n:11,paper:1,topic:'trig',step:1,gen:r=>{
+  const L=r.pick([['p','q','r'],['d','e','f'],['k','l','m'],['s','t','u']]), at=r.chance(.5)?'P':'Q', ask=r.pick(['O','A']);
+  // at P: base = adjacent, height = opposite. at Q: base = opposite, height = adjacent
+  const sides=r.shuffle(L), map=at==='P'?{A:sides[0],O:sides[1],H:sides[2]}:{O:sides[0],A:sides[1],H:sides[2]};
+  const fA=rtri({b:5,h:3.6,lab:{b:at==='P'?map.A:map.O,h:at==='P'?map.O:map.A,c:map.H},ang:at,angLab:'a',flip:r.chance(.5)});
+  // (b) side with table
+  const bq=r.pick([{f:'sin',ang:30,k:r.pick([8,14,18,20]),kn:'H',w:'O'},{f:'cos',ang:60,k:r.pick([10,16,22]),kn:'H',w:'A'},{f:'tan',ang:45,k:r.pick([7,9,13]),kn:'A',w:'O'},{f:'cos',ang:30,k:r.pick([10,20]),kn:'H',w:'A'},{f:'sin',ang:60,k:r.pick([10,20]),kn:'H',w:'O'}]);
+  const TB={sin:{30:.5,45:.707,60:.866},cos:{30:.866,45:.707,60:.5},tan:{30:.577,45:1,60:1.732}};
+  const bv=TB[bq.f][bq.ang], bans=tidy(bq.k*bv), u='cm';
+  const atB=r.chance(.5)?'P':'Q', lb={[bq.kn]:`${bq.k} ${u}`,[bq.w]:'x'}, place=(m,a)=>a==='P'?{b:m.A,h:m.O,c:m.H}:{b:m.O,h:m.A,c:m.H};
+  const shapeB=bq.ang; const bb=atB==='P'?Math.cos(shapeB*DEG):Math.sin(shapeB*DEG), hh=atB==='P'?Math.sin(shapeB*DEG):Math.cos(shapeB*DEG);
+  const figB=rtri({b:bb,h:hh,lab:place(lb,atB),ang:atB,angLab:`${bq.ang}°`,flip:r.chance(.5)});
+  // (c) angle with table
+  const cq=r.pick([{f:'sin',s:r.pick([[5,10],[7,14],[9,18],[8,16]]),ang:30},{f:'cos',s:r.pick([[4,8],[8,16],[9,18],[7,14]]),ang:60},{f:'tan',s:r.pick([[7,7],[11,11],[9,9]]),ang:45}]);
+  const [top,bot]=RATIO[cq.f], lc={[top]:`${cq.s[0]} cm`,[bot]:`${cq.s[1]} cm`}, atC=r.chance(.5)?'P':'Q';
+  const cb=atC==='P'?Math.cos(cq.ang*DEG):Math.sin(cq.ang*DEG), ch=atC==='P'?Math.sin(cq.ang*DEG):Math.cos(cq.ang*DEG);
+  const figC=rtri({b:cb,h:ch,lab:place(lc,atC),ang:atC,angLab:'b',flip:r.chance(.5)});
+  const [bt,bbm]=RATIO[bq.f];
+  const bLine = bq.w===bt ? `x = ${bq.k} × ${bv} = <span class="ans">${bans} cm</span>` : `x = ${bq.k} × ${bv} = <span class="ans">${bans} cm</span>`;
+  return {table:true,grid:true,fig:'',parts:[
+    {lab:'(a)',q:`Which side is the <b>${NAME[ask]}</b> side to the angle marked <i>a</i>?${fA}`,
+      help:[`H (hypotenuse) is the longest side, opposite the right angle.`,`O (opposite) is across from the angle <i>a</i>: it does not touch it.`,`A (adjacent) is next to the angle <i>a</i> and is not the hypotenuse.`],
+      sol:[[1,`The ${NAME[ask]} side is <span class="ans">${map[ask]}</span> (hypotenuse ${map.H}, opposite ${map.O}, adjacent ${map.A}).`]]},
+    {lab:'(b)',q:`Calculate the length of side <i>x</i>.${figB}`,
+      help:[`Label the sides H, O and A from the ${bq.ang}° angle. You know ${NAME[bq.kn]} and want ${NAME[bq.w]}: which of SOH CAH TOA uses both?`,`${bq.f} ${bq.ang}° = ${bt} ÷ ${bbm}. Use the table: ${bq.f} ${bq.ang}° = ${B}`,`Rearrange: x = ${B} × ${B}`],
+      sol:[[1,`${CARD[bq.f]}: ${bq.f} ${bq.ang}° = x ÷ ${bq.k}`],[1,bLine]]},
+    {lab:'(c)',q:`Calculate the size of angle <i>b</i>.${figC}`,
+      help:[`Label H, O and A from angle <i>b</i>. You know ${NAME[top]} and ${NAME[bot]}: so use ${CARD[cq.f]}.`,`${cq.f} b = ${cq.s[0]} ÷ ${cq.s[1]} = ${B}`,`Find that number in the ${cq.f} row of the table. Which angle is it under?`],
+      sol:[[1,`${CARD[cq.f]}: ${cq.f} b = ${cq.s[0]} ÷ ${cq.s[1]} = ${tidy(cq.s[0]/cq.s[1])}`],[1,`From the table, ${cq.f} ${cq.ang}° = ${tidy(cq.s[0]/cq.s[1])}, so b = <span class="ans">${cq.ang}°</span>`]]}]};
+}},
+/* ===== Paper 2: calculator ===== */
+{n:12,paper:2,topic:'pow',step:3,gen:r=>{
+  let a,n; do{a=r.int(13,39)/10;n=r.pick([3,4]);}while(isInt(a)||(a===2.7&&n===4));
+  let c; do{c=r.int(200,900);}while(isInt(Math.cbrt(c))||c===450);
+  let p,q,plus; do{p=r.int(30,95)/10;q=r.int(20,80)/10;plus=r.chance(.6);}while(!plus&&p<=q||p===5.2&&q===3.9);
+  const A=a**n, C=Math.cbrt(c), S=plus?p*p+q*q:p*p-q*q, D=Math.sqrt(S);
+  return {intro:'Use your calculator to evaluate, giving each answer to 2 decimal places where appropriate.',parts:[
+    {lab:'(a)',q:`${a}${sup(n)}`,sol:[[1,`${a}${sup(n)} = ${show(A,2)}: <span class="ans">${fin(A,2)}</span>`]]},
+    {lab:'(b)',q:`∛${c}`,sol:[[1,`∛${c} = ${show(C,2)}: <span class="ans">${fin(C,2)}</span>`]]},
+    {lab:'(c)',q:`√(${p}${sup(2)} ${plus?'+':'−'} ${q}${sup(2)})`,sol:[[1,`${p}${sup(2)} ${plus?'+':'−'} ${q}${sup(2)} = ${tidy(S)}, √${tidy(S)} = ${show(D,2)}: <span class="ans">${fin(D,2)}</span>`]]}],
+   help:[`Powers: use the x<sup>y</sup> or ^ key: ${a} ^ ${n} =`,`Cube root: use the ∛ key (often SHIFT then the √ or x³ key).`,`For √( … ), work out the bracket first, or put the whole thing in brackets on the calculator.`,`Write down the full calculator answer, then round to 2 decimal places.`]};
+}},
+{n:13,paper:2,topic:'pow',step:10,gen:r=>{
+  const C=r.pick([
+    {a:'Jupiter',am:['1.90',27],b:'the Earth',bm:['5.97',24]},
+    {a:'the Sun',am:['1.99',30],b:'Jupiter',bm:['1.90',27]},
+    {a:'Saturn',am:['5.68',26],b:'the Earth',bm:['5.97',24]},
+    {a:'Neptune',am:['1.02',26],b:'the Earth',bm:['5.97',24]},
+    {a:'the Earth',am:['5.97',24],b:'Mars',bm:['6.42',23]}]);
+  const v=Number(C.am[0])*10**C.am[1]/(Number(C.bm[0])*10**C.bm[1]);
+  const cap=s=>s[0].toUpperCase()+s.slice(1);
+  return {parts:[{lab:'',q:`The mass of ${C.a} is ${sn(C.am[0],C.am[1])} kg. The mass of ${C.b} is ${sn(C.bm[0],C.bm[1])} kg.<br>How many times heavier is ${C.a} than ${C.b}? Give your answer to the nearest whole number.`,
+    help:[`"How many times heavier" means <b>divide</b>: the bigger mass ÷ the smaller mass.`,`On the calculator use the ×10${sup('x')} (or EXP) key: ${C.am[0]} ×10${sup('x')} ${C.am[1]} ÷ ${C.bm[0]} ×10${sup('x')} ${C.bm[1]}`,`Round to the nearest whole number.`],
+    sol:[[1,`${sn(C.am[0],C.am[1])} ÷ ${sn(C.bm[0],C.bm[1])} = ${cut(v,3)}`],[1,`${cap(C.a)} is <span class="ans">${Math.round(v)} times</span> heavier.`]]}]};
+}},
+{n:14,paper:2,topic:'pow',step:10,gen:r=>{
+  const C=r.pick([
+    {t:`Light travels ${sn('3',5)} km every second.`,ask:'How far does light travel in one hour?',m:3e5,k:3600,kk:'1 hour = 60 × 60 = 3600 seconds',u:'km'},
+    {t:`A satellite travels ${sn('2.8',4)} km every hour.`,ask:'How far does it travel in one week?',m:2.8e4,k:168,kk:'1 week = 7 × 24 = 168 hours',u:'km'},
+    {t:`Sound travels through steel at ${sn('5.96',3)} metres per second.`,ask:'How far would it travel in one minute?',m:5.96e3,k:60,kk:'1 minute = 60 seconds',u:'metres'},
+    {t:`A website has ${sn('3.7',4)} visits every day.`,ask:'How many visits does it have in one year (365 days)?',m:3.7e4,k:365,kk:'1 year = 365 days',u:'visits'},
+    {t:`A human heart beats about ${sn('1.08',5)} times a day.`,ask:'How many times does it beat in 80 years? (Use 365 days in a year.)',m:1.08e5,k:29200,kk:'80 years = 80 × 365 = 29 200 days',u:'beats'}]);
+  const v=C.m*C.k, [mm,ee]=v.toExponential(10).split('e');
+  return {parts:[{lab:'',q:`${C.t}<br>${C.ask} Give your answer in scientific notation.`,
+    help:[`Change the time into the same units as the rate: ${C.kk.split('=')[0]}= ${B}`,`Multiply: rate × time.`,`Write the calculator answer in scientific notation: a number between 1 and 10 × 10 to a power.`],
+    sol:[[1,`${C.kk}, so ${toSN(C.m)} × ${grp(String(C.k))}`],[1,`= <span class="ans">${sn(String(Number(mm)),Number(ee))} ${C.u}</span>`]]}]};
+}},
+{n:15,paper:2,topic:'pyth',step:8,gen:r=>{
+  const C=r.pick([
+    {t:(L,d)=>`A kite is flying on a straight string ${L} m long. The kite is directly above a point ${d} m from the person holding the string, who holds it at ground level.`,ask:'How high is the kite?',lb:'h'},
+    {t:(L,d)=>`A wheelchair ramp is ${L} m long. The bottom of the ramp is ${d} m horizontally from the step it leads up to.`,ask:'How high is the top of the ramp above the ground?',lb:'h'},
+    {t:(L,d)=>`A zip wire is ${L} m long. It runs from the top of a pole down to the ground, ${d} m from the foot of the pole.`,ask:'How tall is the pole?',lb:'h'}]);
+  let L,d; do{L=r.int(40,260)/10;d=r.int(10,Math.floor(L*7))/10;}while(d>=L*0.8||d<L*0.2||(L===6.5&&d===1.8));
+  const h2=L*L-d*d, h=Math.sqrt(h2);
+  return {fig:rtri({b:d,h:h,lab:{b:`${d} m`,h:C.lb,c:`${L} m`},flip:r.chance(.5)}),parts:[{lab:'',q:`${C.t(L,d)}<br>${C.ask} Give your answer to 2 decimal places.`,
+    help:[`Which side is the hypotenuse? It is the longest side, opposite the right angle: ${L} m.`,`You want a shorter side, so subtract: h${sup(2)} = ${L}${sup(2)} − ${d}${sup(2)} = ${B}`,`h = √${B} = ${B} m (2 d.p.)`],
+    sol:[[1,`h${sup(2)} = ${L}${sup(2)} − ${d}${sup(2)}`],[1,`h${sup(2)} = ${tidy(L*L)} − ${tidy(d*d)} = ${tidy(h2)}`],[1,`h = √${tidy(h2)} = ${cut(h)} = <span class="ans">${dp(h,2)} m</span>`]],
+    watch:`Adding the squares gives ${dp(Math.sqrt(L*L+d*d),2)} m, which is longer than the ${L} m hypotenuse, so it can't be right.`}]};
+}},
+{n:16,paper:2,topic:'pyth',step:5,gen:r=>{
+  const [s,b]=r.pick([[13,10],[17,16],[25,14],[8,10],[9,12],[15,18],[11,14]]), h=Math.sqrt(s*s-(b/2)**2), A=b*h/2, u='cm', V=r.pick([['A','B','C'],['K','L','M'],['X','Y','Z']]);
+  const nd=isInt(A)?'':' Give your answer to 1 decimal place.';
+  return {fig:iso({side:s,base:b,ls:`${s} ${u}`,lb:`${b} ${u}`,v:V}),parts:[{lab:'',q:`Triangle ${V.join('')} is isosceles with ${V[0]}${V[1]} = ${V[0]}${V[2]} = ${s} ${u} and ${V[1]}${V[2]} = ${b} ${u}.<br>Calculate the area of the triangle.${nd}`,
+    help:[`Draw a line from ${V[0]} straight down to the middle of ${V[1]}${V[2]}. This is the height, and it makes two right-angled triangles.`,`Each half of the base is ${b} ÷ 2 = ${B} ${u}. The hypotenuse is ${s} ${u}.`,`height${sup(2)} = ${s}${sup(2)} − ${B}${sup(2)}, so height = ${B}`,`Area = ½ × base × height = ½ × ${b} × ${B}`],
+    sol:[[1,`Half the base is ${b/2} ${u}, so height${sup(2)} = ${s}${sup(2)} − ${b/2}${sup(2)} = ${s*s} − ${(b/2)**2} = ${s*s-(b/2)**2}`],[1,`height = √${s*s-(b/2)**2} = ${isInt(h)?h:cut(h)} ${u}`],[1,`Area = ½ × ${b} × ${isInt(h)?h:cut(h)} = <span class="ans">${fin(A,1)} ${u}${sup(2)}</span>`]],
+    watch:`Use half of the base inside Pythagoras, but the whole base in the area formula.`}]};
+}},
+{n:17,paper:2,topic:'pyth',step:6,gen:r=>{
+  const [rad,ch]=r.pick([[13,24],[15,18],[17,30],[12,14],[9,10],[25,48],[14,20]]), hc=ch/2, d=Math.sqrt(rad*rad-hc*hc), u='cm';
+  const nd=isInt(d)?'':' Give your answer to 1 decimal place.';
+  return {fig:circ({r:rad,d:d}),parts:[{lab:'',q:`The diagram shows a circle with centre O and radius ${rad} ${u}. AB is a chord of length ${ch} ${u}. M is the midpoint of AB.<br>Calculate the distance OM from the centre of the circle to the chord.${nd}`,
+    help:[`Join O to A. OA is a radius, so OA = ${B} ${u}. This is the hypotenuse of triangle OMA.`,`AM is half of the chord: ${ch} ÷ 2 = ${B} ${u}.`,`OM${sup(2)} = ${B}${sup(2)} − ${B}${sup(2)}`],
+    sol:[[1,`AM = ${hc} ${u} (half the chord) and OA = ${rad} ${u} (radius)`],[1,`OM${sup(2)} = ${rad}${sup(2)} − ${hc}${sup(2)} = ${rad*rad} − ${hc*hc} = ${rad*rad-hc*hc}`],[1,`OM = √${rad*rad-hc*hc} = <span class="ans">${isInt(d)?d:`${cut(d)} = ${dp(d,1)}`} ${u}</span>`]]}]};
+}},
+{n:18,paper:2,topic:'pyth',step:9,gen:r=>{
+  let l,w,h; do{l=r.int(6,14);w=r.int(3,9);h=r.int(3,9);}while((l===8&&w===6&&h===5)||isInt(Math.sqrt(l*l+w*w+h*h)));
+  const bd2=l*l+w*w, bd=Math.sqrt(bd2), d2=bd2+h*h, d=Math.sqrt(d2), u='cm';
+  return {fig:cub({l,w,h,ll:`${l} ${u}`,lw:`${w} ${u}`,lh:`${h} ${u}`}),parts:[{lab:'',q:`A cuboid measures ${l} ${u} by ${w} ${u} by ${h} ${u}.<br>Calculate the length of the space diagonal AG. Give your answer to 1 decimal place.`,
+    help:[`Step 1: find the diagonal across the bottom face: d${sup(2)} = ${l}${sup(2)} + ${w}${sup(2)} = ${B}`,`Step 2: that diagonal and the height ${h} ${u} make a right-angled triangle with AG as the hypotenuse.`,`AG${sup(2)} = d${sup(2)} + ${h}${sup(2)} = ${B}, so AG = √${B}`],
+    sol:[[1,`Base diagonal: d${sup(2)} = ${l}${sup(2)} + ${w}${sup(2)} = ${l*l} + ${w*w} = ${bd2}${isInt(bd)?`, d = ${bd}`:''}`],[1,`AG${sup(2)} = ${bd2} + ${h}${sup(2)} = ${bd2} + ${h*h} = ${d2}`],[1,`AG = √${d2} = ${cut(d)} = <span class="ans">${dp(d,1)} ${u}</span>`]],
+    watch:`Shortcut: AG${sup(2)} = ${l}${sup(2)} + ${w}${sup(2)} + ${h}${sup(2)} in one step also scores full marks. Keep d${sup(2)} = ${bd2} rather than rounding d.`}]};
+}},
+{n:19,paper:2,topic:'trig',step:6,gen:r=>{
+  const fs=r.shuffle(['sin','cos','tan']), u='cm';
+  const place=(m,a)=>a==='P'?{b:m.A,h:m.O,c:m.H}:{b:m.O,h:m.A,c:m.H};
+  const dims=(ang,at)=>at==='P'?{b:Math.cos(ang*DEG),h:Math.sin(ang*DEG)}:{b:Math.sin(ang*DEG),h:Math.cos(ang*DEG)};
+  // (a) angle
+  const fa=fs[0], [ta,ba]=RATIO[fa]; let s1,s2,xa; do{s2=r.int(5,16);s1=fa==='tan'?r.int(3,16):r.int(2,s2-1);xa=INV[fa](s1/s2);}while(xa<15||xa>75||(fa==='tan'&&s1===5&&s2===9));
+  const atA=r.chance(.5)?'P':'Q', figA=rtri({...dims(xa,atA),lab:place({[ta]:`${s1} ${u}`,[ba]:`${s2} ${u}`},atA),ang:atA,angLab:'x°',flip:r.chance(.5)});
+  // (b) side on top of the ratio
+  const fb=fs[1], [tb,bb]=RATIO[fb]; let angB,kB; do{angB=r.int(22,68);kB=r.int(60,180)/10;}while(angB===35&&kB===12);
+  const yB=kB*FN[fb](angB), atB=r.chance(.5)?'P':'Q', figB=rtri({...dims(angB,atB),lab:place({[bb]:`${kB} ${u}`,[tb]:'y'},atB),ang:atB,angLab:`${angB}°`,flip:r.chance(.5)});
+  // (c) side on the bottom of the ratio
+  const fc=fs[2], [tc,bc]=RATIO[fc]; let angC,kC; do{angC=r.int(22,68);kC=r.int(40,150)/10;}while(angC===52&&kC===7.5);
+  const yC=kC/FN[fc](angC), atC=r.chance(.5)?'P':'Q', figC=rtri({...dims(angC,atC),lab:place({[tc]:`${kC} ${u}`,[bc]:'y'},atC),ang:atC,angLab:`${angC}°`,flip:r.chance(.5)});
+  return {intro:'Calculate the size of angle <i>x</i> or length <i>y</i> in each triangle. Give answers to 1 decimal place.',grid:true,parts:[
+    {lab:'(a)',q:figA,help:[`Label H, O and A from the angle x°. You know ${NAME[ta]} and ${NAME[ba]}, so use ${CARD[fa]}.`,`${fa} x° = ${s1} ÷ ${s2}`,`x = ${fa}${sup(-1)}(${s1} ÷ ${s2}): press SHIFT then ${fa}.`],
+      sol:[[1,`${CARD[fa]}: ${fa} x° = ${s1} ÷ ${s2}`],[1,`x = ${fa}${sup(-1)}(${s1} ÷ ${s2}) = ${cut(xa,3)} = <span class="ans">${dp(xa,1)}°</span>`]]},
+    {lab:'(b)',q:figB,help:[`Label H, O and A from the ${angB}° angle. You know ${NAME[bb]} and want ${NAME[tb]}, so use ${CARD[fb]}.`,`${fb} ${angB}° = y ÷ ${kB}`,`y is on top, so multiply: y = ${kB} × ${fb} ${angB}°`],
+      sol:[[1,`${CARD[fb]}: ${fb} ${angB}° = y ÷ ${kB}`],[1,`y = ${kB} × ${fb} ${angB}° = ${cut(yB,3)} = <span class="ans">${dp(yB,1)} ${u}</span>`]]},
+    {lab:'(c)',q:figC,help:[`Label H, O and A from the ${angC}° angle. You know ${NAME[tc]} and want ${NAME[bc]}, so use ${CARD[fc]}.`,`${fc} ${angC}° = ${kC} ÷ y`,`y is on the bottom, so <b>divide</b>: y = ${kC} ÷ ${fc} ${angC}°`],
+      sol:[[1,`${CARD[fc]}: ${fc} ${angC}° = ${kC} ÷ y`],[1,`y = ${kC} ÷ ${fc} ${angC}°`],[1,`y = ${cut(yC,3)} = <span class="ans">${dp(yC,1)} ${u}</span>`]],
+      watch:`When y is on the bottom of the fraction you divide. ${kC} × ${fc} ${angC}° = ${dp(kC*FN[fc](angC),1)} only scores 1 mark.`}]};
+}},
+{n:20,paper:2,topic:'trig',step:8,gen:r=>{
+  const C=r.pick([{o:'flagpole',w:'a flagpole',t:'the flagpole',n:'Ailsa'},{o:'building',w:'a building',t:'the building',n:'Kai'},{o:'tower',w:'a radio mast',t:'the radio mast',n:'Morven'}]);
+  let d,a,e; do{d=r.int(15,45);a=r.int(22,48);e=r.pick([1.4,1.5,1.7,1.8]);}while(d===20&&a===32);
+  const top=d*FN.tan(a), H=top+e;
+  return {fig:elev({obj:C.o,ang:`${a}°`,d:`${d} m`,e:`${e} m`}),parts:[{lab:'',q:`${C.n} stands ${d} m from the base of ${C.w}. The angle of elevation from ${C.n}'s eyes to the top is ${a}°. ${C.n}'s eyes are ${e} m above the ground.<br>Calculate the height of ${C.t}. Give your answer to 1 decimal place.`,
+    help:[`The right-angled triangle is above the dashed horizontal line from the eyes. It is ${d} m across.`,`From the ${a}° angle: you know the adjacent (${d} m) and want the opposite. Use TOA.`,`tan ${a}° = h ÷ ${d}, so h = ${d} × tan ${a}° = ${B}`,`Don't forget: add the ${e} m eye height at the end.`],
+    sol:[[1,`TOA: tan ${a}° = h ÷ ${d}`],[1,`h = ${d} × tan ${a}° = ${dp(top,2)} m`],[1,`Height = ${dp(top,2)} + ${e} = <span class="ans">${dp(H,1)} m</span>`]],
+    watch:`The last mark is for adding the eye height. ${dp(top,1)} m on its own is the height above ${C.n}'s eyes, not above the ground.`}]};
+}},
+{n:21,paper:2,topic:'trig',step:8,gen:r=>{
+  const C=r.pick([{o:'lighthouse',w:'a lighthouse',t:'a yacht'},{o:'cliff',w:'a cliff',t:'a kayak'},{o:'lighthouse',w:'a lighthouse',t:'a fishing boat'}]);
+  let h,a; do{h=r.int(30,80);a=r.int(12,35);}while(h===45&&a===18);
+  const d=h/FN.tan(a);
+  return {fig:dep({obj:C.o,ang:`${a}°`,h:`${h} m`}),parts:[{lab:'',q:`From the top of ${C.w} ${h} m high, the angle of depression of ${C.t} is ${a}°.<br>How far is ${C.t.replace('a ','the ')} from the foot of ${C.w.replace('a ','the ')}? Give your answer to 1 decimal place.`,
+    help:[`The angle of depression is measured <b>down from the horizontal</b>.`,`Alternate angles: the angle of elevation from the boat up to the top is also ${a}°. Put ${a}° at the boat end of the triangle.`,`From that angle: the height (${h} m) is opposite and the distance d is adjacent. Use TOA: tan ${a}° = ${h} ÷ d`,`d is on the bottom, so divide: d = ${h} ÷ tan ${a}°`],
+    sol:[[1,`The angle at the boat is ${a}° (alternate angles), so tan ${a}° = ${h} ÷ d`],[1,`d = ${h} ÷ tan ${a}°`],[1,`d = ${cut(d,3)} = <span class="ans">${dp(d,1)} m</span>`]],
+    watch:`${h} × tan ${a}° = ${dp(h*FN.tan(a),1)} m uses the angle in the wrong place.`}]};
+}},
+{n:22,paper:2,topic:'trig',step:9,gen:r=>{
+  const ns=r.chance(.7)?'N':'S', ew=r.pick(['E','W']), who=r.pick([{w:'A drone',v:'flies',s:'its launch point',t:'its launch point',the:'the drone',ss:'Launch'},{w:'A yacht',v:'sails',s:'a marina',t:'the marina',the:'the yacht',ss:'Marina'},{w:'A hiker',v:'walks',s:'a car park',t:'the car park',the:'the hiker',ss:'Car park'}]);
+  let a,b; do{a=r.int(50,180)/10;b=r.int(30,150)/10;}while(a===12&&b===7);
+  const D=Math.sqrt(a*a+b*b), th=INV.tan(b/a), dir={N:'north',S:'south',E:'east',W:'west'};
+  const brg=ns==='N'?(ew==='E'?th:360-th):(ew==='E'?180-th:180+th);
+  const how=ns==='N'?(ew==='E'?`The bearing is the angle itself: ${dp(th,1)}°`:`Measured clockwise from north: 360° − ${dp(th,1)}° = ${dp(brg,1)}°`):(ew==='E'?`Measured clockwise from north: 180° − ${dp(th,1)}° = ${dp(brg,1)}°`:`Measured clockwise from north: 180° + ${dp(th,1)}° = ${dp(brg,1)}°`);
+  return {fig:bear({a,b,ns,ew,la:`${a} km`,lb:`${b} km`,s:who.ss,e:''}),parts:[
+    {lab:'(a)',q:`${who.w} ${who.v} ${a} km due ${dir[ns]} from ${who.s}, then ${b} km due ${dir[ew]}.<br>How far is it from ${who.t} now? Give your answer to 1 decimal place.`,
+      help:[`The two legs are at right angles, so the straight-line distance back is the hypotenuse.`,`d${sup(2)} = ${a}${sup(2)} + ${b}${sup(2)} = ${B}`],
+      sol:[[1,`d${sup(2)} = ${a}${sup(2)} + ${b}${sup(2)} = ${tidy(a*a+b*b)}`],[1,`d = ${cut(D,3)} = <span class="ans">${dp(D,1)} km</span>`]]},
+    {lab:'(b)',q:`Calculate the bearing of ${who.the} from ${who.t}.`,
+      help:[`Mark the angle at ${who.t}, between the ${ns==='N'?'north':'south'} line (${a} km) and the dashed line.`,`From that angle, ${b} km is opposite and ${a} km is adjacent: tan θ = ${b} ÷ ${a}`,`A bearing is measured <b>clockwise from north</b> and written with <b>3 figures</b>.`],
+      sol:[[1,`The angle at ${who.t} between the ${ns==='N'?'north':'south'} line and the journey line`],[1,`tan θ = ${b} ÷ ${a}, θ = tan${sup(-1)}(${b} ÷ ${a}) = ${dp(th,1)}°`],[1,`${how}, so the bearing is <span class="ans">${pad3(brg)}</span>`]],
+      watch:`Bearings always have three figures, for example 045° not 45°. Measure clockwise from north.`}]};
+}}
+];
+
+/* ---------------------------------------------------------------- state */
+let S={seeds:{},ticks:{},ican:{},scaff:false,show:'1',seen:{}};
+try{Object.assign(S,JSON.parse(localStorage.getItem(KEY)||'{}'));}catch(e){}
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S));}catch(e){}};
+const seedOf=q=>S.seeds[q.n]||1;
+const built={};
+function build(q){const r=Rng(q.n*1000+seedOf(q));const g=q.gen(r);g.marks=g.parts.reduce((t,p)=>t+p.sol.filter(l=>l[0]).length,0);built[q.n]=g;return g;}
+
+/* ---------------------------------------------------------------- render */
+const RATIO_TABLE=`<table class="ratio"><tr><th></th><th>30°</th><th>45°</th><th>60°</th></tr><tr><th>sin</th><td>0.5</td><td>0.707</td><td>0.866</td></tr><tr><th>cos</th><td>0.866</td><td>0.707</td><td>0.5</td></tr><tr><th>tan</th><td>0.577</td><td>1</td><td>1.732</td></tr></table>`;
+function tkey(q,pi,li){return `${q.n}|${seedOf(q)}|${pi}|${li}`;}
+function card(q){
+  const g=build(q), id=`q${q.n}`, open=!!S.seen[`${q.n}|${seedOf(q)}`];
+  const pm=p=>p.sol.filter(l=>l[0]).length;
+  const multi=g.parts.length>1;
+  const partsHTML=g.grid?`<ul class="parts grid">`+g.parts.map(p=>`<li><span><span class="lab">${p.lab}</span> <span class="pm">[${pm(p)}]</span></span><div>${p.q}</div></li>`).join('')+`</ul>`
+    :`<ul class="parts${g.stack||g.parts.some(p=>p.q.length>60)?' stack':''}">`+g.parts.map(p=>`<li>${p.lab?`<span class="lab">${p.lab}</span>`:''}<span>${p.q}</span>${multi&&g.stack?` <span class="pm">[${pm(p)}]</span>`:''}</li>`).join('')+`</ul>`;
+  const helps=[...(g.help||[]).map(h=>({lab:'',h})),...g.parts.flatMap(p=>(p.help||[]).map((h,i)=>({lab:i===0&&multi?p.lab:'',h})))];
+  const helpHTML=helps.length?`<div class="help" data-help><h3>Help</h3><ul>${helps.map(x=>`<li>${x.lab?`<span class="pl">${x.lab}</span> `:''}${x.h}</li>`).join('')}</ul></div>`:'';
+  let mk=0;
+  const solHTML=`<div class="sol" data-sol ${open?'':'hidden'}><h3>Worked solution <span>Tick each mark you got</span></h3>`+
+    g.parts.map((p,pi)=>`<div class="solpart">${p.lab?`<span class="pl">${p.lab}</span>`:''}`+
+      p.sol.map((l,li)=>{const k=tkey(q,pi,li),got=!!S.ticks[k];if(l[0])mk++;
+        return `<div class="line${l[0]&&got?' got':''}"><span class="mk">${l[0]?'•'+mk:''}</span><span>${l[1]}</span>${l[0]?`<label class="tick"><input type="checkbox" data-k="${k}"${got?' checked':''}> got it</label>`:'<span></span>'}</div>`;}).join('')+
+      (p.watch?`<div class="watch"><b>Watch out:</b> ${p.watch}</div>`:'')+`</div>`).join('')+
+    (g.watch?`<div class="solpart"><div class="watch"><b>Watch out:</b> ${g.watch}</div></div>`:'')+
+    `<div class="revise">Need more practice? <a href="${esc(TOPIC[q.topic].page)}#step-${q.step}" target="_blank" rel="noopener">${esc(TOPIC[q.topic].name)}: step ${q.step} on the topic page</a></div></div>`;
+  const qtext=`${g.table?RATIO_TABLE:''}${g.intro?`<p>${g.intro}</p>`:''}${partsHTML}`;
+  return `<article class="qcard" id="${id}" data-q="${q.n}">
+    <div class="qtop"><span class="qnum">Question ${q.n}</span><span class="qtag">${esc(TOPIC[q.topic].name)}</span>
+      <button type="button" class="again" data-again="${q.n}" title="Same type of question, new numbers">↻ New numbers</button><span class="qmarks">[${g.marks}]</span></div>
+    <div class="qbody${g.fig?'':' nofig'}"><div class="qtext">${qtext}</div>${g.fig||''}</div>
+    <div data-helpwrap ${S.scaff?'':'hidden'}>${helpHTML}</div>
+    <div class="qfoot">${helpHTML?`<button type="button" class="btn alt small" data-togglehelp>${S.scaff?'Hide help':'Show help'}</button>`:''}
+      <button type="button" class="btn small" data-togglesol>${open?'Hide worked solution':'Show worked solution'}</button></div>
+    ${solHTML}</article>`;
+}
+function renderPapers(){
+  [1,2].forEach(p=>{document.getElementById('p'+p).innerHTML=QS.filter(q=>q.paper===p).map(card).join('');});
+  [1,2].forEach(p=>{document.querySelector(`[data-total="${p}"]`).textContent=QS.filter(q=>q.paper===p).reduce((t,q)=>t+built[q.n].marks,0);});
+  applyShow(); renderScore();
+}
+function rerender(n){const q=QS.find(x=>x.n===n);const el=document.getElementById('q'+n);el.outerHTML=card(q);renderScore();}
+function applyShow(){
+  document.getElementById('paper1').hidden=S.show==='2';
+  document.getElementById('paper2').hidden=S.show==='1';
+  document.querySelectorAll('[data-show]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.show===S.show));
+}
+function renderScore(){
+  const tot={1:[0,0],2:[0,0]}, top={pow:[0,0],pyth:[0,0],trig:[0,0]}, weak=[];
+  QS.forEach(q=>{const g=built[q.n]; if(!g) return; let got=0;
+    g.parts.forEach((p,pi)=>p.sol.forEach((l,li)=>{if(l[0]&&S.ticks[tkey(q,pi,li)]) got++;}));
+    tot[q.paper][0]+=got; tot[q.paper][1]+=g.marks; top[q.topic][0]+=got; top[q.topic][1]+=g.marks;
+    if(S.seen[`${q.n}|${seedOf(q)}`]&&got<g.marks) weak.push(q);});
+  const row=(name,[g,t])=>`<tr><th>${name}</th><td class="n">${g} / ${t}</td><td style="width:45%"><div class="meter"><span style="width:${t?Math.round(100*g/t):0}%"></span></div></td></tr>`;
+  const all=[tot[1][0]+tot[2][0],tot[1][1]+tot[2][1]];
+  const any=Object.keys(S.seen).length;
+  document.getElementById('scoreBox').innerHTML=`<table>${row('Paper 1 (no calculator)',tot[1])}${row('Paper 2 (calculator)',tot[2])}${row('<b>Total</b>',all)}
+    <tr><td colspan="3" style="border:0;padding-top:1rem" class="muted">By topic</td></tr>
+    ${row(TOPIC.pow.name,top.pow)}${row(TOPIC.pyth.name,top.pyth)}${row(TOPIC.trig.name,top.trig)}</table>`+
+    (!any?`<p class="muted">Open a worked solution and tick the marks you got. Your totals appear here.</p>`:
+     weak.length?`<p><b>Practise next:</b> questions where you missed marks. Press ↻ New numbers to try another one.</p><ul class="next">${weak.map(q=>`<li><a href="#q${q.n}">Question ${q.n}</a> · ${esc(TOPIC[q.topic].name)} · <a href="${esc(TOPIC[q.topic].page)}#step-${q.step}" target="_blank" rel="noopener">topic page step ${q.step}</a></li>`).join('')}</ul>`:
+     `<p><b>Full marks on every question you have checked so far.</b> Try ↻ New numbers to make sure.</p>`)+
+    `<p style="margin-top:1rem"><button type="button" class="btn alt small" id="clearTicks">Clear my ticks</button></p>`;
+}
+function renderTop(){
+  document.getElementById('links').innerHTML=LINKS.map(l=>`<li><a href="${esc(l.h)}" target="_blank" rel="noopener">${esc(l.t)}</a><span>${esc(l.d)}</span></li>`).join('');
+  let last='';
+  document.getElementById('icanList').innerHTML=ICAN.map(([g,t,tp,st],i)=>{
+    const head=g!==last?`<li class="grp">${esc(TOPIC[g].name)}</li>`:''; last=g; const v=S.ican[i];
+    return head+`<li><span class="txt">I can ${esc(t)} <small><a href="${esc(TOPIC[tp].page)}#step-${st}" target="_blank" rel="noopener">Revise: topic page step ${st}</a></small></span>
+      <span class="conf" role="group" aria-label="How confident">${['Not yet','Nearly','Got it'].map((w,k)=>`<button type="button" data-ican="${i}" data-v="${k}" aria-pressed="${v===k}">${w}</button>`).join('')}</span></li>`;}).join('');
+}
+
+/* ---------------------------------------------------------------- events */
+document.addEventListener('click',e=>{
+  const t=e.target;
+  const ic=t.closest('[data-ican]'); if(ic){const i=+ic.dataset.ican,v=+ic.dataset.v;S.ican[i]=S.ican[i]===v?undefined:v;save();ic.parentElement.querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',S.ican[i]===+b.dataset.v));return;}
+  const sh=t.closest('[data-show]'); if(sh){S.show=sh.dataset.show;save();applyShow();return;}
+  const ag=t.closest('[data-again]'); if(ag){const n=+ag.dataset.again;S.seeds[n]=(S.seeds[n]||1)+1;save();rerender(n);document.getElementById('q'+n).querySelector('[data-again]').focus();return;}
+  const card=t.closest('.qcard');
+  if(t.closest('[data-togglehelp]')&&card){const w=card.querySelector('[data-helpwrap]');w.hidden=!w.hidden;t.closest('button').textContent=w.hidden?'Show help':'Hide help';return;}
+  if(t.closest('[data-togglesol]')&&card){const s=card.querySelector('[data-sol]'),n=+card.dataset.q,q=QS.find(x=>x.n===n);s.hidden=!s.hidden;t.closest('button').textContent=s.hidden?'Show worked solution':'Hide worked solution';
+    if(!s.hidden){S.seen[`${n}|${seedOf(q)}`]=1;save();renderScore();}return;}
+  if(t.id==='clearTicks'){if(confirm('Clear all the marks you have ticked?')){S.ticks={};S.seen={};save();renderPapers();}return;}
+});
+document.addEventListener('change',e=>{
+  const k=e.target.dataset&&e.target.dataset.k; if(!k) return;
+  if(e.target.checked) S.ticks[k]=1; else delete S.ticks[k];
+  e.target.closest('.line').classList.toggle('got',e.target.checked); save(); renderScore();
+});
+const sc=document.getElementById('scaff');
+sc.checked=!!S.scaff;
+sc.addEventListener('change',()=>{S.scaff=sc.checked;save();
+  document.querySelectorAll('.qcard').forEach(c=>{const w=c.querySelector('[data-helpwrap]'),b=c.querySelector('[data-togglehelp]');w.hidden=!S.scaff;if(b)b.textContent=S.scaff?'Hide help':'Show help';});});
+document.getElementById('newAll').addEventListener('click',()=>{QS.forEach(q=>S.seeds[q.n]=(S.seeds[q.n]||1)+1);save();renderPapers();});
+document.getElementById('printBtn').addEventListener('click',()=>window.print());
+
+renderTop(); renderPapers();
+if(location.hash&&document.querySelector(location.hash)) document.querySelector(location.hash).scrollIntoView();
+</script>
+<script>window.PUPIL_SITE={"root": "../../../..", "home": "s3/index.html", "homes": {"s1": "s1/index.html", "s2": "s2/index.html", "s3": "s3/index.html", "nat1": "nat1/index.html", "nat2": "nat2/index.html", "nat5": "nat5/index.html", "higher": "higher/index.html"}, "published": ["files/bge/2 S1/T1 01 Number Work/Multiplying and Dividing by multiples of 10 100 1000 MNU 3-03b/multiply-divide-by-10-100-1000 scaffold for every question_B.pdf", "files/bge/2 S1/T1 01 Number Work/Multiplying and Dividing by multiples of 10 100 1000 MNU 3-03b/multiply-divide-by-10-100-1000-table_G_E.pdf", "files/bge/2 S1/T1 01 Number Work/Topic page - Multiply and divide by 10 100 1000.html", "files/bge/2 S1/T1 03 Measurement Angles/Angles_Practice_MTH_3-17a_v2 (1).html", "files/bge/2 S1/T1 03 Measurement Angles/Making_180_Angles_Workbooklet.pdf", "files/bge/2 S1/T2 01 Integers/Integers teaching tool - counters and number line.html", "files/bge/2 S1/T2 01 Integers/Negative Numbers - Bridging Through Zero (MNU 3-04a).pdf", "files/bge/2 S1/T2 01 Integers/Topic page - Integers.html", "files/bge/2 S1/T2 02 Area and Perimeter/Area and perimeter teaching tool - shapes on a grid.html", "files/bge/2 S1/T2 02 Area and Perimeter/Compound area of rectangles worksheet MTH 3-11a.pdf", "files/bge/2 S1/T2 02 Area and Perimeter/Topic page - Area and Perimeter.html", "files/bge/2 S1/T2 03 Coordinates/Coordinates teaching tool - points on a grid.html", "files/bge/2 S1/T2 03 Coordinates/Topic page - Coordinates.html", "files/bge/2 S1/T2 04 Algebra/Algebra teaching tool - algebra tiles.html", "files/bge/2 S1/T2 04 Algebra/Topic page - Algebra.html", "files/bge/3 S2/T2 01 Multiplying and Dividing Fractions/Fractions teaching tool - area model.html", "files/bge/3 S2/T2 01 Multiplying and Dividing Fractions/H) Fractions/Summary Sheets/Operations with fractions summary sheet pdf.pdf", "files/bge/3 S2/T2 01 Multiplying and Dividing Fractions/Topic page - Multiplying and Dividing Fractions.html", "files/bge/3 S2/T2 02 Scale Drawing and Bearings/Topic page - Scale Drawing and Bearings.html", "files/bge/3 S2/T2 03 Statistics/Statistics teaching tool - which average.html", "files/bge/3 S2/T2 03 Statistics/Topic page - Statistics.html", "files/bge/4 S3/T2 01 Powers, roots and scientific notation/Powers, roots and scientific notation teaching tool.html", "files/bge/4 S3/T2 01 Powers, roots and scientific notation/Topic page - Powers, roots and scientific notation.html", "files/bge/4 S3/T2 02 Pythagoras/Pythagoras teaching tool - squares on the sides.html", "files/bge/4 S3/T2 02 Pythagoras/Topic page - Pythagoras.html", "files/bge/4 S3/T2 03 SOHCAHTOA/SOHCAHTOA teaching tool - label and solve.html", "files/bge/4 S3/T2 03 SOHCAHTOA/Topic page - SOHCAHTOA.html", "files/bge/4 S3/T3 01 Percentages and Probability/Reverse-Percentage-Change-Non-Calculator-Worksheet-B-A4 (1).pdf", "files/bge/4 S3/T3 01 Percentages and Probability/Reverse-Percentage-Change-Non-Calculator-Worksheet-C-A4.pdf", "files/bge/4 S3/T3 01 Percentages and Probability/Reverse-Percentage-Change-Non-Calculator-Worksheet-D-A4.pdf", "files/bge/5 Assessments/S1 Term 1/S1_Term1_Assessment_Preparation_Pack_MNU3-01a_3-03a_3-03b_MTH3-17a.pdf", "files/bge/5 Assessments/S1 Term 1/S1_Term1_Assessment_Reflection_MNU3-01a_3-03a_3-03b_MTH3-17a.pdf", "files/bge/5 Assessments/S1 Term 1/S1_Term1_Assessment_Reflection_Supported_MNU3-01a_3-03a_3-03b_MTH3-17a.pdf", "files/bge/5 Assessments/S1 Term 2/S1_Term2_Assessment_Preparation_Pack_MNU3-04a_3-11a_MTH3-11b_3-14a_3-18a_3-19a.pdf", "files/bge/5 Assessments/S1 Term 2/S1_Term2_Assessment_Preparation_Pack_Supported_MNU3-04a_3-11a_MTH3-11b_3-14a_3-18a_3-19a.pdf", "files/bge/5 Assessments/S1 Term 2/S1_Term2_Assessment_Reflection.pdf", "files/bge/5 Assessments/S1 Term 2/S1_Term2_Assessment_Reflection_Supported.pdf", "files/bge/5 Assessments/S1 Term 3/S1_Term3_Assessment_Preparation_Pack_FDP_Ratio_Circles_Volume_Money_MNU3-07a_3-08a_MTH4-16b_MNU3-11a_3-09a.pdf", "files/bge/5 Assessments/S1 Term 3/S1_Term3_Assessment_Reflection.pdf", "files/bge/5 Assessments/S1 Term 3/S1_Term3_Assessment_Reflection_Supported.pdf", "files/bge/5 Assessments/S1 Term 4/S1_End_of_Year_Assessment_Preparation_Pack_All_S1_Topics.pdf", "files/bge/5 Assessments/S1 Term 4/S1_End_of_Year_Assessment_Reflection.pdf", "files/bge/5 Assessments/S1 Term 4/S1_End_of_Year_Assessment_Reflection_Supported.pdf", "files/bge/5 Assessments/S2 Term 1/S2_Term1_Assessment_Prep_MTH3-05a_MTH3-06a_MTH3-13a.pdf", "files/bge/5 Assessments/S2 Term 1/S2_Term1_Assessment_Reflection.pdf", "files/bge/5 Assessments/S2 Term 2/S2_Term2_Assessment_Preparation_Pack_Fractions_Scale_Bearings_Statistics_MTH3-07bc_3-17bc_3-20b_3-21a.pdf", "files/bge/5 Assessments/S2 Term 2/S2_Term2_Assessment_Reflection.pdf", "files/bge/5 Assessments/S2 Term 2/S2_Term2_Assessment_Reflection_Supported.pdf", "files/bge/5 Assessments/S2 Term 3/S2_Term3_Third_Level_Assessment_Preparation_Pack_Whole_Course.pdf", "files/bge/5 Assessments/S2 Term 3/S2_Term3_Third_Level_Assessment_Reflection.pdf", "files/bge/5 Assessments/S2 Term 3/S2_Term3_Third_Level_Assessment_Reflection_Supported.pdf", "files/bge/5 Assessments/S2 Term 4/S2_Term4_Assessment_Preparation_Pack_Brackets_Finance_Straight_Line_MTH4-14ab_MNU4-09abc_MTH4-13abcd.pdf", "files/bge/5 Assessments/S2 Term 4/S2_Term4_Assessment_Reflection.pdf", "files/bge/5 Assessments/S2 Term 4/S2_Term4_Assessment_Reflection_Supported.pdf", "files/bge/5 Assessments/S3 Term 1/S3_Term1_Assessment_Preparation_Pack_Tolerance_Equations_Fractions_SDT_Areas_Volumes.pdf", "files/bge/5 Assessments/S3 Term 1/S3_Term1_Assessment_Reflection.pdf", "files/bge/5 Assessments/S3 Term 1/S3_Term1_Assessment_Reflection_Supported.pdf", "files/bge/5 Assessments/S3 Term 2/S3 Term 2 - Test preparation.html", "files/bge/5 Assessments/S3 Term 2/S3_Term2_Assessment_Preparation_Pack_Powers_SciNotation_Pythagoras_Trig_MTH4-06ab_MTH4-16a.pdf", "files/bge/5 Assessments/S3 Term 2/S3_Term2_Assessment_Reflection.pdf", "files/bge/5 Assessments/S3 Term 2/S3_Term2_Assessment_Reflection_Supported.pdf", "files/bge/5 Assessments/S3 Term 3/S3_Term3_Fourth_Level_Assessment_Preparation_Pack_Whole_Course.pdf", "files/bge/5 Assessments/S3 Term 3/S3_Term3_Fourth_Level_Assessment_Reflection.pdf", "files/bge/5 Assessments/S3 Term 3/S3_Term3_Fourth_Level_Assessment_Reflection_Supported.pdf", "files/bge/5 Assessments/S3 Term 4/S3_Term4_Assessment_Preparation_Pack_Circles_Factorising_Indices_Surds_MTH4-17a_4-16a_4-14b_4-06a.pdf", "files/bge/5 Assessments/S3 Term 4/S3_Term4_Assessment_Reflection.pdf", "files/bge/5 Assessments/S3 Term 4/S3_Term4_Assessment_Reflection_Supported.pdf", "files/higher/Assessments/2 December prelim/Practice/Higher_December_Prelim_Prep_Pack.pdf", "files/higher/Homework/Term 2 (2026-27)/Homework 1 - Differentiation.pdf", "files/higher/Homework/Term 2 (2026-27)/Homework 2 - Differentiation.pdf", "files/higher/Homework/Term 2 (2026-27)/Homework 3 - Polynomials.pdf", "files/higher/Homework/Term 2 (2026-27)/Homework 4 - Polynomials.pdf", "files/higher/Homework/Term 2 (2026-27)/Homework 5 - Quadratics.pdf", "files/higher/Homework/Term 2 (2026-27)/Homework 6 - Quadratics.pdf", "files/higher/Homework/Term 2 (2026-27)/Homework 7 - Integration.pdf", "files/higher/Revision/december-prelim-revision-pack.pdf", "files/higher/Revision/formulae-list-pupil.pdf", "files/higher/Revision/formulae-to-learn.pdf", "files/higher/Revision/revision-cards.pdf", "files/higher/topics/applications-of-calculus/applications-of-calculus-notes.pdf", "files/higher/topics/circle/circle-notes.pdf", "files/higher/topics/differentiation/differentiation-explorer.html", "files/higher/topics/differentiation/differentiation-notes.pdf", "files/higher/topics/functions-and-graphs/composite-inverse-functions-questions.pdf", "files/higher/topics/functions-and-graphs/functions-notes.pdf", "files/higher/topics/functions-and-graphs/trig-graph-transformations.pdf", "files/higher/topics/integration/integration-explorer.html", "files/higher/topics/integration/integration-notes.pdf", "files/higher/topics/logs-and-exponentials/logs-and-exponentials-notes.pdf", "files/higher/topics/polynomials/polynomials-notes.pdf", "files/higher/topics/quadratics/quadratics-explorer.html", "files/higher/topics/quadratics/quadratics-notes.pdf", "files/higher/topics/recurrence-relations/recurrence-relations-notes.pdf", "files/higher/topics/recurrence-relations/recurrence-relations-summary-sheet.pdf", "files/higher/topics/straight-line/straight-line-notes.pdf", "files/higher/topics/trig-equations/trig-equations-notes.pdf", "files/higher/topics/trig-expressions/degrees-radians-war-card-game.pdf", "files/higher/topics/trig-expressions/trig-expressions-notes.pdf", "files/higher/topics/vectors/vectors-notes.pdf", "files/nat1/Home support/Nat 1 - Help at home.html", "files/nat1/Home support/Stage 1 - Matching and sorting - practice.html", "files/nat1/Home support/Stage 1 - Matching and sorting - worksheet.html", "files/nat1/Home support/Stage 1 - Matching and sorting - worksheet.pdf", "files/nat1/Home support/Stage 10 - Numbers in order to 10 - practice.html", "files/nat1/Home support/Stage 10 - Numbers in order to 10 - worksheet.html", "files/nat1/Home support/Stage 10 - Numbers in order to 10 - worksheet.pdf", "files/nat1/Home support/Stage 11 - One more one less - practice.html", "files/nat1/Home support/Stage 11 - One more one less - worksheet.html", "files/nat1/Home support/Stage 11 - One more one less - worksheet.pdf", "files/nat1/Home support/Stage 12 - Numbers to 20 - practice.html", "files/nat1/Home support/Stage 12 - Numbers to 20 - worksheet.html", "files/nat1/Home support/Stage 12 - Numbers to 20 - worksheet.pdf", "files/nat1/Home support/Stage 13 - Adding and taking away to 10 - practice.html", "files/nat1/Home support/Stage 13 - Adding and taking away to 10 - worksheet.html", "files/nat1/Home support/Stage 13 - Adding and taking away to 10 - worksheet.pdf", "files/nat1/Home support/Stage 14 - Sharing and halves - practice.html", "files/nat1/Home support/Stage 14 - Sharing and halves - worksheet.html", "files/nat1/Home support/Stage 14 - Sharing and halves - worksheet.pdf", "files/nat1/Home support/Stage 15 - Coins 1p to 10p - practice.html", "files/nat1/Home support/Stage 15 - Coins 1p to 10p - worksheet.html", "files/nat1/Home support/Stage 15 - Coins 1p to 10p - worksheet.pdf", "files/nat1/Home support/Stage 16 - My day and oclock - practice.html", "files/nat1/Home support/Stage 16 - My day and oclock - worksheet.html", "files/nat1/Home support/Stage 16 - My day and oclock - worksheet.pdf", "files/nat1/Home support/Stage 17 - Adding and taking away to 20 - practice.html", "files/nat1/Home support/Stage 17 - Adding and taking away to 20 - worksheet.html", "files/nat1/Home support/Stage 17 - Adding and taking away to 20 - worksheet.pdf", "files/nat1/Home support/Stage 18 - Doubles halves and sharing - practice.html", "files/nat1/Home support/Stage 18 - Doubles halves and sharing - worksheet.html", "files/nat1/Home support/Stage 18 - Doubles halves and sharing - worksheet.pdf", "files/nat1/Home support/Stage 19 - Paying with coins - practice.html", "files/nat1/Home support/Stage 19 - Paying with coins - worksheet.html", "files/nat1/Home support/Stage 19 - Paying with coins - worksheet.pdf", "files/nat1/Home support/Stage 2 - One for each - practice.html", "files/nat1/Home support/Stage 2 - One for each - worksheet.html", "files/nat1/Home support/Stage 2 - One for each - worksheet.pdf", "files/nat1/Home support/Stage 20 - Half past and calendars - practice.html", "files/nat1/Home support/Stage 20 - Half past and calendars - worksheet.html", "files/nat1/Home support/Stage 20 - Half past and calendars - worksheet.pdf", "files/nat1/Home support/Stage 21 - Numbers in real life - practice.html", "files/nat1/Home support/Stage 21 - Numbers in real life - worksheet.html", "files/nat1/Home support/Stage 21 - Numbers in real life - worksheet.pdf", "files/nat1/Home support/Stage 22 - Solving reallife number problems - practice.html", "files/nat1/Home support/Stage 22 - Solving reallife number problems - worksheet.html", "files/nat1/Home support/Stage 22 - Solving reallife number problems - worksheet.pdf", "files/nat1/Home support/Stage 23 - Using a calculator - practice.html", "files/nat1/Home support/Stage 23 - Using a calculator - worksheet.html", "files/nat1/Home support/Stage 23 - Using a calculator - worksheet.pdf", "files/nat1/Home support/Stage 24 - Number in everyday tasks - practice.html", "files/nat1/Home support/Stage 24 - Number in everyday tasks - worksheet.html", "files/nat1/Home support/Stage 24 - Number in everyday tasks - worksheet.pdf", "files/nat1/Home support/Stage 25 - Paying and getting change - practice.html", "files/nat1/Home support/Stage 25 - Paying and getting change - worksheet.html", "files/nat1/Home support/Stage 25 - Paying and getting change - worksheet.pdf", "files/nat1/Home support/Stage 26 - Timetables and how long - practice.html", "files/nat1/Home support/Stage 26 - Timetables and how long - worksheet.html", "files/nat1/Home support/Stage 26 - Timetables and how long - worksheet.pdf", "files/nat1/Home support/Stage 27 - Measuring in real life - practice.html", "files/nat1/Home support/Stage 27 - Measuring in real life - worksheet.html", "files/nat1/Home support/Stage 27 - Measuring in real life - worksheet.pdf", "files/nat1/Home support/Stage 28 - Shapes around us - practice.html", "files/nat1/Home support/Stage 28 - Shapes around us - worksheet.html", "files/nat1/Home support/Stage 28 - Shapes around us - worksheet.pdf", "files/nat1/Home support/Stage 29 - Sorting and finding information - practice.html", "files/nat1/Home support/Stage 29 - Sorting and finding information - worksheet.html", "files/nat1/Home support/Stage 29 - Sorting and finding information - worksheet.pdf", "files/nat1/Home support/Stage 3 - Saying the numbers to 5 - practice.html", "files/nat1/Home support/Stage 3 - Saying the numbers to 5 - worksheet.html", "files/nat1/Home support/Stage 3 - Saying the numbers to 5 - worksheet.pdf", "files/nat1/Home support/Stage 30 - Money up to 5 - practice.html", "files/nat1/Home support/Stage 30 - Money up to 5 - worksheet.html", "files/nat1/Home support/Stage 30 - Money up to 5 - worksheet.pdf", "files/nat1/Home support/Stage 31 - Full empty and half full - practice.html", "files/nat1/Home support/Stage 31 - Full empty and half full - worksheet.html", "files/nat1/Home support/Stage 31 - Full empty and half full - worksheet.pdf", "files/nat1/Home support/Stage 32 - Time in my day - practice.html", "files/nat1/Home support/Stage 32 - Time in my day - worksheet.html", "files/nat1/Home support/Stage 32 - Time in my day - worksheet.pdf", "files/nat1/Home support/Stage 33 - Shape position and charts - practice.html", "files/nat1/Home support/Stage 33 - Shape position and charts - worksheet.html", "files/nat1/Home support/Stage 33 - Shape position and charts - worksheet.pdf", "files/nat1/Home support/Stage 34 - Numbers to 100 - practice.html", "files/nat1/Home support/Stage 34 - Numbers to 100 - worksheet.html", "files/nat1/Home support/Stage 34 - Numbers to 100 - worksheet.pdf", "files/nat1/Home support/Stage 35 - Numbers to 500 - practice.html", "files/nat1/Home support/Stage 35 - Numbers to 500 - worksheet.html", "files/nat1/Home support/Stage 35 - Numbers to 500 - worksheet.pdf", "files/nat1/Home support/Stage 36 - Numbers to 1000 - practice.html", "files/nat1/Home support/Stage 36 - Numbers to 1000 - worksheet.html", "files/nat1/Home support/Stage 36 - Numbers to 1000 - worksheet.pdf", "files/nat1/Home support/Stage 37 - Big numbers - practice.html", "files/nat1/Home support/Stage 37 - Big numbers - worksheet.html", "files/nat1/Home support/Stage 37 - Big numbers - worksheet.pdf", "files/nat1/Home support/Stage 38 - Counting back from 5 - practice.html", "files/nat1/Home support/Stage 38 - Counting back from 5 - worksheet.html", "files/nat1/Home support/Stage 38 - Counting back from 5 - worksheet.pdf", "files/nat1/Home support/Stage 39 - Counting back from 10 - practice.html", "files/nat1/Home support/Stage 39 - Counting back from 10 - worksheet.html", "files/nat1/Home support/Stage 39 - Counting back from 10 - worksheet.pdf", "files/nat1/Home support/Stage 4 - Saying the numbers to 10 - practice.html", "files/nat1/Home support/Stage 4 - Saying the numbers to 10 - worksheet.html", "files/nat1/Home support/Stage 4 - Saying the numbers to 10 - worksheet.pdf", "files/nat1/Home support/Stage 40 - Counting back from 20 - practice.html", "files/nat1/Home support/Stage 40 - Counting back from 20 - worksheet.html", "files/nat1/Home support/Stage 40 - Counting back from 20 - worksheet.pdf", "files/nat1/Home support/Stage 41 - Counting back from 100 - practice.html", "files/nat1/Home support/Stage 41 - Counting back from 100 - worksheet.html", "files/nat1/Home support/Stage 41 - Counting back from 100 - worksheet.pdf", "files/nat1/Home support/Stage 5 - Seeing how many - practice.html", "files/nat1/Home support/Stage 5 - Seeing how many - worksheet.html", "files/nat1/Home support/Stage 5 - Seeing how many - worksheet.pdf", "files/nat1/Home support/Stage 6 - Numbers 0 to 5 - practice.html", "files/nat1/Home support/Stage 6 - Numbers 0 to 5 - worksheet.html", "files/nat1/Home support/Stage 6 - Numbers 0 to 5 - worksheet.pdf", "files/nat1/Home support/Stage 7 - Counting things to 5 - practice.html", "files/nat1/Home support/Stage 7 - Counting things to 5 - worksheet.html", "files/nat1/Home support/Stage 7 - Counting things to 5 - worksheet.pdf", "files/nat1/Home support/Stage 8 - Counting things to 10 - practice.html", "files/nat1/Home support/Stage 8 - Counting things to 10 - worksheet.html", "files/nat1/Home support/Stage 8 - Counting things to 10 - worksheet.pdf", "files/nat1/Home support/Stage 9 - More fewer the same - practice.html", "files/nat1/Home support/Stage 9 - More fewer the same - worksheet.html", "files/nat1/Home support/Stage 9 - More fewer the same - worksheet.pdf", "files/nat2/1 Number and Number Processes/Number - Topic page.html", "files/nat2/1 Number and Number Processes/Numeracy Booklet/Number and Number Processes - Numeracy Booklet.pdf", "files/nat2/1 Number and Number Processes/Skill Booklets/Number and Number Processes - Skill Booklet 1 - Whole numbers.pdf", "files/nat2/1 Number and Number Processes/Skill Booklets/Number and Number Processes - Skill Booklet 2 - Adding and taking away.pdf", "files/nat2/1 Number and Number Processes/Skill Booklets/Number and Number Processes - Skill Booklet 3 - Groups and sharing.pdf", "files/nat2/1 Number and Number Processes/Skill Booklets/Number and Number Processes - Skill Booklet 4 - Halves and quarters.pdf", "files/nat2/1 Number and Number Processes/Skill Booklets/Number and Number Processes - Skill Booklet 5 - Which sum - make a decision.pdf", "files/nat2/2 Shape, Space and Data/Numeracy Booklet/Shape, Space and Data - Numeracy Booklet.pdf", "files/nat2/2 Shape, Space and Data/Shape, Space and Data - Topic page.html", "files/nat2/2 Shape, Space and Data/Skill Booklets/Shape, Space and Data - Skill Booklet 1 - 2D shapes.pdf", "files/nat2/2 Shape, Space and Data/Skill Booklets/Shape, Space and Data - Skill Booklet 2 - 3D shapes.pdf", "files/nat2/2 Shape, Space and Data/Skill Booklets/Shape, Space and Data - Skill Booklet 3 - Where is it - position.pdf", "files/nat2/2 Shape, Space and Data/Skill Booklets/Shape, Space and Data - Skill Booklet 4 - Bigger or smaller - size and weight.pdf", "files/nat2/2 Shape, Space and Data/Skill Booklets/Shape, Space and Data - Skill Booklet 5 - Patterns.pdf", "files/nat2/2 Shape, Space and Data/Skill Booklets/Shape, Space and Data - Skill Booklet 6 - Menus and bills.pdf", "files/nat2/2 Shape, Space and Data/Skill Booklets/Shape, Space and Data - Skill Booklet 7 - Making a bar graph.pdf", "files/nat2/2 Shape, Space and Data/Skill Booklets/Shape, Space and Data - Skill Booklet 8 - Most likely - chance.pdf", "files/nat2/3 Money/Money - Topic page.html", "files/nat2/3 Money/Numeracy Booklet/Money - Numeracy Booklet.pdf", "files/nat2/3 Money/Practice Worksheets/Money - Practice Worksheet 1 - Counting the Tin.pdf", "files/nat2/3 Money/Practice Worksheets/Money - Practice Worksheet 2 - Counting the Tin (2).pdf", "files/nat2/3 Money/Practice Worksheets/Money - Practice Worksheet 3 - Adding Up Lunch.pdf", "files/nat2/3 Money/Practice Worksheets/Money - Practice Worksheet 4 - Paying With Notes and Coins.pdf", "files/nat2/3 Money/Practice Worksheets/Money - Practice Worksheet 5 - Working Out Change.pdf", "files/nat2/3 Money/Practice Worksheets/Money - Practice Worksheet 6 - Travel Costs.pdf", "files/nat2/3 Money/Practice Worksheets/Money - Practice Worksheet 7 - Travel Costs (2).pdf", "files/nat2/4 Time/Numeracy Booklet/Time - Numeracy Booklet.pdf", "files/nat2/4 Time/Skill Booklets/Time - Skill Booklet 1 - Days and months.pdf", "files/nat2/4 Time/Skill Booklets/Time - Skill Booklet 2 - O'clock and half past.pdf", "files/nat2/4 Time/Skill Booklets/Time - Skill Booklet 3 - Quarter past and quarter to.pdf", "files/nat2/4 Time/Skill Booklets/Time - Skill Booklet 4 - Putting times in order.pdf", "files/nat2/4 Time/Skill Booklets/Time - Skill Booklet 5 - Calendars - counting days.pdf", "files/nat2/4 Time/Skill Booklets/Time - Skill Booklet 6 - How long does it take.pdf", "files/nat2/4 Time/Time - Topic page.html", "files/nat2/5 Measurement/Measurement - Topic page.html", "files/nat2/5 Measurement/Numeracy Booklet/Measurement - Numeracy Booklet.pdf", "files/nat2/5 Measurement/Skill Booklets/Measurement - Skill Booklet 1 - Choosing the right tool.pdf", "files/nat2/5 Measurement/Skill Booklets/Measurement - Skill Booklet 2 - Length.pdf", "files/nat2/5 Measurement/Skill Booklets/Measurement - Skill Booklet 3 - Weight.pdf", "files/nat2/5 Measurement/Skill Booklets/Measurement - Skill Booklet 4 - Capacity.pdf", "files/nat2/5 Measurement/Skill Booklets/Measurement - Skill Booklet 5 - Temperature.pdf", "files/nat5/Assessments/Practice Assessments/Nat5_December_Prelim_Prep_Pack.pdf", "files/nat5/Assessments/Practice Assessments/Nat5_Term1_Assessment_Prep_Pack.pdf", "files/nat5/Homework/Term 1/Term1_Homework_Pupil.pdf", "files/nat5/Homework/Term 2/Term2_Homework_Pupil.pdf", "files/nat5/Revision/december-prelim-revision-pack.pdf", "files/nat5/Revision/formulae-list-pupil.pdf", "files/nat5/Revision/revision-cards.pdf", "files/nat5/topics/algebraic-fractions/algebraic-fractions-explorer.html", "files/nat5/topics/algebraic-fractions/algebraic-fractions-notes.pdf", "files/nat5/topics/algebraic-fractions/algebraic-fractions-topic-page.html", "files/nat5/topics/angles-and-circles/angles-and-circles-explorer.html", "files/nat5/topics/angles-and-circles/angles-and-circles-notes.pdf", "files/nat5/topics/arcs-sectors-and-volume/arcs-sectors-and-volume-explorer.html", "files/nat5/topics/arcs-sectors-and-volume/arcs-sectors-and-volume-notes.pdf", "files/nat5/topics/arcs-sectors-and-volume/arcs-sectors-and-volume-topic-page.html", "files/nat5/topics/changing-the-subject/changing-the-subject-explorer.html", "files/nat5/topics/changing-the-subject/changing-the-subject-notes.pdf", "files/nat5/topics/equations-and-inequations/equations-and-inequations-explorer.html", "files/nat5/topics/equations-and-inequations/equations-and-inequations-notes.pdf", "files/nat5/topics/expanding-and-factorising/expanding-and-factorising-explorer.html", "files/nat5/topics/expanding-and-factorising/expanding-and-factorising-notes.pdf", "files/nat5/topics/expanding-and-factorising/expanding-and-factorising-topic-page.html", "files/nat5/topics/fractions/fractions-explorer.html", "files/nat5/topics/fractions/fractions-notes.pdf", "files/nat5/topics/function-notation/function-notation-explorer.html", "files/nat5/topics/function-notation/function-notation-notes.pdf", "files/nat5/topics/percentages/percentages-explorer.html", "files/nat5/topics/percentages/percentages-notes.pdf", "files/nat5/topics/pythagoras/pythagoras-explorer.html", "files/nat5/topics/pythagoras/pythagoras-notes.pdf", "files/nat5/topics/quadratic-equations/quadratic-equations-notes.pdf", "files/nat5/topics/quadratic-functions/quadratic-functions-notes.pdf", "files/nat5/topics/similarity/similarity-explorer.html", "files/nat5/topics/similarity/similarity-notes.pdf", "files/nat5/topics/simultaneous-equations/balance-scales.html", "files/nat5/topics/simultaneous-equations/simultaneous-equations-explorer.html", "files/nat5/topics/simultaneous-equations/simultaneous-equations-notes.pdf", "files/nat5/topics/simultaneous-equations/simultaneous-equations-topic-page.html", "files/nat5/topics/statistics/statistics-explorer.html", "files/nat5/topics/statistics/statistics-notes.pdf", "files/nat5/topics/straight-line/straight-line-explorer.html", "files/nat5/topics/straight-line/straight-line-notes.pdf", "files/nat5/topics/surds-and-indices/surds-and-indices-explorer.html", "files/nat5/topics/surds-and-indices/surds-and-indices-notes.pdf", "files/nat5/topics/surds-and-indices/surds-and-indices-topic-page.html", "files/nat5/topics/trig-graphs-and-equations/trig-graph-transformations.html", "files/nat5/topics/trig-graphs-and-equations/trig-graphs-and-equations-explorer.html", "files/nat5/topics/trig-graphs-and-equations/trig-graphs-and-equations-notes.pdf", "files/nat5/topics/trigonometry/trigonometry-explorer.html", "files/nat5/topics/trigonometry/trigonometry-notes.pdf", "files/nat5/topics/vectors/vectors-explorer.html", "files/nat5/topics/vectors/vectors-notes.pdf", "files/nat5/topics/vectors/vectors-topic-page.html"]};</script><script src="../../../../assets/embed.js"></script>
+</body>
+</html>
