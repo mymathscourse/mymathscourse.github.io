@@ -421,6 +421,39 @@ ul.ican li{margin:.2rem 0}
 .f5dots i.on{background:var(--green)}
 .f5eg .f5v svg{max-width:260px}
 
+/* ordering decimals: pupil fills in the place value table (five.js decTable) */
+.dect{background:#F7FAFE;border:2px solid var(--line);border-radius:12px;padding:.6rem .8rem}
+.dect-ins{margin:0 0 .5rem;font-size:1.05rem}
+.dectbl{border-collapse:collapse;font-family:var(--font)}
+.dectbl th{font-weight:400;font-size:.95rem;padding:.2rem .4rem;color:var(--muted)}
+.dectbl td{padding:.2rem .25rem;text-align:center}
+.dect-n{font-size:1.25rem;padding-right:.8rem!important;text-align:right!important}
+.dect-pt{font-size:1.6rem;width:1rem}
+.dcell{width:2.6rem;height:2.6rem;text-align:center;font:1.4rem var(--font);border:2px solid var(--blue);border-radius:8px;background:#fff}
+.dcell.zero{background:#FFE3B3;border-color:#D99A0F}
+.dr-ok .dcell{border-color:var(--green);background:#EAF7EE}
+.dr-ok .dcell.zero{background:#FFE3B3;border-color:#D99A0F}
+.dr-no .dcell,.dr-empty .dcell{border-color:#C62828}
+.dr-zero .dcell{border-color:#D99A0F}
+.dect-fb{text-align:left!important;font-size:.95rem;padding-left:.6rem!important;min-width:9rem}
+.dect-ok{color:#155E2B;font-size:1.05rem}
+
+/* pupil page: dyslexia-friendly display (pupil.js applyDys). Follows the British Dyslexia Association style guide:
+   plain sans-serif font, larger text, extra letter/word/line spacing, no italics, off-white pastel background, dark grey text */
+.dysctl{display:inline-flex;gap:.4rem;align-items:center;flex-wrap:wrap}
+.dysbtn{font-family:Verdana,Tahoma,sans-serif;border:2px solid var(--blue);background:#fff;color:var(--blue);border-radius:999px;padding:.25rem .8rem;cursor:pointer;font-size:.9rem}
+.dysbtn[aria-pressed=true]{background:var(--blue);color:#fff}
+body.dys{--font:Verdana,Tahoma,"Trebuchet MS",sans-serif;--plain:Verdana,Tahoma,"Trebuchet MS",sans-serif;--ink:#262626;--muted:#3E4651;--bg:var(--tint);--paper:color-mix(in srgb,var(--tint) 40%,#fff);--look:color-mix(in srgb,var(--tint) 60%,#FFF3C4);
+  font-size:1.1rem;letter-spacing:.05em;word-spacing:.16em;line-height:1.75}
+body.dys i,body.dys em{font-style:normal}
+body.dys b,body.dys strong{font-weight:700}
+body.dys .f5q,body.dys .exq,body.dys .aintro,body.dys .bpart{line-height:1.85;letter-spacing:.05em;word-spacing:.18em}
+body.dys .f5in,body.dys .dcell,body.dys .f5pick{font-family:Verdana,Tahoma,sans-serif;background:#fff}
+body.dys svg text{font-family:Verdana,Tahoma,sans-serif}
+body.dys .card,body.dys .f5hint,body.dys .f5sol,body.dys .f5eg,body.dys .dect,body.dys .f5steps li{text-align:left}
+body.dys .f5eg,body.dys .f5steps li,body.dys .dect{background:color-mix(in srgb,var(--tint) 25%,#fff)}
+body.dys p,body.dys li{max-width:68ch}
+
 </style>
 </head>
 <body>
@@ -3389,12 +3422,27 @@ function pupilDay(w) {                 // today's lesson day in that week, or it
   const ds = groupDates(w); return ds.includes(P_TODAY) ? P_TODAY : (ds.filter(d => d <= P_TODAY).pop() || ds[0]);
 }
 const pTabs = [["week", "This week"], ["five", "5 a day"], ["topic", "Practise a topic"], ["aq", "Assessment practice"], ["tools", "Maths tools"]];
-function pupilNav() { return `<nav class="ptabs">${pTabs.map(([v, l]) => `<button data-pv="${v}" aria-pressed="${st.view === v}">${l}</button>`).join("")}<span style="margin-left:auto">${sayRateControl()}</span></nav>`; }
+/* dyslexia-friendly display: clear font, more spacing, pastel background (remembered on this device) */
+const DYS_TINTS = [["cream", "Cream", "#FBF3DF"], ["blue", "Blue", "#E3EEF9"], ["green", "Green", "#E4F2E4"], ["yellow", "Yellow", "#FFF6C2"], ["peach", "Peach", "#FBE6D8"], ["grey", "Grey", "#ECECEC"]];
+let DYS = (() => { try { return localStorage.getItem("n3-dys") || ""; } catch (e) { return ""; } })();
+function applyDys() {
+  const t = DYS_TINTS.find(x => x[0] === DYS);
+  document.body.classList.toggle("dys", !!t);
+  if (t) document.body.style.setProperty("--tint", t[2]);
+  try { localStorage.setItem("n3-dys", DYS); } catch (e) { }
+}
+applyDys();
+function dysControl() {
+  return `<span class="dysctl"><button class="dysbtn" data-dys aria-pressed="${!!DYS}">Aa Dyslexia friendly${DYS ? ": on" : ""}</button>${DYS ? `<label class="muted" style="font-size:.85rem">Background <select id="dystint">${DYS_TINTS.map(([v, l]) => `<option value="${v}" ${v === DYS ? "selected" : ""}>${l}</option>`).join("")}</select></label>` : ""}</span>`;
+}
+function pupilNav() { return `<nav class="ptabs">${pTabs.map(([v, l]) => `<button data-pv="${v}" aria-pressed="${st.view === v}">${l}</button>`).join("")}<span class="grp" style="margin-left:auto">${dysControl()}${sayRateControl()}</span></nav>`; }
 function weekPicker(w) {
   return `<label class="muted" style="font-size:.9rem">Week: <select id="pwk">${WEEKS.map(v => `<option value="${v.n}" ${v.n === w.n ? "selected" : ""}>${dateLabel(v.mon).replace(/^\w+ /, "")} · ${esc(v.topic)}</option>`).join("")}</select></label>`;
 }
 function bindPupil() {
   app.querySelectorAll("[data-pv]").forEach(b => b.onclick = () => { st.view = b.dataset.pv; render(); scrollTo(0, 0); });
+  app.querySelectorAll("[data-dys]").forEach(b => b.onclick = () => { DYS = DYS ? "" : "cream"; applyDys(); render(true); });
+  const dt = document.getElementById("dystint"); if (dt) dt.onchange = e => { DYS = e.target.value; applyDys(); };
   const wk = document.getElementById("pwk"); if (wk) wk.onchange = e => { st.pw = +e.target.value; st.pl = null; st.paq = null; render(true); };
   app.querySelectorAll("[data-go]").forEach(b => b.onclick = () => { const [v, x] = b.dataset.go.split("|"); st.view = v; if (v === "topic") st.pl = +x; if (v === "aq") st.paq = x; render(); scrollTo(0, 0); });
   bindCommon();
@@ -3602,11 +3650,11 @@ function f5card(key, id, d, title, seed) {
   const qhtml = kind.pick ? Q.blank.q : o.q;
   let h = `<div class="card lesson f5 ${ok ? "f5ok" : ""}" data-f5="${key}" data-f5src="${id}¦${d}¦${esc(seed)}">
     <div class="grp" style="justify-content:space-between"><h3>${title} <span class="muted f5t">· ${esc(sk.t)}</span></h3>${eo.chips}</div>
-    <div class="f5body"><div class="f5q ${kind.pick ? "pickq" : ""}" data-sayid="f5|${key}">${qhtml}</div>${o.vis ? `<div class="f5v">${(shown ? Q.done.vis : o.vis) || o.vis}</div>` : ""}</div>`;
+    <div class="f5body"><div class="f5q ${kind.pick ? "pickq" : ""}" data-sayid="f5|${key}">${qhtml}</div>${DEC_TABLE[id] ? DEC_TABLE[id](key, Q.p, s) : o.vis ? `<div class="f5v">${(shown ? Q.done.vis : o.vis) || o.vis}</div>` : ""}</div>`;
   if (kind.pick) {
     h += `<div class="f5ans"><span class="f5lab">Choose:</span>${kind.pick.map(x => `<button class="f5pick ${s.v === x ? (ok ? "is-ok" : "is-no") : ""}" data-f5pick="${esc(x)}" ${ok ? "disabled" : ""}>${esc(x)}</button>`).join("")}</div>`;
   } else {
-    h += `<div class="f5ans"><label class="f5lab" for="in-${key}">Your answer:</label><input id="in-${key}" class="f5in" data-f5in autocomplete="off" spellcheck="false" value="${esc(s.v)}" ${ok ? "readonly" : ""}>
+    h += `<div class="f5ans"><label class="f5lab" for="in-${key}">${DEC_TABLE[id] ? "<b>Step 2:</b> Type the order, smallest first:" : "Your answer:"}</label><input id="in-${key}" class="f5in" data-f5in autocomplete="off" spellcheck="false" value="${esc(s.v)}" ${ok ? "readonly" : ""}>
       <button class="btn" data-f5a="check" ${ok ? "disabled" : ""}>Check</button><span class="muted f5tip">${kind.tip}</span></div>`;
   }
   const FB = {
@@ -3637,6 +3685,7 @@ function f5bind(onCheck) {
     const inp = card.querySelector("[data-f5in]");
     if (inp) { inp.oninput = () => { s.v = inp.value; }; inp.onkeydown = e => { if (e.key === "Enter") check(inp.value); }; }
     card.querySelectorAll("[data-f5pick]").forEach(b => b.onclick = () => check(b.dataset.f5pick));
+    if (card.querySelector("[data-dc]")) decBind(card, key, s);
     card.querySelectorAll("[data-f5a]").forEach(b => b.onclick = () => {
       const a = b.dataset.f5a;
       if (a === "check") return check(inp.value);
@@ -3648,6 +3697,46 @@ function f5bind(onCheck) {
       render(true);
     });
     card.querySelectorAll("[data-f5more]").forEach(b => b.onclick = () => { const [id, d] = b.dataset.f5more.split("|"); st.more = { id, d: +d, n: 0, right: 0, done: 0, back: st.view }; st.view = "more"; render(); scrollTo(0, 0); });
+  });
+}
+
+/* ---------- ordering decimals: pupils write each number into a place value table and add the zeros */
+const DEC_TABLE = { n3DecOrder: decTable };
+const DEC_COLS = ["units", "tenths", "hundredths"];
+const decDigits = x => { const [i, f] = String(x).split("."); return [i, f[0], f[1] || "0"]; };
+function decTable(key, p, s) {
+  const nums = p.a, res = s.gres || [];
+  s.grid = s.grid && s.grid.length === nums.length ? s.grid : nums.map(() => ["", "", ""]);
+  const done = res.length === nums.length && res.every(x => x === "ok");
+  const FBR = { ok: "✅", zero: "Fill the gap with a 0", no: "Check this row", empty: "Fill in this row" };
+  let h = `<div class="dect"><p class="dect-ins"><b>Step 1:</b> Write each number in the table. One digit in each box. If there is a gap, fill it with a <b>0</b>.</p>
+    <table class="dectbl"><thead><tr><th>Number</th><th>Units</th><th aria-label="point"></th><th>tenths</th><th>hundredths</th><th></th></tr></thead><tbody>`;
+  nums.forEach((x, r) => {
+    const g = s.grid[r], v = res[r] || "";
+    h += `<tr class="dr-${v}"><td class="dect-n">${x}</td>${[0, 1, 2].map(c => `${c === 1 ? `<td class="dect-pt">•</td>` : ""}<td><input class="dcell ${c === 2 && v === "ok" && decDigits(x)[2] === "0" && !String(x).split(".")[1][1] ? "zero" : ""}" data-dc="${r}|${c}" maxlength="1" inputmode="numeric" autocomplete="off" aria-label="${x}: ${DEC_COLS[c]}" value="${esc(g[c])}" ${done ? "readonly" : ""}></td>`).join("")}<td class="dect-fb">${v ? FBR[v] : ""}</td></tr>`;
+  });
+  h += `</tbody></table><div class="grp" style="margin-top:.4rem">${done ? `<span class="dect-ok">✅ Table done! Now compare the columns from the left: units first, then tenths, then hundredths.</span>` : `<button class="btn alt" data-dca="check">Check my table</button><button class="lnk" data-dca="clear">Clear</button>`}</div></div>`;
+  return h;
+}
+function decBind(card, key, s) {
+  const nums = (() => { const [id, d, seed] = card.dataset.f5src.split("¦"); return f5make(id, +d, seed).p.a; })();
+  const cells = [...card.querySelectorAll("[data-dc]")];
+  cells.forEach((el, k) => {
+    el.oninput = () => { el.value = el.value.replace(/[^0-9]/g, "").slice(-1); const [r, c] = el.dataset.dc.split("|").map(Number); s.grid[r][c] = el.value; if (el.value && cells[k + 1]) cells[k + 1].focus(); };
+    el.onkeydown = e => { if (e.key === "Backspace" && !el.value && cells[k - 1]) { cells[k - 1].focus(); } if (e.key === "Enter") card.querySelector('[data-dca="check"]')?.click(); };
+  });
+  card.querySelectorAll("[data-dca]").forEach(b => b.onclick = () => {
+    if (b.dataset.dca === "clear") { s.grid = nums.map(() => ["", "", ""]); s.gres = []; }
+    else s.gres = nums.map((x, r) => {
+      const want = decDigits(x), got = s.grid[r];
+      if (got.every(v => v === "")) return "empty";
+      if (got.every((v, c) => v === want[c])) return "ok";
+      if (got[0] === want[0] && got[1] === want[1] && got[2] === "" && !String(x).split(".")[1][1]) return "zero";
+      return "no";
+    });
+    render(true);
+    const bad = (s.gres || []).findIndex(v => v !== "ok"), cs = document.querySelectorAll(`[data-f5="${CSS.escape(key)}"] [data-dc]`);
+    if (bad >= 0 && cs.length) { const row = [...cs].slice(bad * 3, bad * 3 + 3); (row.find(i => !i.value) || row[0]).focus(); }
   });
 }
 
