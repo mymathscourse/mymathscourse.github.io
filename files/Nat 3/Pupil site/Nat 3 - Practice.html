@@ -366,6 +366,15 @@ main{padding:1rem clamp(.8rem,2.5vw,2rem) 3rem;max-width:1500px;margin:0 auto}
 .ptabs button{font-family:var(--font);border:2px solid var(--line);background:#fff;border-radius:999px;padding:.45rem 1.1rem;font-size:1rem;cursor:pointer;color:var(--ink)}
 .ptabs button[aria-pressed=true]{background:var(--blue);border-color:var(--blue);color:#fff}
 ul.ican li{margin:.2rem 0}
+/* read aloud */
+.saybtn{white-space:nowrap}
+.saybtn.on{background:var(--blue);color:#fff}
+.speaking{outline:4px solid #FFB327;outline-offset:4px;border-radius:8px}
+.nospeech .saybtn{display:none}
+.ptabs{align-items:center}
+.bwork{margin:.3rem 0}
+.bwork .work,.bwork .aline{display:none}
+.bwork .tbl{font-size:1rem}
 
 </style>
 </head>
@@ -1686,7 +1695,7 @@ skill("n3PercOf", {
       steps: st.filter(Boolean).concat([`${p.k}% of ${f(p.n)} = <b>${f(a)}</b>`]) };
   }
 });
-const DEALS = [["sun hat", 850, 900], ["backpack", 2400, 2800], ["suitcase", 3800, 4500], ["pair of sunglasses", 1250, 1400], ["beach towel", 900, 1000], ["travel adaptor", 750, 800], ["swimsuit", 1650, 1800], ["phone charger", 1100, 1200]];
+const DEALS = [["sun hat", 850, 900], ["backpack", 2400, 2800], ["suitcase", 3800, 4500], ["pair of sunglasses", 1250, 1400], ["beach towel", 900, 1000], ["beach bag", 750, 800], ["swimsuit", 1650, 1800], ["phone charger", 1100, 1200]];
 skill("n3Discount", {
   t: "Which is cheaper? (% discount)", code: "MMD 1.4", sz: 2,
   gen(d) { const [it, a, b] = pick(DEALS), k = d === 3 ? pick([15, 20, 25]) : 10, base = d === 1 ? Math.round(b / 100) * 100 : b, other = d === 1 ? base - pick([200, -100, 100]) : a + pick([0, 50, -50, 100]); return { it, k, base, other, brands: shuffle(["Solex", "Rayo", "Trek", "Wanderer", "Sunny", "Breeze"]).slice(0, 2), n: n3nm() }; },
@@ -1713,7 +1722,7 @@ skill("n3BestValue", {
 });
 
 /* ================= DATA ================= */
-const N3SURV = [["Things to do on holiday", ["Swimming", "Sunbathing", "Shopping", "Sightseeing"]], ["Favourite takeaway", ["Pizza", "Chinese", "Curry", "Chips"]], ["Holiday destination", ["Spain", "Florida", "Rome", "Greece"]], ["How we travel to school", ["Walk", "Bus", "Car", "Bike"]], ["Favourite drink", ["Water", "Juice", "Milk", "Tea"]]];
+const N3SURV = [["Things to do on holiday", ["Swimming", "Sun", "Shopping", "Tours"]], ["Favourite takeaway", ["Pizza", "Chinese", "Curry", "Chips"]], ["Where to go on holiday", ["Spain", "Florida", "Rome", "Greece"]], ["How we travel to school", ["Walk", "Bus", "Car", "Bike"]], ["Favourite drink", ["Water", "Juice", "Milk", "Tea"]]];
 skill("n3Freq", {
   t: "Count the data (frequency)", code: "MMD 2.1", sz: 2,
   gen(d) { const [t, L] = pick(N3SURV), k = d === 1 ? 3 : 4, vals = L.slice(0, k).map(() => ri(2, d === 1 ? 6 : 8)); const list = shuffle(vals.flatMap((v, i) => Array(v).fill(L[i]))); return { t, L: L.slice(0, k), vals, list, i: ri(0, k - 1) }; },
@@ -1723,7 +1732,7 @@ skill("n3Freq", {
       steps: [`Go through the list and put a tally mark for every <b>${p.L[p.i]}</b>.`, "Cross each one off as you go so you don't count it twice.", `<b>${a}</b>`] };
   }
 });
-const SITES = [["A hotel website", [["types of room", 8], ["types of breakfast", 5], ["pool activities", 10], ["evening shows", 6], ["spa treatments", 3], ["excursions", 7]]], ["A tour company website", [["museum tours", 6], ["walking tours", 8], ["boat trips", 3], ["food tours", 10], ["bike tours", 5], ["night tours", 7]]], ["A leisure centre", [["fitness classes", 9], ["swimming sessions", 6], ["racket sports", 4], ["kids' clubs", 7], ["dance classes", 5], ["climbing sessions", 2]]]];
+const SITES = [["A hotel website", [["types of room", 8], ["types of breakfast", 5], ["pool activities", 10], ["evening shows", 6], ["spa treatments", 3], ["day trips", 7]]], ["A tour company website", [["museum tours", 6], ["walking tours", 8], ["boat trips", 3], ["food tours", 10], ["bike tours", 5], ["night tours", 7]]], ["A leisure centre", [["fitness classes", 9], ["swimming sessions", 6], ["racket sports", 4], ["kids' clubs", 7], ["dance classes", 5], ["climbing sessions", 2]]]];
 skill("n3Compare", {
   t: "Compare categories", code: "MMD 2.2", sz: 2,
   gen(d) { const [w, C] = pick(SITES), vals = C.map(() => ri(2, 12)); const lo = vals.indexOf(Math.min(...vals)); if (vals.filter(v => v === vals[lo]).length > 1) vals[lo] = Math.max(1, vals[lo] - 1); const i = ri(0, 5); let j = (i + ri(1, 5)) % 6; if (vals[j] > vals[i]) [vals[i], vals[j]] = [vals[j], vals[i]]; if (vals[i] === vals[j]) vals[i]++; return { w, C: C.map(c => c[0]), vals, i, j, k: d === 1 ? "least" : pick(["more", "least", "most"]) }; },
@@ -1802,7 +1811,7 @@ skill("n3EstMeasure", {
   gen() { return { r: ri(0, MEAS.length - 1) }; },
   show(p, s) {
     const [it, a, w] = MEAS[p.r], o = seeded(it, () => shuffle([a, ...w]));
-    return { q: `Estimate ${it}. ${OPTS(o, a, s)}`, nobox: true, ans: a, wrong: w, say: x => `${it[0].toUpperCase() + it.slice(1)} is about ${x}`, steps: ["Think of something you know: a door is about 2 m, a bag of sugar is 1 kg, a can of juice is 330 ml.", `<b>${a}</b>`] };
+    return { q: `Estimate ${it}. ${OPTS(o, a, s)}`, nobox: true, ans: a, wrong: w, say: x => `${it[0].toUpperCase() + it.slice(1)} is about ${x}`, steps: ["Think of things you know. A door is about 2 m. A bag of sugar is 1 kg. A can of juice is 330 ml.", `<b>${a}</b>`] };
   }
 });
 skill("n3ScaleFactor", {
@@ -1990,20 +1999,20 @@ aq("mmd6", {
   show(p) {
     return { intro: `${p.n} is buying things for a holiday.`, parts: p.d.map((x, i) => {
       const off = x.b * x.k / 100, now = x.b - off, best = now < x.a ? x.br[1] : now > x.a ? x.br[0] : "Both the same";
-      return { l: i ? "Q7" : "Q6", m: 2, q: `A <b>${x.br[0]}</b> ${x.it} costs <b>${P2(x.a)}</b>. A <b>${x.br[1]}</b> ${x.it} normally costs <b>${P2(x.b)}</b>. This week there is a <b>${x.k}% discount</b> on the ${x.br[1]}. Which ${x.it} is cheaper? Show working to explain your answer.`,
+      return { l: i ? "Q7" : "Q6", m: 2, q: `A <b>${x.br[0]}</b> ${x.it} costs <b>${P2(x.a)}</b>. A <b>${x.br[1]}</b> ${x.it} usually costs <b>${P2(x.b)}</b>. This week there is a <b>${x.k}% discount</b> on the ${x.br[1]}. Which ${x.it} is cheaper? Show working to explain your answer.`,
         vis: `<span class="tags"><span class="price"><b class="big">${x.br[0]}</b><b>${P2(x.a)}</b></span><span class="price"><span class="sale">${x.k}% OFF</span><b class="big">${x.br[1]}</b><b>${P2(x.b)}</b></span></span>`, work: WK(26),
         help: `Find ${x.k}% of ${P2(x.b)} (10% = ÷ 10). Take it off the price. Then compare the two prices.`, ans: `${x.br[1]} costs ${P2(now)} → ${best} is cheaper`, mk: [`•1 discount ${P2(off)} → sale price ${P2(now)}`, `•2 compares with ${P2(x.a)}: ${best}`] };
     }) };
   }
 });
-const ACTS = [["Tenerife", ["Swimming", "Sunbathing", "Shopping"]], ["Ibiza", ["Clubbing", "Beach", "Sightseeing"]], ["Rome", ["Museums", "Food tours", "Shopping"]], ["Orlando", ["Theme parks", "Water parks", "Shopping"]], ["Paris", ["Museums", "Sightseeing", "Boat trip"]], ["Majorca", ["Swimming", "Hiking", "Beach"]]];
+const ACTS = [["Tenerife", ["Swimming", "Sun", "Shopping"]], ["Ibiza", ["Clubbing", "Beach", "Tours"]], ["Rome", ["Museums", "Food tours", "Shopping"]], ["Orlando", ["Theme parks", "Water parks", "Shopping"]], ["Paris", ["Museums", "Tours", "Boat trip"]], ["Majorca", ["Swimming", "Hiking", "Beach"]]];
 aq("mmd8", {
   t: "Information handling: frequency table and bar graph", unit: "MMD", q: "Q8", std: ["2.1", "2.3", "2.2", "2.4"],
   gen() { const [pl, L] = pick(ACTS), v = shuffle([ri(8, 10), ri(5, 7), ri(2, 4)]); return { n: n3nm(), pl, L, v, list: shuffle(v.flatMap((x, i) => Array(x).fill(L[i]))) }; },
   show(p) {
     const tot = p.v.reduce((a, b) => a + b, 0), mi = p.v.indexOf(Math.max(...p.v)), lo = p.v.indexOf(Math.min(...p.v));
     const rows = []; for (let r = 0; r < Math.ceil(p.list.length / 5); r++) rows.push(p.list.slice(r * 5, r * 5 + 5));
-    return { intro: `${p.n} wants to know what to do in ${p.pl}. ${p.n} asks ${tot} friends what they like to do on holiday. This is what they said:<table class="tbl atb raw">${rows.map(r => `<tr>${r.map(x => `<td>${x}</td>`).join("")}</tr>`).join("")}</table>`, parts: [
+    return { intro: `${p.n} wants to know what to do in ${p.pl}. ${p.n} asks ${tot} friends. What do they like to do on holiday? This is what they said:<table class="tbl atb raw">${rows.map(r => `<tr>${r.map(x => `<td>${x}</td>`).join("")}</tr>`).join("")}</table>`, parts: [
       { l: "(a)", m: 3, q: "Put the data into a frequency table.", work: TBL([["<b>Activity</b>", "<b>Tally</b>", "<b>Frequency</b>"], ["", "", ""], ["", "", ""], ["", "", ""]], "ftab"),
         help: "Column 1: the three activities. Tally: one mark for each answer, cross off as you go, a gate |||| for 5. Frequency: count the tally. Check they add up to " + tot + ".", ans: p.L.map((l, i) => `${l} ${p.v[i]}`).join(", "), mk: ["•1 categories listed", "•2 tally correct", "•3 frequencies correct (total " + tot + ")"] },
       { l: "(b)", m: 3, q: "Construct a bar graph to display the data.", work: gridBox(120, 60, `Things to do in ${p.pl}`),
@@ -2018,7 +2027,7 @@ aq("mmd9", {
   gen() { const [w, C] = pick(SITES); const vals = shuffle([2, 3, 4, 5, 6, 7, 8, 9, 10, 11]).slice(0, 6); return { n: n3nm(), w, C: C.map(c => c[0]), vals, pl: pick(["Ibiza", "Rome", "Tenerife", "Majorca"]) }; },
   show(p) {
     const v = p.vals, hi = v.indexOf(Math.max(...v)), lo = v.indexOf(Math.min(...v)), i = (hi + 1) % 6 === lo ? (hi + 2) % 6 : (hi + 1) % 6, j = lo;
-    return { intro: `${p.n} looks on the internet at things to do in ${p.pl}. ${p.w} lists the following categories:<div class="clist">${p.C.map((c, k) => `<span>◇ ${v[k]} ${c}</span>`).join("")}</div>`, parts: [
+    return { intro: `${p.n} looks on the internet at things to do in ${p.pl}. ${p.w} lists these:<div class="clist">${p.C.map((c, k) => `<span>◇ ${v[k]} ${c}</span>`).join("")}</div>`, parts: [
       { l: "(a)", m: 1, q: `How many more <b>${p.C[i]}</b> are there than <b>${p.C[j]}</b>?`, work: WK(14), help: "Find both numbers. 'How many more' means take away.", ans: `${v[i] - v[j]}`, mk: [`•1 ${v[i]} − ${v[j]} = ${v[i] - v[j]}`] },
       { l: "(b)", m: 1, q: "Which category has the <b>least</b> choice on the website?", work: WK(12), help: "Least = the smallest number.", ans: p.C[lo], mk: [`•1 ${p.C[lo]}`] },
     ] };
@@ -2092,7 +2101,7 @@ aq("ssm3", {
     const p2 = { ew: p.ew, ns: p.ns, places: [p.a, p.b, p.c], sc: p.sc }, R1 = route(p2, p.a, p.b), R2 = route(p2, p.c, p.a);
     const dist = R1.blocks * 3 * p.sc;
     return { intro: `You have been given these directions by ${p.n} to help you find ${p.n}'s house.<ul class="dirs">${R1.steps.map(x => `<li>${x}</li>`).join("").replace(/the house/i, `${p.n}'s house`)}</ul>`, vis: streetMap(p2), parts: [
-      { l: "(a)", m: 1, q: "On the map, draw a line to show the route to the house.", work: "", help: "Put your pencil on the school. Turn the page so you are facing the way you walk: then left and right are easy.", ans: "Route: " + R1.pts.map(([c, r]) => r === Math.round(r) && c % 1 ? p.ew[r] : "").filter(Boolean).join(" → ") + ` via ${p.ns[R1.pts[1][0]]}`, mk: ["•1 correct route drawn"] },
+      { l: "(a)", m: 1, q: "On the map, draw a line to show the route to the house.", work: "", help: "Put your pencil on the school. Turn the page so you face the way you walk. Then left and right are easy.", ans: "Route: " + R1.pts.map(([c, r]) => r === Math.round(r) && c % 1 ? p.ew[r] : "").filter(Boolean).join(" → ") + ` via ${p.ns[R1.pts[1][0]]}`, mk: ["•1 correct route drawn"] },
       { l: "(b)", m: 1, q: "Estimate the distance you have to walk.", work: WK(14), help: `Measure the route with a ruler, bit by bit, and add. Then use the scale: 1 cm = ${p.sc} m.`, ans: `about ${dist} m (${R1.blocks * 3} cm on the map); accept close estimates`, mk: [`•1 about ${dist} m`] },
       { l: "(c)", m: 1, q: `Give directions to get from the <b>${p.c.name.toLowerCase()}</b> to the <b>school</b>.`, work: WK(22, false), help: "Use the road names. Say left or right at each corner.", ans: R2.steps.map(x => x.replace(/<\/?b>/g, "")).join(" "), mk: ["•1 clear directions using road names and left/right"] },
     ] };
@@ -2103,7 +2112,7 @@ aq("ssm4", {
   gen() { return { l: ri(6, 18), b: ri(4, 12), box: [pick([12, 15, 18, 20]), pick([10, 12, 15]), pick([20, 24, 25, 30])], w: pick([900, 1050, 1200, 1350, 1500, 1800]), f: pick([["a third", 3], ["a quarter", 4], ["half", 2]]) }; },
   show(p) {
     const P = 2 * (p.l + p.b), A = p.l * p.b, V = p.box[0] * p.box[1] * p.box[2];
-    return { intro: "A rectangular garden is shown below.", vis: rectLab(p.l, p.b, "m", { mm: 60 }), parts: [
+    return { intro: "A garden is a rectangle. It is shown below.", vis: rectLab(p.l, p.b, "m", { mm: 60 }), parts: [
       { l: "(a)", m: 1, q: "A fence is to be placed around the garden. Calculate the length of fencing needed.", work: WK(14), help: "Around = perimeter. Add all four sides.", ans: `${P} m`, mk: [`•1 ${P} m`] },
       { l: "(b)", m: 1, q: "The whole garden is to be covered in grass. Calculate the area of the garden to be covered.", work: WK(14), help: "Covered = area. Area = length × breadth. Units m².", ans: `${A} m²`, mk: [`•1 ${A} m²`] },
       { l: "(c)(i)", m: 1, q: `Grass seed comes in a box which measures <b>${p.box[0]} cm by ${p.box[1]} cm by ${p.box[2]} cm</b>. What is the volume of the box?`, vis: cuboidPic(p.box[0], p.box[1], p.box[2], "cm", { mm: 44 }), work: WK(14), help: "V = l × b × h. Units cm³.", ans: `${V} cm³`, mk: [`•1 ${V} cm³`] },
@@ -2144,7 +2153,7 @@ aq("num1", {
     return { intro: `A travel agent uses this graph of the maximum temperature in ${p.pl}.`, vis: lineGraph(MONTHS3, v, { title: `Maximum temperature in ${p.pl} (°C)`, max: 35, step: 5, mm: 110, gap: 30 }), parts: [
       { l: "(a)", m: 1, q: "Which month has the lowest temperature?", work: WK(10), help: "Find the lowest point on the line.", ans: F[MONTHS3.indexOf(lo)], mk: [`•1 ${lo}`] },
       { l: "(b)", m: 1, q: `${p.n} wants to go walking. ${p.n} does not want to walk when the temperature is above <b>${p.lim}°C</b>. Which months should ${p.n} avoid?`, work: WK(12), help: `Put a ruler across the graph at ${p.lim}°C. Which points are above it?`, ans: avoid.join(", ") || "none", mk: ["•1 " + (avoid.join(", ") || "none")] },
-      { l: "(c)", m: 2, q: `What is the difference between the maximum temperature in <b>${F[i]}</b> and in <b>${F[j]}</b>?`, work: WK(14), help: "Read both temperatures carefully. Difference = bigger − smaller.", ans: `${v[j]} − ${v[i]} = ${v[j] - v[i]}°C`, mk: [`•1 reads ${v[i]} and ${v[j]}`, `•2 ${v[j] - v[i]}°C`] },
+      { l: "(c)", m: 2, q: `What is the difference between the maximum temperature in <b>${F[i]}</b> and in <b>${F[j]}</b>?`, work: WK(14), help: "Read both temperatures with care. Difference = bigger − smaller.", ans: `${v[j]} − ${v[i]} = ${v[j] - v[i]}°C`, mk: [`•1 reads ${v[i]} and ${v[j]}`, `•2 ${v[j] - v[i]}°C`] },
       { l: "(d)", m: 1, q: "What fraction of the months in the year have a maximum temperature <b>over 20°C</b>?", work: WK(12), help: "Count the months over 20. There are 12 months in a year: that's the bottom of the fraction.", ans: `${over}/12`, mk: [`•1 ${over}/12 (or simplified)`] },
     ] };
   }
@@ -2173,8 +2182,8 @@ aq("num3", {
     const mp = `<svg viewBox="0 0 ${W} ${H}" style="width:${W}mm;display:block;margin:1mm auto"><rect width="${W}" height="${H}" fill="#F3F6F9" stroke="#777" stroke-width=".3"/><circle cx="${x1}" cy="${y1}" r="1.4"/><circle cx="${x2}" cy="${y2}" r="1.4"/><text x="${x1}" y="${y1 + 5}" font-size="3.5" text-anchor="middle" font-weight="700">${C}</text><text x="${x2}" y="${y2 + 5}" font-size="3.5" text-anchor="middle" font-weight="700">${D}</text><g transform="translate(6 ${H - 5})"><line x1="0" y1="0" x2="10" y2="0" stroke="#000" stroke-width=".6"/><line x1="0" y1="-1.5" x2="0" y2="1.5" stroke="#000" stroke-width=".4"/><line x1="10" y1="-1.5" x2="10" y2="1.5" stroke="#000" stroke-width=".4"/><text x="13" y="1.2" font-size="3.2">Scale: 1 cm = ${p.sc} km</text></g></svg>`;
     const cm = L / 10;
     return { intro: "", parts: [
-      { l: "(a)", m: 2, q: `Using the roads, the shortest distance from <b>${A}</b> to <b>${B2}</b> is <b>${p.d1} km</b>, and from <b>${B2}</b> to <b>${C}</b> it is <b>${p.d2} km</b>. What is the shortest distance from <b>${A}</b> to <b>${C}</b> going through ${B2}?`, work: WK(16), help: "Draw a quick sketch: A —— B —— C. Add the two parts.", ans: `${p.d1 + p.d2} km`, mk: [`•1 ${p.d1} + ${p.d2}`, `•2 ${p.d1 + p.d2} km`] },
-      { l: "(b)(i)", m: 1, q: `Using a ruler, measure the straight line distance on the map below between <b>${C}</b> and <b>${D}</b>.`, vis: mp, work: WK(10), help: "Line the 0 up with the centre of the first dot. Read to the centre of the second dot. Give your answer in cm.", ans: `${cm} cm (allow ± 0.2 cm; check your printer prints at 100%)`, mk: [`•1 ${cm} cm`] },
+      { l: "(a)", m: 2, q: `Go by road. It is <b>${p.d1} km</b> from <b>${A}</b> to <b>${B2}</b>. It is <b>${p.d2} km</b> from <b>${B2}</b> to <b>${C}</b>. How far is it from <b>${A}</b> to <b>${C}</b> by ${B2}?`, work: WK(16), help: "Draw a quick sketch: A —— B —— C. Add the two parts.", ans: `${p.d1 + p.d2} km`, mk: [`•1 ${p.d1} + ${p.d2}`, `•2 ${p.d1 + p.d2} km`] },
+      { l: "(b)(i)", m: 1, q: `Use a ruler. Measure the straight line on the map from <b>${C}</b> to <b>${D}</b>.`, vis: mp, work: WK(10), help: "Line the 0 up with the centre of the first dot. Read to the centre of the second dot. Give your answer in cm.", ans: `${cm} cm (allow ± 0.2 cm; check your printer prints at 100%)`, mk: [`•1 ${cm} cm`] },
       { l: "(b)(ii)", m: 1, q: "Use the scale to estimate the actual straight line distance.", work: WK(12), help: `1 cm = ${p.sc} km, so multiply your measurement by ${p.sc}.`, ans: `${+(cm * p.sc).toFixed(1)} km (follow through from (i))`, mk: [`•1 ${+(cm * p.sc).toFixed(1)} km`] },
     ] };
   }
@@ -2184,10 +2193,10 @@ aq("num4", {
   gen() { const tr = ri(450, 950), fe = ri(400, 900), half = x => Math.round(x / 2); const sep = 2 * (tr + half(tr)) + 2 * (fe + half(fe)); return { n: n3nm(), tr, fe, deal: Math.round((sep / 1.5 + pick([-300, 200, 400, -500])) / 10) * 10, age: ri(5, 12), from: pick(["Glasgow", "Inverness", "Edinburgh"]), port: pick(["Ullapool", "Oban", "Ardrossan", "Mallaig"]) }; },
   show(p) {
     const ch = x => Math.round(x / 2), trT = 2 * (p.tr + ch(p.tr)), allT = trT + 2 * (p.fe + ch(p.fe)), dealT = p.deal + ch(p.deal), cheaper = dealT < allT;
-    return { intro: `${p.n} and ${p.n}'s ${p.age} year old son want to travel by train from ${p.from} to ${p.port} and then take the ferry. They will return one week later. They can buy train and ferry tickets separately, or a combined "Rail and Sail" ticket.`,
+    return { intro: `${p.n} is going on a trip with a son aged ${p.age}. They take the train from ${p.from} to ${p.port}. Then they take the ferry. They come back one week later. They can buy train and ferry tickets on their own. Or they can buy one "Rail and Sail" ticket for both.`,
       vis: TBL([["Train: " + p.from + " – " + p.port, "Adult " + P2(p.tr) + " single"], ["Ferry: " + p.port + " – island", "Adult " + P2(p.fe) + " single"], ["Rail and Sail ticket", "Adult " + P2(p.deal) + " return"], ["Children aged 5 – 15", "half the adult fare"]]), parts: [
-      { l: "(a)", m: 3, q: "What is the total cost of their <b>return train</b> fare if they buy single tickets?", work: WK(22), help: "Child fare = adult ÷ 2. Return = there and back = 2 singles. Two people!", ans: `Adult ${P2(p.tr)} + child ${P2(ch(p.tr))} = ${P2(p.tr + ch(p.tr))} each way → ${P2(trT)}`, mk: [`•1 child fare ${P2(ch(p.tr))}`, `•2 one way ${P2(p.tr + ch(p.tr))}`, `•3 return ${P2(trT)}`] },
-      { l: "(b)", m: 3, q: "What is the total cost of the <b>return train and ferry</b> fare if they buy single tickets?", work: WK(22), help: "Do the same for the ferry, then add the train total from (a).", ans: `Ferry ${P2(2 * (p.fe + ch(p.fe)))} + train ${P2(trT)} = ${P2(allT)}`, mk: [`•1 child ferry ${P2(ch(p.fe))}`, `•2 ferry return ${P2(2 * (p.fe + ch(p.fe)))}`, `•3 total ${P2(allT)}`] },
+      { l: "(a)", m: 3, q: "They buy single train tickets, there and back. What is the total cost of the <b>train</b>?", work: WK(22), help: "Child fare = adult ÷ 2. Return = there and back = 2 singles. Two people!", ans: `Adult ${P2(p.tr)} + child ${P2(ch(p.tr))} = ${P2(p.tr + ch(p.tr))} each way → ${P2(trT)}`, mk: [`•1 child fare ${P2(ch(p.tr))}`, `•2 one way ${P2(p.tr + ch(p.tr))}`, `•3 return ${P2(trT)}`] },
+      { l: "(b)", m: 3, q: "They buy single tickets for the <b>train and the ferry</b>, there and back. What is the total cost?", work: WK(22), help: "Do the same for the ferry, then add the train total from (a).", ans: `Ferry ${P2(2 * (p.fe + ch(p.fe)))} + train ${P2(trT)} = ${P2(allT)}`, mk: [`•1 child ferry ${P2(ch(p.fe))}`, `•2 ferry return ${P2(2 * (p.fe + ch(p.fe)))}`, `•3 total ${P2(allT)}`] },
       { l: "(c)", m: 2, q: "Is it cheaper to buy the Rail and Sail ticket? Give a reason for your answer.", work: WK(18, false) + LINE("Reason"), help: "Rail and Sail for an adult + a child (half price). Compare with your answer to (b).", ans: `Rail and Sail ${P2(p.deal)} + ${P2(ch(p.deal))} = ${P2(dealT)}; ${cheaper ? "yes, cheaper" : "no, dearer"} than ${P2(allT)}`, mk: [`•1 Rail and Sail total ${P2(dealT)}`, `•2 ${cheaper ? "Yes" : "No"} with comparison`] },
     ] };
   }
@@ -2198,7 +2207,7 @@ aq("num5", {
   show(p) {
     const kids = p.ages.filter(a => a <= 11).length, adults = 2 + p.ages.filter(a => a > 11).length, tot = adults * p.ad + kids * p.ch, aC = adults * p.act[1] + kids * p.act[2];
     return { intro: `The ${p.fam} family is two adults and children aged ${p.ages.join(", ")}. They are going on a package holiday.`, vis: TBL([["Adults (aged 12 and over)", `£${p.ad} per person per week`], ["Children (aged 11 and under)", `£${p.ch} per child per week`]]), parts: [
-      { l: "(a)", m: 3, q: "What is the total price of the package holiday for the whole family?", work: WK(24), help: "Who pays the adult price? Anyone aged 12 or over. Count adults and children first.", ans: `${adults} × £${p.ad} + ${kids} × £${p.ch} = £${tot}`, mk: [`•1 ${adults} adult prices, ${kids} child`, `•2 £${adults * p.ad} and £${kids * p.ch}`, `•3 £${tot}`] },
+      { l: "(a)", m: 3, q: "What does the trip cost for all of them?", work: WK(24), help: "Who pays the adult price? Anyone aged 12 or over. Count adults and children first.", ans: `${adults} × £${p.ad} + ${kids} × £${p.ch} = £${tot}`, mk: [`•1 ${adults} adult prices, ${kids} child`, `•2 £${adults * p.ad} and £${kids * p.ch}`, `•3 £${tot}`] },
       { l: "(b)", m: 2, q: `On holiday they go to ${p.act[0]}. It costs <b>${P2(p.act[1])}</b> per adult and <b>${P2(p.act[2])}</b> per child (11 and under). They have <b>£${p.have}</b> to spend. Do they have enough money? Give a reason.`, work: WK(20, false) + LINE("Reason"), help: "Use the same adults and children as (a). Total the cost and compare.", ans: `${P2(aC)}: ${aC <= p.have * 100 ? "yes, enough" : "no, not enough"}`, mk: [`•1 ${P2(aC)}`, `•2 decision with comparison`] },
     ] };
   }
@@ -2208,7 +2217,7 @@ aq("num6", {
   gen() { return { kg: ri(14, 27), allow: pick([20, 23]), ml: ri(3, 9) * 50, need: pick([250, 300, 350]) }; },
   show(p) {
     const over = p.kg > p.allow, red = 3;
-    return { intro: "Before a holiday.", parts: [
+    return { intro: "They pack for a trip.", parts: [
       { l: "(a)", m: 1, q: "What does the luggage scale show?", vis: dial(40, 1, 5, p.kg, "kg", { mm: 42 }), work: WK(10), help: "Find what each small mark is worth first. Read where the pointer is.", ans: `${p.kg} kg`, mk: [`•1 ${p.kg} kg`] },
       { l: "(b)", m: 1, q: `The airline allows <b>${p.allow} kg</b>. Is the case under the limit? Give a reason.`, work: WK(10, false) + LINE("Reason"), help: "Compare your reading with the limit.", ans: over ? `No: ${p.kg} kg is ${p.kg - p.allow} kg over` : `Yes: ${p.kg} kg is ${p.allow - p.kg} kg under`, mk: ["•1 decision with reason"] },
       { l: "(c)", m: 1, q: `How much suncream is in the jug?`, vis: jug(500, 50, 100, p.ml, "ml", { mm: 30 }), work: WK(10), help: "Each mark is 50 ml.", ans: `${p.ml} ml`, mk: [`•1 ${p.ml} ml`] },
@@ -2280,7 +2289,7 @@ const WEEKS = [
       { t: "Money left over", i: "Left over = income − expenditure.", look: "n3LeftOver", a: [["n3LeftOver", 1]], b: [["n3LeftOver", 2]], ch: ["n3LeftOver", 3] },
       { t: "Spending spare money", i: "Add the prices. Is it within the spare money?", look: "n3Spend", a: [["n3Spend", 1]], b: [["n3Spend", 2]], ch: ["n3Spend", 3] },
       { t: "Weekly and monthly budgets", i: "Income in, expenditure out: what's left?", look: "n3LeftOver", a: [["n3TotalExp", 2], ["n3LeftOver", 2]], b: [["n3Salary", 2]], ch: ["n3LeftOver", 3] },
-      { t: "Budget check-up", i: "Mixed budgeting practice.", look: "n3NetPay", a: [["n3NetPay", 2], ["n3TotalExp", 2]], b: [["n3LeftOver", 2], ["n3Spend", 2]], ch: ["n3Bonus", 3] },
+      { t: "Budget check-up", i: "Mixed practice on budgets.", look: "n3NetPay", a: [["n3NetPay", 2], ["n3TotalExp", 2]], b: [["n3LeftOver", 2], ["n3Spend", 2]], ch: ["n3Bonus", 3] },
     ], aq: ["mmd2", "mmd3", "mmd1"], tool: "Budget",
     vocab: "budget, income, expenditure, balance, left over, overspend, afford",
     watch: "Q3 checkpoint this week (1.1 and 1.2: Questions 1, 2 and 3). Choosing three items that go over the spare money." },
@@ -2314,7 +2323,7 @@ const WEEKS = [
     lessons: [
       { t: "Price for one", i: "Divide the price by how many. Smaller = better value.", look: "n3BestValue", a: [["n3BestValue", 1]], b: [["n3BestValue", 2]], ch: ["n3BestValue", 3] },
       { t: "Which is cheaper?", i: "Work out the sale price, then compare.", look: "n3Discount", a: [["n3Discount", 1]], b: [["n3Discount", 2]], ch: ["n3Discount", 3] },
-      { t: "Best deals: show your working", i: "Answer + reason: 'Rayo is cheaper because £8.10 < £8.50'.", look: "n3Discount", a: [["n3Discount", 2], ["n3BestValue", 2]], b: [["n3Discount", 2]], ch: ["n3BestValue", 3] },
+      { t: "Best deals: show your working", i: "Give a reason: 'Rayo is cheaper because £8.10 is less than £8.50'.", look: "n3Discount", a: [["n3Discount", 2], ["n3BestValue", 2]], b: [["n3Discount", 2]], ch: ["n3BestValue", 3] },
       { t: "Best deal check-up", i: "Mixed practice.", look: "n3BestValue", a: [["n3BestValue", 2], ["n3Discount", 2]], b: [["n3PercOf", 2], ["n3SaveEach", 2]], ch: ["n3Discount", 3] },
     ], aq: ["mmd6", "mmd4", "mmd5"], tool: "Best buy",
     vocab: "best buy, value for money, price for one, unit price, discount, cheaper, compare",
@@ -2325,8 +2334,8 @@ const WEEKS = [
     lessons: [
       { t: "Tally marks", i: "Gates of 5. Cross off each answer as you go.", look: "tally", a: [["tally", 2]], b: [["n3Freq", 1]], ch: ["n3Freq", 2] },
       { t: "Frequency tables", i: "Category · Tally · Frequency. Check the total.", look: "n3Freq", a: [["n3Freq", 1]], b: [["n3Freq", 2]], ch: ["n3Freq", 3] },
-      { t: "Drawing bar graphs", i: "Title, labels on both axes, even scale, gaps between bars.", look: "drawBars", a: [["drawBars", 1]], b: [["drawBars", 2]], ch: ["drawBars", 2] },
-      { t: "Data check-up", i: "Organise, then draw.", look: "n3Freq", a: [["n3Freq", 2]], b: [["drawBars", 2]], ch: ["barRead", 2] },
+      { t: "Drawing bar graphs", i: "Give it a title. Label both axes. Use an even scale. Leave gaps.", look: "drawBars", a: [["drawBars", 1]], b: [["drawBars", 2]], ch: ["drawBars", 2] },
+      { t: "Data check-up", i: "Sort the data, then draw a graph.", look: "n3Freq", a: [["n3Freq", 2]], b: [["drawBars", 2]], ch: ["barRead", 2] },
     ], aq: ["mmd8"], tool: "Frequency table and bar graph",
     vocab: "data, survey, tally, frequency, frequency table, bar graph, axis, scale, title",
     watch: "Bar graphs with uneven scales or no labels. Missing out one piece of data when tallying." },
@@ -2344,19 +2353,19 @@ const WEEKS = [
     watch: "Reading the scale wrongly when it goes up in 2s. 'How many more' answered with the total." },
   { n: 9, mon: "2026-12-14", unit: "MMD", topic: "Data: mixed practice", std: ["2.1", "2.2", "2.3", "2.4"],
     app: "Interpreting data to draw conclusions. Data handling mixed practice and consolidation.",
-    aims: ["Organise, display and compare data", "Use data to make a decision"],
+    aims: ["Sort data, show it and compare it", "Use data to make a decision"],
     lessons: [
       { t: "From survey to graph", i: "Tally, frequency, bar graph.", look: "n3Freq", a: [["n3Freq", 2]], b: [["drawBars", 2]], ch: ["n3Freq", 3] },
       { t: "Compare and conclude", i: "Use the numbers in your reason.", look: "n3Compare", a: [["n3Compare", 2]], b: [["barRead", 2]], ch: ["n3Compare", 3] },
       { t: "Money recap", i: "Payslips, budgets and savings.", look: "n3NetPay", a: [["n3NetPay", 2], ["n3LeftOver", 2]], b: [["n3SaveEach", 2], ["n3SavedIn", 2]], ch: ["n3Bonus", 3] },
       { t: "Best deal recap", i: "Price for one, sale prices.", look: "n3Discount", a: [["n3Discount", 2]], b: [["n3BestValue", 2]], ch: ["n3Discount", 3] },
-      { t: "Unit check-up", i: "A bit of everything from the unit.", look: "n3LeftOver", a: [["n3TotalExp", 2], ["n3SaveEach", 2]], b: [["n3Discount", 2], ["n3Compare", 2]], ch: ["n3Freq", 3] },
+      { t: "Unit check-up", i: "Mixed questions from the unit.", look: "n3LeftOver", a: [["n3TotalExp", 2], ["n3SaveEach", 2]], b: [["n3Discount", 2], ["n3Compare", 2]], ch: ["n3Freq", 3] },
     ], aq: ["mmd8", "mmd9"], tool: "Frequency table and bar graph",
     vocab: "(whole unit)",
     watch: "Q8–9 checkpoint this week (2.1–2.4). Gather any missing evidence for the unit." },
   { n: 10, mon: "2026-12-21", note: "Mon and Tue only", unit: "MMD", topic: "Unit evidence and catch-up", std: ["1.1", "1.2", "1.3", "1.4", "2.1", "2.2", "2.3", "2.4"],
     app: "Catch-up: any Assessment Standard not yet passed.",
-    aims: ["Finish any assessment questions I haven't passed yet"],
+    aims: ["Finish the test questions I still need to pass"],
     lessons: [
       { t: "Catch-up: money", i: "Practise the questions you still need.", look: "n3NetPay", a: [["n3NetPay", 2], ["n3LeftOver", 2]], b: [["n3SaveEach", 2], ["n3Discount", 2]], ch: ["n3Bonus", 3] },
       { t: "Catch-up: data", i: "Practise the questions you still need.", look: "n3Freq", a: [["n3Freq", 2], ["barRead", 2]], b: [["n3Compare", 2]], ch: ["n3Compare", 3] },
@@ -2481,7 +2490,7 @@ const WEEKS = [
     watch: "Measuring from the end of the ruler instead of 0." },
   { n: 21, mon: "2027-03-15", unit: "SSM", topic: "Unit evidence and catch-up", std: ["1.1", "1.2", "1.3", "1.4", "2.1", "2.2", "2.3", "2.4", "2.5"],
     app: "Catch-up: any Assessment Standard not yet passed.",
-    aims: ["Finish any assessment questions I haven't passed yet"],
+    aims: ["Finish the test questions I still need to pass"],
     lessons: [
       { t: "Catch-up: time", i: "Q1 practice.", look: "n3TTnext", a: [["n3TTnext", 2], ["n3TimeInt", 2]], b: [["timetable", 2]], ch: ["n3TimeInt", 3] },
       { t: "Catch-up: volume", i: "Q2 practice.", look: "n3Vol", a: [["n3Vol", 2]], b: [["n3ScaleFactor", 2]], ch: ["n3Vol", 3] },
@@ -2492,10 +2501,10 @@ const WEEKS = [
     vocab: "(whole unit)", watch: "Gather any missing evidence." },
   { n: 22, mon: "2027-03-22", note: "No Friday", unit: "SSM", topic: "Unit sign-off", std: ["1.1", "1.2", "1.3", "1.4", "2.1", "2.2", "2.3", "2.4", "2.5"],
     app: "Final sign-off: Unit 2 complete.",
-    aims: ["Finish the unit"],
+    aims: ["Get the unit done"],
     lessons: [
-      { t: "Mixed: shape and space", i: "A bit of everything.", look: "n3Perim", a: [["n3Perim", 2], ["n3Vol", 2]], b: [["n3Compass", 2], ["n3Pattern", 2]], ch: ["areaReal", 3] },
-      { t: "Mixed: measures", i: "A bit of everything.", look: "n3ScaleMap", a: [["n3ScaleMap", 2], ["n3TimeInt", 2]], b: [["convert", 2], ["n3ScaleFactor", 2]], ch: ["n3TTnext", 3] },
+      { t: "Mixed: shape and space", i: "Mixed questions.", look: "n3Perim", a: [["n3Perim", 2], ["n3Vol", 2]], b: [["n3Compass", 2], ["n3Pattern", 2]], ch: ["areaReal", 3] },
+      { t: "Mixed: measures", i: "Mixed questions.", look: "n3ScaleMap", a: [["n3ScaleMap", 2], ["n3TimeInt", 2]], b: [["convert", 2], ["n3ScaleFactor", 2]], ch: ["n3TTnext", 3] },
     ], aq: ["ssm5", "ssm6", "ssm3", "ssm4"], tool: "Cuboid",
     vocab: "(whole unit)", watch: "Q5 and Q6 checkpoint (1.4, 2.3). Unit 2 sign-off before Easter." },
 
@@ -2564,8 +2573,8 @@ const WEEKS = [
     lessons: [
       { t: "Reading scales", i: "What is each small mark worth?", look: "scaleRead", a: [["scaleRead", 2]], b: [["scaleRead", 3]], ch: ["scaleRead", 3] },
       { t: "Measuring lengths", i: "Start at 0. Read cm and mm.", look: "ruler", a: [["ruler", 2]], b: [["ruler", 3]], ch: ["n3ScaleMap", 2] },
-      { t: "Temperature", i: "Below zero = negative.", look: "thermo", a: [["thermo", 2]], b: [["tempChange", 2]], ch: ["tempChange", 3] },
-      { t: "Estimating measurements", i: "Compare with something you know.", look: "n3EstMeasure", a: [["n3EstMeasure", 1]], b: [["convert", 2]], ch: ["convert", 3] },
+      { t: "Temperature", i: "Less than 0? It has a minus sign.", look: "thermo", a: [["thermo", 2]], b: [["tempChange", 2]], ch: ["tempChange", 3] },
+      { t: "Estimating measurements", i: "Think of a thing you know the size of.", look: "n3EstMeasure", a: [["n3EstMeasure", 1]], b: [["convert", 2]], ch: ["convert", 3] },
       { t: "Check-up", i: "Mixed practice.", look: "scaleRead", a: [["scaleRead", 2], ["ruler", 2]], b: [["n3EstMeasure", 1], ["thermo", 2]], ch: ["scaleRead", 3] },
     ], aq: ["num6"], tool: "Percentage bar",
     vocab: "scale, reading, interval, kg, g, ml, litres, °C, allowance, limit",
@@ -2577,7 +2586,7 @@ const WEEKS = [
       { t: "How likely?", i: "Impossible, unlikely, even chance, likely, certain.", look: "n3Likely", a: [["n3Likely", 1]], b: [["n3Likely", 2]], ch: ["n3Likely", 3] },
       { t: "Probability as a fraction", i: "What I want ÷ total.", look: "n3Prob", a: [["n3Prob", 1]], b: [["n3Prob", 2]], ch: ["n3Prob", 3] },
       { t: "Percentage chances", i: "Under 50% = unlikely. Over 50% = likely.", look: "n3Likely", a: [["n3Likely", 2]], b: [["n3Prob", 2]], ch: ["n3Likely", 3] },
-      { t: "Decisions", i: "Answer + reason using the numbers.", look: "n3Likely", a: [["n3Likely", 2], ["n3Prob", 2]], b: [["timetable", 2]], ch: ["n3Prob", 3] },
+      { t: "Decisions", i: "Give your answer. Then give a reason with numbers.", look: "n3Likely", a: [["n3Likely", 2], ["n3Prob", 2]], b: [["timetable", 2]], ch: ["n3Prob", 3] },
       { t: "Check-up", i: "Mixed practice.", look: "n3Prob", a: [["n3Prob", 2], ["n3Likely", 2]], b: [["scaleRead", 2]], ch: ["n3Prob", 3] },
     ], aq: ["num6", "num2"], tool: "Percentage bar",
     vocab: "probability, likely, unlikely, certain, impossible, even chance, outcome",
@@ -2596,13 +2605,13 @@ const WEEKS = [
     watch: "Print map pages at 100% (not 'fit to page') or the ruler measurements won't match." },
   { n: 31, mon: "2027-06-07", unit: "NUM", topic: "Unit evidence and catch-up", std: ["1.1", "1.2", "1.3", "1.4", "1.5", "2.1", "2.2", "2.3"],
     app: "Unit assessment: evidence gathering, corrections, final sign-off. Revision: Managing Money and Data.",
-    aims: ["Finish any assessment questions I haven't passed yet"],
+    aims: ["Finish the test questions I still need to pass"],
     lessons: [
       { t: "Catch-up: graphs and timetables", i: "Q1 and Q2 practice.", look: "n3LineGraph", a: [["n3LineGraph", 2], ["timetable", 2]], b: [["n3TimeInt", 2]], ch: ["n3Likely", 3] },
       { t: "Catch-up: maps and fares", i: "Q3 and Q4 practice.", look: "n3ScaleMap", a: [["n3ScaleMap", 2], ["n3DecMoney", 2]], b: [["fracAmount", 2]], ch: ["n3DecMoney", 3] },
       { t: "Catch-up: holidays and scales", i: "Q5 and Q6 practice.", look: "scaleRead", a: [["scaleRead", 2], ["calcCheck", 2]], b: [["n3Prob", 2]], ch: ["scaleRead", 3] },
       { t: "Revision: money", i: "Payslips, budgets, savings, best deal.", look: "n3NetPay", a: [["n3NetPay", 2], ["n3LeftOver", 2]], b: [["n3SaveEach", 2], ["n3Discount", 2]], ch: ["n3Bonus", 3] },
-      { t: "Revision: data", i: "Frequency tables, bar graphs, comparing.", look: "n3Freq", a: [["n3Freq", 2], ["barRead", 2]], b: [["n3Compare", 2]], ch: ["n3Compare", 3] },
+      { t: "Revision: data", i: "Frequency tables, bar graphs and how many more.", look: "n3Freq", a: [["n3Freq", 2], ["barRead", 2]], b: [["n3Compare", 2]], ch: ["n3Compare", 3] },
     ], aq: ["num1", "num2", "num3", "num4", "num5", "num6"], tool: "Payslip",
     vocab: "(whole unit)", watch: "Unit 3 sign-off." },
   { n: 32, mon: "2027-06-14", unit: "NUM", topic: "Revision: all three units", std: [],
@@ -2620,8 +2629,8 @@ const WEEKS = [
     app: "Review, any re-sits, feedback: course complete.",
     aims: ["Finish any outstanding evidence", "Look back at the year"],
     lessons: [
-      { t: "Mixed revision 1", i: "A bit of everything.", look: "n3PercOf", a: [["n3PercOf", 2], ["n3Vol", 2]], b: [["n3TimeInt", 2], ["n3SaveEach", 2]], ch: ["n3Discount", 3] },
-      { t: "Mixed revision 2", i: "A bit of everything.", look: "n3ScaleMap", a: [["n3ScaleMap", 2], ["n3Perim", 2]], b: [["n3Prob", 2], ["n3DecMoney", 2]], ch: ["n3Pattern", 3] },
+      { t: "Mixed revision 1", i: "Mixed questions.", look: "n3PercOf", a: [["n3PercOf", 2], ["n3Vol", 2]], b: [["n3TimeInt", 2], ["n3SaveEach", 2]], ch: ["n3Discount", 3] },
+      { t: "Mixed revision 2", i: "Mixed questions.", look: "n3ScaleMap", a: [["n3ScaleMap", 2], ["n3Perim", 2]], b: [["n3Prob", 2], ["n3DecMoney", 2]], ch: ["n3Pattern", 3] },
     ], aq: ["mmd6", "ssm2", "num2", "num5"], tool: "Best buy",
     vocab: "(whole course)", watch: "" },
 ];
@@ -2994,9 +3003,9 @@ function exState(key, id, d) { if (!st.ex[key]) st.ex[key] = { id, d, n: 0, step
 function exHTML(key, id, d = 1, label = "Look", fixedKey = null) {   // fixedKey: show exactly the printed question
   const e = exState(key, id, d), sk = SK[e.id], p = fixedKey ? seeded(fixedKey, () => sk.gen(d)) : seeded(`${key}|${e.n}|${e.d}`, () => sk.gen(e.d));
   const done = e.step >= sk.show(p, false).steps.length, o = sk.show(p, done);
-  return `<div class="ex" data-exk="${key}"><div><div class="exq">${o.q}</div>${o.vis ? `<div class="exv">${o.vis}</div>` : ""}</div>
+  return `<div class="ex" data-exk="${key}" data-sayid="ex|${key}"><div><div class="exq">${o.q}</div>${o.vis ? `<div class="exv">${o.vis}</div>` : ""}</div>
     <div><span class="tag look">${label}</span> <span class="muted" style="font-size:.9rem">${esc(sk.t)} · ${sk.code}</span><ol>${o.steps.map((s, i) => `<li class="${i < e.step ? "" : "hid"}">${s}</li>`).join("")}</ol></div></div>
-    <div class="exbar" data-exb="${key}"><button class="btn" data-exa="next" ${done ? "disabled" : ""}>Next step</button><button class="btn look" data-exa="all">Show answer</button><button class="btn alt" data-exa="hide">Hide</button>${fixedKey ? "" : `<button class="btn alt" data-exa="new">New example</button>
+    <div class="exbar" data-exb="${key}">${sayBtn(`ex|${key}`)}<button class="btn" data-exa="next" ${done ? "disabled" : ""}>Next step</button><button class="btn look" data-exa="all">Show answer</button><button class="btn alt" data-exa="hide">Hide</button>${fixedKey ? "" : `<button class="btn alt" data-exa="new">New example</button>
       <span class="seg">${[[1, "More help"], [2, "Standard"], [3, "Challenge"]].map(([v, l]) => `<button data-exd="${v}" aria-pressed="${e.d === v}">${l}</button>`).join("")}</span>`}</div>`;
 }
 function bindEx() {
@@ -3012,11 +3021,11 @@ function bindEx() {
 function aqBoard(id, key, k, canNew = false) {
   const s = st.aqk[k] || {}, D = aqData(id, s.n ? `${key}|new${s.n}` : key), A = D.A;
   let h = `<div class="aqb"><div class="muted" style="font-size:.9rem">${UNITS[A.unit]} · ${A.q} · ${A.std.map(c => `${c} ${stdName(A.unit, c)}`).join(" · ")}</div>`;
-  if (D.intro) h += `<div class="aintro">${D.intro}</div>`;
+  if (D.intro) h += `<div class="aintro" data-sayid="aqi|${k}">${D.intro}</div>${sayBtn(`aqi|${k}`)}`;
   if (D.vis) h += `<div class="avis">${D.vis}</div>`;
   D.parts.forEach((pt, i) => {
-    h += `<div class="bpart"><div><b>${pt.l}</b> ${pt.q} <b class="muted">(${pt.m})</b></div>${pt.vis ? `<div class="avis">${pt.vis}</div>` : ""}
-      <div class="grp" style="margin:.3rem 0"><button class="btn alt sm" data-aqt="${k}¦${i}¦h">${s["h" + i] ? "Hide help" : "Help"}</button><button class="btn look sm" data-aqt="${k}¦${i}¦a">${s["a" + i] ? "Hide answer" : "Answer"}</button></div>
+    h += `<div class="bpart" data-sayid="aqp|${k}|${i}"><div><b>${pt.l}</b> ${pt.q} <b class="muted">(${pt.m})</b></div>${pt.vis ? `<div class="avis">${pt.vis}</div>` : ""}${pt.work && /<table/.test(pt.work) ? `<div class="bwork">${pt.work}</div>` : ""}
+      <div class="grp" style="margin:.3rem 0">${sayBtn(`aqp|${k}|${i}`)}<button class="btn alt sm" data-aqt="${k}¦${i}¦h">${s["h" + i] ? "Hide help" : "Help"}</button><button class="btn look sm" data-aqt="${k}¦${i}¦a">${s["a" + i] ? "Hide answer" : "Answer"}</button></div>
       ${s["h" + i] ? `<div class="helpbox"><b>Help</b> ${pt.help}</div>` : ""}${s["a" + i] ? `<div class="ansbox"><b>${strip(pt.ans)}</b><br><small>${pt.mk.join(" · ")}</small></div>` : ""}</div>`;
   });
   return h + (canNew ? `<div class="grp"><button class="btn alt" data-aqnew="${k}">New numbers</button></div>` : "") + `</div>`;
@@ -3114,6 +3123,75 @@ function render(keepScroll) {
   if (keepScroll) scrollTo(0, y);
 }
 document.querySelectorAll(".tabs [data-view]").forEach(b => b.onclick = () => { st.view = b.dataset.view; render(); scrollTo(0, 0); });
+
+/* ===================================================================
+   READ ALOUD: a 🔊 button on questions (board, teaching guide and pupil page).
+   Uses the browser's own speech (Web Speech API), a British voice if there is one.
+   Buttons:  <button data-say="ID">  read the element with data-sayid="ID".
+   =================================================================== */
+const CAN_SPEAK = typeof window !== "undefined" && "speechSynthesis" in window;
+if (!CAN_SPEAK) document.documentElement.classList.add("nospeech");
+let SPEAK_RATE = (() => { try { return +localStorage.getItem("n3-say-rate") || 0.9; } catch (e) { return 0.9; } })();
+const sayBtn = id => CAN_SPEAK ? `<button class="btn alt sm saybtn" data-say="${esc(id)}" title="Read aloud">🔊 Read aloud</button>` : "";
+function speechVoice() {
+  const vs = speechSynthesis.getVoices();
+  return vs.find(v => v.lang === "en-GB" && /female|Serena|Kate|Stephanie|Martha|Google UK English Female/i.test(v.name)) || vs.find(v => v.lang === "en-GB") || vs.find(v => /^en/.test(v.lang));
+}
+const UNITWORDS = { "m²": "square metres", "cm²": "square centimetres", "cm³": "cubic centimetres", "km": "kilometres", "cm": "centimetres", "mm": "millimetres", "kg": "kilograms", "ml": "millilitres", "g": "grams", "m": "metres", "h": "hours", "min": "minutes" };
+const ORD = { 2: ["half", "halves"], 3: ["third", "thirds"], 4: ["quarter", "quarters"], 5: ["fifth", "fifths"], 6: ["sixth", "sixths"], 7: ["seventh", "sevenths"], 8: ["eighth", "eighths"], 9: ["ninth", "ninths"], 10: ["tenth", "tenths"], 12: ["twelfth", "twelfths"] };
+function fracWords(n, d) { n = String(n).trim(); d = String(d).trim(); const o = ORD[+d]; if (!o) return `${n} over ${d}`; return +n === 1 ? (+d === 2 ? "a half" : `a ${o[0]}`) : `${n} ${o[1]}`; }
+const UNIT1 = { metres: "metre", centimetres: "centimetre", millimetres: "millimetre", kilometres: "kilometre", kilograms: "kilogram", grams: "gram", millilitres: "millilitre", hours: "hour", minutes: "minute" };
+function mathsWords(t) {
+  return t
+    .replace(/blank\s*(m²|cm²|cm³|km|cm|mm|kg|ml|g|m|h|min)(?![a-z²³])/g, (x, u) => `blank ${UNITWORDS[u]}`)
+    .replace(/\bsquares\b/g, "squares")
+    .replace(/(\d)\s*(m²|cm²|cm³|km|cm|mm|kg|ml|g|m|h|min)(?![a-z²³])/g, (x, d, u) => `${d} ${UNITWORDS[u]}`)
+    .replace(/\b(m²|cm²|cm³)/g, u => UNITWORDS[u])
+    .replace(/°C/g, " degrees").replace(/\s\+\s/g, " plus ").replace(/×/g, " times ").replace(/÷/g, " divided by ").replace(/−/g, " minus ")
+    .replace(/(\d)\s*-\s*(\d)/g, "$1 minus $2").replace(/=/g, " equals ").replace(/</g, " is less than ").replace(/>/g, " is more than ")
+    .replace(/→/g, ", gives ").replace(/≈/g, " is about ").replace(/[◇★·•]/g, " ").replace(/\(([1-9])\)/g, (x, n) => ` (${n} mark${n > 1 ? "s" : ""}) `)
+    .replace(/\bP\(([^)]+)\)/g, "the probability of $1").replace(/(^|[^\d.])1 (metres|centimetres|millimetres|kilometres|kilograms|grams|millilitres|hours|minutes)\b/g, (x, p, u) => `${p}1 ${UNIT1[u]}`)
+    .replace(/\s*\.\s*\./g, ".").replace(/\s+/g, " ").trim();
+}
+function sayTextOf(el) {
+  const c = el.cloneNode(true);
+  c.querySelectorAll("button, .saybtn, svg, script, .hid, .exbar, .wa, .tag, span.muted, .decg, .tags, .work, .gtitle").forEach(n => n.remove());
+  c.querySelectorAll("br").forEach(n => n.replaceWith(". "));
+  c.querySelectorAll(".fr").forEach(f => { const i = f.querySelectorAll("i"); f.replaceWith(` ${fracWords(i[0] ? i[0].textContent : "", i[1] ? i[1].textContent : "")} `); });
+  c.querySelectorAll(".fbox").forEach(f => { const i = [...f.querySelectorAll("i")].map(x => x.textContent.trim()); f.replaceWith(i[0] && i[0] !== "?" ? ` ${i[0]} out of ${i[1]} ` : " blank fraction "); });
+  c.querySelectorAll(".ab").forEach(a => { const v = a.textContent.trim(); a.replaceWith(v && v !== "?" ? ` ${v} ` : " blank "); });
+  c.querySelectorAll(".opts, .yn").forEach(o => { const xs = [...o.querySelectorAll("span")].map(s => s.textContent.trim()); o.replaceWith(` Choose: ${xs.join(", or ")}. `); });
+  c.querySelectorAll("tr").forEach(r => r.append(". "));
+  c.querySelectorAll("td, th, li, .ncard, .wlist span, .clist span, p, div").forEach(n => n.append(" "));
+  c.querySelectorAll("li").forEach(n => n.append(". "));
+  return mathsWords(c.textContent.replace(/\.\s*\./g, "."));
+}
+let SPEAKING = null;
+function speakEl(el, btn) {
+  if (!CAN_SPEAK || !el) return;
+  const again = SPEAKING === el;
+  speechSynthesis.cancel(); document.querySelectorAll(".speaking").forEach(n => n.classList.remove("speaking")); SPEAKING = null;
+  document.querySelectorAll(".saybtn.on").forEach(b => { b.classList.remove("on"); b.textContent = "🔊 Read aloud"; });
+  if (again) return;                                   // second press = stop
+  const u = new SpeechSynthesisUtterance(sayTextOf(el)), v = speechVoice();
+  if (v) u.voice = v; u.lang = v ? v.lang : "en-GB"; u.rate = SPEAK_RATE;
+  u.onend = u.onerror = () => { el.classList.remove("speaking"); if (btn) { btn.classList.remove("on"); btn.textContent = "🔊 Read aloud"; } if (SPEAKING === el) SPEAKING = null; };
+  el.classList.add("speaking"); if (btn) { btn.classList.add("on"); btn.textContent = "⏹ Stop"; }
+  SPEAKING = el; speechSynthesis.speak(u);
+}
+if (CAN_SPEAK) {
+  speechSynthesis.getVoices();
+  document.addEventListener("click", e => {
+    const b = e.target.closest("[data-say]"); if (!b) return;
+    e.preventDefault();
+    speakEl(document.querySelector(`[data-sayid="${CSS.escape(b.dataset.say)}"]`), b);
+  });
+}
+function sayRateControl() {
+  if (!CAN_SPEAK) return "";
+  return `<label class="muted" style="font-size:.85rem">Reading speed <select id="sayrate">${[[0.7, "Slow"], [0.9, "Normal"], [1.05, "Quick"]].map(([v, l]) => `<option value="${v}" ${v === SPEAK_RATE ? "selected" : ""}>${l}</option>`).join("")}</select></label>`;
+}
+document.addEventListener("change", e => { if (e.target.id === "sayrate") { SPEAK_RATE = +e.target.value; try { localStorage.setItem("n3-say-rate", SPEAK_RATE); } catch (er) { } } });
 
 /* ===================================================================
    BOARD TOOLS: interactive models for teaching from the board.
@@ -3266,7 +3344,7 @@ function pupilDay(w) {                 // today's lesson day in that week, or it
   const ds = groupDates(w); return ds.includes(P_TODAY) ? P_TODAY : (ds.filter(d => d <= P_TODAY).pop() || ds[0]);
 }
 const pTabs = [["week", "This week"], ["five", "5 a day"], ["topic", "Practise a topic"], ["aq", "Assessment practice"], ["tools", "Maths tools"]];
-function pupilNav() { return `<nav class="ptabs">${pTabs.map(([v, l]) => `<button data-pv="${v}" aria-pressed="${st.view === v}">${l}</button>`).join("")}</nav>`; }
+function pupilNav() { return `<nav class="ptabs">${pTabs.map(([v, l]) => `<button data-pv="${v}" aria-pressed="${st.view === v}">${l}</button>`).join("")}<span style="margin-left:auto">${sayRateControl()}</span></nav>`; }
 function weekPicker(w) {
   return `<label class="muted" style="font-size:.9rem">Week: <select id="pwk">${WEEKS.map(v => `<option value="${v.n}" ${v.n === w.n ? "selected" : ""}>${dateLabel(v.mon).replace(/^\w+ /, "")} · ${esc(v.topic)}</option>`).join("")}</select></label>`;
 }
@@ -3281,7 +3359,7 @@ function pWeekView() {
   const w = pupilWeek(), x = pupilDay(w), pl = planFor(x), cur = WEEKS.find(v => v.mon === iso(mondayOf(fromIso(P_TODAY))));
   let h = pupilNav() + `<div class="card"><div class="grp" style="justify-content:space-between"><h2 style="margin:0">${cur === w ? "This week" : "Week of " + dateLabel(w.mon)}: ${esc(w.topic)}</h2>${weekPicker(w)}</div>
     <p class="muted" style="margin:.3rem 0">${UNITS[w.unit]}${w.note ? " · " + esc(w.note) : ""}</p>
-    <h3>This week I'm learning to…</h3><ul class="ican">${w.aims.map(a => `<li>${esc(a)}</li>`).join("")}</ul>
+    <div data-sayid="aims"><h3>This week I'm learning to…</h3><ul class="ican">${w.aims.map(a => `<li>${esc(a)}</li>`).join("")}</ul></div>${sayBtn("aims")}
     ${w.std.length ? `<details><summary>Assessment Standards this week</summary><ul>${w.std.map(c => `<li><b>${w.unit} ${c}</b> ${esc(stdName(w.unit, c))}</li>`).join("")}</ul></details>` : ""}</div>
     <div class="card"><h3>Each maths lesson</h3><ol class="flow"><li><b>5 a day</b>: five quick questions, no more than 10 minutes.</li><li><b>The app</b>: this week, ${esc(w.app.charAt(0).toLowerCase() + w.app.slice(1))}</li><li><b>Assessment practice</b>: questions like the real unit assessment.</li></ol>
     <div class="grp"><button class="btn" data-go="five">Do a 5 a day</button>${w.lessons.map((l, i) => `<button class="btn alt" data-go="topic|${i}">Practise: ${esc(l.t)}</button>`).join("")}${[...new Set(w.aq)].map(a => `<button class="btn alt" data-go="aq|${a}" style="border-color:#B07800;color:#8A5A00">${AQ[a].q}: ${esc(AQ[a].t)}</button>`).join("")}</div></div>
@@ -3291,7 +3369,7 @@ function pWeekView() {
 function pFiveView() {
   const w = pupilWeek(), x = pupilDay(w), F = fiveItems(x);
   let h = pupilNav() + `<div class="card"><div class="grp" style="justify-content:space-between"><h2 style="margin:0">5 a day</h2><div class="grp"><button class="btn alt" id="pnew">New questions</button><button class="btn alt" id="pprint">🖨 Print these</button></div></div>
-    <p class="muted">Try each one on paper first. Stuck? Press <b>Next step</b> for a hint. Then <b>Show answer</b> to check. No more than 10 minutes!</p></div>`;
+    <p class="muted">Try each one on paper first. Press <b>🔊 Read aloud</b> to hear it. Stuck? Press <b>Next step</b> for a hint. Then <b>Show answer</b> to check. No more than 10 minutes!</p></div>`;
   F.forEach(([id, d], j) => { h += `<div class="card lesson"><h3>Question ${j + 1}</h3>${exHTML(`pf|${x}|${st.pn}|${j}`, id, d, "5 a day", `${x}|pupil|${st.pn}|five|${j}`)}</div>`; });
   app.innerHTML = h; bindPupil();
   document.getElementById("pnew").onclick = () => { st.pn++; render(); scrollTo(0, 0); };
