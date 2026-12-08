@@ -733,7 +733,13 @@ function rectLab(a, b, unit, o = {}) {
 }
 
 /* ---------- bar chart and pictogram */
-function barChart(labels, vals, o = {}) {
+/* reading guide for graphs: dashed line from a point across to the scale, arrow at the axis, scale number highlighted */
+function readLine(xFrom, y, x0, v) {
+  return `<circle cx="${xFrom}" cy="${y}" r="4" fill="${INK}"/><line x1="${xFrom}" y1="${y}" x2="${x0 + 9}" y2="${y}" stroke="${INK}" stroke-width="2.5" stroke-dasharray="6 4"/>`
+    + `<polygon points="${x0 + 1},${y} ${x0 + 11},${y - 5} ${x0 + 11},${y + 5}" fill="${INK}"/>`
+    + `<rect x="${x0 - 31}" y="${y - 8}" width="28" height="16" rx="5" fill="#FFE3B3" stroke="${ORANGE}" stroke-width="2"/>` + tx(x0 - 6, y + 4, v, { size: 11, a: "end" });
+}
+function barChart(labels, vals, o = {}) {   // o.mark: bars to outline, o.read: bars to draw a reading line from
   const max = o.max || Math.ceil(Math.max(...vals) / 2) * 2, step = o.step || (max > 10 ? 2 : 1);
   const x0 = 34, y0 = 160, hgt = 140, bw = 36, gap = 16, W = x0 + labels.length * (bw + gap) + 10;
   let s = "";
@@ -744,6 +750,9 @@ function barChart(labels, vals, o = {}) {
     if (!o.blank) s += `<rect x="${x}" y="${y0 - hgt * vals[i] / max}" width="${bw}" height="${hgt * vals[i] / max}" fill="${["#E65A4D", "#408CF2", "#4DA64D", "#F2B33D", "#A666D9"][i % 5]}"/>`;
     s += tx(x + bw / 2, y0 + 16, l, { size: 11, w: 400 });
   });
+  const bx = i => x0 + gap / 2 + i * (bw + gap) + 4, by = i => y0 - hgt * vals[i] / max;
+  (o.mark || []).forEach(i => { s += `<rect x="${bx(i) - 2}" y="${by(i) - 2}" width="${bw + 4}" height="${y0 - by(i) + 2}" fill="none" stroke="${INK}" stroke-width="3"/>`; });
+  (o.read || []).forEach(i => { s += readLine(bx(i) + bw / 2, by(i), x0, vals[i]); });
   if (o.title) s += tx(W / 2, 12, o.title, { size: 13 });
   return svg(W, y0 + 22, s, o.mm || 62);
 }
@@ -1488,11 +1497,20 @@ skill("areaReal", {
 
 /* ================= DATA ================= */
 const SURVEYS = [["Favourite crisps", ["Salt", "Cheese", "Chicken", "Prawn", "Plain"]], ["Pets at home", ["Dog", "Cat", "Fish", "Rabbit", "None"]], ["Favourite sport", ["Football", "Shinty", "Swim", "Rugby", "Dance"]], ["How we get to school", ["Walk", "Bus", "Car", "Bike", "Taxi"]]];
+const barTop = p => Math.ceil((Math.max(...p.vals) + 1) / (p.step * 2)) * p.step * 2;
 skill("barRead", {
   t: "Read a bar chart", code: "MNU 1-20a", sz: 3,
+  guide(p, n) {          // hint picture: outline the bar, then a line from the top of the bar across to the scale
+    const v = p.vals, k = v.map((_, i) => i), g = { max: barTop(p), step: p.step, title: p.t, mark: [], read: [] };
+    if (p.q === "how") { if (n === 1) g.mark = [p.i]; if (n >= 2) g.read = [p.i]; }
+    if (p.q === "more" && n >= 1) g.read = [p.i, p.j];
+    if (p.q === "total" && n >= 1) g.read = k;
+    if (p.q === "most" && n >= 1) g.mark = [v.indexOf(Math.max(...v))];
+    return barChart(p.L, v, g);
+  },
   gen(d) { const [t, L] = pick(SURVEYS), k = d === 1 ? 4 : 5, step = d === 1 ? 1 : 2, vals = L.slice(0, k).map(() => ri(1, d === 1 ? 9 : 8) * step); const i = ri(0, k - 1); let j = (i + ri(1, k - 1)) % k; if (vals[j] >= vals[i]) vals[i] = vals[j] + step * ri(1, 3); return { t, L: L.slice(0, k), vals, i, j, q: d === 1 ? "how" : d === 2 ? pick(["more", "most"]) : pick(["more", "total"]), step }; },
   show(p, s) {
-    const v = p.vals, mx = Math.max(...v), top = Math.ceil((mx + 1) / (p.step * 2)) * p.step * 2;
+    const v = p.vals, mx = Math.max(...v), top = barTop(p);
     let q, a, st, w;
     if (p.q === "how") { a = v[p.i]; q = `How many chose <b>${p.L[p.i]}</b>?`; st = [`Find the ${p.L[p.i]} bar.`, "Go along from the top of the bar to the numbers on the side.", `<b>${a}</b>`]; w = [a + 1, a - 1]; }
     else if (p.q === "more") { a = v[p.i] - v[p.j]; q = `How many more chose <b>${p.L[p.i]}</b> than <b>${p.L[p.j]}</b>?`; st = [`${p.L[p.i]}: ${v[p.i]}. ${p.L[p.j]}: ${v[p.j]}.`, `"How many more" means take away: ${v[p.i]} − ${v[p.j]}.`, `<b>${a}</b>`]; w = [v[p.i] + v[p.j], a + p.step]; }
@@ -1641,6 +1659,11 @@ function lineGraph(labels, vals, o = {}) {
   const pts = vals.map((v, i) => [x0 + gap / 2 + i * gap + 4, y0 - hgt * v / max]);
   s += `<polyline points="${pts.map(p => p.join(",")).join(" ")}" fill="none" stroke="${BLUEC}" stroke-width="2.5"/>`;
   pts.forEach(([x, y], i) => { s += `<circle cx="${x}" cy="${y}" r="3.5" fill="${BLUEC}"/>` + tx(x, y0 + 15, labels[i], { size: 10, w: 400 }); });
+  /* reading guides (hints): o.up = go up from the month to the line, o.read = then across to the scale, o.mark = ring a point, o.rule = ruler across at a value */
+  (o.up || []).forEach(i => { const [x, y] = pts[i]; s += `<rect x="${x - 13}" y="${y0 + 3}" width="26" height="16" rx="5" fill="none" stroke="${ORANGE}" stroke-width="2"/><line x1="${x}" y1="${y0}" x2="${x}" y2="${y + 6}" stroke="${INK}" stroke-width="2.5" stroke-dasharray="6 4"/><polygon points="${x},${y + 3} ${x - 5},${y + 13} ${x + 5},${y + 13}" fill="${INK}"/>`; });
+  (o.read || []).forEach(i => { const [x, y] = pts[i]; s += readLine(x, y, x0, vals[i]); });
+  (o.mark || []).forEach(i => { const [x, y] = pts[i]; s += `<circle cx="${x}" cy="${y}" r="8" fill="none" stroke="${ORANGE}" stroke-width="3"/>`; });
+  if (o.rule != null) { const y = y0 - hgt * o.rule / max; s += `<line x1="${x0}" y1="${y}" x2="${W - 6}" y2="${y}" stroke="${ORANGE}" stroke-width="3"/>`; }
   if (o.title) s += tx(W / 2, 12, o.title, { size: 13 });
   if (o.ylab) s += tx(10, y0 - hgt / 2, o.ylab, { size: 11, w: 400, extra: `transform="rotate(-90 10 ${y0 - hgt / 2})"` });
   return svg(W, y0 + 22, s, o.mm || 80);
@@ -1851,11 +1874,20 @@ skill("n3Likely", {
       steps: ["0% impossible · under 50% unlikely · 50% even chance · over 50% likely · 100% certain.", `${p.pcn}% → <b>${w}</b>`] };
   }
 });
+const LG_OPT = { title: "Maximum temperature (°C)", step: 5, max: 35 };
 skill("n3LineGraph", {
+  guide(p, n) {          // hint picture: the reading lines appear with the steps
+    const v = p.vals, g = Object.assign({}, LG_OPT);
+    if (p.k === "read") { if (n >= 1) g.up = [p.j]; if (n >= 2) g.read = [p.j]; }
+    if (p.k === "diff" && n >= 1) { g.up = [p.i, p.j]; g.read = [p.i, p.j]; }
+    if (p.k === "over" && n >= 1) g.rule = p.t;
+    if (p.k === "low" && n >= 1) g.mark = [v.indexOf(Math.min(...v))];
+    return lineGraph(MONTHS3, v, g);
+  },
   t: "Read a line graph", code: "NUM 2.1", sz: 3,
   gen(d) { const peak = ri(24, 31), vals = MONTHS3.map((_, i) => Math.round(peak - (peak - ri(8, 13)) * (1 - Math.sin(Math.PI * i / 11)) + (R() < .3 ? 1 : 0))); return { vals, k: d === 1 ? pick(["read", "low"]) : pick(["diff", "over", "low"]), i: ri(0, 5), j: ri(6, 11), t: pick([20, 25]) }; },
   show(p, s) {
-    const v = p.vals, vis = lineGraph(MONTHS3, v, { title: "Maximum temperature (°C)", step: 5, max: 35 });
+    const v = p.vals, vis = lineGraph(MONTHS3, v, LG_OPT);
     if (p.k === "read") return { q: `What is the temperature in <b>${MONTHS3[p.j]}</b>? ${B(v[p.j] + "°C", s, "s")}`, vis, ans: `${v[p.j]}°C`, wrong: [`${v[p.j] + 2}°C`, `${v[p.j] - 5}°C`], steps: [`Find ${MONTHS3[p.j]} on the bottom.`, "Go up to the line, then across to the scale.", `<b>${v[p.j]}°C</b>`] };
     if (p.k === "low") { const a = MONTHS3[v.indexOf(Math.min(...v))]; return { q: `Which month has the <b>lowest</b> temperature? ${B(a, s, "s")}`, vis, ans: a, wrong: [MONTHS3[v.indexOf(Math.max(...v))]], steps: ["Lowest = the lowest point on the line.", `<b>${a}</b>`] }; }
     if (p.k === "over") { const n = v.filter(x => x > p.t).length; return { q: `How many months are <b>over ${p.t}°C</b>? ${B(n, s, "s")}`, vis, ans: n, wrong: numWrong(n, n + 1, 12 - n), steps: [`Run a ruler across at ${p.t}°C.`, "Count the points above the ruler.", `<b>${n}</b>`] }; }
@@ -3092,7 +3124,8 @@ function exState(key, id, d) { if (!st.ex[key]) st.ex[key] = { id, d, n: 0, step
 function exHTML(key, id, d = 1, label = "Look", fixedKey = null) {   // fixedKey: show exactly the printed question
   const e = exState(key, id, d), sk = SK[e.id], p = fixedKey ? seeded(fixedKey, () => sk.gen(d)) : seeded(`${key}|${e.n}|${e.d}`, () => sk.gen(e.d));
   const done = e.step >= sk.show(p, false).steps.length, o = sk.show(p, done);
-  return `<div class="ex" data-exk="${key}" data-sayid="ex|${key}"><div><div class="exq">${o.q}</div>${o.vis ? `<div class="exv">${o.vis}</div>` : ""}</div>
+  const vis = sk.guide ? sk.guide(p, e.step) : o.vis;     // graphs: reading lines appear step by step
+  return `<div class="ex" data-exk="${key}" data-sayid="ex|${key}"><div><div class="exq">${o.q}</div>${vis ? `<div class="exv">${vis}</div>` : ""}</div>
     <div><span class="tag look">${label}</span> <span class="muted" style="font-size:.9rem">${esc(sk.t)} · ${sk.code}</span><ol>${o.steps.map((s, i) => `<li class="${i < e.step ? "" : "hid"}">${s}</li>`).join("")}</ol></div></div>
     <div class="exbar" data-exb="${key}">${sayBtn(`ex|${key}`)}<button class="btn" data-exa="next" ${done ? "disabled" : ""}>Next step</button><button class="btn look" data-exa="all">Show answer</button><button class="btn alt" data-exa="hide">Hide</button>${fixedKey ? "" : `<button class="btn alt" data-exa="new">New example</button>
       <span class="seg">${[[1, "More help"], [2, "Standard"], [3, "Challenge"]].map(([v, l]) => `<button data-exd="${v}" aria-pressed="${e.d === v}">${l}</button>`).join("")}</span>`}</div>`;
@@ -3682,7 +3715,7 @@ function f5card(key, id, d, title, seed) {
   if (s.hint) {
     const E = f5example(id, d, seed, Q), es = E.q.steps, n = Math.min(s.hs, es.length), ks = KEY_STEPS[id] || [];
     h += `<div class="f5hint">${ks.length ? `<div data-sayid="f5k|${key}"><h4>Key steps</h4><ol class="f5keys">${ks.map(x => `<li>${x}</li>`).join("")}</ol></div>${sayBtn(`f5k|${key}`)}` : ""}
-      <h4>Worked example</h4><div class="f5eg"><div><div class="f5q" data-sayid="f5e|${key}">${n >= es.length ? E.done.q : E.q.q}</div>${id === "n3ScaleDraw" ? scaleTable(E.p, null, n >= 2) : E.q.vis ? `<div class="f5v">${n >= es.length ? E.done.vis || E.q.vis : E.q.vis}</div>` : ""}</div>
+      <h4>Worked example</h4><div class="f5eg"><div><div class="f5q" data-sayid="f5e|${key}">${n >= es.length ? E.done.q : E.q.q}</div>${id === "n3ScaleDraw" ? scaleTable(E.p, null, n >= 2) : SK[id].guide ? `<div class="f5v">${SK[id].guide(E.p, n)}</div>` : E.q.vis ? `<div class="f5v">${n >= es.length ? E.done.vis || E.q.vis : E.q.vis}</div>` : ""}</div>
       <ol class="f5steps">${es.map((x, i) => `<li class="${i < n ? "" : "hid"}"><span class="stepno">Step ${i + 1}</span> ${x}</li>`).join("")}</ol></div>
       <div class="grp">${n < es.length ? `<button class="btn" data-f5a="step">Next step (${n + 1} of ${es.length})</button><button class="btn alt" data-f5a="allsteps">Show all steps</button>` : `<b>Now do the same with your numbers.</b> <button class="btn alt sm" data-f5a="restart">Start the example again</button>`}</div></div>`;
   }
