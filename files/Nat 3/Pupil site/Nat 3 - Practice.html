@@ -454,6 +454,17 @@ body.dys .card,body.dys .f5hint,body.dys .f5sol,body.dys .f5eg,body.dys .dect,bo
 body.dys .f5eg,body.dys .f5steps li,body.dys .dect{background:color-mix(in srgb,var(--tint) 25%,#fff)}
 body.dys p,body.dys li{max-width:68ch}
 
+/* scale drawing table (five.js scaleTable): drawing → × scale → real life */
+.sctbl td{padding:.3rem .4rem}
+.sclab{text-align:left!important;color:var(--muted);font-size:1rem}
+.sccm,.scm{font-size:1.25rem;white-space:nowrap}
+.scrow td{background:#EEF4FB}
+.scarr{min-width:7rem}
+.scarr span{display:block;position:relative;color:#C2410C;font-size:1.05rem;padding-bottom:.35rem;border-bottom:3px solid #C2410C;margin:0 .3rem}
+.scarr span::after{content:"";position:absolute;right:-2px;bottom:-8px;border:6.5px solid transparent;border-left:11px solid #C2410C;border-right:0}
+.scell{width:4.5rem}
+.sct .ab.q{display:inline-block;min-width:2.6rem;text-align:center}
+
 </style>
 </head>
 <body>
@@ -3654,7 +3665,7 @@ function f5card(key, id, d, title, seed) {
   if (kind.pick) {
     h += `<div class="f5ans"><span class="f5lab">Choose:</span>${kind.pick.map(x => `<button class="f5pick ${s.v === x ? (ok ? "is-ok" : "is-no") : ""}" data-f5pick="${esc(x)}" ${ok ? "disabled" : ""}>${esc(x)}</button>`).join("")}</div>`;
   } else {
-    h += `<div class="f5ans"><label class="f5lab" for="in-${key}">${DEC_TABLE[id] ? "<b>Step 2:</b> Type the order, smallest first:" : "Your answer:"}</label><input id="in-${key}" class="f5in" data-f5in autocomplete="off" spellcheck="false" value="${esc(s.v)}" ${ok ? "readonly" : ""}>
+    h += `<div class="f5ans"><label class="f5lab" for="in-${key}">${id === "n3DecOrder" ? "<b>Step 2:</b> Type the order, smallest first:" : id === "n3ScaleDraw" ? "<b>Step 2:</b> Type the real size:" : "Your answer:"}</label><input id="in-${key}" class="f5in" data-f5in autocomplete="off" spellcheck="false" value="${esc(s.v)}" ${ok ? "readonly" : ""}>
       <button class="btn" data-f5a="check" ${ok ? "disabled" : ""}>Check</button><span class="muted f5tip">${kind.tip}</span></div>`;
   }
   const FB = {
@@ -3671,7 +3682,7 @@ function f5card(key, id, d, title, seed) {
   if (s.hint) {
     const E = f5example(id, d, seed, Q), es = E.q.steps, n = Math.min(s.hs, es.length), ks = KEY_STEPS[id] || [];
     h += `<div class="f5hint">${ks.length ? `<div data-sayid="f5k|${key}"><h4>Key steps</h4><ol class="f5keys">${ks.map(x => `<li>${x}</li>`).join("")}</ol></div>${sayBtn(`f5k|${key}`)}` : ""}
-      <h4>Worked example</h4><div class="f5eg"><div><div class="f5q" data-sayid="f5e|${key}">${n >= es.length ? E.done.q : E.q.q}</div>${E.q.vis ? `<div class="f5v">${n >= es.length ? E.done.vis || E.q.vis : E.q.vis}</div>` : ""}</div>
+      <h4>Worked example</h4><div class="f5eg"><div><div class="f5q" data-sayid="f5e|${key}">${n >= es.length ? E.done.q : E.q.q}</div>${id === "n3ScaleDraw" ? scaleTable(E.p, null, n >= 2) : E.q.vis ? `<div class="f5v">${n >= es.length ? E.done.vis || E.q.vis : E.q.vis}</div>` : ""}</div>
       <ol class="f5steps">${es.map((x, i) => `<li class="${i < n ? "" : "hid"}"><span class="stepno">Step ${i + 1}</span> ${x}</li>`).join("")}</ol></div>
       <div class="grp">${n < es.length ? `<button class="btn" data-f5a="step">Next step (${n + 1} of ${es.length})</button><button class="btn alt" data-f5a="allsteps">Show all steps</button>` : `<b>Now do the same with your numbers.</b> <button class="btn alt sm" data-f5a="restart">Start the example again</button>`}</div></div>`;
   }
@@ -3686,6 +3697,7 @@ function f5bind(onCheck) {
     if (inp) { inp.oninput = () => { s.v = inp.value; }; inp.onkeydown = e => { if (e.key === "Enter") check(inp.value); }; }
     card.querySelectorAll("[data-f5pick]").forEach(b => b.onclick = () => check(b.dataset.f5pick));
     if (card.querySelector("[data-dc]")) decBind(card, key, s);
+    if (card.querySelector("[data-sc]")) scaleBind(card, key, s);
     card.querySelectorAll("[data-f5a]").forEach(b => b.onclick = () => {
       const a = b.dataset.f5a;
       if (a === "check") return check(inp.value);
@@ -3701,7 +3713,7 @@ function f5bind(onCheck) {
 }
 
 /* ---------- ordering decimals: pupils write each number into a place value table and add the zeros */
-const DEC_TABLE = { n3DecOrder: decTable };
+const DEC_TABLE = { n3DecOrder: decTable, n3ScaleDraw: (key, p, s) => scaleTable(p, s) };
 const DEC_COLS = ["units", "tenths", "hundredths"];
 const decDigits = x => { const [i, f] = String(x).split("."); return [i, f[0], f[1] || "0"]; };
 function decTable(key, p, s) {
@@ -3737,6 +3749,36 @@ function decBind(card, key, s) {
     render(true);
     const bad = (s.gres || []).findIndex(v => v !== "ok"), cs = document.querySelectorAll(`[data-f5="${CSS.escape(key)}"] [data-dc]`);
     if (bad >= 0 && cs.length) { const row = [...cs].slice(bad * 3, bad * 3 + 3); (row.find(i => !i.value) || row[0]).focus(); }
+  });
+}
+
+/* ---------- scale drawing: drawing → real life table with a "× scale" arrow on every row; pupils fill in real life */
+const scaleRows = p => [["Scale", 1, p.k], ["1st length", p.a, p.a * p.k], ["2nd length", p.b, p.b * p.k]];
+function scaleTable(p, s, solved) {          // s = null: the worked example (no boxes; real life shown when solved)
+  const rows = scaleRows(p), res = s ? s.sres || [] : [];
+  if (s) s.sgrid = s.sgrid && s.sgrid.length === 2 ? s.sgrid : ["", ""];
+  const done = s && res.length === 2 && res.every(x => x === "ok");
+  const FBR = { ok: "✅", add: "Times by " + p.k + ", don't add", no: "Check this one", empty: "Fill this in" };
+  let h = `<div class="dect sct">${s ? `<p class="dect-ins"><b>Step 1:</b> Use the scale. Times each drawing length by <b>${p.k}</b> to get the real length.</p>` : ""}
+    <table class="dectbl sctbl"><thead><tr><th></th><th>On the drawing</th><th></th><th>In real life</th><th></th></tr></thead><tbody>`;
+  rows.forEach(([lab, cm, m], r) => {
+    const i = r - 1, v = r ? res[i] || "" : "";
+    const real = r === 0 ? `<b>${m} m</b>` : s ? `<input class="dcell scell" data-sc="${i}" inputmode="decimal" autocomplete="off" aria-label="${lab} in real life, in metres" value="${esc(s.sgrid[i])}" ${done ? "readonly" : ""}> m` : solved ? `<b class="ga">${m}</b> m` : `<span class="ab q s">?</span> m`;
+    h += `<tr class="${r === 0 ? "scrow" : "dr-" + v}"><td class="sclab">${lab}</td><td class="sccm">${cm} cm</td><td class="scarr"><span>× ${p.k}</span></td><td class="scm">${real}</td><td class="dect-fb">${v ? FBR[v] : ""}</td></tr>`;
+  });
+  h += `</tbody></table>`;
+  if (s) h += `<div class="grp" style="margin-top:.4rem">${done ? `<span class="dect-ok">✅ Table done! The real ${esc(p.it)} is ${rows[1][2]} m by ${rows[2][2]} m. Now type it below.</span>` : `<button class="btn alt" data-sca="check">Check my table</button>`}</div>`;
+  return h + `</div>`;
+}
+function scaleBind(card, key, s) {
+  const p = (() => { const [id, d, seed] = card.dataset.f5src.split("¦"); return f5make(id, +d, seed).p; })(), rows = scaleRows(p);
+  const cells = [...card.querySelectorAll("[data-sc]")];
+  cells.forEach((el, k) => { el.oninput = () => { s.sgrid[+el.dataset.sc] = el.value; }; el.onkeydown = e => { if (e.key === "Enter") { if (cells[k + 1] && !cells[k + 1].value) cells[k + 1].focus(); else card.querySelector('[data-sca="check"]')?.click(); } }; });
+  card.querySelectorAll("[data-sca]").forEach(b => b.onclick = () => {
+    s.sres = [0, 1].map(i => { const t = String(s.sgrid[i]).trim(), [, cm, m] = rows[i + 1], n = f5nums(t); if (!t) return "empty"; if (n.length === 1 && n[0] === m) return "ok"; if (n.length === 1 && n[0] === cm + p.k) return "add"; return "no"; });
+    render(true);
+    const bad = s.sres.findIndex(v => v !== "ok"), cs = document.querySelectorAll(`[data-f5="${CSS.escape(key)}"] [data-sc]`);
+    if (bad >= 0 && cs[bad]) cs[bad].focus();
   });
 }
 
