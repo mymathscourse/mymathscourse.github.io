@@ -1,0 +1,750 @@
+<!doctype html>
+<html lang="en-GB">
+<head><meta name="robots" content="noindex">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Higher Maths: exam-style questions by topic</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --ink: #1b2733; --muted: #5b6977; --paper: #f4f6f8; --panel: #ffffff; --line: #d8dfe6;
+    --accent: #6a3d99; --accent-soft: #efe6f8; --btn: #ffffff; --on: #1b2733; --on-text: #ffffff;
+    --p1: #2d6a8f; --p1-bg: #e3eef5; --p2: #8a4b12; --p2-bg: #f8ecdf;
+    --c: #2b7a3a; --c-bg: #e3f2e6; --a: #b83c38; --a-bg: #f8e3e2;
+    --sol-bg: #fff8dc; --sol-line: #e3c766;
+    color-scheme: light;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --ink: #e4ebf1; --muted: #9fadba; --paper: #121a21; --panel: #1a242d; --line: #2f3d49;
+      --accent: #c3a1e8; --accent-soft: #2b2238; --btn: #1d2731; --on: #e4ebf1; --on-text: #121a21;
+      --p1: #7fb6d8; --p1-bg: #1f3342; --p2: #f0b37a; --p2-bg: #3a2a1a;
+      --c: #7fd08d; --c-bg: #1b3322; --a: #f0918d; --a-bg: #3a1f1e;
+      --sol-bg: #2f2a14; --sol-line: #8a7630;
+      color-scheme: dark;
+    }
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--paper); color: var(--ink);
+    font-family: "Atkinson Hyperlegible", system-ui, -apple-system, "Segoe UI", sans-serif; font-size: 17px; line-height: 1.5; }
+  [hidden] { display: none !important; }
+  .wrap { max-width: 1000px; margin: 0 auto; padding: 12px 16px 48px; }
+  .back { color: var(--accent); font-size: 15px; }
+  h1 { font-size: 1.6rem; margin: 6px 0 4px; }
+  .lede { color: var(--muted); margin: 0 0 12px; max-width: 70ch; }
+  .unit { font-size: 13px; font-weight: 700; text-transform: uppercase; letter-spacing: .04em; color: var(--muted); margin: 10px 0 4px; }
+  .tabs { display: flex; flex-wrap: wrap; gap: 6px; }
+  .tabs button { font: inherit; font-size: 15px; padding: 6px 11px; border-radius: 8px; border: 1px solid var(--line);
+    background: var(--btn); color: var(--ink); cursor: pointer; }
+  .tabs button[aria-selected=true] { background: var(--accent); border-color: var(--accent); color: #fff; font-weight: 700; }
+  @media (prefers-color-scheme: dark) { .tabs button[aria-selected=true] { color: #121a21; } }
+  .tabs button .sc { font-size: 12px; opacity: .8; margin-left: 4px; }
+  .bar { display: flex; flex-wrap: wrap; gap: 8px 10px; align-items: center; margin: 14px 0 10px; }
+  .bar .lab { font-size: 14px; color: var(--muted); }
+  button.btn { font: inherit; font-size: 15px; padding: 6px 11px; border: 1px solid var(--line); border-radius: 7px;
+    background: var(--btn); color: var(--ink); cursor: pointer; }
+  button.btn:hover { border-color: var(--accent); }
+  button.btn[aria-pressed=true] { background: var(--on); color: var(--on-text); border-color: var(--on); }
+  button:focus-visible, a:focus-visible, input:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+  .panel { background: var(--panel); border: 1px solid var(--line); border-radius: 12px; padding: 14px 16px; margin: 0 0 14px; }
+  .intro h2 { margin: 0 0 6px; font-size: 1.3rem; }
+  .intro p { margin: 4px 0; }
+  .score { font-weight: 700; }
+  .spot { font-size: 15px; color: var(--muted); }
+  .real { border-left: 4px solid var(--accent); background: var(--accent-soft); padding: 8px 12px; border-radius: 0 8px 8px 0; margin-top: 10px; font-size: 15px; }
+  .real a { color: var(--accent); font-weight: 700; }
+  .q { background: var(--panel); border: 1px solid var(--line); border-radius: 12px; padding: 14px 16px; margin: 0 0 14px; break-inside: avoid; }
+  .qhead { display: flex; flex-wrap: wrap; gap: 6px 8px; align-items: center; margin-bottom: 6px; }
+  .qnum { font-weight: 700; font-size: 1.1rem; margin-right: 4px; }
+  .tag { font-size: 13px; font-weight: 700; padding: 1px 8px; border-radius: 999px; }
+  .tag.p1 { color: var(--p1); background: var(--p1-bg); } .tag.p2 { color: var(--p2); background: var(--p2-bg); }
+  .tag.c { color: var(--c); background: var(--c-bg); } .tag.a { color: var(--a); background: var(--a-bg); }
+  .tag.tot { color: var(--muted); background: transparent; border: 1px solid var(--line); }
+  .stem { margin: 4px 0; }
+  .part { display: grid; grid-template-columns: 2.4em 1fr 3.2em; gap: 0 6px; align-items: end; margin: 6px 0; }
+  .part .pl { align-self: start; font-weight: 700; }
+  .part .mk { text-align: right; font-weight: 700; white-space: nowrap; }
+  .solbtn { margin-top: 8px; }
+  .sol { margin-top: 10px; background: var(--sol-bg); border: 1px solid var(--sol-line); border-radius: 10px; padding: 8px 12px; }
+  .sol h4 { margin: 8px 0 4px; font-size: 15px; }
+  .sol h4:first-child { margin-top: 2px; }
+  .mp { display: grid; grid-template-columns: 1.8em 2.4em minmax(9em, 14em) 1fr; gap: 4px 8px; align-items: baseline; padding: 3px 0; border-bottom: 1px dashed var(--sol-line); }
+  .mp:last-child { border-bottom: 0; }
+  .mp input { width: 18px; height: 18px; accent-color: var(--c); margin: 0; align-self: center; }
+  .mp .dot { font-weight: 700; }
+  .mp .why { font-size: 14px; color: var(--muted); }
+  .note { font-size: 14px; color: var(--muted); margin: 6px 0 2px; }
+  .qscore { font-size: 14px; color: var(--muted); margin-left: auto; }
+  /* maths */
+  .m { font-family: "Cambria Math", "STIX Two Math", "Times New Roman", serif; font-size: 1.08em; white-space: nowrap; }
+  .m.wrap-ok { white-space: normal; }
+  .fr { display: inline-flex; flex-direction: column; vertical-align: middle; text-align: center; font-size: .92em; margin: 0 2px; }
+  .fr > span:first-child { border-bottom: 1px solid currentColor; padding: 0 3px; }
+  .fr > span:last-child { padding: 0 3px; }
+  .rt > span { border-top: 1px solid currentColor; padding: 0 2px; }
+  .cv { display: inline-flex; flex-direction: column; vertical-align: middle; text-align: center; border-left: 1.5px solid currentColor; border-right: 1.5px solid currentColor; border-radius: 7px; padding: 0 6px; line-height: 1.25; margin: 0 2px; }
+  .int { display: inline-flex; align-items: center; }
+  .int .s { font-size: 1.5em; line-height: 1; }
+  .int .lim { display: inline-flex; flex-direction: column; font-size: .7em; line-height: 1.1; margin-right: 2px; }
+  .bold { font-weight: 700; }
+  footer { font-size: 14px; color: var(--muted); margin-top: 18px; }
+  @media (max-width: 640px) { .m { white-space: normal; } .mp { grid-template-columns: 1.8em 2.4em 1fr; } .mp .why { grid-column: 3; } .mp .work { grid-column: 2 / 4; } }
+  /* printing: black and white, solutions only if open */
+  @media print {
+    :root { --ink: #000; --muted: #000; --paper: #fff; --panel: #fff; --line: #000; --accent: #000; --accent-soft: #fff;
+      --p1: #000; --p1-bg: #fff; --p2: #000; --p2-bg: #fff; --c: #000; --c-bg: #fff; --a: #000; --a-bg: #fff; --sol-bg: #fff; --sol-line: #000; }
+    body { font-size: 12pt; }
+    .back, .tabs, .unit, .bar, .solbtn, .real, .mp input, .qscore, footer, .score-line { display: none !important; }
+    .tag { border: 1px solid #000; }
+    .q { border: 0; border-bottom: 1px solid #000; border-radius: 0; padding: 8px 0; }
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+<a class="back" href="../index.html">← Back to hub</a>
+<h1>Higher Maths: exam-style questions by topic</h1>
+<p class="lede">Six questions for each Higher topic, written in the style of the real exam, with marks shown. Try each one on paper first, then open the worked solution and tick the marking points you got. Your score is saved on this device.</p>
+
+<div id="nav"></div>
+<div class="bar" role="group" aria-label="Show">
+  <span class="lab">Show:</span>
+  <button class="btn" data-f="all" aria-pressed="true">All questions</button>
+  <button class="btn" data-f="p1" aria-pressed="false">Paper 1 (no calculator)</button>
+  <button class="btn" data-f="p2" aria-pressed="false">Paper 2 (calculator)</button>
+  <button class="btn" data-f="a" aria-pressed="false">A-grade questions</button>
+  <span class="lab" style="margin-left:auto"></span>
+  <button class="btn" id="allsol">Show all solutions</button>
+  <button class="btn" id="print">Print</button>
+</div>
+<div id="main"></div>
+<footer>These are original questions written for this course, not copies of Qualifications Scotland (SQA) papers. Marks follow the same style as the real marking instructions. <span class="score-line"><button class="btn" id="reset" style="font-size:13px;padding:3px 8px">Clear my ticks on this page</button></span></footer>
+</div>
+
+<script>
+/* ---------- maths helpers ---------- */
+const F = (a, b) => `<span class="fr"><span>${a}</span><span>${b}</span></span>`;
+const R = x => `<span class="rt">√<span>${x}</span></span>`;
+const V = (...c) => `<span class="cv">${c.map(x => `<span>${x}</span>`).join("")}</span>`;
+const I = (a, b) => `<span class="int"><span class="s">∫</span><span class="lim"><span>${b}</span><span>${a}</span></span></span>`;
+const S = x => `<sup>${x}</sup>`, B = x => `<sub>${x}</sub>`;
+const DYDX = F("dy", "dx");
+const PI = "π";
+/* [[ ... ]] marks maths: letters become italic, except the words in UPRIGHT (sin, log, dx …) */
+const UPRIGHT = new Set(["sin", "cos", "tan", "log", "ln", "dx", "dt", "dy", "e"]);
+function mathify(s) {
+  return s.replace(/\[\[([\s\S]*?)\]\]/g, (_, inner) =>
+    `<span class="m">${inner.split(/(<[^>]+>)/).map(seg => seg.startsWith("<") ? seg
+      : seg.replace(/[A-Za-z]+/g, w => UPRIGHT.has(w) ? w : w.replace(/./g, "<i>$&</i>"))).join("")}</span>`);
+}
+
+/* ---------- topics (same order and ids as the hub) ---------- */
+const UNITS = [
+  ["Expressions and formulae", ["logs-and-exponentials", "trig-expressions", "functions-and-graphs", "vectors"]],
+  ["Relationships and calculus", ["polynomials", "quadratics", "trig-equations", "differentiation", "integration"]],
+  ["Applications", ["straight-line", "circle", "recurrence-relations", "applications-of-calculus"]]
+];
+const TOPICS = {
+  "logs-and-exponentials": { name: "Logs and exponentials", spot: "log, ln, e, “show that”, exponential growth or decay, a graph of log y against log x." },
+  "trig-expressions": { name: "Trig expressions", spot: "exact value, sin(a + b), sin 2x, cos 2x, “express in the form k cos(x − a)”, maximum value." },
+  "functions-and-graphs": { name: "Functions and graphs", spot: "f(g(x)), inverse function, domain, sketch y = f(x + a), y = −f(x), images of turning points." },
+  "vectors": { name: "Vectors", spot: "coordinates in 3D, i, j, k, collinear, ratio, divides, scalar product, angle between, perpendicular." },
+  "polynomials": { name: "Polynomials", spot: "“show that (x − a) is a factor”, factorise fully, remainder, cubic, roots, “hence solve”." },
+  "quadratics": { name: "Quadratics", spot: "discriminant, real roots, equal roots, a(x + b)² + c, tangent to a parabola, quadratic inequality." },
+  "trig-equations": { name: "Trig equations", spot: "solve … for 0 ≤ x < 360 or 0 ≤ x < 2π, cos 2x, sin 2x, “hence solve”." },
+  "differentiation": { name: "Differentiation", spot: "dy/dx, f′(x), gradient, tangent, stationary points, nature, increasing, decreasing, rate of change." },
+  "integration": { name: "Integration", spot: "∫, evaluate, find y given dy/dx, area under or between curves." },
+  "straight-line": { name: "Straight line", spot: "gradient, perpendicular, median, altitude, perpendicular bisector, collinear, angle with the x-axis." },
+  "circle": { name: "The circle", spot: "centre, radius, x² + y² + 2gx + 2fy + c = 0, tangent, intersect, touch." },
+  "recurrence-relations": { name: "Recurrence relations", spot: "uₙ₊₁ = auₙ + b, limit, long term, “explain why”, find a and b." },
+  "applications-of-calculus": { name: "Applications of calculus", spot: "maximum, minimum, greatest, least, closed interval, optimise, velocity, displacement, acceleration." }
+};
+
+/* ---------- questions ----------
+   p: paper (1 = no calculator, 2 = calculator); lvl: "C", "A" or "C + A"
+   parts: l (label), q (question), m (marks), s: marking points [what it is for, working]
+   The number of marking points in a part always equals its marks. */
+const Q = {
+"logs-and-exponentials": [
+  { p: 1, lvl: "C", parts: [{ l: "", q: `Evaluate [[log${B(6)}12 + log${B(6)}3]].`, m: 2, s: [
+    ["use the addition law", `[[log${B(6)}(12 × 3) = log${B(6)}36]]`],
+    ["evaluate", `[[= 2]], because [[6${S(2)} = 36]]`]] }] },
+  { p: 1, lvl: "C", parts: [{ l: "", q: `Solve [[log${B(2)}(x + 5) − log${B(2)}(x − 1) = 2]], where [[x > 1]].`, m: 3, s: [
+    ["use the subtraction law", `[[log${B(2)}${F("x + 5", "x − 1")} = 2]]`],
+    ["write in exponential form", `[[${F("x + 5", "x − 1")} = 2${S(2)} = 4]]`],
+    ["solve", `[[x + 5 = 4x − 4]], so [[3x = 9]], [[x = 3]] (this fits [[x > 1]])`]] }] },
+  { p: 2, lvl: "C", parts: [{ l: "", q: `Solve [[5e${S("2x")} = 40]]. Give your answer correct to 3 significant figures.`, m: 3, s: [
+    ["divide by 5", `[[e${S("2x")} = 8]]`],
+    ["take natural logs", `[[2x = ln 8]]`],
+    ["answer", `[[x = ${F("ln 8", "2")} = 1·04]]`]] }] },
+  { p: 2, lvl: "C", stem: `The mass, [[m${B("t")}]] grams, of a radioactive substance after [[t]] years is given by [[m${B("t")} = 80e${S("−0·023t")}]].`, parts: [
+    { l: "(a)", q: `Find the mass after 30 years.`, m: 2, s: [
+      ["substitute", `[[m${B("30")} = 80e${S("−0·023 × 30")} = 80e${S("−0·69")}]]`],
+      ["evaluate", `[[= 40·1]] grams`]] },
+    { l: "(b)", q: `How long will it take for the mass to fall to 15 grams?`, m: 3, s: [
+      ["set up the equation", `[[80e${S("−0·023t")} = 15]], so [[e${S("−0·023t")} = 0·1875]]`],
+      ["take natural logs", `[[−0·023t = ln 0·1875]]`],
+      ["answer", `[[t = 72·8]] years`]] }] },
+  { p: 2, lvl: "A", stem: `Two variables, [[x]] and [[y]], are connected by the equation [[y = kx${S("n")}]]. The graph of [[log${B(10)}y]] against [[log${B(10)}x]] is a straight line through the points [[(0, 0·6)]] and [[(2, 3·6)]].`, parts: [
+    { l: "", q: `Find the values of [[k]] and [[n]].`, m: 4, s: [
+      ["gradient", `[[${F("3·6 − 0·6", "2 − 0")} = 1·5]]`],
+      ["equation of the line", `[[log${B(10)}y = 1·5 log${B(10)}x + 0·6]]`],
+      ["use the laws of logs", `[[log${B(10)}y = log${B(10)}x${S("1·5")} + log${B(10)}10${S("0·6")} = log${B(10)}(10${S("0·6")}x${S("1·5")})]]`],
+      ["state k and n", `[[k = 10${S("0·6")} = 3·98]], [[n = 1·5]]`]] }] },
+  { p: 1, lvl: "A", stem: `The graph of [[y = a log${B(2)}(x − b)]] passes through the points [[(3, 0)]] and [[(10, 6)]].`, parts: [
+    { l: "(a)", q: `Find the values of [[a]] and [[b]].`, m: 3, s: [
+      ["use (3, 0)", `[[log${B(2)}(3 − b) = 0]], so [[3 − b = 1]], [[b = 2]]`],
+      ["use (10, 6)", `[[a log${B(2)}8 = 6]]`],
+      ["find a", `[[log${B(2)}8 = 3]], so [[3a = 6]], [[a = 2]]`]] },
+    { l: "(b)", q: `State the equation of the asymptote of the graph.`, m: 1, s: [
+      ["asymptote", `[[x = 2]]`]] }] }
+],
+"trig-expressions": [
+  { p: 1, lvl: "C", parts: [{ l: "", q: `[[x]] is an acute angle such that [[cos x = ${F("2", R("5"))}]]. Find the exact value of [[sin 2x]].`, m: 3, s: [
+    ["find sin x", `right-angled triangle with sides 1, 2, [[${R("5")}]], so [[sin x = ${F("1", R("5"))}]]`],
+    ["use the double angle formula", `[[sin 2x = 2 sin x cos x = 2 × ${F("1", R("5"))} × ${F("2", R("5"))}]]`],
+    ["exact value", `[[= ${F("4", "5")}]]`]] }] },
+  { p: 1, lvl: "C", parts: [{ l: "", q: `Show that [[sin(x + ${F(PI, "6")}) + cos(x + ${F(PI, "3")}) = cos x]].`, m: 3, s: [
+    ["expand sin(x + π/6)", `[[sin x cos ${F(PI, "6")} + cos x sin ${F(PI, "6")} = ${F(R("3"), "2")} sin x + ${F("1", "2")} cos x]]`],
+    ["expand cos(x + π/3)", `[[cos x cos ${F(PI, "3")} − sin x sin ${F(PI, "3")} = ${F("1", "2")} cos x − ${F(R("3"), "2")} sin x]]`],
+    ["add and simplify", `the sin x terms cancel, leaving [[${F("1", "2")} cos x + ${F("1", "2")} cos x = cos x]]`]] }] },
+  { p: 2, lvl: "C", parts: [{ l: "", q: `Express [[2 cos x° + 5 sin x°]] in the form [[k cos(x − a)°]], where [[k > 0]] and [[0 ≤ a < 360]].`, m: 4, s: [
+    ["expand", `[[k cos x° cos a° + k sin x° sin a°]]`],
+    ["compare coefficients", `[[k cos a° = 2]], [[k sin a° = 5]]`],
+    ["find k", `[[k = ${R("2² + 5²")} = ${R("29")}]]`],
+    ["find a", `[[tan a° = ${F("5", "2")}]], both positive so first quadrant: [[a = 68·2]]. Answer [[${R("29")} cos(x − 68·2)°]]`]] }] },
+  { p: 2, lvl: "A", parts: [
+    { l: "(a)", q: `Express [[5 sin x − 12 cos x]] in the form [[k sin(x − a)]], where [[k > 0]] and [[0 ≤ a < 2${PI}]].`, m: 4, s: [
+      ["expand", `[[k sin x cos a − k cos x sin a]]`],
+      ["compare coefficients", `[[k cos a = 5]], [[k sin a = 12]]`],
+      ["find k", `[[k = ${R("5² + 12²")} = 13]]`],
+      ["find a", `[[tan a = ${F("12", "5")}]], first quadrant: [[a = 1·176]] radians. Answer [[13 sin(x − 1·176)]]`]] },
+    { l: "(b)", q: `Hence find the maximum value of [[5 sin x − 12 cos x + 3]] and the value of [[x]], [[0 ≤ x < 2${PI}]], where it occurs.`, m: 2, s: [
+      ["maximum value", `[[13 + 3 = 16]]`],
+      ["value of x", `[[x − 1·176 = ${F(PI, "2")}]], so [[x = 2·75]]`]] }] },
+  { p: 1, lvl: "A", parts: [{ l: "", q: `Prove that [[cos${S(4)}x − sin${S(4)}x = cos 2x]].`, m: 3, s: [
+    ["difference of two squares", `[[(cos${S(2)}x − sin${S(2)}x)(cos${S(2)}x + sin${S(2)}x)]]`],
+    ["use sin²x + cos²x = 1", `[[= (cos${S(2)}x − sin${S(2)}x) × 1]]`],
+    ["double angle formula", `[[= cos 2x]]`]] }] },
+  { p: 1, lvl: "A", stem: `[[p]] and [[q]] are acute angles such that [[tan p = 2]] and [[tan q = ${F("1", "3")}]].`, parts: [
+    { l: "(a)", q: `Find the exact value of [[cos(p − q)]].`, m: 4, s: [
+      ["sin p and cos p", `triangle with sides 2, 1, [[${R("5")}]]: [[sin p = ${F("2", R("5"))}]], [[cos p = ${F("1", R("5"))}]]`],
+      ["sin q and cos q", `triangle with sides 1, 3, [[${R("10")}]]: [[sin q = ${F("1", R("10"))}]], [[cos q = ${F("3", R("10"))}]]`],
+      ["expand", `[[cos p cos q + sin p sin q]]`],
+      ["substitute and simplify", `[[${F("3", R("50"))} + ${F("2", R("50"))} = ${F("5", R("50"))} = ${F("5", "5" + R("2"))} = ${F("1", R("2"))}]]`]] },
+    { l: "(b)", q: `Hence state the value of [[p − q]].`, m: 1, s: [
+      ["value", `[[p − q = ${F(PI, "4")}]] (both acute and [[p > q]], so [[p − q]] is acute)`]] }] }
+],
+"functions-and-graphs": [
+  { p: 1, lvl: "C + A", stem: `Functions [[f]] and [[g]] are defined on the set of real numbers by [[f(x) = 2x + 1]] and [[g(x) = x${S(2)} − 3]].`, parts: [
+    { l: "(a)", q: `Find expressions for (i) [[f(g(x))]] and (ii) [[g(f(x))]].`, m: 3, s: [
+      ["start f(g(x))", `[[f(x${S(2)} − 3) = 2(x${S(2)} − 3) + 1]]`],
+      ["simplify", `[[f(g(x)) = 2x${S(2)} − 5]]`],
+      ["g(f(x))", `[[(2x + 1)${S(2)} − 3 = 4x${S(2)} + 4x − 2]]`]] },
+    { l: "(b)", q: `Show that the equation [[f(g(x)) = g(f(x))]] has no real solutions.`, m: 3, s: [
+      ["equate and rearrange", `[[2x${S(2)} − 5 = 4x${S(2)} + 4x − 2]], so [[2x${S(2)} + 4x + 3 = 0]]`],
+      ["discriminant", `[[b${S(2)} − 4ac = 16 − 24 = −8]]`],
+      ["conclusion", `[[−8 < 0]], so there are no real solutions`]] }] },
+  { p: 1, lvl: "C", parts: [{ l: "", q: `A function is defined by [[f(x) = 2x${S(3)} − 1]]. Find an expression for [[f${S("−1")}(x)]].`, m: 3, s: [
+    ["start", `[[y = 2x${S(3)} − 1]]`],
+    ["rearrange", `[[x${S(3)} = ${F("y + 1", "2")}]], so [[x = ∛(${F("y + 1", "2")})]]`],
+    ["inverse", `[[f${S("−1")}(x) = ∛(${F("x + 1", "2")})]]`]] }] },
+  { p: 1, lvl: "C", stem: `The graph of [[y = f(x)]] has a maximum turning point at [[(−1, 5)]] and a minimum turning point at [[(2, −3)]].`, parts: [
+    { l: "(a)", q: `State the coordinates of the turning points of [[y = f(x + 4)]].`, m: 1, s: [
+      ["both points", `maximum [[(−5, 5)]], minimum [[(−2, −3)]] (move 4 left)`]] },
+    { l: "(b)", q: `State the coordinates and nature of the turning points of [[y = −2f(x)]].`, m: 2, s: [
+      ["coordinates", `[[(−1, −10)]] and [[(2, 6)]]`],
+      ["nature", `[[(−1, −10)]] is now a minimum and [[(2, 6)]] a maximum (reflected in the x-axis)`]] },
+    { l: "(c)", q: `State the coordinates of the turning points of [[y = f(−x) + 1]].`, m: 2, s: [
+      ["reflect in the y-axis", `[[(1, 5)]] and [[(−2, −3)]]`],
+      ["move up 1", `maximum [[(1, 6)]], minimum [[(−2, −2)]]`]] }] },
+  { p: 1, lvl: "C", parts: [{ l: "", q: `The graph of [[y = a sin(bx)° + c]], where [[a > 0]] and [[b > 0]], has a maximum value of 7, a minimum value of [[−1]] and a period of 120°. State the values of [[a]], [[b]] and [[c]].`, m: 3, s: [
+    ["amplitude", `[[a = ${F("7 − (−1)", "2")} = 4]]`],
+    ["period", `[[b = ${F("360", "120")} = 3]]`],
+    ["vertical shift", `[[c = 7 − 4 = 3]]`]] }] },
+  { p: 1, lvl: "A", stem: `Functions are defined by [[f(x) = ${R("x − 3")}]] and [[g(x) = x${S(2)} + 2]], on suitable domains.`, parts: [
+    { l: "(a)", q: `Find an expression for [[h(x)]], where [[h(x) = f(g(x))]].`, m: 2, s: [
+      ["substitute", `[[f(x${S(2)} + 2) = ${R("x² + 2 − 3")}]]`],
+      ["simplify", `[[h(x) = ${R("x² − 1")}]]`]] },
+    { l: "(b)", q: `Find the largest possible domain of [[h]] in the set of real numbers.`, m: 2, s: [
+      ["condition", `need [[x${S(2)} − 1 ≥ 0]]`],
+      ["domain", `[[x ≤ −1]] or [[x ≥ 1]]`]] }] },
+  { p: 1, lvl: "A", stem: `A function is defined by [[f(x) = ${F("2x + 3", "x − 1")}]], [[x ≠ 1]].`, parts: [
+    { l: "(a)", q: `Find an expression for [[f${S("−1")}(x)]].`, m: 3, s: [
+      ["start", `[[y = ${F("2x + 3", "x − 1")}]], so [[xy − y = 2x + 3]]`],
+      ["collect the x terms", `[[xy − 2x = y + 3]], so [[x(y − 2) = y + 3]]`],
+      ["inverse", `[[f${S("−1")}(x) = ${F("x + 3", "x − 2")}]]`]] },
+    { l: "(b)", q: `State the value of [[x]] which cannot be in the domain of [[f${S("−1")}]].`, m: 1, s: [
+      ["value", `[[x = 2]]`]] }] }
+],
+"vectors": [
+  { p: 1, lvl: "C", parts: [{ l: "", q: `[[A]] is the point [[(2, −1, 4)]] and [[B]] is the point [[(5, 3, −8)]]. Find the length of [[AB]].`, m: 2, s: [
+    ["vector AB", `[[${V("3", "4", "−12")}]]`],
+    ["magnitude", `[[${R("9 + 16 + 144")} = ${R("169")} = 13]] units`]] }] },
+  { p: 1, lvl: "C", stem: `[[P(−1, 3, 2)]], [[Q(1, 4, −1)]] and [[R(7, 7, −10)]] are three points.`, parts: [
+    { l: "(a)", q: `Show that [[P]], [[Q]] and [[R]] are collinear.`, m: 3, s: [
+      ["vector PQ", `[[${V("2", "1", "−3")}]]`],
+      ["vector QR", `[[${V("6", "3", "−9")}]]`],
+      ["conclusion", `[[QR = 3PQ]], so PQ and QR are parallel, and Q is a common point: P, Q and R are collinear`]] },
+    { l: "(b)", q: `Find the ratio in which [[Q]] divides [[PR]].`, m: 1, s: [
+      ["ratio", `[[1 : 3]]`]] }] },
+  { p: 1, lvl: "C", parts: [{ l: "", q: `[[A]] is the point [[(1, −2, 5)]] and [[B]] is the point [[(9, 6, −3)]]. The point [[C]] divides [[AB]] in the ratio [[3 : 1]]. Find the coordinates of [[C]].`, m: 3, s: [
+    ["strategy", `[[AC = ${F("3", "4")}AB]]`],
+    ["vector AB", `[[${V("8", "8", "−8")}]], so [[AC = ${V("6", "6", "−6")}]]`],
+    ["coordinates", `[[C(7, 4, −1)]]`]] }] },
+  { p: 2, lvl: "C", parts: [{ l: "", q: `Calculate the angle between the vectors [[u = 2i − j + 3k]] and [[v = i + 4j − 2k]].`, m: 4, s: [
+    ["scalar product", `[[u.v = 2 − 4 − 6 = −8]]`],
+    ["magnitudes", `[[|u| = ${R("14")}]], [[|v| = ${R("21")}]]`],
+    ["cos θ", `[[cos θ = ${F("−8", R("14") + R("21"))}]]`],
+    ["angle", `[[θ = 117·8°]]`]] }] },
+  { p: 1, lvl: "A", stem: `The points [[A(1, 0, 2)]], [[B(3, 2, 1)]] and [[C(2, −2, 0)]] form a triangle.`, parts: [
+    { l: "(a)", q: `Show that angle [[BAC]] is a right angle.`, m: 3, s: [
+      ["vector AB", `[[${V("2", "2", "−1")}]]`],
+      ["vector AC", `[[${V("1", "−2", "−2")}]]`],
+      ["scalar product", `[[AB.AC = 2 − 4 + 2 = 0]], so AB is perpendicular to AC`]] },
+    { l: "(b)", q: `Find the area of triangle [[ABC]].`, m: 2, s: [
+      ["lengths", `[[|AB| = 3]], [[|AC| = 3]]`],
+      ["area", `[[${F("1", "2")} × 3 × 3 = ${F("9", "2")}]] square units`]] }] },
+  { p: 1, lvl: "A", parts: [{ l: "", q: `Vectors [[a]] and [[b]] are such that [[|a| = 3]], [[|b| = 4]] and the angle between them is 60°. Evaluate [[a.(a + b)]].`, m: 3, s: [
+    ["expand", `[[a.a + a.b]]`],
+    ["a.a", `[[a.a = |a|${S(2)} = 9]]`],
+    ["a.b and total", `[[a.b = 3 × 4 × cos 60° = 6]], so [[a.(a + b) = 15]]`]] }] }
+],
+"polynomials": [
+  { p: 1, lvl: "C", stem: `[[f(x) = 2x${S(3)} + x${S(2)} − 13x + 6]].`, parts: [
+    { l: "(a)", q: `Show that [[(x − 2)]] is a factor of [[f(x)]].`, m: 2, s: [
+      ["strategy", `use synthetic division with 2 (or work out [[f(2)]])`],
+      ["conclusion", `[[f(2) = 16 + 4 − 26 + 6 = 0]], so [[(x − 2)]] is a factor`]] },
+    { l: "(b)", q: `Hence, factorise [[f(x)]] fully.`, m: 3, s: [
+      ["quadratic factor", `[[2x${S(2)} + 5x − 3]]`],
+      ["factorise it", `[[(2x − 1)(x + 3)]]`],
+      ["fully factorised", `[[f(x) = (x − 2)(2x − 1)(x + 3)]]`]] }] },
+  { p: 1, lvl: "C", parts: [{ l: "", q: `Solve [[x${S(3)} − 4x${S(2)} + x + 6 = 0]].`, m: 4, s: [
+    ["find a root", `[[x = −1]] gives [[−1 − 4 − 1 + 6 = 0]]`],
+    ["quadratic factor", `[[(x + 1)(x${S(2)} − 5x + 6)]]`],
+    ["factorise fully", `[[(x + 1)(x − 2)(x − 3) = 0]]`],
+    ["solutions", `[[x = −1]], [[x = 2]], [[x = 3]]`]] }] },
+  { p: 1, lvl: "A", stem: `[[(x − 1)]] and [[(x + 3)]] are factors of [[x${S(3)} + ax${S(2)} + bx − 6]].`, parts: [
+    { l: "(a)", q: `Find the values of [[a]] and [[b]].`, m: 4, s: [
+      ["use x = 1", `[[1 + a + b − 6 = 0]], so [[a + b = 5]]`],
+      ["use x = −3", `[[−27 + 9a − 3b − 6 = 0]], so [[3a − b = 11]]`],
+      ["solve", `add: [[4a = 16]]`],
+      ["values", `[[a = 4]], [[b = 1]]`]] },
+    { l: "(b)", q: `Hence find the third factor.`, m: 1, s: [
+      ["third factor", `[[(x + 2)]], since [[(x − 1)(x + 3)(x + 2) = x${S(3)} + 4x${S(2)} + x − 6]]`]] }] },
+  { p: 2, lvl: "C", parts: [{ l: "", q: `The graph of a cubic function crosses the [[x]]-axis at [[x = −2]], [[x = 1]] and [[x = 4]], and crosses the [[y]]-axis at [[(0, 16)]]. Find an equation for the graph.`, m: 3, s: [
+    ["use the roots", `[[y = k(x + 2)(x − 1)(x − 4)]]`],
+    ["substitute (0, 16)", `[[16 = k × 2 × (−1) × (−4) = 8k]]`],
+    ["equation", `[[k = 2]], so [[y = 2(x + 2)(x − 1)(x − 4)]]`]] }] },
+  { p: 1, lvl: "A", parts: [{ l: "", q: `Show that the equation [[x${S(3)} − 3x${S(2)} + 4x − 12 = 0]] has only one real root.`, m: 4, s: [
+    ["find a root", `[[x = 3]] gives [[27 − 27 + 12 − 12 = 0]]`],
+    ["quadratic factor", `[[(x − 3)(x${S(2)} + 4)]]`],
+    ["discriminant", `for [[x${S(2)} + 4]]: [[b${S(2)} − 4ac = 0 − 16 = −16 < 0]]`],
+    ["conclusion", `[[x${S(2)} + 4 = 0]] has no real roots, so [[x = 3]] is the only real root`]] }] },
+  { p: 1, lvl: "A", stem: `A curve has equation [[y = x${S(3)} − 2x${S(2)} + 4x − 3]].`, parts: [
+    { l: "(a)", q: `Show that the line [[y = 4x − 3]] is a tangent to the curve and state the point of contact.`, m: 4, s: [
+      ["equate", `[[x${S(3)} − 2x${S(2)} + 4x − 3 = 4x − 3]]`],
+      ["simplify", `[[x${S(3)} − 2x${S(2)} = 0]]`],
+      ["factorise", `[[x${S(2)}(x − 2) = 0]], so [[x = 0]] (twice) or [[x = 2]]`],
+      ["conclusion", `repeated root at [[x = 0]], so the line is a tangent at [[(0, −3)]]`]] },
+    { l: "(b)", q: `Find the coordinates of the other point where the line meets the curve.`, m: 1, s: [
+      ["point", `[[x = 2]]: [[y = 4 × 2 − 3 = 5]], so [[(2, 5)]]`]] }] }
+],
+"quadratics": [
+  { p: 1, lvl: "C", parts: [{ l: "", q: `Use the discriminant to determine the nature of the roots of [[3x${S(2)} − 4x + 2 = 0]].`, m: 2, s: [
+    ["discriminant", `[[b${S(2)} − 4ac = (−4)${S(2)} − 4 × 3 × 2 = −8]]`],
+    ["nature", `[[−8 < 0]], so there are no real roots`]] }] },
+  { p: 1, lvl: "C", parts: [
+    { l: "(a)", q: `Express [[2x${S(2)} + 8x + 11]] in the form [[a(x + b)${S(2)} + c]].`, m: 3, s: [
+      ["take out the 2", `[[2(x${S(2)} + 4x) + 11]]`],
+      ["complete the square", `[[2[(x + 2)${S(2)} − 4] + 11]]`],
+      ["answer", `[[2(x + 2)${S(2)} + 3]]`]] },
+    { l: "(b)", q: `Hence state the coordinates and nature of the turning point of the graph of [[y = 2x${S(2)} + 8x + 11]].`, m: 2, s: [
+      ["coordinates", `[[(−2, 3)]]`],
+      ["nature", `minimum, because [[a = 2 > 0]]`]] }] },
+  { p: 1, lvl: "C", parts: [{ l: "", q: `Solve [[x${S(2)} − 2x − 15 > 0]].`, m: 2, s: [
+    ["roots", `[[(x − 5)(x + 3) = 0]], so [[x = −3]] or [[x = 5]]`],
+    ["answer (from a sketch of the parabola)", `[[x < −3]] or [[x > 5]]`]] }] },
+  { p: 1, lvl: "A", parts: [{ l: "", q: `Find the values of [[k]] for which the equation [[x${S(2)} + (k + 2)x + 2k + 1 = 0]] has equal roots.`, m: 4, s: [
+    ["discriminant", `[[(k + 2)${S(2)} − 4(2k + 1)]]`],
+    ["condition", `equal roots, so [[(k + 2)${S(2)} − 4(2k + 1) = 0]]`],
+    ["simplify", `[[k${S(2)} + 4k + 4 − 8k − 4 = k${S(2)} − 4k = 0]]`],
+    ["values", `[[k(k − 4) = 0]], so [[k = 0]] or [[k = 4]]`]] }] },
+  { p: 2, lvl: "A", parts: [{ l: "", q: `Find the range of values of [[k]] for which the equation [[2x${S(2)} + kx + 8 = 0]] has real roots.`, m: 4, s: [
+    ["discriminant", `[[k${S(2)} − 4 × 2 × 8 = k${S(2)} − 64]]`],
+    ["condition", `real roots, so [[k${S(2)} − 64 ≥ 0]]`],
+    ["roots of the quadratic in k", `[[k = −8]] or [[k = 8]]`],
+    ["range (from a sketch)", `[[k ≤ −8]] or [[k ≥ 8]]`]] }] },
+  { p: 1, lvl: "A", parts: [{ l: "", q: `Show that the line [[y = 2x − 1]] is a tangent to the parabola [[y = x${S(2)} − 4x + 8]], and find the coordinates of the point of contact.`, m: 4, s: [
+    ["equate", `[[x${S(2)} − 4x + 8 = 2x − 1]]`],
+    ["standard form", `[[x${S(2)} − 6x + 9 = 0]]`],
+    ["equal roots", `[[(x − 3)${S(2)} = 0]] (or [[b${S(2)} − 4ac = 36 − 36 = 0]]), so the line is a tangent`],
+    ["point of contact", `[[x = 3]], [[y = 5]]: [[(3, 5)]]`]] }] }
+],
+"trig-equations": [
+  { p: 1, lvl: "C", parts: [{ l: "", q: `Solve [[4 sin x° + 3 = 1]] for [[0 ≤ x < 360]].`, m: 3, s: [
+    ["rearrange", `[[sin x° = −${F("1", "2")}]]`],
+    ["first solution", `[[x = 210]]`],
+    ["second solution", `[[x = 330]]`]] }] },
+  { p: 1, lvl: "C", parts: [{ l: "", q: `Solve [[2 cos 2x = ${R("3")}]] for [[0 ≤ x < ${PI}]].`, m: 3, s: [
+    ["rearrange", `[[cos 2x = ${F(R("3"), "2")}]]`],
+    ["solve for 2x", `[[2x = ${F(PI, "6")}]] or [[2x = ${F("11" + PI, "6")}]]`],
+    ["solve for x", `[[x = ${F(PI, "12")}]] or [[x = ${F("11" + PI, "12")}]]`]] }] },
+  { p: 2, lvl: "C", parts: [{ l: "", q: `Solve [[3 tan 2x° = 5]] for [[0 ≤ x < 360]].`, m: 3, s: [
+    ["rearrange", `[[tan 2x° = ${F("5", "3")}]]`],
+    ["solve for 2x", `[[2x = 59·0, 239·0, 419·0, 599·0]] (2x goes up to 720)`],
+    ["solve for x", `[[x = 29·5, 119·5, 209·5, 299·5]]`]] }] },
+  { p: 1, lvl: "A", parts: [{ l: "", q: `Solve [[cos 2x° + 3 sin x° − 2 = 0]] for [[0 ≤ x < 360]].`, m: 5, s: [
+    ["replace cos 2x", `[[1 − 2 sin${S(2)}x° + 3 sin x° − 2 = 0]]`],
+    ["standard quadratic form", `[[2 sin${S(2)}x° − 3 sin x° + 1 = 0]]`],
+    ["factorise", `[[(2 sin x° − 1)(sin x° − 1) = 0]]`],
+    ["solve sin x = 1/2", `[[x = 30, 150]]`],
+    ["solve sin x = 1", `[[x = 90]]`]] }] },
+  { p: 2, lvl: "A", parts: [{ l: "", q: `Solve [[2 sin 2x° = cos x°]] for [[0 ≤ x < 360]].`, m: 5, s: [
+    ["replace sin 2x", `[[4 sin x° cos x° = cos x°]]`],
+    ["factorise (don’t divide by cos x)", `[[cos x°(4 sin x° − 1) = 0]]`],
+    ["solve cos x = 0", `[[x = 90, 270]]`],
+    ["solve sin x = 1/4", `[[x = 14·5]]`],
+    ["second solution", `[[x = 165·5]]`]] }] },
+  { p: 1, lvl: "A", parts: [
+    { l: "(a)", q: `Express [[${R("3")} sin x − cos x]] in the form [[k sin(x − a)]], where [[k > 0]] and [[0 ≤ a < 2${PI}]].`, m: 4, s: [
+      ["expand", `[[k sin x cos a − k cos x sin a]]`],
+      ["compare coefficients", `[[k cos a = ${R("3")}]], [[k sin a = 1]]`],
+      ["find k", `[[k = ${R("3 + 1")} = 2]]`],
+      ["find a", `[[tan a = ${F("1", R("3"))}]], first quadrant: [[a = ${F(PI, "6")}]]`]] },
+    { l: "(b)", q: `Hence solve [[${R("3")} sin x − cos x = 1]] for [[0 ≤ x < 2${PI}]].`, m: 3, s: [
+      ["rearrange", `[[sin(x − ${F(PI, "6")}) = ${F("1", "2")}]]`],
+      ["solve for x − π/6", `[[x − ${F(PI, "6")} = ${F(PI, "6")}]] or [[${F("5" + PI, "6")}]]`],
+      ["solve for x", `[[x = ${F(PI, "3")}]] or [[x = ${PI}]]`]] }] }
+],
+"differentiation": [
+  { p: 1, lvl: "C", parts: [{ l: "", q: `Find [[${DYDX}]], given that [[y = 3x${S(4)} − ${F("2", "x³")} + 5]], [[x ≠ 0]].`, m: 3, s: [
+    ["index form", `[[y = 3x${S(4)} − 2x${S("−3")} + 5]]`],
+    ["first term", `[[12x${S(3)}]]`],
+    ["second term", `[[+ 6x${S("−4")}]], so [[${DYDX} = 12x${S(3)} + 6x${S("−4")}]]`]] }] },
+  { p: 1, lvl: "C", parts: [{ l: "", q: `[[f(x) = ${R("x")}(x + 2)]], [[x > 0]]. Find the value of [[f′(4)]].`, m: 4, s: [
+    ["expand in index form", `[[f(x) = x${S("3/2")} + 2x${S("1/2")}]]`],
+    ["first term", `[[${F("3", "2")}x${S("1/2")}]]`],
+    ["second term", `[[+ x${S("−1/2")}]]`],
+    ["evaluate", `[[f′(4) = ${F("3", "2")} × 2 + ${F("1", "2")} = ${F("7", "2")}]]`]] }] },
+  { p: 1, lvl: "C", parts: [
+    { l: "(a)", q: `Find [[${DYDX}]], given that [[y = ${R("5x + 2")}]].`, m: 2, s: [
+      ["power", `[[${F("1", "2")}(5x + 2)${S("−1/2")}]]`],
+      ["chain rule", `[[× 5]]: [[${DYDX} = ${F("5", "2" + R("5x + 2"))}]]`]] },
+    { l: "(b)", q: `Find [[${DYDX}]], given that [[y = 2 cos 3x]].`, m: 2, s: [
+      ["differentiate cos", `[[−2 sin 3x]]`],
+      ["chain rule", `[[× 3]]: [[${DYDX} = −6 sin 3x]]`]] }] },
+  { p: 1, lvl: "C", parts: [{ l: "", q: `Find the equation of the tangent to the curve [[y = x${S(2)} − ${F("6", "x")}]] at the point where [[x = −2]].`, m: 4, s: [
+    ["y-coordinate", `[[y = 4 + 3 = 7]]`],
+    ["differentiate", `[[${DYDX} = 2x + 6x${S("−2")}]]`],
+    ["gradient", `[[m = −4 + ${F("6", "4")} = −${F("5", "2")}]]`],
+    ["equation", `[[y − 7 = −${F("5", "2")}(x + 2)]], i.e. [[5x + 2y = 4]]`]] }] },
+  { p: 1, lvl: "C", parts: [{ l: "", q: `Find the coordinates of the stationary points on the curve [[y = x${S(3)} − 6x${S(2)} + 9x + 1]] and determine their nature.`, m: 6, s: [
+    ["differentiate", `[[${DYDX} = 3x${S(2)} − 12x + 9]]`],
+    ["set equal to 0", `[[3x${S(2)} − 12x + 9 = 0]]`],
+    ["solve", `[[3(x − 1)(x − 3) = 0]], so [[x = 1]], [[x = 3]]`],
+    ["y-coordinates", `[[(1, 5)]] and [[(3, 1)]]`],
+    ["nature table", `[[${DYDX}]] is + then − at [[x = 1]], − then + at [[x = 3]]`],
+    ["conclusion", `[[(1, 5)]] maximum, [[(3, 1)]] minimum`]] }] },
+  { p: 1, lvl: "A", parts: [{ l: "", q: `Show that the function [[f(x) = x${S(3)} + 3x${S(2)} + 3x − 7]] is never decreasing.`, m: 3, s: [
+    ["differentiate", `[[f′(x) = 3x${S(2)} + 6x + 3]]`],
+    ["factorise", `[[f′(x) = 3(x + 1)${S(2)}]]`],
+    ["conclusion", `[[(x + 1)${S(2)} ≥ 0]] for all x, so [[f′(x) ≥ 0]] and f is never decreasing`]] }] }
+],
+"integration": [
+  { p: 1, lvl: "C", parts: [{ l: "", q: `Find [[${I("", "")}(6x${S(2)} − ${F("4", "x³")}) dx]], [[x ≠ 0]].`, m: 3, s: [
+    ["index form", `[[6x${S(2)} − 4x${S("−3")}]]`],
+    ["first term", `[[2x${S(3)}]]`],
+    ["second term and C", `[[+ 2x${S("−2")} + c]]`]] }] },
+  { p: 1, lvl: "C", parts: [{ l: "", q: `Find [[${I("", "")}(3x − 1)${S(5)} dx]].`, m: 2, s: [
+    ["add 1 to the power, divide by it", `[[${F("(3x − 1)⁶", "6")}]]`],
+    ["divide by 3 as well", `[[${F("(3x − 1)⁶", "18")} + c]]`]] }] },
+  { p: 1, lvl: "C", parts: [{ l: "", q: `Evaluate [[${I("1", "2")}(3x${S(2)} − 2x) dx]].`, m: 3, s: [
+    ["integrate", `[[[x${S(3)} − x${S(2)}]${B(1)}${S(2)}]]`],
+    ["substitute the limits", `[[(8 − 4) − (1 − 1)]]`],
+    ["evaluate", `[[= 4]]`]] }] },
+  { p: 2, lvl: "C", parts: [{ l: "", q: `The gradient of a curve is given by [[${DYDX} = 6x${S(2)} − 2x]]. The curve passes through the point [[(1, 4)]]. Find the equation of the curve.`, m: 4, s: [
+    ["first term", `[[y = 2x${S(3)} …]]`],
+    ["second term and C", `[[… − x${S(2)} + c]]`],
+    ["substitute (1, 4)", `[[4 = 2 − 1 + c]]`],
+    ["equation", `[[c = 3]], so [[y = 2x${S(3)} − x${S(2)} + 3]]`]] }] },
+  { p: 1, lvl: "A", parts: [{ l: "", q: `Calculate the area enclosed between the curves [[y = 4x − x${S(2)}]] and [[y = x${S(2)} − 2x]].`, m: 5, s: [
+    ["equate", `[[4x − x${S(2)} = x${S(2)} − 2x]], so [[2x${S(2)} − 6x = 0]]`],
+    ["limits", `[[2x(x − 3) = 0]]: [[x = 0]] and [[x = 3]]`],
+    ["upper − lower", `[[${I("0", "3")}((4x − x${S(2)}) − (x${S(2)} − 2x)) dx = ${I("0", "3")}(6x − 2x${S(2)}) dx]]`],
+    ["integrate", `[[[3x${S(2)} − ${F("2", "3")}x${S(3)}]${B(0)}${S(3)}]]`],
+    ["evaluate", `[[27 − 18 = 9]] square units`]] }] },
+  { p: 1, lvl: "A", parts: [{ l: "", q: `Evaluate [[${I("0", F(PI, "4"))}3 sin 2x dx]].`, m: 3, s: [
+    ["integrate", `[[[−${F("3", "2")} cos 2x]${B(0)}${S(PI + "/4")}]]`],
+    ["substitute the limits", `[[(−${F("3", "2")} cos ${F(PI, "2")}) − (−${F("3", "2")} cos 0)]]`],
+    ["evaluate", `[[0 + ${F("3", "2")} = ${F("3", "2")}]]`]] }] }
+],
+"straight-line": [
+  { p: 1, lvl: "C", parts: [{ l: "", q: `Find the equation of the line through the points [[(−2, 5)]] and [[(4, −7)]].`, m: 3, s: [
+    ["gradient", `[[m = ${F("−7 − 5", "4 − (−2)")} = −2]]`],
+    ["substitute", `[[y − 5 = −2(x + 2)]]`],
+    ["equation", `[[y = −2x + 1]]`]] }] },
+  { p: 1, lvl: "C", parts: [{ l: "", q: `[[A]] is the point [[(−1, 4)]] and [[B]] is the point [[(5, −2)]]. Find the equation of the perpendicular bisector of [[AB]].`, m: 4, s: [
+    ["midpoint", `[[(2, 1)]]`],
+    ["gradient of AB", `[[${F("−2 − 4", "5 − (−1)")} = −1]]`],
+    ["perpendicular gradient", `[[m = 1]]`],
+    ["equation", `[[y − 1 = x − 2]], i.e. [[y = x − 1]]`]] }] },
+  { p: 2, lvl: "C", parts: [{ l: "", q: `Calculate the angle that the line [[2y = 3x + 4]] makes with the positive direction of the [[x]]-axis.`, m: 2, s: [
+    ["gradient", `[[y = ${F("3", "2")}x + 2]], so [[m = 1·5]]`],
+    ["angle", `[[tan θ = 1·5]], [[θ = 56·3°]]`]] }] },
+  { p: 1, lvl: "C", parts: [{ l: "", q: `Show that the points [[A(1, −1)]], [[B(3, 3)]] and [[C(6, 9)]] are collinear.`, m: 3, s: [
+    ["gradient of AB", `[[${F("3 − (−1)", "3 − 1")} = 2]]`],
+    ["gradient of BC", `[[${F("9 − 3", "6 − 3")} = 2]]`],
+    ["conclusion", `AB and BC are parallel and B is a common point, so A, B and C are collinear`]] }] },
+  { p: 2, lvl: "C + A", stem: `Triangle [[DEF]] has vertices [[D(−3, −1)]], [[E(5, 3)]] and [[F(1, 9)]].`, parts: [
+    { l: "(a)", q: `Find the equation of the median from [[F]].`, m: 2, s: [
+      ["midpoint of DE", `[[(1, 1)]]`],
+      ["equation", `F and the midpoint both have [[x = 1]], so the median is [[x = 1]]`]] },
+    { l: "(b)", q: `Find the equation of the altitude from [[D]].`, m: 3, s: [
+      ["gradient of EF", `[[${F("9 − 3", "1 − 5")} = −${F("3", "2")}]]`],
+      ["perpendicular gradient", `[[${F("2", "3")}]]`],
+      ["equation", `[[y + 1 = ${F("2", "3")}(x + 3)]], i.e. [[2x − 3y = −3]]`]] },
+    { l: "(c)", q: `Find the coordinates of the point where the median and the altitude meet.`, m: 2, s: [
+      ["substitute x = 1", `[[2 − 3y = −3]]`],
+      ["point", `[[y = ${F("5", "3")}]]: [[(1, ${F("5", "3")})]]`]] }] },
+  { p: 1, lvl: "A", stem: `The line [[l]] has equation [[3x + y = 7]]. [[P]] is the point [[(4, 5)]].`, parts: [
+    { l: "(a)", q: `Find the equation of the line through [[P]] which is perpendicular to [[l]].`, m: 3, s: [
+      ["gradient of l", `[[y = −3x + 7]], so [[m = −3]]`],
+      ["perpendicular gradient", `[[${F("1", "3")}]]`],
+      ["equation", `[[y − 5 = ${F("1", "3")}(x − 4)]], i.e. [[x − 3y = −11]]`]] },
+    { l: "(b)", q: `Find the point of intersection of this line and [[l]].`, m: 2, s: [
+      ["strategy", `substitute [[y = 7 − 3x]]: [[x − 21 + 9x = −11]]`],
+      ["point", `[[x = 1]], [[y = 4]]: [[(1, 4)]]`]] },
+    { l: "(c)", q: `Hence find the shortest distance from [[P]] to [[l]].`, m: 1, s: [
+      ["distance", `[[${R("3² + 1²")} = ${R("10")}]] units`]] }] }
+],
+"circle": [
+  { p: 1, lvl: "C", parts: [{ l: "", q: `Find the centre and radius of the circle [[x${S(2)} + y${S(2)} − 6x + 4y − 12 = 0]].`, m: 2, s: [
+    ["centre", `[[(3, −2)]]`],
+    ["radius", `[[${R("9 + 4 + 12")} = 5]]`]] }] },
+  { p: 1, lvl: "C", parts: [{ l: "", q: `A circle has centre [[(−1, 2)]] and passes through the point [[(3, 5)]]. Find its equation.`, m: 2, s: [
+    ["radius squared", `[[r${S(2)} = 4${S(2)} + 3${S(2)} = 25]]`],
+    ["equation", `[[(x + 1)${S(2)} + (y − 2)${S(2)} = 25]]`]] }] },
+  { p: 1, lvl: "C", parts: [{ l: "", q: `The point [[P(1, 5)]] lies on the circle [[x${S(2)} + y${S(2)} + 4x − 2y − 20 = 0]]. Find the equation of the tangent to the circle at [[P]].`, m: 4, s: [
+    ["centre", `[[(−2, 1)]]`],
+    ["gradient of the radius", `[[${F("5 − 1", "1 − (−2)")} = ${F("4", "3")}]]`],
+    ["gradient of the tangent", `[[−${F("3", "4")}]]`],
+    ["equation", `[[y − 5 = −${F("3", "4")}(x − 1)]], i.e. [[3x + 4y = 23]]`]] }] },
+  { p: 1, lvl: "A", parts: [{ l: "", q: `Show that the line [[y = 2x − 10]] is a tangent to the circle [[x${S(2)} + y${S(2)} = 20]], and find the point of contact.`, m: 5, s: [
+    ["substitute", `[[x${S(2)} + (2x − 10)${S(2)} = 20]]`],
+    ["standard form", `[[5x${S(2)} − 40x + 80 = 0]], i.e. [[x${S(2)} − 8x + 16 = 0]]`],
+    ["factorise or use the discriminant", `[[(x − 4)${S(2)} = 0]]`],
+    ["conclusion", `equal roots, so the line is a tangent`],
+    ["point of contact", `[[(4, −2)]]`]] }] },
+  { p: 2, lvl: "A", stem: `Circle [[C${B(1)}]] has equation [[x${S(2)} + y${S(2)} + 4x − 2y − 4 = 0]]. Circle [[C${B(2)}]] has equation [[(x − 6)${S(2)} + (y − 7)${S(2)} = 49]].`, parts: [
+    { l: "(a)", q: `Show that the circles touch externally.`, m: 4, s: [
+      ["centre and radius of C₁", `[[(−2, 1)]], [[r = ${R("4 + 1 + 4")} = 3]]`],
+      ["centre and radius of C₂", `[[(6, 7)]], [[r = 7]]`],
+      ["distance between centres", `[[${R("8² + 6²")} = 10]]`],
+      ["conclusion", `[[10 = 3 + 7]], so the circles touch externally`]] },
+    { l: "(b)", q: `Find the coordinates of the point of contact.`, m: 3, s: [
+      ["ratio", `the point divides the line of centres in the ratio [[3 : 7]]`],
+      ["strategy", `[[(−2, 1) + ${F("3", "10")}${V("8", "6")}]]`],
+      ["point", `[[(0·4, 2·8)]]`]] }] },
+  { p: 1, lvl: "A", parts: [{ l: "", q: `The equation [[x${S(2)} + y${S(2)} + 2kx − 4y + 5k = 0]] represents a circle. Find the possible values of [[k]].`, m: 4, s: [
+    ["centre and radius", `centre [[(−k, 2)]], [[r${S(2)} = k${S(2)} + 4 − 5k]]`],
+    ["condition", `[[k${S(2)} − 5k + 4 > 0]]`],
+    ["roots", `[[(k − 1)(k − 4) = 0]]: [[k = 1]], [[k = 4]]`],
+    ["range (from a sketch)", `[[k < 1]] or [[k > 4]]`]] }] }
+],
+"recurrence-relations": [
+  { p: 1, lvl: "C", parts: [{ l: "", q: `A sequence is defined by [[u${B("n+1")} = 0·4u${B("n")} + 9]], with [[u${B(0)} = 20]]. Find the value of [[u${B(2)}]].`, m: 2, s: [
+    ["first term", `[[u${B(1)} = 8 + 9 = 17]]`],
+    ["second term", `[[u${B(2)} = 6·8 + 9 = 15·8]]`]] }] },
+  { p: 1, lvl: "C", stem: `A sequence is defined by [[u${B("n+1")} = 0·75u${B("n")} + 6]].`, parts: [
+    { l: "(a)", q: `Explain why this sequence has a limit as [[n → ∞]].`, m: 1, s: [
+      ["reason", `[[−1 < 0·75 < 1]]`]] },
+    { l: "(b)", q: `Find the limit.`, m: 2, s: [
+      ["equation", `[[L = 0·75L + 6]]`],
+      ["limit", `[[0·25L = 6]], [[L = 24]]`]] }] },
+  { p: 2, lvl: "C", stem: `Each week, 30% of the chemical in a garden pond is lost. At the end of each week, 40 ml of chemical is added. Fish are harmed if the amount of chemical stays above 140 ml in the long term.`, parts: [
+    { l: "(a)", q: `Write down a recurrence relation for [[u${B("n+1")}]], the amount of chemical after [[n + 1]] weeks, in terms of [[u${B("n")}]].`, m: 1, s: [
+      ["relation", `[[u${B("n+1")} = 0·7u${B("n")} + 40]]`]] },
+    { l: "(b)", q: `Are the fish safe in the long term? Give a reason for your answer.`, m: 3, s: [
+      ["limit exists", `[[−1 < 0·7 < 1]], so a limit exists`],
+      ["find the limit", `[[L = ${F("40", "1 − 0·7")} = 133·3]] ml`],
+      ["conclusion", `[[133·3 < 140]], so the fish are safe`]] }] },
+  { p: 1, lvl: "A", parts: [{ l: "", q: `Two sequences are defined by [[u${B("n+1")} = 0·3u${B("n")} + 14]] and [[v${B("n+1")} = pv${B("n")} + 8]], where [[−1 < p < 1]]. The two sequences have the same limit. Find the value of [[p]].`, m: 4, s: [
+    ["limit of u", `[[L = ${F("14", "1 − 0·3")}]]`],
+    ["evaluate", `[[L = 20]]`],
+    ["limit of v", `[[20 = ${F("8", "1 − p")}]]`],
+    ["solve", `[[20 − 20p = 8]], so [[p = 0·6]]`]] }] },
+  { p: 1, lvl: "A", stem: `A sequence is defined by [[u${B("n+1")} = ku${B("n")} + 5]], with [[u${B(0)} = 2]].`, parts: [
+    { l: "(a)", q: `Show that [[u${B(2)} = 2k${S(2)} + 5k + 5]].`, m: 2, s: [
+      ["first term", `[[u${B(1)} = 2k + 5]]`],
+      ["second term", `[[u${B(2)} = k(2k + 5) + 5 = 2k${S(2)} + 5k + 5]]`]] },
+    { l: "(b)", q: `Given that [[u${B(2)} = 17]], find the possible values of [[k]].`, m: 3, s: [
+      ["equation", `[[2k${S(2)} + 5k − 12 = 0]]`],
+      ["factorise", `[[(2k − 3)(k + 4) = 0]]`],
+      ["values", `[[k = ${F("3", "2")}]] or [[k = −4]]`]] },
+    { l: "(c)", q: `Explain why the sequence does not have a limit for either value of [[k]].`, m: 1, s: [
+      ["reason", `neither value lies between −1 and 1`]] }] },
+  { p: 2, lvl: "C", stem: `A hedge is cut back by 20% each spring and then grows 0·5 metres over the year. Its height, [[u${B("n")}]] metres, [[n]] years after it was planted, is given by [[u${B("n+1")} = 0·8u${B("n")} + 0·5]], with [[u${B(0)} = 2]].`, parts: [
+    { l: "(a)", q: `Find the height of the hedge in the long term.`, m: 3, s: [
+      ["limit exists", `[[−1 < 0·8 < 1]]`],
+      ["equation", `[[L = 0·8L + 0·5]]`],
+      ["limit", `[[L = 2·5]] metres`]] },
+    { l: "(b)", q: `After how many years will the height of the hedge first be more than 2·4 metres?`, m: 2, s: [
+      ["work out terms", `[[u${B(1)} = 2·1]], [[u${B(2)} = 2·18]], … , [[u${B(7)} = 2·395]], [[u${B(8)} = 2·416]]`],
+      ["answer", `8 years`]] }] }
+],
+"applications-of-calculus": [
+  { p: 1, lvl: "C", parts: [{ l: "", q: `A company’s profit, [[£P]] thousand, from selling [[x]] thousand items is given by [[P(x) = 27x − x${S(3)}]], [[x > 0]]. Find the maximum profit.`, m: 5, s: [
+    ["differentiate", `[[P′(x) = 27 − 3x${S(2)}]]`],
+    ["set equal to 0", `[[27 − 3x${S(2)} = 0]]`],
+    ["solve", `[[x${S(2)} = 9]], [[x = 3]] (as [[x > 0]])`],
+    ["nature table", `[[P′(x)]] is + then − at [[x = 3]], so a maximum`],
+    ["maximum profit", `[[P(3) = 81 − 27 = 54]], so £54 000`]] }] },
+  { p: 2, lvl: "C", parts: [{ l: "", q: `Find the greatest and least values of [[f(x) = x${S(3)} − 3x${S(2)} − 9x + 2]] on the interval [[−2 ≤ x ≤ 4]].`, m: 5, s: [
+    ["differentiate", `[[f′(x) = 3x${S(2)} − 6x − 9]]`],
+    ["stationary points", `[[3(x − 3)(x + 1) = 0]]: [[x = −1]], [[x = 3]]`],
+    ["values there", `[[f(−1) = 7]], [[f(3) = −25]]`],
+    ["end points", `[[f(−2) = 0]], [[f(4) = −18]]`],
+    ["conclusion", `greatest value 7, least value [[−25]]`]] }] },
+  { p: 1, lvl: "C", stem: `A particle moves in a straight line. Its displacement, [[s]] metres, after [[t]] seconds is [[s(t) = t${S(3)} − 6t${S(2)} + 9t]].`, parts: [
+    { l: "(a)", q: `Find the velocity of the particle when [[t = 4]].`, m: 2, s: [
+      ["differentiate", `[[v(t) = 3t${S(2)} − 12t + 9]]`],
+      ["evaluate", `[[v(4) = 48 − 48 + 9 = 9]] m/s`]] },
+    { l: "(b)", q: `Find the times when the particle is at rest.`, m: 2, s: [
+      ["set v = 0", `[[3(t − 1)(t − 3) = 0]]`],
+      ["times", `[[t = 1]] and [[t = 3]] seconds`]] },
+    { l: "(c)", q: `Find the acceleration of the particle when [[t = 4]].`, m: 1, s: [
+      ["acceleration", `[[a(t) = 6t − 12]], so [[a(4) = 12]] m/s²`]] }] },
+  { p: 2, lvl: "A", stem: `An open box (no lid) has a square base of side [[x]] cm and a volume of 500 cm³.`, parts: [
+    { l: "(a)", q: `Show that the surface area, [[A]] cm², of the box is given by [[A(x) = x${S(2)} + ${F("2000", "x")}]].`, m: 3, s: [
+      ["height", `[[x${S(2)}h = 500]], so [[h = ${F("500", "x²")}]]`],
+      ["area expression", `[[A = x${S(2)} + 4xh]] (base and four sides)`],
+      ["substitute", `[[A = x${S(2)} + 4x × ${F("500", "x²")} = x${S(2)} + ${F("2000", "x")}]]`]] },
+    { l: "(b)", q: `Find the minimum surface area of the box.`, m: 5, s: [
+      ["differentiate", `[[A′(x) = 2x − 2000x${S("−2")}]]`],
+      ["set equal to 0", `[[2x − ${F("2000", "x²")} = 0]]`],
+      ["solve", `[[x${S(3)} = 1000]], [[x = 10]]`],
+      ["nature table", `[[A′(x)]] is − then + at [[x = 10]], so a minimum`],
+      ["minimum area", `[[A(10) = 100 + 200 = 300]] cm²`]] }] },
+  { p: 1, lvl: "A", parts: [{ l: "", q: `The velocity of a particle, [[v]] m/s, after [[t]] seconds is given by [[v(t) = 6t${S(2)} − 4t]]. When [[t = 1]], its displacement is 3 metres. Find its displacement when [[t = 3]].`, m: 4, s: [
+    ["strategy", `[[s(t) = ${I("", "")}v(t) dt]]`],
+    ["integrate", `[[s(t) = 2t${S(3)} − 2t${S(2)} + c]]`],
+    ["find c", `[[3 = 2 − 2 + c]], so [[c = 3]]`],
+    ["evaluate", `[[s(3) = 54 − 18 + 3 = 39]] metres`]] }] },
+  { p: 1, lvl: "A", stem: `A rectangle is drawn with two vertices on the [[x]]-axis, at [[(−x, 0)]] and [[(x, 0)]], and two vertices on the parabola [[y = 12 − x${S(2)}]], where [[0 < x < ${R("12")}]].`, parts: [
+    { l: "(a)", q: `Show that the area of the rectangle is given by [[A(x) = 24x − 2x${S(3)}]].`, m: 2, s: [
+      ["dimensions", `width [[2x]], height [[12 − x${S(2)}]]`],
+      ["area", `[[A = 2x(12 − x${S(2)}) = 24x − 2x${S(3)}]]`]] },
+    { l: "(b)", q: `Find the maximum area of the rectangle.`, m: 5, s: [
+      ["differentiate", `[[A′(x) = 24 − 6x${S(2)}]]`],
+      ["set equal to 0", `[[24 − 6x${S(2)} = 0]]`],
+      ["solve", `[[x${S(2)} = 4]], [[x = 2]]`],
+      ["nature table", `[[A′(x)]] is + then − at [[x = 2]], so a maximum`],
+      ["maximum area", `[[A(2) = 48 − 16 = 32]] square units`]] }] }
+]
+};
+
+/* ---------- page ---------- */
+const PAST_PAPERS = "https://www.sqa.org.uk/pastpapers/findpastpaper.htm?subject=Mathematics&level=NH";
+const COURSE_PAGE = "https://www.sqa.org.uk/sqa/47910.html";
+const KEY = "higher-exam-style-ticks";
+let ticks = {};
+try { ticks = JSON.parse(localStorage.getItem(KEY) || "{}"); } catch (e) {}
+const save = () => { try { localStorage.setItem(KEY, JSON.stringify(ticks)); } catch (e) {} };
+let filter = "all", showAll = false;
+const ids = Object.keys(TOPICS);
+const current = () => ids.includes(location.hash.slice(1)) ? location.hash.slice(1) : ids[0];
+const total = t => Q[t].reduce((a, q) => a + q.parts.reduce((b, p) => b + p.m, 0), 0);
+const got = (t, qi) => Object.keys(ticks).filter(k => ticks[k] && (qi === undefined ? k.startsWith(t + "|") : k.startsWith(`${t}|${qi}|`))).length;
+
+// check: marks match marking points
+for (const t of ids) Q[t].forEach((q, i) => q.parts.forEach(p => { if (p.m !== p.s.length) console.warn("Marks mismatch", t, i + 1, p.l); }));
+
+function nav() {
+  const sel = current();
+  document.getElementById("nav").innerHTML = UNITS.map(([u, list]) =>
+    `<p class="unit">${u}</p><div class="tabs" role="tablist">` + list.map(t =>
+      `<button role="tab" data-t="${t}" aria-selected="${t === sel}">${TOPICS[t].name}${got(t) ? `<span class="sc">${got(t)}/${total(t)}</span>` : ""}</button>`).join("") + "</div>").join("");
+}
+
+function questionHTML(t, q, qi) {
+  const marks = q.parts.reduce((a, p) => a + p.m, 0);
+  let n = 0;
+  const parts = q.parts.map(p => `<div class="part"><span class="pl">${p.l}</span><span>${mathify(p.q)}</span><span class="mk">${p.m}</span></div>`).join("");
+  const sol = q.parts.map((p, pi) => {
+    const rows = p.s.map(([why, work]) => {
+      const k = `${t}|${qi}|${n}`; n++;
+      return `<label class="mp"><input type="checkbox" data-k="${k}" ${ticks[k] ? "checked" : ""} aria-label="I got mark ${n}"><span class="dot">•${n}</span><span class="why">${why}</span><span class="work">${mathify(work)}</span></label>`;
+    }).join("");
+    return (p.l ? `<h4>${p.l}</h4>` : "") + rows;
+  }).join("");
+  const open = showAll || document.querySelector(`[data-sol="${qi}"]`)?.hidden === false;
+  return `<article class="q" data-q="${qi}">
+    <div class="qhead"><span class="qnum">Question ${qi + 1}</span>
+      <span class="tag ${q.p === 1 ? "p1" : "p2"}">${q.p === 1 ? "Paper 1 · no calculator" : "Paper 2 · calculator"}</span>
+      ${q.lvl.split(" + ").map(l => `<span class="tag ${l.toLowerCase()}">${l} grade</span>`).join("")}
+      <span class="tag tot">${marks} mark${marks > 1 ? "s" : ""}</span>
+      <span class="qscore" data-score="${qi}">${got(t, qi) ? `${got(t, qi)}/${marks} ticked` : ""}</span></div>
+    ${q.stem ? `<p class="stem">${mathify(q.stem)}</p>` : ""}
+    ${parts}
+    <button class="btn solbtn" data-toggle="${qi}" aria-expanded="${open}">${open ? "Hide" : "Show"} worked solution</button>
+    <div class="sol" data-sol="${qi}" ${open ? "" : "hidden"}>${sol}<p class="note">Tick each mark you got. Each • is one mark, as in the real marking instructions.</p></div>
+  </article>`;
+}
+
+function render() {
+  const t = current(), info = TOPICS[t];
+  nav();
+  const qs = Q[t].map((q, i) => [q, i]).filter(([q]) => filter === "all" || (filter === "p1" && q.p === 1) || (filter === "p2" && q.p === 2) || (filter === "a" && q.lvl.includes("A")));
+  document.getElementById("main").innerHTML = `
+  <section class="panel intro">
+    <h2>${info.name}</h2>
+    <p><span class="score">Your score: ${got(t)} / ${total(t)}</span> marks ticked for this topic.</p>
+    <p class="spot"><b>How to spot this topic in an exam:</b> look for ${info.spot}</p>
+    <div class="real"><b>Real past papers:</b> when you have tried these, practise with the official
+      <a href="${PAST_PAPERS}" target="_blank" rel="noopener">Higher Maths past papers and marking instructions</a>
+      from Qualifications Scotland (formerly the SQA). There is also a
+      <a href="${COURSE_PAGE}" target="_blank" rel="noopener">specimen paper</a> on the course page.</div>
+  </section>
+  ${qs.length ? qs.map(([q, i]) => questionHTML(t, q, i)).join("") : `<p class="panel">No questions of this kind for this topic. Choose “All questions”.</p>`}`;
+}
+
+document.addEventListener("click", e => {
+  const tab = e.target.closest("[data-t]");
+  if (tab) { history.replaceState(null, "", "#" + tab.dataset.t); render(); return; }
+  const f = e.target.closest("[data-f]");
+  if (f) { filter = f.dataset.f; document.querySelectorAll("[data-f]").forEach(b => b.setAttribute("aria-pressed", b === f)); render(); return; }
+  const tg = e.target.closest("[data-toggle]");
+  if (tg) {
+    const s = document.querySelector(`[data-sol="${tg.dataset.toggle}"]`);
+    s.hidden = !s.hidden; tg.setAttribute("aria-expanded", !s.hidden); tg.textContent = (s.hidden ? "Show" : "Hide") + " worked solution"; return;
+  }
+  if (e.target.id === "allsol") {
+    showAll = !showAll; e.target.textContent = showAll ? "Hide all solutions" : "Show all solutions";
+    document.querySelectorAll("[data-sol]").forEach(s => s.hidden = !showAll);
+    document.querySelectorAll("[data-toggle]").forEach(b => { b.textContent = (showAll ? "Hide" : "Show") + " worked solution"; b.setAttribute("aria-expanded", showAll); });
+    return;
+  }
+  if (e.target.id === "print") { window.print(); return; }
+  if (e.target.id === "reset") {
+    if (confirm("Clear all your ticks for every topic on this page?")) { ticks = {}; save(); render(); }
+  }
+});
+document.addEventListener("change", e => {
+  const k = e.target.dataset && e.target.dataset.k;
+  if (!k) return;
+  ticks[k] = e.target.checked; if (!ticks[k]) delete ticks[k]; save();
+  const [t, qi] = k.split("|");
+  const q = Q[t][qi], marks = q.parts.reduce((a, p) => a + p.m, 0);
+  const el = document.querySelector(`[data-score="${qi}"]`);
+  if (el) el.textContent = got(t, qi) ? `${got(t, qi)}/${marks} ticked` : "";
+  document.querySelector(".score").textContent = `Your score: ${got(t)} / ${total(t)}`;
+  nav();
+});
+window.addEventListener("hashchange", render);
+render();
+</script>
+<script>window.PUPIL_SITE={"root": "../../..", "home": "higher/index.html", "homes": {"s1": "s1/index.html", "s2": "s2/index.html", "s3": "s3/index.html", "nat1": "nat1/index.html", "nat2": "nat2/index.html", "nat5": "nat5/index.html", "higher": "higher/index.html"}, "published": ["files/bge/2 S1/T1 01 Number Work/Multiplying and Dividing by multiples of 10 100 1000 MNU 3-03b/multiply-divide-by-10-100-1000 scaffold for every question_B.pdf", "files/bge/2 S1/T1 01 Number Work/Multiplying and Dividing by multiples of 10 100 1000 MNU 3-03b/multiply-divide-by-10-100-1000-table_G_E.pdf", "files/bge/2 S1/T1 01 Number Work/Topic page - Multiply and divide by 10 100 1000.html", "files/bge/2 S1/T1 03 Measurement Angles/Angles_Practice_MTH_3-17a_v2 (1).html", "files/bge/2 S1/T1 03 Measurement Angles/Making_180_Angles_Workbooklet.pdf", "files/bge/2 S1/T2 01 Integers/Integers teaching tool - counters and number line.html", "files/bge/2 S1/T2 01 Integers/Negative Numbers - Bridging Through Zero (MNU 3-04a).pdf", "files/bge/2 S1/T2 01 Integers/Topic page - Integers.html", "files/bge/2 S1/T2 02 Area and Perimeter/Area and perimeter teaching tool - shapes on a grid.html", "files/bge/2 S1/T2 02 Area and Perimeter/Compound area of rectangles worksheet MTH 3-11a.pdf", "files/bge/2 S1/T2 02 Area and Perimeter/Topic page - Area and Perimeter.html", "files/bge/2 S1/T2 03 Coordinates/Coordinates teaching tool - points on a grid.html", "files/bge/2 S1/T2 03 Coordinates/Topic page - Coordinates.html", "files/bge/2 S1/T2 04 Algebra/Algebra teaching tool - algebra tiles.html", "files/bge/2 S1/T2 04 Algebra/Substitution worksheet MTH 3-14a.pdf", "files/bge/2 S1/T2 04 Algebra/Topic page - Algebra.html", "files/bge/3 S2/T2 01 Multiplying and Dividing Fractions/Fractions teaching tool - area model.html", "files/bge/3 S2/T2 01 Multiplying and Dividing Fractions/H) Fractions/Summary Sheets/Operations with fractions summary sheet pdf.pdf", "files/bge/3 S2/T2 01 Multiplying and Dividing Fractions/Topic page - Multiplying and Dividing Fractions.html", "files/bge/3 S2/T2 02 Scale Drawing and Bearings/Topic page - Scale Drawing and Bearings.html", "files/bge/3 S2/T2 03 Statistics/Averages and range - increase decrease same (class activity).html", "files/bge/3 S2/T2 03 Statistics/Averages and range - increase decrease same.pdf", "files/bge/3 S2/T2 03 Statistics/Statistics teaching tool - which average.html", "files/bge/3 S2/T2 03 Statistics/Topic page - Statistics.html", "files/bge/4 S3/T2 01 Powers, roots and scientific notation/Powers, roots and scientific notation teaching tool.html", "files/bge/4 S3/T2 01 Powers, roots and scientific notation/Topic page - Powers, roots and scientific notation.html", "files/bge/4 S3/T2 02 Pythagoras/Pythagoras teaching tool - squares on the sides.html", "files/bge/4 S3/T2 02 Pythagoras/Topic page - Pythagoras.html", "files/bge/4 S3/T2 03 SOHCAHTOA/SOHCAHTOA teaching tool - label and solve.html", "files/bge/4 S3/T2 03 SOHCAHTOA/Topic page - SOHCAHTOA.html", "files/bge/4 S3/T3 01 Percentages and Probability/Reverse-Percentage-Change-Non-Calculator-Worksheet-B-A4 (1).pdf", "files/bge/4 S3/T3 01 Percentages and Probability/Reverse-Percentage-Change-Non-Calculator-Worksheet-C-A4.pdf", "files/bge/4 S3/T3 01 Percentages and Probability/Reverse-Percentage-Change-Non-Calculator-Worksheet-D-A4.pdf", "files/bge/5 Assessments/S1 Term 1/S1_Term1_Assessment_Preparation_Pack_MNU3-01a_3-03a_3-03b_MTH3-17a.pdf", "files/bge/5 Assessments/S1 Term 1/S1_Term1_Assessment_Reflection_MNU3-01a_3-03a_3-03b_MTH3-17a.pdf", "files/bge/5 Assessments/S1 Term 1/S1_Term1_Assessment_Reflection_Supported_MNU3-01a_3-03a_3-03b_MTH3-17a.pdf", "files/bge/5 Assessments/S1 Term 2/S1 Term 2 - Test preparation.html", "files/bge/5 Assessments/S1 Term 2/S1_Term2_Assessment_Preparation_Pack_MNU3-04a_3-11a_MTH3-11b_3-14a_3-18a_3-19a.pdf", "files/bge/5 Assessments/S1 Term 2/S1_Term2_Assessment_Preparation_Pack_Supported_MNU3-04a_3-11a_MTH3-11b_3-14a_3-18a_3-19a.pdf", "files/bge/5 Assessments/S1 Term 2/S1_Term2_Assessment_Reflection.pdf", "files/bge/5 Assessments/S1 Term 2/S1_Term2_Assessment_Reflection_Supported.pdf", "files/bge/5 Assessments/S1 Term 3/S1_Term3_Assessment_Preparation_Pack_FDP_Ratio_Circles_Volume_Money_MNU3-07a_3-08a_MTH4-16b_MNU3-11a_3-09a.pdf", "files/bge/5 Assessments/S1 Term 3/S1_Term3_Assessment_Reflection.pdf", "files/bge/5 Assessments/S1 Term 3/S1_Term3_Assessment_Reflection_Supported.pdf", "files/bge/5 Assessments/S1 Term 4/S1_End_of_Year_Assessment_Preparation_Pack_All_S1_Topics.pdf", "files/bge/5 Assessments/S1 Term 4/S1_End_of_Year_Assessment_Reflection.pdf", "files/bge/5 Assessments/S1 Term 4/S1_End_of_Year_Assessment_Reflection_Supported.pdf", "files/bge/5 Assessments/S2 Term 1/S2_Term1_Assessment_Prep_MTH3-05a_MTH3-06a_MTH3-13a.pdf", "files/bge/5 Assessments/S2 Term 1/S2_Term1_Assessment_Reflection.pdf", "files/bge/5 Assessments/S2 Term 2/S2 Term 2 - Test preparation.html", "files/bge/5 Assessments/S2 Term 2/S2_Term2_Assessment_Preparation_Pack_Fractions_Scale_Bearings_Statistics_MTH3-07bc_3-17bc_3-20b_3-21a.pdf", "files/bge/5 Assessments/S2 Term 2/S2_Term2_Assessment_Reflection.pdf", "files/bge/5 Assessments/S2 Term 2/S2_Term2_Assessment_Reflection_Supported.pdf", "files/bge/5 Assessments/S2 Term 3/S2_Term3_Third_Level_Assessment_Preparation_Pack_Whole_Course.pdf", "files/bge/5 Assessments/S2 Term 3/S2_Term3_Third_Level_Assessment_Reflection.pdf", "files/bge/5 Assessments/S2 Term 3/S2_Term3_Third_Level_Assessment_Reflection_Supported.pdf", "files/bge/5 Assessments/S2 Term 4/S2_Term4_Assessment_Preparation_Pack_Brackets_Finance_Straight_Line_MTH4-14ab_MNU4-09abc_MTH4-13abcd.pdf", "files/bge/5 Assessments/S2 Term 4/S2_Term4_Assessment_Reflection.pdf", "files/bge/5 Assessments/S2 Term 4/S2_Term4_Assessment_Reflection_Supported.pdf", "files/bge/5 Assessments/S3 Term 1/S3_Term1_Assessment_Preparation_Pack_Tolerance_Equations_Fractions_SDT_Areas_Volumes.pdf", "files/bge/5 Assessments/S3 Term 1/S3_Term1_Assessment_Reflection.pdf", "files/bge/5 Assessments/S3 Term 1/S3_Term1_Assessment_Reflection_Supported.pdf", "files/bge/5 Assessments/S3 Term 2/S3 Term 2 - Test preparation.html", "files/bge/5 Assessments/S3 Term 2/S3_Term2_Assessment_Preparation_Pack_Powers_SciNotation_Pythagoras_Trig_MTH4-06ab_MTH4-16a.pdf", "files/bge/5 Assessments/S3 Term 2/S3_Term2_Assessment_Reflection.pdf", "files/bge/5 Assessments/S3 Term 2/S3_Term2_Assessment_Reflection_Supported.pdf", "files/bge/5 Assessments/S3 Term 3/S3_Term3_Fourth_Level_Assessment_Preparation_Pack_Whole_Course.pdf", "files/bge/5 Assessments/S3 Term 3/S3_Term3_Fourth_Level_Assessment_Reflection.pdf", "files/bge/5 Assessments/S3 Term 3/S3_Term3_Fourth_Level_Assessment_Reflection_Supported.pdf", "files/bge/5 Assessments/S3 Term 4/S3_Term4_Assessment_Preparation_Pack_Circles_Factorising_Indices_Surds_MTH4-17a_4-16a_4-14b_4-06a.pdf", "files/bge/5 Assessments/S3 Term 4/S3_Term4_Assessment_Reflection.pdf", "files/bge/5 Assessments/S3 Term 4/S3_Term4_Assessment_Reflection_Supported.pdf", "files/higher/Assessments/2 December prelim/Practice/Higher_December_Prelim_Prep_Pack.pdf", "files/higher/Homework/Term 2 (2026-27)/Homework 1 - Differentiation.pdf", "files/higher/Homework/Term 2 (2026-27)/Homework 2 - Differentiation.pdf", "files/higher/Homework/Term 2 (2026-27)/Homework 3 - Polynomials.pdf", "files/higher/Homework/Term 2 (2026-27)/Homework 4 - Polynomials.pdf", "files/higher/Homework/Term 2 (2026-27)/Homework 5 - Quadratics.pdf", "files/higher/Homework/Term 2 (2026-27)/Homework 6 - Quadratics.pdf", "files/higher/Homework/Term 2 (2026-27)/Homework 7 - Integration.pdf", "files/higher/Revision/december-prelim-revision-pack.pdf", "files/higher/Revision/formulae-list-pupil.pdf", "files/higher/Revision/formulae-to-learn.pdf", "files/higher/Revision/higher-exam-style-questions.html", "files/higher/Revision/revision-cards.pdf", "files/higher/topics/applications-of-calculus/applications-of-calculus-notes.pdf", "files/higher/topics/circle/circle-notes.pdf", "files/higher/topics/differentiation/differentiation-explorer.html", "files/higher/topics/differentiation/differentiation-notes.pdf", "files/higher/topics/functions-and-graphs/composite-inverse-functions-questions.pdf", "files/higher/topics/functions-and-graphs/functions-notes.pdf", "files/higher/topics/functions-and-graphs/trig-graph-transformations.pdf", "files/higher/topics/integration/integration-explorer.html", "files/higher/topics/integration/integration-notes.pdf", "files/higher/topics/logs-and-exponentials/logs-and-exponentials-notes.pdf", "files/higher/topics/polynomials/polynomials-notes.pdf", "files/higher/topics/quadratics/quadratics-explorer.html", "files/higher/topics/quadratics/quadratics-notes.pdf", "files/higher/topics/recurrence-relations/recurrence-relations-notes.pdf", "files/higher/topics/recurrence-relations/recurrence-relations-summary-sheet.pdf", "files/higher/topics/straight-line/straight-line-notes.pdf", "files/higher/topics/trig-equations/trig-equations-notes.pdf", "files/higher/topics/trig-expressions/degrees-radians-war-card-game.pdf", "files/higher/topics/trig-expressions/trig-expressions-notes.pdf", "files/higher/topics/vectors/vectors-notes.pdf", "files/nat1/Home support/Nat 1 - Help at home.html", "files/nat1/Home support/Stage 1 - Matching and sorting - practice.html", "files/nat1/Home support/Stage 1 - Matching and sorting - worksheet.html", "files/nat1/Home support/Stage 1 - Matching and sorting - worksheet.pdf", "files/nat1/Home support/Stage 10 - Numbers in order to 10 - practice.html", "files/nat1/Home support/Stage 10 - Numbers in order to 10 - worksheet.html", "files/nat1/Home support/Stage 10 - Numbers in order to 10 - worksheet.pdf", "files/nat1/Home support/Stage 11 - One more one less - practice.html", "files/nat1/Home support/Stage 11 - One more one less - worksheet.html", "files/nat1/Home support/Stage 11 - One more one less - worksheet.pdf", "files/nat1/Home support/Stage 12 - Numbers to 20 - practice.html", "files/nat1/Home support/Stage 12 - Numbers to 20 - worksheet.html", "files/nat1/Home support/Stage 12 - Numbers to 20 - worksheet.pdf", "files/nat1/Home support/Stage 13 - Adding and taking away to 10 - practice.html", "files/nat1/Home support/Stage 13 - Adding and taking away to 10 - worksheet.html", "files/nat1/Home support/Stage 13 - Adding and taking away to 10 - worksheet.pdf", "files/nat1/Home support/Stage 14 - Sharing and halves - practice.html", "files/nat1/Home support/Stage 14 - Sharing and halves - worksheet.html", "files/nat1/Home support/Stage 14 - Sharing and halves - worksheet.pdf", "files/nat1/Home support/Stage 15 - Coins 1p to 10p - practice.html", "files/nat1/Home support/Stage 15 - Coins 1p to 10p - worksheet.html", "files/nat1/Home support/Stage 15 - Coins 1p to 10p - worksheet.pdf", "files/nat1/Home support/Stage 16 - My day and oclock - practice.html", "files/nat1/Home support/Stage 16 - My day and oclock - worksheet.html", "files/nat1/Home support/Stage 16 - My day and oclock - worksheet.pdf", "files/nat1/Home support/Stage 17 - Adding and taking away to 20 - practice.html", "files/nat1/Home support/Stage 17 - Adding and taking away to 20 - worksheet.html", "files/nat1/Home support/Stage 17 - Adding and taking away to 20 - worksheet.pdf", "files/nat1/Home support/Stage 18 - Doubles halves and sharing - practice.html", "files/nat1/Home support/Stage 18 - Doubles halves and sharing - worksheet.html", "files/nat1/Home support/Stage 18 - Doubles halves and sharing - worksheet.pdf", "files/nat1/Home support/Stage 19 - Paying with coins - practice.html", "files/nat1/Home support/Stage 19 - Paying with coins - worksheet.html", "files/nat1/Home support/Stage 19 - Paying with coins - worksheet.pdf", "files/nat1/Home support/Stage 2 - One for each - practice.html", "files/nat1/Home support/Stage 2 - One for each - worksheet.html", "files/nat1/Home support/Stage 2 - One for each - worksheet.pdf", "files/nat1/Home support/Stage 20 - Half past and calendars - practice.html", "files/nat1/Home support/Stage 20 - Half past and calendars - worksheet.html", "files/nat1/Home support/Stage 20 - Half past and calendars - worksheet.pdf", "files/nat1/Home support/Stage 21 - Numbers in real life - practice.html", "files/nat1/Home support/Stage 21 - Numbers in real life - worksheet.html", "files/nat1/Home support/Stage 21 - Numbers in real life - worksheet.pdf", "files/nat1/Home support/Stage 22 - Solving reallife number problems - practice.html", "files/nat1/Home support/Stage 22 - Solving reallife number problems - worksheet.html", "files/nat1/Home support/Stage 22 - Solving reallife number problems - worksheet.pdf", "files/nat1/Home support/Stage 23 - Using a calculator - practice.html", "files/nat1/Home support/Stage 23 - Using a calculator - worksheet.html", "files/nat1/Home support/Stage 23 - Using a calculator - worksheet.pdf", "files/nat1/Home support/Stage 24 - Number in everyday tasks - practice.html", "files/nat1/Home support/Stage 24 - Number in everyday tasks - worksheet.html", "files/nat1/Home support/Stage 24 - Number in everyday tasks - worksheet.pdf", "files/nat1/Home support/Stage 25 - Paying and getting change - practice.html", "files/nat1/Home support/Stage 25 - Paying and getting change - worksheet.html", "files/nat1/Home support/Stage 25 - Paying and getting change - worksheet.pdf", "files/nat1/Home support/Stage 26 - Timetables and how long - practice.html", "files/nat1/Home support/Stage 26 - Timetables and how long - worksheet.html", "files/nat1/Home support/Stage 26 - Timetables and how long - worksheet.pdf", "files/nat1/Home support/Stage 27 - Measuring in real life - practice.html", "files/nat1/Home support/Stage 27 - Measuring in real life - worksheet.html", "files/nat1/Home support/Stage 27 - Measuring in real life - worksheet.pdf", "files/nat1/Home support/Stage 28 - Shapes around us - practice.html", "files/nat1/Home support/Stage 28 - Shapes around us - worksheet.html", "files/nat1/Home support/Stage 28 - Shapes around us - worksheet.pdf", "files/nat1/Home support/Stage 29 - Sorting and finding information - practice.html", "files/nat1/Home support/Stage 29 - Sorting and finding information - worksheet.html", "files/nat1/Home support/Stage 29 - Sorting and finding information - worksheet.pdf", "files/nat1/Home support/Stage 3 - Saying the numbers to 5 - practice.html", "files/nat1/Home support/Stage 3 - Saying the numbers to 5 - worksheet.html", "files/nat1/Home support/Stage 3 - Saying the numbers to 5 - worksheet.pdf", "files/nat1/Home support/Stage 30 - Money up to 5 - practice.html", "files/nat1/Home support/Stage 30 - Money up to 5 - worksheet.html", "files/nat1/Home support/Stage 30 - Money up to 5 - worksheet.pdf", "files/nat1/Home support/Stage 31 - Full empty and half full - practice.html", "files/nat1/Home support/Stage 31 - Full empty and half full - worksheet.html", "files/nat1/Home support/Stage 31 - Full empty and half full - worksheet.pdf", "files/nat1/Home support/Stage 32 - Time in my day - practice.html", "files/nat1/Home support/Stage 32 - Time in my day - worksheet.html", "files/nat1/Home support/Stage 32 - Time in my day - worksheet.pdf", "files/nat1/Home support/Stage 33 - Shape position and charts - practice.html", "files/nat1/Home support/Stage 33 - Shape position and charts - worksheet.html", "files/nat1/Home support/Stage 33 - Shape position and charts - worksheet.pdf", "files/nat1/Home support/Stage 34 - Numbers to 100 - practice.html", "files/nat1/Home support/Stage 34 - Numbers to 100 - worksheet.html", "files/nat1/Home support/Stage 34 - Numbers to 100 - worksheet.pdf", "files/nat1/Home support/Stage 35 - Numbers to 500 - practice.html", "files/nat1/Home support/Stage 35 - Numbers to 500 - worksheet.html", "files/nat1/Home support/Stage 35 - Numbers to 500 - worksheet.pdf", "files/nat1/Home support/Stage 36 - Numbers to 1000 - practice.html", "files/nat1/Home support/Stage 36 - Numbers to 1000 - worksheet.html", "files/nat1/Home support/Stage 36 - Numbers to 1000 - worksheet.pdf", "files/nat1/Home support/Stage 37 - Big numbers - practice.html", "files/nat1/Home support/Stage 37 - Big numbers - worksheet.html", "files/nat1/Home support/Stage 37 - Big numbers - worksheet.pdf", "files/nat1/Home support/Stage 38 - Counting back from 5 - practice.html", "files/nat1/Home support/Stage 38 - Counting back from 5 - worksheet.html", "files/nat1/Home support/Stage 38 - Counting back from 5 - worksheet.pdf", "files/nat1/Home support/Stage 39 - Counting back from 10 - practice.html", "files/nat1/Home support/Stage 39 - Counting back from 10 - worksheet.html", "files/nat1/Home support/Stage 39 - Counting back from 10 - worksheet.pdf", "files/nat1/Home support/Stage 4 - Saying the numbers to 10 - practice.html", "files/nat1/Home support/Stage 4 - Saying the numbers to 10 - worksheet.html", "files/nat1/Home support/Stage 4 - Saying the numbers to 10 - worksheet.pdf", "files/nat1/Home support/Stage 40 - Counting back from 20 - practice.html", "files/nat1/Home support/Stage 40 - Counting back from 20 - worksheet.html", "files/nat1/Home support/Stage 40 - Counting back from 20 - worksheet.pdf", "files/nat1/Home support/Stage 41 - Counting back from 100 - practice.html", "files/nat1/Home support/Stage 41 - Counting back from 100 - worksheet.html", "files/nat1/Home support/Stage 41 - Counting back from 100 - worksheet.pdf", "files/nat1/Home support/Stage 5 - Seeing how many - practice.html", "files/nat1/Home support/Stage 5 - Seeing how many - worksheet.html", "files/nat1/Home support/Stage 5 - Seeing how many - worksheet.pdf", "files/nat1/Home support/Stage 6 - Numbers 0 to 5 - practice.html", "files/nat1/Home support/Stage 6 - Numbers 0 to 5 - worksheet.html", "files/nat1/Home support/Stage 6 - Numbers 0 to 5 - worksheet.pdf", "files/nat1/Home support/Stage 7 - Counting things to 5 - practice.html", "files/nat1/Home support/Stage 7 - Counting things to 5 - worksheet.html", "files/nat1/Home support/Stage 7 - Counting things to 5 - worksheet.pdf", "files/nat1/Home support/Stage 8 - Counting things to 10 - practice.html", "files/nat1/Home support/Stage 8 - Counting things to 10 - worksheet.html", "files/nat1/Home support/Stage 8 - Counting things to 10 - worksheet.pdf", "files/nat1/Home support/Stage 9 - More fewer the same - practice.html", "files/nat1/Home support/Stage 9 - More fewer the same - worksheet.html", "files/nat1/Home support/Stage 9 - More fewer the same - worksheet.pdf", "files/nat2/1 Number and Number Processes/Number - Topic page.html", "files/nat2/1 Number and Number Processes/Numeracy Booklet/Number and Number Processes - Numeracy Booklet.pdf", "files/nat2/1 Number and Number Processes/Skill Booklets/Number and Number Processes - Skill Booklet 1 - Whole numbers.pdf", "files/nat2/1 Number and Number Processes/Skill Booklets/Number and Number Processes - Skill Booklet 2 - Adding and taking away.pdf", "files/nat2/1 Number and Number Processes/Skill Booklets/Number and Number Processes - Skill Booklet 3 - Groups and sharing.pdf", "files/nat2/1 Number and Number Processes/Skill Booklets/Number and Number Processes - Skill Booklet 4 - Halves and quarters.pdf", "files/nat2/1 Number and Number Processes/Skill Booklets/Number and Number Processes - Skill Booklet 5 - Which sum - make a decision.pdf", "files/nat2/2 Shape, Space and Data/Numeracy Booklet/Shape, Space and Data - Numeracy Booklet.pdf", "files/nat2/2 Shape, Space and Data/Shape, Space and Data - Topic page.html", "files/nat2/2 Shape, Space and Data/Skill Booklets/Shape, Space and Data - Skill Booklet 1 - 2D shapes.pdf", "files/nat2/2 Shape, Space and Data/Skill Booklets/Shape, Space and Data - Skill Booklet 2 - 3D shapes.pdf", "files/nat2/2 Shape, Space and Data/Skill Booklets/Shape, Space and Data - Skill Booklet 3 - Where is it - position.pdf", "files/nat2/2 Shape, Space and Data/Skill Booklets/Shape, Space and Data - Skill Booklet 4 - Bigger or smaller - size and weight.pdf", "files/nat2/2 Shape, Space and Data/Skill Booklets/Shape, Space and Data - Skill Booklet 5 - Patterns.pdf", "files/nat2/2 Shape, Space and Data/Skill Booklets/Shape, Space and Data - Skill Booklet 6 - Menus and bills.pdf", "files/nat2/2 Shape, Space and Data/Skill Booklets/Shape, Space and Data - Skill Booklet 7 - Making a bar graph.pdf", "files/nat2/2 Shape, Space and Data/Skill Booklets/Shape, Space and Data - Skill Booklet 8 - Most likely - chance.pdf", "files/nat2/3 Money/Money - Topic page.html", "files/nat2/3 Money/Numeracy Booklet/Money - Numeracy Booklet.pdf", "files/nat2/3 Money/Practice Worksheets/Money - Practice Worksheet 1 - Counting the Tin.pdf", "files/nat2/3 Money/Practice Worksheets/Money - Practice Worksheet 2 - Counting the Tin (2).pdf", "files/nat2/3 Money/Practice Worksheets/Money - Practice Worksheet 3 - Adding Up Lunch.pdf", "files/nat2/3 Money/Practice Worksheets/Money - Practice Worksheet 4 - Paying With Notes and Coins.pdf", "files/nat2/3 Money/Practice Worksheets/Money - Practice Worksheet 5 - Working Out Change.pdf", "files/nat2/3 Money/Practice Worksheets/Money - Practice Worksheet 6 - Travel Costs.pdf", "files/nat2/3 Money/Practice Worksheets/Money - Practice Worksheet 7 - Travel Costs (2).pdf", "files/nat2/4 Time/Numeracy Booklet/Time - Numeracy Booklet.pdf", "files/nat2/4 Time/Skill Booklets/Time - Skill Booklet 1 - Days and months.pdf", "files/nat2/4 Time/Skill Booklets/Time - Skill Booklet 2 - O'clock and half past.pdf", "files/nat2/4 Time/Skill Booklets/Time - Skill Booklet 3 - Quarter past and quarter to.pdf", "files/nat2/4 Time/Skill Booklets/Time - Skill Booklet 4 - Putting times in order.pdf", "files/nat2/4 Time/Skill Booklets/Time - Skill Booklet 5 - Calendars - counting days.pdf", "files/nat2/4 Time/Skill Booklets/Time - Skill Booklet 6 - How long does it take.pdf", "files/nat2/4 Time/Time - Topic page.html", "files/nat2/5 Measurement/Measurement - Topic page.html", "files/nat2/5 Measurement/Numeracy Booklet/Measurement - Numeracy Booklet.pdf", "files/nat2/5 Measurement/Skill Booklets/Measurement - Skill Booklet 1 - Choosing the right tool.pdf", "files/nat2/5 Measurement/Skill Booklets/Measurement - Skill Booklet 2 - Length.pdf", "files/nat2/5 Measurement/Skill Booklets/Measurement - Skill Booklet 3 - Weight.pdf", "files/nat2/5 Measurement/Skill Booklets/Measurement - Skill Booklet 4 - Capacity.pdf", "files/nat2/5 Measurement/Skill Booklets/Measurement - Skill Booklet 5 - Temperature.pdf", "files/nat5/Assessments/Practice Assessments/Nat5_December_Prelim_Prep_Pack.pdf", "files/nat5/Assessments/Practice Assessments/Nat5_Term1_Assessment_Prep_Pack.pdf", "files/nat5/Homework/Term 1/Term1_Homework_Pupil.pdf", "files/nat5/Homework/Term 2/Term2_Homework_Pupil.pdf", "files/nat5/Revision/december-prelim-revision-pack.pdf", "files/nat5/Revision/formulae-list-pupil.pdf", "files/nat5/Revision/revision-cards.pdf", "files/nat5/topics/algebraic-fractions/algebraic-fractions-explorer.html", "files/nat5/topics/algebraic-fractions/algebraic-fractions-notes.pdf", "files/nat5/topics/algebraic-fractions/algebraic-fractions-topic-page.html", "files/nat5/topics/angles-and-circles/angles-and-circles-explorer.html", "files/nat5/topics/angles-and-circles/angles-and-circles-notes.pdf", "files/nat5/topics/arcs-sectors-and-volume/arcs-sectors-and-volume-explorer.html", "files/nat5/topics/arcs-sectors-and-volume/arcs-sectors-and-volume-notes.pdf", "files/nat5/topics/arcs-sectors-and-volume/arcs-sectors-and-volume-topic-page.html", "files/nat5/topics/changing-the-subject/changing-the-subject-explorer.html", "files/nat5/topics/changing-the-subject/changing-the-subject-notes.pdf", "files/nat5/topics/equations-and-inequations/equations-and-inequations-explorer.html", "files/nat5/topics/equations-and-inequations/equations-and-inequations-notes.pdf", "files/nat5/topics/expanding-and-factorising/expanding-and-factorising-explorer.html", "files/nat5/topics/expanding-and-factorising/expanding-and-factorising-notes.pdf", "files/nat5/topics/expanding-and-factorising/expanding-and-factorising-topic-page.html", "files/nat5/topics/fractions/fractions-explorer.html", "files/nat5/topics/fractions/fractions-notes.pdf", "files/nat5/topics/function-notation/function-notation-explorer.html", "files/nat5/topics/function-notation/function-notation-notes.pdf", "files/nat5/topics/percentages/percentages-explorer.html", "files/nat5/topics/percentages/percentages-notes.pdf", "files/nat5/topics/pythagoras/pythagoras-explorer.html", "files/nat5/topics/pythagoras/pythagoras-notes.pdf", "files/nat5/topics/quadratic-equations/quadratic-equations-notes.pdf", "files/nat5/topics/quadratic-functions/quadratic-functions-notes.pdf", "files/nat5/topics/similarity/similarity-explorer.html", "files/nat5/topics/similarity/similarity-notes.pdf", "files/nat5/topics/simultaneous-equations/balance-scales.html", "files/nat5/topics/simultaneous-equations/simultaneous-equations-explorer.html", "files/nat5/topics/simultaneous-equations/simultaneous-equations-notes.pdf", "files/nat5/topics/simultaneous-equations/simultaneous-equations-topic-page.html", "files/nat5/topics/statistics/statistics-explorer.html", "files/nat5/topics/statistics/statistics-notes.pdf", "files/nat5/topics/straight-line/straight-line-explorer.html", "files/nat5/topics/straight-line/straight-line-notes.pdf", "files/nat5/topics/surds-and-indices/surds-and-indices-explorer.html", "files/nat5/topics/surds-and-indices/surds-and-indices-notes.pdf", "files/nat5/topics/surds-and-indices/surds-and-indices-topic-page.html", "files/nat5/topics/trig-graphs-and-equations/trig-graph-transformations.html", "files/nat5/topics/trig-graphs-and-equations/trig-graphs-and-equations-explorer.html", "files/nat5/topics/trig-graphs-and-equations/trig-graphs-and-equations-notes.pdf", "files/nat5/topics/trigonometry/trigonometry-explorer.html", "files/nat5/topics/trigonometry/trigonometry-notes.pdf", "files/nat5/topics/vectors/vectors-explorer.html", "files/nat5/topics/vectors/vectors-notes.pdf", "files/nat5/topics/vectors/vectors-topic-page.html"]};</script><script src="../../../assets/embed.js"></script>
+</body>
+</html>

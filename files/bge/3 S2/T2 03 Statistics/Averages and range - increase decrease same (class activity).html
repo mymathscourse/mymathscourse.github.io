@@ -1,0 +1,568 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head><meta name="robots" content="noindex">
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Averages and range: increase, decrease or same? Class activity</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&family=Lexend:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#F3F6F5; --paper:#FFFFFF; --ink:#17262E; --muted:#55666E;
+  --sea:#1C6670; --sea-soft:#DCEDEC; --deep:#0E3A42; --sand:#F3C64F; --sand-soft:#FCEFC4; --line:#D3DCDB;
+  --good:#2E7D4F; --good-soft:#DDF0E3; --bad:#B23B3B; --bad-soft:#F6DEDE;
+  --up:#2E7D4F; --same:#55666E; --down:#B23B3B;
+  --head:"Lexend","Segoe UI",system-ui,sans-serif;
+  --body:"Atkinson Hyperlegible","Segoe UI",Verdana,system-ui,sans-serif;
+}
+*{box-sizing:border-box}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--body);font-size:1.0625rem;line-height:1.5}
+h1,h2,h3{font-family:var(--head);line-height:1.2;margin:0}
+a{color:var(--sea)}
+button{font:inherit}
+:focus-visible{outline:3px solid var(--sand);outline-offset:2px}
+[hidden]{display:none!important}
+
+.topbar{background:var(--paper);border-bottom:1px solid var(--line);padding:.6rem 1.5rem;display:flex;align-items:center;gap:1rem;flex-wrap:wrap}
+.brand{font-family:var(--head);font-weight:700;font-size:1.1rem;color:var(--deep);text-decoration:none}
+.crumbs{color:var(--muted);font-size:.95rem}
+.crumbs a{color:var(--muted)}
+.wrap{padding:1.1rem clamp(1rem,2.5vw,2rem) 2.5rem;max-width:1500px;margin:0 auto}
+
+.bar{background:var(--paper);border:1px solid var(--line);border-radius:12px;padding:.8rem 1.1rem;display:flex;flex-wrap:wrap;gap:.8rem 1.6rem;align-items:center}
+.grp{display:flex;gap:.5rem;align-items:center;flex-wrap:wrap}
+.lab{font-size:.85rem;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:.04em}
+.btn{border:0;border-radius:8px;padding:.55rem 1rem;cursor:pointer;font-weight:700;background:var(--sea);color:#fff}
+.btn:hover{background:var(--deep)}
+.btn:disabled{opacity:.4;cursor:default;background:var(--sea)}
+.btn.alt{background:var(--paper);color:var(--deep);border:1.5px solid var(--deep)}
+.btn.alt:hover{background:var(--sand-soft)}
+.btn.gold{background:var(--sand);color:var(--deep)}
+.btn.gold:hover{background:#E6B536}
+.btn.big{font-size:1.15rem;padding:.65rem 1.3rem}
+.seg{display:inline-flex;border:1.5px solid var(--deep);border-radius:8px;overflow:hidden}
+.seg button{border:0;background:var(--paper);color:var(--deep);padding:.45rem .85rem;font-weight:700;cursor:pointer}
+.seg button+button{border-left:1.5px solid var(--deep)}
+.seg button[aria-pressed="true"]{background:var(--deep);color:#fff}
+.spacer{flex:1}
+
+.title{margin:1.1rem 0 .3rem}
+.title h1{font-size:clamp(1.5rem,3vw,2.2rem);color:var(--deep)}
+.title p{margin:.3rem 0 0;font-size:1.1rem;color:var(--muted);max-width:90ch}
+
+/* progress dots */
+.steps{display:flex;gap:.4rem;flex-wrap:wrap;margin:.9rem 0}
+.steps button{border:1.5px solid var(--deep);background:var(--paper);color:var(--deep);border-radius:999px;min-width:2.4rem;height:2.4rem;font-weight:700;font-family:var(--head);cursor:pointer;padding:0 .7rem}
+.steps button.done{background:var(--sea-soft)}
+.steps button[aria-current="step"]{background:var(--deep);color:#fff}
+
+.panel{background:var(--paper);border:1px solid var(--line);border-radius:12px;padding:1.1rem 1.3rem 1.3rem}
+.panel h2{font-size:1.15rem;color:var(--deep)}
+
+/* data stage */
+.stage{display:grid;gap:1rem}
+.prev{color:var(--muted);font-size:1.1rem;font-family:var(--head)}
+.prev .lab{margin-right:.6rem}
+.prevnums{letter-spacing:.02em}
+.nums{display:flex;flex-wrap:wrap;gap:.6rem;align-items:center;font-family:var(--head);font-weight:700}
+.num{font-size:clamp(2rem,5vw,3.6rem);min-width:2.2em;text-align:center;padding:.1em .25em;border-radius:12px;border:3px solid transparent;background:var(--sea-soft);color:var(--deep);position:relative;line-height:1.15}
+.hl .num.ch{background:var(--sand);border-color:var(--deep)}
+.hl .num.nw{background:var(--sand);border-color:var(--deep);border-style:dashed}
+.num .tag{position:absolute;top:-.95rem;left:50%;transform:translateX(-50%);font-size:.8rem;background:var(--deep);color:#fff;border-radius:6px;padding:0 .4rem;letter-spacing:.03em;white-space:nowrap;display:none}
+.hl .num.nw .tag{display:block}
+.qline{display:flex;flex-wrap:wrap;gap:.6rem;align-items:center}
+.change{background:var(--sand-soft);border-radius:8px;padding:.55rem .9rem;font-size:1.15rem}
+.change b{font-family:var(--head);color:var(--deep)}
+
+/* measure cards */
+.cards{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:1rem;margin-top:1rem}
+@media (max-width:900px){.cards{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.card{background:var(--paper);border:2px solid var(--line);border-radius:14px;padding:.9rem 1rem 1rem;display:flex;flex-direction:column;gap:.6rem;min-width:0}
+.card h3{font-size:1.35rem;color:var(--deep);display:flex;justify-content:space-between;align-items:baseline}
+.card h3 small{font-family:var(--body);font-weight:400;font-size:.9rem;color:var(--muted)}
+.vote{display:grid;grid-template-columns:repeat(3,1fr);gap:.35rem}
+.vote button{border:2px solid var(--line);background:var(--paper);border-radius:10px;padding:.45rem .2rem;cursor:pointer;font-weight:700;color:var(--ink);display:flex;flex-direction:column;align-items:center;line-height:1.1;font-size:.95rem}
+.vote button .ar{font-size:1.6rem;font-family:var(--head)}
+.vote button[data-v="up"] .ar{color:var(--up)}
+.vote button[data-v="down"] .ar{color:var(--down)}
+.vote button[data-v="same"] .ar{color:var(--same)}
+.vote button[aria-pressed="true"]{border-color:var(--deep);background:var(--sand-soft);box-shadow:inset 0 0 0 2px var(--deep)}
+.vote button:disabled{cursor:default}
+.res{min-height:4.6rem;border-radius:10px;background:var(--bg);display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:.4rem}
+.res .val{font-family:var(--head);font-weight:700;font-size:2.4rem;color:var(--deep);line-height:1.1}
+.res .word{font-family:var(--head);font-weight:700;font-size:1.05rem}
+.res .word.up{color:var(--up)} .res .word.down{color:var(--down)} .res .word.same{color:var(--same)}
+.res .q{font-family:var(--head);font-size:2.2rem;color:var(--line);font-weight:700}
+.card.right{border-color:var(--good);background:linear-gradient(var(--good-soft),var(--paper) 60%)}
+.card.wrong{border-color:var(--bad);background:linear-gradient(var(--bad-soft),var(--paper) 60%)}
+.verdict{font-weight:700;font-size:.95rem;text-align:center;min-height:1.4em}
+.right .verdict{color:var(--good)} .wrong .verdict{color:var(--bad)}
+.work{font-size:.98rem;color:var(--ink);background:var(--sea-soft);border-radius:8px;padding:.4rem .6rem;text-align:center}
+
+.actions{display:flex;gap:.6rem;flex-wrap:wrap;margin-top:1rem;align-items:center}
+.score{margin-left:auto;font-family:var(--head);font-weight:700;color:var(--deep);font-size:1.1rem}
+
+/* table */
+.tablewrap{margin-top:1.25rem;overflow-x:auto}
+table.sum{border-collapse:collapse;width:100%;min-width:640px;font-size:1.05rem}
+table.sum th{background:var(--deep);color:#fff;font-family:var(--head);padding:.5rem;text-align:center}
+table.sum td{border:1px solid var(--line);padding:.45rem .5rem;text-align:center;background:var(--paper)}
+table.sum td:first-child{font-family:var(--head);white-space:nowrap}
+table.sum tr.cur td{background:var(--sand-soft)}
+table.sum .w{font-weight:700;font-family:var(--head)}
+table.sum .w.up{color:var(--up)} table.sum .w.down{color:var(--down)} table.sum .w.same{color:var(--same)}
+table.sum .blank{color:var(--line)}
+
+/* example pair */
+.pair{display:grid;grid-template-columns:1fr 1fr;gap:1.25rem;margin-top:1rem}
+@media (max-width:900px){.pair{grid-template-columns:1fr}}
+.ex{border-radius:14px;padding:1.1rem 1.3rem;border:2px solid var(--sea)}
+.ex.worked{background:var(--sea-soft)}
+.ex h2{font-size:1.2rem;color:var(--deep);margin-bottom:.4rem}
+.ex .set{font-family:var(--head);font-weight:700;font-size:clamp(1.8rem,4vw,2.8rem);color:var(--deep);text-align:center;margin:.3rem 0 .8rem}
+.ex dl{display:grid;grid-template-columns:auto 1fr;gap:.55rem 1rem;margin:0;font-size:1.3rem}
+.ex dt{font-weight:700;font-family:var(--head);color:var(--deep)}
+.ex dd{margin:0}
+.ex dd .hid{color:var(--line)}
+.remember{background:var(--sand-soft);border-radius:10px;padding:.7rem 1rem;margin-top:1rem;font-size:1.05rem}
+.remember b{font-family:var(--head);color:var(--deep)}
+.keys{font-size:.9rem;color:var(--muted);margin-top:1rem}
+.modeSeg button{font-size:1.02rem}
+.mq{font-family:var(--head);font-size:clamp(1.3rem,2.6vw,1.9rem);color:var(--deep);margin:0 0 .9rem;max-width:60ch;line-height:1.3}
+.num.q{background:var(--sand);border-color:var(--deep);border-style:dashed}
+.num.q.got{border-style:solid}
+.hl .num.q .tag{display:block}
+.meanpill{display:inline-block;background:var(--deep);color:#fff;border-radius:999px;padding:.15rem .9rem;font-family:var(--head);font-weight:700;font-size:1.3rem;margin-left:.3rem}
+.predict{display:flex;flex-wrap:wrap;gap:.8rem;align-items:center;margin-top:1rem}
+.predict .vote{grid-template-columns:repeat(3,8.5rem)}
+.verd{font-weight:700}
+.verd.ok{color:var(--good)} .verd.no{color:var(--bad)}
+ol.work{list-style:none;padding:0;margin:1rem 0 0;display:grid;gap:.55rem}
+ol.work li{background:var(--bg);border-radius:10px;padding:.6rem 1rem;font-size:clamp(1.1rem,2vw,1.45rem);display:flex;gap:.8rem;align-items:baseline}
+ol.work li b.n{font-family:var(--head);color:var(--deep);min-width:1.6rem}
+ol.work li.hid{color:var(--line)}
+ol.work li.ans{background:var(--sand-soft)}
+ol.work li.chk{background:var(--good-soft)}
+kbd{background:var(--paper);border:1px solid var(--line);border-bottom-width:2px;border-radius:4px;padding:0 .35rem;font-family:var(--body)}
+</style>
+</head>
+<body>
+
+<header class="topbar">
+  <a class="brand" href="../../index.html">BGE Maths</a>
+  <nav class="crumbs" aria-label="Breadcrumb"><a href="../../index.html#S2-t2-statistics">Hub</a> › <a href="Topic%20page%20-%20Statistics.html">Statistics</a> › Increase, decrease or same?</nav>
+</header>
+
+<div class="wrap">
+  <div class="bar">
+    <div class="grp">
+      <span class="lab">Activity</span>
+      <div class="seg modeSeg" id="modeSeg" role="group" aria-label="Choose the activity">
+        <button type="button" data-mode="ids">Increase, decrease or same?</button>
+        <button type="button" data-mode="miss">Missing number</button>
+      </div>
+    </div>
+    <div class="grp" id="numGrp">
+      <span class="lab">Numbers</span>
+      <div class="seg" id="setSeg" role="group" aria-label="Choose a set of numbers"></div>
+    </div>
+    <div class="grp" id="showGrp">
+      <span class="lab">Show</span>
+      <div class="seg" role="group" aria-label="Highlight changes">
+        <button type="button" id="hlBtn" aria-pressed="true">Highlight changes</button>
+      </div>
+      <div class="seg" role="group" aria-label="Show working">
+        <button type="button" id="workBtn" aria-pressed="false">Working on reveal</button>
+      </div>
+    </div>
+    <span class="spacer"></span>
+    <button class="btn alt" type="button" id="restartBtn">Start again</button>
+  </div>
+
+  <div class="title">
+    <h1 id="mainTitle">Averages and range: increase, decrease or same?</h1>
+    <p id="intro"></p>
+  </div>
+
+  <nav class="steps" id="steps" aria-label="Rows"></nav>
+
+  <!-- Example-problem pair -->
+  <section class="panel" id="pairView" aria-live="polite">
+    <h2>Warm up: worked example, then your turn</h2>
+    <div class="pair">
+      <div class="ex worked">
+        <h2>Worked example</h2>
+        <div class="set" id="exSet"></div>
+        <dl id="exDl"></dl>
+      </div>
+      <div class="ex">
+        <h2>Your turn</h2>
+        <div class="set" id="ytSet"></div>
+        <dl id="ytDl"></dl>
+      </div>
+    </div>
+    <div class="remember">
+      <b>Mean</b> = total ÷ how many numbers &nbsp;·&nbsp;
+      <b>Median</b> = middle number when in order &nbsp;·&nbsp;
+      <b>Mode</b> = most common &nbsp;·&nbsp;
+      <b>Range</b> = largest − smallest
+    </div>
+    <div class="actions">
+      <button class="btn alt big" type="button" id="exStepBtn">Show next line of working</button>
+      <button class="btn gold big" type="button" id="ytRevealBtn">Reveal your-turn answers</button>
+      <span class="spacer"></span>
+      <button class="btn big" type="button" id="toPractice">Start the practice →</button>
+    </div>
+  </section>
+
+  <!-- Practice rows -->
+  <section class="panel" id="rowView" hidden aria-live="polite">
+    <div class="stage">
+      <div class="prev" id="prevLine"></div>
+      <div class="nums" id="nums"></div>
+      <div class="qline">
+        <button class="btn alt" type="button" id="changeBtn">What changed?</button>
+        <div class="change" id="changeTxt" hidden></div>
+      </div>
+    </div>
+
+    <div class="cards" id="cards"></div>
+
+    <div class="actions">
+      <button class="btn alt big" type="button" id="prevBtn">← Back</button>
+      <button class="btn gold big" type="button" id="revealBtn">Reveal</button>
+      <button class="btn big" type="button" id="nextBtn">Next row →</button>
+      <span class="score" id="score"></span>
+    </div>
+
+    <div class="tablewrap">
+      <table class="sum" aria-label="Results so far">
+        <thead><tr><th>Data</th><th>Mean</th><th>Median</th><th>Mode</th><th>Range</th></tr></thead>
+        <tbody id="tbody"></tbody>
+      </table>
+    </div>
+  </section>
+
+  <!-- Missing number from the mean -->
+  <section class="panel" id="missView" hidden aria-live="polite">
+    <p class="mq" id="mq"></p>
+    <div class="nums hl" id="mNums"></div>
+    <div class="qline" style="margin-top:.8rem">
+      <button class="btn alt" type="button" id="mChangeBtn">What changed?</button>
+      <div class="change" id="mChangeTxt" hidden></div>
+    </div>
+    <div class="predict" id="mPredict">
+      <span><b>Predict:</b> will the missing number be bigger than, the same as, or smaller than the mean?</span>
+      <div class="vote" role="group" aria-label="Class prediction">
+        <button type="button" data-v="up"><span class="ar">▲</span>Bigger</button>
+        <button type="button" data-v="same"><span class="ar">=</span>Same</button>
+        <button type="button" data-v="down"><span class="ar">▼</span>Smaller</button>
+      </div>
+      <span class="verd" id="mVerd"></span>
+    </div>
+    <ol class="work" id="mWork"></ol>
+    <div class="actions">
+      <button class="btn alt big" type="button" id="mPrev">← Back</button>
+      <button class="btn gold big" type="button" id="mStep">Show next step</button>
+      <button class="btn big" type="button" id="mNext">Next question →</button>
+      <button class="btn alt big" type="button" id="mRandom">Random question</button>
+    </div>
+    <div class="remember">Work backwards: <b>total = mean × how many numbers</b>. Take away the numbers you know, and what's left is the missing number.</div>
+  </section>
+
+  <p class="keys">Keys: <kbd>→</kbd> next &nbsp; <kbd>←</kbd> back &nbsp; <kbd>Space</kbd> reveal &nbsp; <kbd>C</kbd> what changed? &nbsp;
+  Click the class's prediction before revealing (optional). In Missing number, <kbd>Space</kbd> shows the next step of working. Activity structure from Craig Barton's Intelligent Practice; numbers are new.
+  Printable version: <a href="Averages%20and%20range%20-%20increase%20decrease%20same.pdf">worksheet PDF</a>.</p>
+</div>
+
+<script>
+/* ===== DATA (edit here) =====
+   Each set: an example-problem pair and eight rows. Row 1 is worked out from scratch;
+   every later row is a small change from the one above. "change" is the explanation shown. */
+const SETS = [
+  { name: "Set 1 (worksheet)",
+    example: [2,4,4,9,11], yourTurn: [3,5,5,10,12],
+    rows: [
+      {d:[3,3,5,8,11],   change:"The starting list. Work out all four."},
+      {d:[3,3,5,8,16],   change:"The <b>largest number</b> went up by 5. The total goes up, so the mean rises; the middle and most common numbers don't move."},
+      {d:[5,5,7,10,18],  change:"<b>Every number went up by 2.</b> All the averages go up by 2, but the gaps between numbers stay the same, so the range doesn't change."},
+      {d:[10,10,14,20,36], change:"<b>Every number was doubled.</b> Everything doubles, including the range."},
+      {d:[10,10,14,26,30], change:"20 and 36 became 26 and 30. <b>Same total</b> (so same mean), but the biggest number is smaller, so the spread shrinks."},
+      {d:[10,10,19,21,30], change:"14 and 26 became 19 and 21. <b>Same total again</b>, but the middle number has changed."},
+      {d:[10,10,19,21,30,36], change:"<b>A sixth number, 36, was added.</b> It's above the mean, so the mean rises. With six numbers the median is halfway between the middle two."},
+      {d:[0,10,10,19,21,30,36], change:"<b>A 0 was added.</b> It's below the mean, so the mean falls, and the smallest number is now 0."}
+    ]},
+  { name: "Set 2 (new numbers)",
+    example: [1,3,3,8,10], yourTurn: [2,5,5,8,10],
+    rows: [
+      {d:[2,2,5,7,9],    change:"The starting list. Work out all four."},
+      {d:[2,2,5,7,14],   change:"The <b>largest number</b> went up by 5. The total goes up, so the mean rises; the middle and most common numbers don't move."},
+      {d:[5,5,8,10,17],  change:"<b>Every number went up by 3.</b> All the averages go up by 3, but the range doesn't change."},
+      {d:[10,10,16,20,34], change:"<b>Every number was doubled.</b> Everything doubles, including the range."},
+      {d:[10,10,16,24,30], change:"20 and 34 became 24 and 30. <b>Same total</b> (so same mean), but the spread shrinks."},
+      {d:[10,10,12,28,30], change:"16 and 24 became 12 and 28. <b>Same total</b>, but this time the middle number went <b>down</b>."},
+      {d:[10,10,12,28,30,42], change:"<b>A sixth number, 42, was added.</b> It's above the mean, so the mean rises. The median is now halfway between 12 and 28."},
+      {d:[8,10,10,12,28,30,42], change:"<b>An 8 was added.</b> It's below the mean, so the mean falls, and the smallest number is now 8."}
+    ]}
+];
+
+/* ===== helpers ===== */
+const $ = id => document.getElementById(id);
+const MEASURES = ["Mean","Median","Mode","Range"];
+const fmt = x => Number.isInteger(x) ? String(x) : String(+x.toFixed(2));
+const sum = a => a.reduce((s,x)=>s+x,0);
+function stats(a){
+  const s=[...a].sort((x,y)=>x-y), n=s.length;
+  const mean=sum(s)/n;
+  const median = n%2 ? s[(n-1)/2] : (s[n/2-1]+s[n/2])/2;
+  const counts={}; s.forEach(x=>counts[x]=(counts[x]||0)+1);
+  const top=Math.max(...Object.values(counts));
+  const modes=Object.keys(counts).filter(k=>counts[k]===top).map(Number);
+  const mode = top===1 ? null : modes; // null = no mode
+  return {Mean:mean, Median:median, Mode:mode, Range:s[n-1]-s[0], sorted:s};
+}
+const modeStr = m => m===null ? "none" : m.join(" and ");
+const valStr = (k,v) => k==="Mode" ? modeStr(v) : fmt(v);
+function cmp(k,a,b){ // direction from a to b
+  if(k==="Mode"){ if(a===null||b===null||a.length!==1||b.length!==1) return modeStr(a)===modeStr(b)?"same":"?"; a=a[0]; b=b[0]; }
+  return b>a?"up":b<a?"down":"same";
+}
+const WORD={up:"Increase",down:"Decrease",same:"Same"};
+function working(k,a){
+  const st=stats(a), s=st.sorted, n=s.length;
+  if(k==="Mean") return `(${s.join(" + ")}) ÷ ${n} = ${sum(s)} ÷ ${n} = ${fmt(st.Mean)}`;
+  if(k==="Median") return n%2 ? `Middle of ${n} numbers: the ${(n+1)/2}${ord((n+1)/2)} one = ${fmt(st.Median)}` : `Middle two: (${s[n/2-1]} + ${s[n/2]}) ÷ 2 = ${fmt(st.Median)}`;
+  if(k==="Mode") return st.Mode===null ? "No number appears more than once" : `${modeStr(st.Mode)} appears most often`;
+  return `${s[n-1]} − ${s[0]} = ${st.Range}`;
+}
+function ord(n){return ["th","st","nd","rd"][(n%100>10&&n%100<14)?0:(n%10<4?n%10:0)]||"th"}
+
+/* which positions are new / changed vs previous row (lists are kept in order) */
+function marks(prev,cur){
+  const m=cur.map(()=>"");
+  if(!prev) return m;
+  if(cur.length>prev.length){ // one value added: find it as a multiset difference
+    const pool=[...prev];
+    cur.forEach((x,i)=>{const j=pool.indexOf(x); if(j>=0) pool.splice(j,1); else m[i]="nw";});
+    // if the added value equals an existing one, mark the last unmatched
+    if(!m.includes("nw")) m[cur.length-1]="nw";
+    return m;
+  }
+  cur.forEach((x,i)=>{ if(prev[i]!==x) m[i]="ch"; });
+  return m;
+}
+
+/* ===== state ===== */
+let setIx=0, view="pair", row=0, exStep=0, ytShown=false;
+let hl=true, showWork=false;
+let st={}; // per row: {pred:{Mean:..}, revealed:bool}
+function rs(i){ return st[setIx+"-"+i] ||= {pred:{},revealed:false,changeShown:false}; }
+
+/* ===== build controls ===== */
+SETS.forEach((s,i)=>{
+  const b=document.createElement("button"); b.type="button"; b.textContent=s.name;
+  b.onclick=()=>{ setIx=i; view="pair"; row=0; exStep=0; ytShown=false; render(); };
+  $("setSeg").appendChild(b);
+});
+$("hlBtn").onclick=()=>{hl=!hl; render();};
+$("workBtn").onclick=()=>{showWork=!showWork; render();};
+$("restartBtn").onclick=()=>{ Object.keys(st).forEach(k=>{if(k.startsWith(setIx+"-")) delete st[k];}); view="pair"; row=0; exStep=0; ytShown=false; render(); };
+$("toPractice").onclick=()=>{view="rows"; row=0; render();};
+$("exStepBtn").onclick=()=>{exStep=Math.min(exStep+1,4); render();};
+$("ytRevealBtn").onclick=()=>{ytShown=!ytShown; render();};
+$("prevBtn").onclick=back;
+$("nextBtn").onclick=next;
+$("revealBtn").onclick=reveal;
+$("changeBtn").onclick=toggleChange;
+
+function next(){ const n=SETS[setIx].rows.length; if(view==="pair"){view="rows";row=0;} else if(row<n-1) row++; render(); }
+function back(){ if(view==="rows"){ if(row>0) row--; else view="pair"; } render(); }
+function reveal(){ if(view==="pair"){ if(exStep<4) exStep=4; else ytShown=true; render(); return; } const r=rs(row); r.revealed=!r.revealed; if(r.revealed) r.changeShown=true; render(); }
+function toggleChange(){ if(view!=="rows") return; const r=rs(row); r.changeShown=!r.changeShown; render(); }
+
+document.addEventListener("keydown",e=>{
+  if(e.target.closest("input,textarea")) return;
+  if(mode==="miss"){
+    if(e.key==="ArrowRight"){mNextQ();e.preventDefault();}
+    else if(e.key==="ArrowLeft"){mBack();e.preventDefault();}
+    else if(e.key===" "&&!e.target.closest("button")){mStepFn();e.preventDefault();}
+    else if(e.key==="c"||e.key==="C"){$("mChangeBtn").hidden||$("mChangeBtn").click();}
+    return;
+  }
+  if(e.key==="ArrowRight"){next();e.preventDefault();}
+  else if(e.key==="ArrowLeft"){back();e.preventDefault();}
+  else if(e.key===" "&&!e.target.closest("button")){reveal();e.preventDefault();}
+  else if(e.key==="c"||e.key==="C"){toggleChange();}
+});
+
+/* ===== MISSING NUMBER (edit here) =====
+   Standard question: {n, mean, known:[...], text (optional), change (optional)}.
+   Challenge: {challenge:true, text, steps:[...], answer}. */
+const MISSING = [
+  {n:4, mean:6, known:[4,7,5]},
+  {n:4, mean:6, known:[4,7,9], change:"The 5 became a 9. The numbers we know are <b>4 bigger</b>, but the total is still 24, so the missing number must be <b>4 smaller</b>."},
+  {n:4, mean:7, known:[4,7,9], change:"The <b>mean went up by 1</b>. Each of the 4 numbers counts, so the total goes up by 4, and so does the missing number."},
+  {n:5, mean:7, known:[4,7,9,8], change:"Now there are <b>5 numbers</b>, and we know an extra one (8). The total is now 7 × 5."},
+  {n:5, mean:7, known:[4,7,9,0], change:"The 8 became a <b>0</b>. The numbers we know are 8 smaller, so the missing number is 8 bigger."},
+  {n:3, mean:12, known:[10,15], text:"Ella's mean score over 3 basketball games is 12 points. She scored 10 and 15 in the first two games. How many points did she score in the third game?"},
+  {challenge:true, text:"<b>Challenge:</b> the mean of 4 numbers is 5. A fifth number is added and the mean goes up to 6. What is the fifth number?",
+   steps:["Total of the first 4 numbers = 5 × 4 = 20","Total of all 5 numbers = 6 × 5 = 30","Fifth number = 30 − 20 = <b>10</b>","Check: the 10 is bigger than the old mean, so it pulls the mean up ✓"], answer:10}
+];
+let mode="ids", mq=0, mStepN=0, mRand=null; const mPred={};
+const mQ = () => mq===MISSING.length ? mRand : MISSING[mq];
+function mInfo(q){
+  if(q.challenge) return {steps:q.steps, x:q.answer};
+  const T=q.mean*q.n, K=sum(q.known), x=T-K;
+  const full=[...q.known,x];
+  return {x, steps:[
+    `Total of all ${q.n} numbers = mean × how many = ${q.mean} × ${q.n} = ${T}`,
+    `The numbers we know add up to ${q.known.join(" + ")} = ${K}`,
+    `Missing number = ${T} − ${K} = <b>${x}</b>`,
+    `Check: (${full.join(" + ")}) ÷ ${q.n} = ${T} ÷ ${q.n} = ${q.mean} ✓`]};
+}
+function mText(q){ return q.challenge||q.text ? q.text : `The mean of ${q.n} numbers is ${q.mean}. ${q.n-1===1?"One":["","","Two","Three","Four","Five","Six"][q.n-1]} of them are ${q.known.slice(0,-1).join(", ")} and ${q.known[q.known.length-1]}. Find the missing number.`; }
+function newRandom(){
+  const n=3+Math.floor(Math.random()*4), mean=4+Math.floor(Math.random()*12);
+  let known, x;
+  do{ known=Array.from({length:n-1},()=>Math.max(0,mean+Math.floor(Math.random()*11)-5)); x=mean*n-sum(known); }while(x<0||x>mean*3);
+  mRand={n,mean,known}; delete mPred[MISSING.length];
+}
+function mNextQ(){ if(mq<MISSING.length-1){mq++;mStepN=0;} else if(mq===MISSING.length-1){ newRandom(); mq=MISSING.length; mStepN=0; } render(); }
+function mBack(){ if(mq>0){mq=Math.min(mq-1,MISSING.length-1);mStepN=0;} render(); }
+function mStepFn(){ const k=mInfo(mQ()).steps.length; mStepN = mStepN>=k ? 0 : mStepN+1; render(); }
+$("mPrev").onclick=mBack; $("mNext").onclick=mNextQ; $("mStep").onclick=mStepFn;
+$("mRandom").onclick=()=>{ newRandom(); mq=MISSING.length; mStepN=0; render(); };
+$("mChangeBtn").onclick=()=>{ $("mChangeTxt").hidden=!$("mChangeTxt").hidden; $("mChangeBtn").textContent=$("mChangeTxt").hidden?"What changed?":"Hide explanation"; };
+document.querySelectorAll("#mPredict .vote button").forEach(b=>b.onclick=()=>{ mPred[mq] = mPred[mq]===b.dataset.v ? undefined : b.dataset.v; render(); });
+document.querySelectorAll("#modeSeg button").forEach(b=>b.onclick=()=>{ mode=b.dataset.mode; render(); });
+
+function renderMiss(){
+  const q=mQ(), info=mInfo(q), done=mStepN>=3;
+  $("mq").innerHTML = mText(q) + (q.challenge?"":`<span class="meanpill">mean ${q.mean}</span>`);
+  // number cards
+  if(q.challenge){ $("mNums").innerHTML = ""; }
+  else $("mNums").innerHTML = q.known.map(x=>`<span class="num">${x}</span>`).join("") +
+      `<span class="num q${done?" got":""}">${done?info.x:"?"}<span class="tag">missing</span></span>`;
+  // what changed
+  const hasCh = !!q.change;
+  $("mChangeBtn").hidden=!hasCh; if(!hasCh) $("mChangeTxt").hidden=true;
+  $("mChangeTxt").innerHTML=q.change||"";
+  if($("mChangeTxt").hidden) $("mChangeBtn").textContent="What changed?";
+  // prediction
+  $("mPredict").hidden = !!q.challenge;
+  const p=mPred[mq], dir = q.challenge?null:(info.x>q.mean?"up":info.x<q.mean?"down":"same");
+  document.querySelectorAll("#mPredict .vote button").forEach(b=>{b.setAttribute("aria-pressed",p===b.dataset.v); b.disabled=done;});
+  const word={up:"bigger than",same:"the same as",down:"smaller than"};
+  $("mVerd").className="verd"+(done&&p?(p===dir?" ok":" no"):"");
+  $("mVerd").textContent = done&&!q.challenge ? (p ? (p===dir?"✓ Right! ":"✗ Not this time: ")+`${info.x} is ${word[dir]} the mean.` : `${info.x} is ${word[dir]} the mean.`) : "";
+  // working
+  $("mWork").innerHTML = info.steps.map((s,i)=>`<li class="${i<mStepN?(i===2?"ans":i===3?"chk":""):"hid"}"><b class="n">${i+1}.</b><span>${i<mStepN?s:"…"}</span></li>`).join("");
+  $("mStep").textContent = mStepN>=info.steps.length ? "Hide working" : "Show next step";
+  $("mPrev").disabled = mq===0;
+  $("mNext").textContent = mq>=MISSING.length-1 ? "Random question →" : "Next question →";
+}
+
+/* ===== render ===== */
+function dlHTML(a,shown){
+  const s=stats(a);
+  return MEASURES.map((k,i)=>`<dt>${k} =</dt><dd>${i<shown ? (k==="Mean"?working(k,a):k==="Range"?working(k,a):valStr(k,s[k])) : '<span class="hid">?</span>'}</dd>`).join("");
+}
+function render(){
+  document.querySelectorAll("#modeSeg button").forEach(b=>b.setAttribute("aria-pressed",b.dataset.mode===mode));
+  const miss = mode==="miss";
+  ["numGrp","showGrp","restartBtn","steps"].forEach(id=>$(id).hidden=miss);
+  $("missView").hidden=!miss;
+  $("mainTitle").textContent = miss ? "Finding a missing number from the mean" : "Averages and range: increase, decrease or same?";
+  if(miss){
+    $("pairView").hidden=true; $("rowView").hidden=true;
+    $("intro").textContent = mq===MISSING.length ? "A random question: try it, then show the working." : `Question ${mq+1} of ${MISSING.length}. Predict first, then show the working one step at a time.`;
+    renderMiss(); return;
+  }
+  const S=SETS[setIx], rows=S.rows;
+  [...$("setSeg").children].forEach((b,i)=>b.setAttribute("aria-pressed",i===setIx));
+  $("hlBtn").setAttribute("aria-pressed",hl);
+  $("workBtn").setAttribute("aria-pressed",showWork);
+  $("intro").textContent = view==="pair"
+    ? "Talk through the worked example one line at a time, then the class tries the similar one."
+    : (row===0 ? "Row 1: work out the mean, median, mode and range." : "Look at what changed. Predict: will each one increase, decrease or stay the same? Then reveal to check.");
+
+  // step dots
+  const steps=$("steps"); steps.innerHTML="";
+  const mk=(label,isCur,done,fn,aria)=>{const b=document.createElement("button");b.type="button";b.textContent=label;b.setAttribute("aria-label",aria);if(isCur)b.setAttribute("aria-current","step");if(done)b.classList.add("done");b.onclick=fn;steps.appendChild(b);};
+  mk("Warm up",view==="pair",exStep>=4&&ytShown,()=>{view="pair";render();},"Warm up");
+  rows.forEach((r,i)=>mk(String(i+1),view==="rows"&&row===i,rs(i).revealed,()=>{view="rows";row=i;render();},"Row "+(i+1)));
+
+  $("pairView").hidden = view!=="pair";
+  $("rowView").hidden = view!=="rows";
+
+  if(view==="pair"){
+    $("exSet").textContent=S.example.join(", ");
+    $("ytSet").textContent=S.yourTurn.join(", ");
+    $("exDl").innerHTML=dlHTML(S.example,exStep);
+    $("ytDl").innerHTML=dlHTML(S.yourTurn,ytShown?4:0);
+    $("exStepBtn").disabled = exStep>=4;
+    $("ytRevealBtn").textContent = ytShown ? "Hide your-turn answers" : "Reveal your-turn answers";
+    return;
+  }
+
+  const cur=rows[row].d, prev=row>0?rows[row-1].d:null, r=rs(row);
+  const sc=stats(cur), sp=prev?stats(prev):null;
+  $("prevLine").innerHTML = prev ? `<span class="lab">Row ${row} was</span><span class="prevnums">${prev.join(", ")}</span>` : `<span class="lab">Row 1</span>`;
+  const m=marks(prev,cur);
+  const nums=$("nums"); nums.className="nums"+(hl?" hl":"");
+  nums.innerHTML=cur.map((x,i)=>`<span class="num ${m[i]}">${x}<span class="tag">new</span></span>`).join("");
+  $("changeBtn").hidden = row===0;
+  $("changeTxt").hidden = row===0 || !r.changeShown;
+  $("changeTxt").innerHTML = rows[row].change;
+  $("changeBtn").textContent = r.changeShown ? "Hide explanation" : "What changed?";
+
+  // cards
+  const cards=$("cards"); cards.innerHTML="";
+  let right=0, voted=0;
+  MEASURES.forEach(k=>{
+    const c=document.createElement("div"); c.className="card";
+    const dir = prev ? cmp(k,sp[k],sc[k]) : null;
+    const p = r.pred[k];
+    if(r.revealed && prev && p){ voted++; if(p===dir){right++; c.classList.add("right");} else c.classList.add("wrong"); }
+    let html=`<h3>${k}${prev?`<small>was ${valStr(k,sp[k])}</small>`:""}</h3>`;
+    if(prev){
+      html+=`<div class="vote" role="group" aria-label="Class prediction for ${k}">`+
+        [["up","▲","Increase"],["same","=","Same"],["down","▼","Decrease"]].map(([v,ar,w])=>
+          `<button type="button" data-v="${v}" aria-pressed="${p===v}" ${r.revealed?"disabled":""}><span class="ar">${ar}</span>${w}</button>`).join("")+`</div>`;
+    }
+    if(r.revealed){
+      html+=`<div class="res">${prev?`<span class="word ${dir}">${WORD[dir]||"Changed"}</span>`:""}<span class="val">${valStr(k,sc[k])}</span></div>`;
+      if(prev) html+=`<div class="verdict">${p ? (p===dir?"✓ Class prediction right":"✗ Class predicted "+WORD[p].toLowerCase()) : ""}</div>`;
+      if(showWork) html+=`<div class="work">${working(k,cur)}</div>`;
+    } else {
+      html+=`<div class="res"><span class="q">?</span></div>`;
+      if(prev) html+=`<div class="verdict"></div>`;
+    }
+    c.innerHTML=html;
+    c.querySelectorAll(".vote button").forEach(b=>b.onclick=()=>{ r.pred[k] = r.pred[k]===b.dataset.v ? undefined : b.dataset.v; render(); });
+    cards.appendChild(c);
+  });
+  $("score").textContent = r.revealed && voted ? `Predictions: ${right} out of ${voted} right` : "";
+  $("revealBtn").textContent = r.revealed ? "Hide" : "Reveal";
+  $("prevBtn").disabled=false;
+  $("nextBtn").disabled = row===rows.length-1;
+
+  // summary table: rows so far
+  $("tbody").innerHTML = rows.slice(0,row+1).map((R,i)=>{
+    const a=stats(R.d), b=i?stats(rows[i-1].d):null, rv=rs(i).revealed;
+    const cells=MEASURES.map(k=>{
+      if(!rv) return `<td class="blank">?</td>`;
+      if(!b) return `<td class="w">${valStr(k,a[k])}</td>`;
+      const d=cmp(k,b[k],a[k]);
+      return `<td><span class="w ${d}">${WORD[d]||"Changed"}</span> (${valStr(k,a[k])})</td>`;
+    }).join("");
+    return `<tr class="${i===row?"cur":""}"><td>${R.d.join(", ")}</td>${cells}</tr>`;
+  }).join("");
+}
+render();
+</script>
+<script>window.PUPIL_SITE={"root": "../../../..", "home": "s2/index.html", "homes": {"s1": "s1/index.html", "s2": "s2/index.html", "s3": "s3/index.html", "nat1": "nat1/index.html", "nat2": "nat2/index.html", "nat5": "nat5/index.html", "higher": "higher/index.html"}, "published": ["files/bge/2 S1/T1 01 Number Work/Multiplying and Dividing by multiples of 10 100 1000 MNU 3-03b/multiply-divide-by-10-100-1000 scaffold for every question_B.pdf", "files/bge/2 S1/T1 01 Number Work/Multiplying and Dividing by multiples of 10 100 1000 MNU 3-03b/multiply-divide-by-10-100-1000-table_G_E.pdf", "files/bge/2 S1/T1 01 Number Work/Topic page - Multiply and divide by 10 100 1000.html", "files/bge/2 S1/T1 03 Measurement Angles/Angles_Practice_MTH_3-17a_v2 (1).html", "files/bge/2 S1/T1 03 Measurement Angles/Making_180_Angles_Workbooklet.pdf", "files/bge/2 S1/T2 01 Integers/Integers teaching tool - counters and number line.html", "files/bge/2 S1/T2 01 Integers/Negative Numbers - Bridging Through Zero (MNU 3-04a).pdf", "files/bge/2 S1/T2 01 Integers/Topic page - Integers.html", "files/bge/2 S1/T2 02 Area and Perimeter/Area and perimeter teaching tool - shapes on a grid.html", "files/bge/2 S1/T2 02 Area and Perimeter/Compound area of rectangles worksheet MTH 3-11a.pdf", "files/bge/2 S1/T2 02 Area and Perimeter/Topic page - Area and Perimeter.html", "files/bge/2 S1/T2 03 Coordinates/Coordinates teaching tool - points on a grid.html", "files/bge/2 S1/T2 03 Coordinates/Topic page - Coordinates.html", "files/bge/2 S1/T2 04 Algebra/Algebra teaching tool - algebra tiles.html", "files/bge/2 S1/T2 04 Algebra/Substitution worksheet MTH 3-14a.pdf", "files/bge/2 S1/T2 04 Algebra/Topic page - Algebra.html", "files/bge/3 S2/T2 01 Multiplying and Dividing Fractions/Fractions teaching tool - area model.html", "files/bge/3 S2/T2 01 Multiplying and Dividing Fractions/H) Fractions/Summary Sheets/Operations with fractions summary sheet pdf.pdf", "files/bge/3 S2/T2 01 Multiplying and Dividing Fractions/Topic page - Multiplying and Dividing Fractions.html", "files/bge/3 S2/T2 02 Scale Drawing and Bearings/Topic page - Scale Drawing and Bearings.html", "files/bge/3 S2/T2 03 Statistics/Averages and range - increase decrease same (class activity).html", "files/bge/3 S2/T2 03 Statistics/Averages and range - increase decrease same.pdf", "files/bge/3 S2/T2 03 Statistics/Statistics teaching tool - which average.html", "files/bge/3 S2/T2 03 Statistics/Topic page - Statistics.html", "files/bge/4 S3/T2 01 Powers, roots and scientific notation/Powers, roots and scientific notation teaching tool.html", "files/bge/4 S3/T2 01 Powers, roots and scientific notation/Topic page - Powers, roots and scientific notation.html", "files/bge/4 S3/T2 02 Pythagoras/Pythagoras teaching tool - squares on the sides.html", "files/bge/4 S3/T2 02 Pythagoras/Topic page - Pythagoras.html", "files/bge/4 S3/T2 03 SOHCAHTOA/SOHCAHTOA teaching tool - label and solve.html", "files/bge/4 S3/T2 03 SOHCAHTOA/Topic page - SOHCAHTOA.html", "files/bge/4 S3/T3 01 Percentages and Probability/Reverse-Percentage-Change-Non-Calculator-Worksheet-B-A4 (1).pdf", "files/bge/4 S3/T3 01 Percentages and Probability/Reverse-Percentage-Change-Non-Calculator-Worksheet-C-A4.pdf", "files/bge/4 S3/T3 01 Percentages and Probability/Reverse-Percentage-Change-Non-Calculator-Worksheet-D-A4.pdf", "files/bge/5 Assessments/S1 Term 1/S1_Term1_Assessment_Preparation_Pack_MNU3-01a_3-03a_3-03b_MTH3-17a.pdf", "files/bge/5 Assessments/S1 Term 1/S1_Term1_Assessment_Reflection_MNU3-01a_3-03a_3-03b_MTH3-17a.pdf", "files/bge/5 Assessments/S1 Term 1/S1_Term1_Assessment_Reflection_Supported_MNU3-01a_3-03a_3-03b_MTH3-17a.pdf", "files/bge/5 Assessments/S1 Term 2/S1 Term 2 - Test preparation.html", "files/bge/5 Assessments/S1 Term 2/S1_Term2_Assessment_Preparation_Pack_MNU3-04a_3-11a_MTH3-11b_3-14a_3-18a_3-19a.pdf", "files/bge/5 Assessments/S1 Term 2/S1_Term2_Assessment_Preparation_Pack_Supported_MNU3-04a_3-11a_MTH3-11b_3-14a_3-18a_3-19a.pdf", "files/bge/5 Assessments/S1 Term 2/S1_Term2_Assessment_Reflection.pdf", "files/bge/5 Assessments/S1 Term 2/S1_Term2_Assessment_Reflection_Supported.pdf", "files/bge/5 Assessments/S1 Term 3/S1_Term3_Assessment_Preparation_Pack_FDP_Ratio_Circles_Volume_Money_MNU3-07a_3-08a_MTH4-16b_MNU3-11a_3-09a.pdf", "files/bge/5 Assessments/S1 Term 3/S1_Term3_Assessment_Reflection.pdf", "files/bge/5 Assessments/S1 Term 3/S1_Term3_Assessment_Reflection_Supported.pdf", "files/bge/5 Assessments/S1 Term 4/S1_End_of_Year_Assessment_Preparation_Pack_All_S1_Topics.pdf", "files/bge/5 Assessments/S1 Term 4/S1_End_of_Year_Assessment_Reflection.pdf", "files/bge/5 Assessments/S1 Term 4/S1_End_of_Year_Assessment_Reflection_Supported.pdf", "files/bge/5 Assessments/S2 Term 1/S2_Term1_Assessment_Prep_MTH3-05a_MTH3-06a_MTH3-13a.pdf", "files/bge/5 Assessments/S2 Term 1/S2_Term1_Assessment_Reflection.pdf", "files/bge/5 Assessments/S2 Term 2/S2 Term 2 - Test preparation.html", "files/bge/5 Assessments/S2 Term 2/S2_Term2_Assessment_Preparation_Pack_Fractions_Scale_Bearings_Statistics_MTH3-07bc_3-17bc_3-20b_3-21a.pdf", "files/bge/5 Assessments/S2 Term 2/S2_Term2_Assessment_Reflection.pdf", "files/bge/5 Assessments/S2 Term 2/S2_Term2_Assessment_Reflection_Supported.pdf", "files/bge/5 Assessments/S2 Term 3/S2_Term3_Third_Level_Assessment_Preparation_Pack_Whole_Course.pdf", "files/bge/5 Assessments/S2 Term 3/S2_Term3_Third_Level_Assessment_Reflection.pdf", "files/bge/5 Assessments/S2 Term 3/S2_Term3_Third_Level_Assessment_Reflection_Supported.pdf", "files/bge/5 Assessments/S2 Term 4/S2_Term4_Assessment_Preparation_Pack_Brackets_Finance_Straight_Line_MTH4-14ab_MNU4-09abc_MTH4-13abcd.pdf", "files/bge/5 Assessments/S2 Term 4/S2_Term4_Assessment_Reflection.pdf", "files/bge/5 Assessments/S2 Term 4/S2_Term4_Assessment_Reflection_Supported.pdf", "files/bge/5 Assessments/S3 Term 1/S3_Term1_Assessment_Preparation_Pack_Tolerance_Equations_Fractions_SDT_Areas_Volumes.pdf", "files/bge/5 Assessments/S3 Term 1/S3_Term1_Assessment_Reflection.pdf", "files/bge/5 Assessments/S3 Term 1/S3_Term1_Assessment_Reflection_Supported.pdf", "files/bge/5 Assessments/S3 Term 2/S3 Term 2 - Test preparation.html", "files/bge/5 Assessments/S3 Term 2/S3_Term2_Assessment_Preparation_Pack_Powers_SciNotation_Pythagoras_Trig_MTH4-06ab_MTH4-16a.pdf", "files/bge/5 Assessments/S3 Term 2/S3_Term2_Assessment_Reflection.pdf", "files/bge/5 Assessments/S3 Term 2/S3_Term2_Assessment_Reflection_Supported.pdf", "files/bge/5 Assessments/S3 Term 3/S3_Term3_Fourth_Level_Assessment_Preparation_Pack_Whole_Course.pdf", "files/bge/5 Assessments/S3 Term 3/S3_Term3_Fourth_Level_Assessment_Reflection.pdf", "files/bge/5 Assessments/S3 Term 3/S3_Term3_Fourth_Level_Assessment_Reflection_Supported.pdf", "files/bge/5 Assessments/S3 Term 4/S3_Term4_Assessment_Preparation_Pack_Circles_Factorising_Indices_Surds_MTH4-17a_4-16a_4-14b_4-06a.pdf", "files/bge/5 Assessments/S3 Term 4/S3_Term4_Assessment_Reflection.pdf", "files/bge/5 Assessments/S3 Term 4/S3_Term4_Assessment_Reflection_Supported.pdf", "files/higher/Assessments/2 December prelim/Practice/Higher_December_Prelim_Prep_Pack.pdf", "files/higher/Homework/Term 2 (2026-27)/Homework 1 - Differentiation.pdf", "files/higher/Homework/Term 2 (2026-27)/Homework 2 - Differentiation.pdf", "files/higher/Homework/Term 2 (2026-27)/Homework 3 - Polynomials.pdf", "files/higher/Homework/Term 2 (2026-27)/Homework 4 - Polynomials.pdf", "files/higher/Homework/Term 2 (2026-27)/Homework 5 - Quadratics.pdf", "files/higher/Homework/Term 2 (2026-27)/Homework 6 - Quadratics.pdf", "files/higher/Homework/Term 2 (2026-27)/Homework 7 - Integration.pdf", "files/higher/Revision/december-prelim-revision-pack.pdf", "files/higher/Revision/formulae-list-pupil.pdf", "files/higher/Revision/formulae-to-learn.pdf", "files/higher/Revision/higher-exam-style-questions.html", "files/higher/Revision/revision-cards.pdf", "files/higher/topics/applications-of-calculus/applications-of-calculus-notes.pdf", "files/higher/topics/circle/circle-notes.pdf", "files/higher/topics/differentiation/differentiation-explorer.html", "files/higher/topics/differentiation/differentiation-notes.pdf", "files/higher/topics/functions-and-graphs/composite-inverse-functions-questions.pdf", "files/higher/topics/functions-and-graphs/functions-notes.pdf", "files/higher/topics/functions-and-graphs/trig-graph-transformations.pdf", "files/higher/topics/integration/integration-explorer.html", "files/higher/topics/integration/integration-notes.pdf", "files/higher/topics/logs-and-exponentials/logs-and-exponentials-notes.pdf", "files/higher/topics/polynomials/polynomials-notes.pdf", "files/higher/topics/quadratics/quadratics-explorer.html", "files/higher/topics/quadratics/quadratics-notes.pdf", "files/higher/topics/recurrence-relations/recurrence-relations-notes.pdf", "files/higher/topics/recurrence-relations/recurrence-relations-summary-sheet.pdf", "files/higher/topics/straight-line/straight-line-notes.pdf", "files/higher/topics/trig-equations/trig-equations-notes.pdf", "files/higher/topics/trig-expressions/degrees-radians-war-card-game.pdf", "files/higher/topics/trig-expressions/trig-expressions-notes.pdf", "files/higher/topics/vectors/vectors-notes.pdf", "files/nat1/Home support/Nat 1 - Help at home.html", "files/nat1/Home support/Stage 1 - Matching and sorting - practice.html", "files/nat1/Home support/Stage 1 - Matching and sorting - worksheet.html", "files/nat1/Home support/Stage 1 - Matching and sorting - worksheet.pdf", "files/nat1/Home support/Stage 10 - Numbers in order to 10 - practice.html", "files/nat1/Home support/Stage 10 - Numbers in order to 10 - worksheet.html", "files/nat1/Home support/Stage 10 - Numbers in order to 10 - worksheet.pdf", "files/nat1/Home support/Stage 11 - One more one less - practice.html", "files/nat1/Home support/Stage 11 - One more one less - worksheet.html", "files/nat1/Home support/Stage 11 - One more one less - worksheet.pdf", "files/nat1/Home support/Stage 12 - Numbers to 20 - practice.html", "files/nat1/Home support/Stage 12 - Numbers to 20 - worksheet.html", "files/nat1/Home support/Stage 12 - Numbers to 20 - worksheet.pdf", "files/nat1/Home support/Stage 13 - Adding and taking away to 10 - practice.html", "files/nat1/Home support/Stage 13 - Adding and taking away to 10 - worksheet.html", "files/nat1/Home support/Stage 13 - Adding and taking away to 10 - worksheet.pdf", "files/nat1/Home support/Stage 14 - Sharing and halves - practice.html", "files/nat1/Home support/Stage 14 - Sharing and halves - worksheet.html", "files/nat1/Home support/Stage 14 - Sharing and halves - worksheet.pdf", "files/nat1/Home support/Stage 15 - Coins 1p to 10p - practice.html", "files/nat1/Home support/Stage 15 - Coins 1p to 10p - worksheet.html", "files/nat1/Home support/Stage 15 - Coins 1p to 10p - worksheet.pdf", "files/nat1/Home support/Stage 16 - My day and oclock - practice.html", "files/nat1/Home support/Stage 16 - My day and oclock - worksheet.html", "files/nat1/Home support/Stage 16 - My day and oclock - worksheet.pdf", "files/nat1/Home support/Stage 17 - Adding and taking away to 20 - practice.html", "files/nat1/Home support/Stage 17 - Adding and taking away to 20 - worksheet.html", "files/nat1/Home support/Stage 17 - Adding and taking away to 20 - worksheet.pdf", "files/nat1/Home support/Stage 18 - Doubles halves and sharing - practice.html", "files/nat1/Home support/Stage 18 - Doubles halves and sharing - worksheet.html", "files/nat1/Home support/Stage 18 - Doubles halves and sharing - worksheet.pdf", "files/nat1/Home support/Stage 19 - Paying with coins - practice.html", "files/nat1/Home support/Stage 19 - Paying with coins - worksheet.html", "files/nat1/Home support/Stage 19 - Paying with coins - worksheet.pdf", "files/nat1/Home support/Stage 2 - One for each - practice.html", "files/nat1/Home support/Stage 2 - One for each - worksheet.html", "files/nat1/Home support/Stage 2 - One for each - worksheet.pdf", "files/nat1/Home support/Stage 20 - Half past and calendars - practice.html", "files/nat1/Home support/Stage 20 - Half past and calendars - worksheet.html", "files/nat1/Home support/Stage 20 - Half past and calendars - worksheet.pdf", "files/nat1/Home support/Stage 21 - Numbers in real life - practice.html", "files/nat1/Home support/Stage 21 - Numbers in real life - worksheet.html", "files/nat1/Home support/Stage 21 - Numbers in real life - worksheet.pdf", "files/nat1/Home support/Stage 22 - Solving reallife number problems - practice.html", "files/nat1/Home support/Stage 22 - Solving reallife number problems - worksheet.html", "files/nat1/Home support/Stage 22 - Solving reallife number problems - worksheet.pdf", "files/nat1/Home support/Stage 23 - Using a calculator - practice.html", "files/nat1/Home support/Stage 23 - Using a calculator - worksheet.html", "files/nat1/Home support/Stage 23 - Using a calculator - worksheet.pdf", "files/nat1/Home support/Stage 24 - Number in everyday tasks - practice.html", "files/nat1/Home support/Stage 24 - Number in everyday tasks - worksheet.html", "files/nat1/Home support/Stage 24 - Number in everyday tasks - worksheet.pdf", "files/nat1/Home support/Stage 25 - Paying and getting change - practice.html", "files/nat1/Home support/Stage 25 - Paying and getting change - worksheet.html", "files/nat1/Home support/Stage 25 - Paying and getting change - worksheet.pdf", "files/nat1/Home support/Stage 26 - Timetables and how long - practice.html", "files/nat1/Home support/Stage 26 - Timetables and how long - worksheet.html", "files/nat1/Home support/Stage 26 - Timetables and how long - worksheet.pdf", "files/nat1/Home support/Stage 27 - Measuring in real life - practice.html", "files/nat1/Home support/Stage 27 - Measuring in real life - worksheet.html", "files/nat1/Home support/Stage 27 - Measuring in real life - worksheet.pdf", "files/nat1/Home support/Stage 28 - Shapes around us - practice.html", "files/nat1/Home support/Stage 28 - Shapes around us - worksheet.html", "files/nat1/Home support/Stage 28 - Shapes around us - worksheet.pdf", "files/nat1/Home support/Stage 29 - Sorting and finding information - practice.html", "files/nat1/Home support/Stage 29 - Sorting and finding information - worksheet.html", "files/nat1/Home support/Stage 29 - Sorting and finding information - worksheet.pdf", "files/nat1/Home support/Stage 3 - Saying the numbers to 5 - practice.html", "files/nat1/Home support/Stage 3 - Saying the numbers to 5 - worksheet.html", "files/nat1/Home support/Stage 3 - Saying the numbers to 5 - worksheet.pdf", "files/nat1/Home support/Stage 30 - Money up to 5 - practice.html", "files/nat1/Home support/Stage 30 - Money up to 5 - worksheet.html", "files/nat1/Home support/Stage 30 - Money up to 5 - worksheet.pdf", "files/nat1/Home support/Stage 31 - Full empty and half full - practice.html", "files/nat1/Home support/Stage 31 - Full empty and half full - worksheet.html", "files/nat1/Home support/Stage 31 - Full empty and half full - worksheet.pdf", "files/nat1/Home support/Stage 32 - Time in my day - practice.html", "files/nat1/Home support/Stage 32 - Time in my day - worksheet.html", "files/nat1/Home support/Stage 32 - Time in my day - worksheet.pdf", "files/nat1/Home support/Stage 33 - Shape position and charts - practice.html", "files/nat1/Home support/Stage 33 - Shape position and charts - worksheet.html", "files/nat1/Home support/Stage 33 - Shape position and charts - worksheet.pdf", "files/nat1/Home support/Stage 34 - Numbers to 100 - practice.html", "files/nat1/Home support/Stage 34 - Numbers to 100 - worksheet.html", "files/nat1/Home support/Stage 34 - Numbers to 100 - worksheet.pdf", "files/nat1/Home support/Stage 35 - Numbers to 500 - practice.html", "files/nat1/Home support/Stage 35 - Numbers to 500 - worksheet.html", "files/nat1/Home support/Stage 35 - Numbers to 500 - worksheet.pdf", "files/nat1/Home support/Stage 36 - Numbers to 1000 - practice.html", "files/nat1/Home support/Stage 36 - Numbers to 1000 - worksheet.html", "files/nat1/Home support/Stage 36 - Numbers to 1000 - worksheet.pdf", "files/nat1/Home support/Stage 37 - Big numbers - practice.html", "files/nat1/Home support/Stage 37 - Big numbers - worksheet.html", "files/nat1/Home support/Stage 37 - Big numbers - worksheet.pdf", "files/nat1/Home support/Stage 38 - Counting back from 5 - practice.html", "files/nat1/Home support/Stage 38 - Counting back from 5 - worksheet.html", "files/nat1/Home support/Stage 38 - Counting back from 5 - worksheet.pdf", "files/nat1/Home support/Stage 39 - Counting back from 10 - practice.html", "files/nat1/Home support/Stage 39 - Counting back from 10 - worksheet.html", "files/nat1/Home support/Stage 39 - Counting back from 10 - worksheet.pdf", "files/nat1/Home support/Stage 4 - Saying the numbers to 10 - practice.html", "files/nat1/Home support/Stage 4 - Saying the numbers to 10 - worksheet.html", "files/nat1/Home support/Stage 4 - Saying the numbers to 10 - worksheet.pdf", "files/nat1/Home support/Stage 40 - Counting back from 20 - practice.html", "files/nat1/Home support/Stage 40 - Counting back from 20 - worksheet.html", "files/nat1/Home support/Stage 40 - Counting back from 20 - worksheet.pdf", "files/nat1/Home support/Stage 41 - Counting back from 100 - practice.html", "files/nat1/Home support/Stage 41 - Counting back from 100 - worksheet.html", "files/nat1/Home support/Stage 41 - Counting back from 100 - worksheet.pdf", "files/nat1/Home support/Stage 5 - Seeing how many - practice.html", "files/nat1/Home support/Stage 5 - Seeing how many - worksheet.html", "files/nat1/Home support/Stage 5 - Seeing how many - worksheet.pdf", "files/nat1/Home support/Stage 6 - Numbers 0 to 5 - practice.html", "files/nat1/Home support/Stage 6 - Numbers 0 to 5 - worksheet.html", "files/nat1/Home support/Stage 6 - Numbers 0 to 5 - worksheet.pdf", "files/nat1/Home support/Stage 7 - Counting things to 5 - practice.html", "files/nat1/Home support/Stage 7 - Counting things to 5 - worksheet.html", "files/nat1/Home support/Stage 7 - Counting things to 5 - worksheet.pdf", "files/nat1/Home support/Stage 8 - Counting things to 10 - practice.html", "files/nat1/Home support/Stage 8 - Counting things to 10 - worksheet.html", "files/nat1/Home support/Stage 8 - Counting things to 10 - worksheet.pdf", "files/nat1/Home support/Stage 9 - More fewer the same - practice.html", "files/nat1/Home support/Stage 9 - More fewer the same - worksheet.html", "files/nat1/Home support/Stage 9 - More fewer the same - worksheet.pdf", "files/nat2/1 Number and Number Processes/Number - Topic page.html", "files/nat2/1 Number and Number Processes/Numeracy Booklet/Number and Number Processes - Numeracy Booklet.pdf", "files/nat2/1 Number and Number Processes/Skill Booklets/Number and Number Processes - Skill Booklet 1 - Whole numbers.pdf", "files/nat2/1 Number and Number Processes/Skill Booklets/Number and Number Processes - Skill Booklet 2 - Adding and taking away.pdf", "files/nat2/1 Number and Number Processes/Skill Booklets/Number and Number Processes - Skill Booklet 3 - Groups and sharing.pdf", "files/nat2/1 Number and Number Processes/Skill Booklets/Number and Number Processes - Skill Booklet 4 - Halves and quarters.pdf", "files/nat2/1 Number and Number Processes/Skill Booklets/Number and Number Processes - Skill Booklet 5 - Which sum - make a decision.pdf", "files/nat2/2 Shape, Space and Data/Numeracy Booklet/Shape, Space and Data - Numeracy Booklet.pdf", "files/nat2/2 Shape, Space and Data/Shape, Space and Data - Topic page.html", "files/nat2/2 Shape, Space and Data/Skill Booklets/Shape, Space and Data - Skill Booklet 1 - 2D shapes.pdf", "files/nat2/2 Shape, Space and Data/Skill Booklets/Shape, Space and Data - Skill Booklet 2 - 3D shapes.pdf", "files/nat2/2 Shape, Space and Data/Skill Booklets/Shape, Space and Data - Skill Booklet 3 - Where is it - position.pdf", "files/nat2/2 Shape, Space and Data/Skill Booklets/Shape, Space and Data - Skill Booklet 4 - Bigger or smaller - size and weight.pdf", "files/nat2/2 Shape, Space and Data/Skill Booklets/Shape, Space and Data - Skill Booklet 5 - Patterns.pdf", "files/nat2/2 Shape, Space and Data/Skill Booklets/Shape, Space and Data - Skill Booklet 6 - Menus and bills.pdf", "files/nat2/2 Shape, Space and Data/Skill Booklets/Shape, Space and Data - Skill Booklet 7 - Making a bar graph.pdf", "files/nat2/2 Shape, Space and Data/Skill Booklets/Shape, Space and Data - Skill Booklet 8 - Most likely - chance.pdf", "files/nat2/3 Money/Money - Topic page.html", "files/nat2/3 Money/Numeracy Booklet/Money - Numeracy Booklet.pdf", "files/nat2/3 Money/Practice Worksheets/Money - Practice Worksheet 1 - Counting the Tin.pdf", "files/nat2/3 Money/Practice Worksheets/Money - Practice Worksheet 2 - Counting the Tin (2).pdf", "files/nat2/3 Money/Practice Worksheets/Money - Practice Worksheet 3 - Adding Up Lunch.pdf", "files/nat2/3 Money/Practice Worksheets/Money - Practice Worksheet 4 - Paying With Notes and Coins.pdf", "files/nat2/3 Money/Practice Worksheets/Money - Practice Worksheet 5 - Working Out Change.pdf", "files/nat2/3 Money/Practice Worksheets/Money - Practice Worksheet 6 - Travel Costs.pdf", "files/nat2/3 Money/Practice Worksheets/Money - Practice Worksheet 7 - Travel Costs (2).pdf", "files/nat2/4 Time/Numeracy Booklet/Time - Numeracy Booklet.pdf", "files/nat2/4 Time/Skill Booklets/Time - Skill Booklet 1 - Days and months.pdf", "files/nat2/4 Time/Skill Booklets/Time - Skill Booklet 2 - O'clock and half past.pdf", "files/nat2/4 Time/Skill Booklets/Time - Skill Booklet 3 - Quarter past and quarter to.pdf", "files/nat2/4 Time/Skill Booklets/Time - Skill Booklet 4 - Putting times in order.pdf", "files/nat2/4 Time/Skill Booklets/Time - Skill Booklet 5 - Calendars - counting days.pdf", "files/nat2/4 Time/Skill Booklets/Time - Skill Booklet 6 - How long does it take.pdf", "files/nat2/4 Time/Time - Topic page.html", "files/nat2/5 Measurement/Measurement - Topic page.html", "files/nat2/5 Measurement/Numeracy Booklet/Measurement - Numeracy Booklet.pdf", "files/nat2/5 Measurement/Skill Booklets/Measurement - Skill Booklet 1 - Choosing the right tool.pdf", "files/nat2/5 Measurement/Skill Booklets/Measurement - Skill Booklet 2 - Length.pdf", "files/nat2/5 Measurement/Skill Booklets/Measurement - Skill Booklet 3 - Weight.pdf", "files/nat2/5 Measurement/Skill Booklets/Measurement - Skill Booklet 4 - Capacity.pdf", "files/nat2/5 Measurement/Skill Booklets/Measurement - Skill Booklet 5 - Temperature.pdf", "files/nat5/Assessments/Practice Assessments/Nat5_December_Prelim_Prep_Pack.pdf", "files/nat5/Assessments/Practice Assessments/Nat5_Term1_Assessment_Prep_Pack.pdf", "files/nat5/Homework/Term 1/Term1_Homework_Pupil.pdf", "files/nat5/Homework/Term 2/Term2_Homework_Pupil.pdf", "files/nat5/Revision/december-prelim-revision-pack.pdf", "files/nat5/Revision/formulae-list-pupil.pdf", "files/nat5/Revision/revision-cards.pdf", "files/nat5/topics/algebraic-fractions/algebraic-fractions-explorer.html", "files/nat5/topics/algebraic-fractions/algebraic-fractions-notes.pdf", "files/nat5/topics/algebraic-fractions/algebraic-fractions-topic-page.html", "files/nat5/topics/angles-and-circles/angles-and-circles-explorer.html", "files/nat5/topics/angles-and-circles/angles-and-circles-notes.pdf", "files/nat5/topics/arcs-sectors-and-volume/arcs-sectors-and-volume-explorer.html", "files/nat5/topics/arcs-sectors-and-volume/arcs-sectors-and-volume-notes.pdf", "files/nat5/topics/arcs-sectors-and-volume/arcs-sectors-and-volume-topic-page.html", "files/nat5/topics/changing-the-subject/changing-the-subject-explorer.html", "files/nat5/topics/changing-the-subject/changing-the-subject-notes.pdf", "files/nat5/topics/equations-and-inequations/equations-and-inequations-explorer.html", "files/nat5/topics/equations-and-inequations/equations-and-inequations-notes.pdf", "files/nat5/topics/expanding-and-factorising/expanding-and-factorising-explorer.html", "files/nat5/topics/expanding-and-factorising/expanding-and-factorising-notes.pdf", "files/nat5/topics/expanding-and-factorising/expanding-and-factorising-topic-page.html", "files/nat5/topics/fractions/fractions-explorer.html", "files/nat5/topics/fractions/fractions-notes.pdf", "files/nat5/topics/function-notation/function-notation-explorer.html", "files/nat5/topics/function-notation/function-notation-notes.pdf", "files/nat5/topics/percentages/percentages-explorer.html", "files/nat5/topics/percentages/percentages-notes.pdf", "files/nat5/topics/pythagoras/pythagoras-explorer.html", "files/nat5/topics/pythagoras/pythagoras-notes.pdf", "files/nat5/topics/quadratic-equations/quadratic-equations-notes.pdf", "files/nat5/topics/quadratic-functions/quadratic-functions-notes.pdf", "files/nat5/topics/similarity/similarity-explorer.html", "files/nat5/topics/similarity/similarity-notes.pdf", "files/nat5/topics/simultaneous-equations/balance-scales.html", "files/nat5/topics/simultaneous-equations/simultaneous-equations-explorer.html", "files/nat5/topics/simultaneous-equations/simultaneous-equations-notes.pdf", "files/nat5/topics/simultaneous-equations/simultaneous-equations-topic-page.html", "files/nat5/topics/statistics/statistics-explorer.html", "files/nat5/topics/statistics/statistics-notes.pdf", "files/nat5/topics/straight-line/straight-line-explorer.html", "files/nat5/topics/straight-line/straight-line-notes.pdf", "files/nat5/topics/surds-and-indices/surds-and-indices-explorer.html", "files/nat5/topics/surds-and-indices/surds-and-indices-notes.pdf", "files/nat5/topics/surds-and-indices/surds-and-indices-topic-page.html", "files/nat5/topics/trig-graphs-and-equations/trig-graph-transformations.html", "files/nat5/topics/trig-graphs-and-equations/trig-graphs-and-equations-explorer.html", "files/nat5/topics/trig-graphs-and-equations/trig-graphs-and-equations-notes.pdf", "files/nat5/topics/trigonometry/trigonometry-explorer.html", "files/nat5/topics/trigonometry/trigonometry-notes.pdf", "files/nat5/topics/vectors/vectors-explorer.html", "files/nat5/topics/vectors/vectors-notes.pdf", "files/nat5/topics/vectors/vectors-topic-page.html"]};</script><script src="../../../../assets/embed.js"></script>
+</body>
+</html>
