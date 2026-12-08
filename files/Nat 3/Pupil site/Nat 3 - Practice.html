@@ -376,6 +376,51 @@ ul.ican li{margin:.2rem 0}
 .bwork .work,.bwork .aline{display:none}
 .bwork .tbl{font-size:1rem}
 
+/* ---------- pupil page: interactive 5 a day (five.js) */
+.f5 .f5t{font-size:.95rem}
+.eochips{display:inline-flex;gap:.3rem;flex-wrap:wrap}
+.eochip{font-family:var(--plain);font-size:.8rem;font-weight:700;color:#155E2B;background:#E6F4EA;border:1px solid #9BD3AB;border-radius:999px;padding:.1rem .55rem;cursor:help}
+.f5body{display:flex;flex-wrap:wrap;gap:1rem;align-items:center;margin:.7rem 0}
+.f5q{font-family:var(--font);font-size:1.4rem;line-height:1.55;flex:1 1 320px}
+.f5q.pickq .opts,.f5q.pickq .yn{display:none}
+.f5v svg{max-width:380px;width:100%!important;height:auto}
+.f5ans{display:flex;flex-wrap:wrap;gap:.5rem;align-items:center;margin:.4rem 0}
+.f5lab{font-family:var(--font);font-size:1.1rem}
+.f5in{font:1.3rem var(--font);padding:.35rem .6rem;border:2px solid var(--blue);border-radius:10px;width:min(16rem,100%)}
+.f5ok .f5in{border-color:var(--green);background:#EAF7EE}
+.f5tip{font-size:.9rem}
+.f5pick{font:1.15rem var(--font);border:2px solid var(--blue);background:#fff;color:var(--ink);border-radius:10px;padding:.4rem .9rem;cursor:pointer}
+.f5pick:hover:not(:disabled){background:var(--lblue)}
+.f5pick.is-ok{background:#EAF7EE;border-color:var(--green);color:#155E2B}
+.f5pick.is-no{background:#FDECEA;border-color:#C62828}
+.f5pick:disabled{cursor:default}
+.f5fb{border-radius:10px;padding:.45rem .8rem;margin:.4rem 0;font-size:1.05rem}
+.f5fb.ok{background:#EAF7EE;border:2px solid var(--green)}
+.f5fb.no{background:#FFF4E5;border:2px solid #E6A23C}
+.f5bar{margin:.5rem 0}
+.f5ok{border-top-color:var(--green)}
+.f5hint{background:var(--look);border:2px solid var(--look-line);border-radius:14px;padding:.8rem 1rem;margin:.5rem 0}
+.f5hint h4,.f5sol h4{margin:.2rem 0 .4rem;font-family:var(--font);font-weight:400;font-size:1.1rem;color:#8A5A00}
+.f5keys{margin:0 0 .3rem;padding-left:1.5rem;font-size:1.05rem}
+.f5eg{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:1rem;background:#fff;border-radius:10px;padding:.7rem;margin:.3rem 0 .6rem}
+@media (max-width:900px){.f5eg{grid-template-columns:1fr}}
+.f5eg .f5q{font-size:1.2rem}
+.f5steps{margin:0;padding-left:0;list-style:none;font-size:1.1rem}
+.f5steps li{margin:.25rem 0;padding:.3rem .5rem;border-left:4px solid var(--look-line);background:#FFFCEF}
+.f5steps li.hid{visibility:hidden}
+.stepno{display:inline-block;font-family:var(--font);color:#8A5A00;margin-right:.3rem}
+.f5sol{background:#EAF7EE;border:2px solid #9BD3AB;border-radius:14px;padding:.6rem 1rem;margin:.5rem 0}
+.f5sol h4{color:#155E2B}
+.f5sol ol{margin:0;padding-left:1.5rem}
+.eodet{margin-top:.6rem;font-size:.9rem}
+.eodet summary{cursor:pointer;color:var(--blue)}
+.eodet ul{margin:.3rem 0;padding-left:1.2rem}
+.f5score{font-size:1.05rem;display:flex;align-items:center;gap:.5rem}
+.f5dots{display:inline-flex;gap:.25rem}
+.f5dots i{width:16px;height:16px;border-radius:50%;border:2px solid var(--green);display:inline-block}
+.f5dots i.on{background:var(--green)}
+.f5eg .f5v svg{max-width:260px}
+
 </style>
 </head>
 <body>
@@ -1680,7 +1725,7 @@ skill("n3HowLong", {
   show(p, s) {
     const m = Math.ceil(p.goal / p.each), ex = p.goal % p.each === 0;
     return { q: `${p.n} needs <b>£${p.goal}</b> for ${p.g[0]} and saves <b>£${p.each}</b> a month. How many months? ${B(m, s, "s", "", "months")}`, ans: `${m} months`, wrong: [`${m - 1} months`, `${m + 2} months`], say: x => `Saving £${p.each} a month, £${p.goal} takes ${x}`,
-      steps: [`£${p.goal} ÷ £${p.each} = ${+(p.goal / p.each).toFixed(2)}.`, ex ? "It divides exactly." : `Not a whole number, so ${Math.floor(p.goal / p.each)} months isn't enough: round <b>up</b>.`, `<b>${m} months</b>`] };
+      steps: [`£${p.goal} ÷ £${p.each} = ${+(p.goal / p.each).toFixed(2)}.`, ex ? "It is a whole number." : `It is not a whole number. ${Math.floor(p.goal / p.each)} months is not enough. Round <b>up</b>.`, `<b>${m} months</b>`] };
   }
 });
 
@@ -2253,7 +2298,7 @@ const COURSE = "S3 National 3 Maths";
 
 /* Each week:
    unit   MMD / SSM / NUM          std   Assessment Standards worked on this week
-   app    what to direct pupils to in the app (the main part of each lesson)
+   app    short description of the week's topic work (the main part of each lesson)
    lessons  one per maths day: t title · i one-line instruction · look worked example skill
             a, b practice skills [id, d] (d = 1 more help, 2 standard, 3 challenge) · ch challenge
    aq     assessment-practice questions for the end of each lesson (cycled through the week)
@@ -2370,7 +2415,7 @@ const WEEKS = [
       { t: "Catch-up: money", i: "Practise the questions you still need.", look: "n3NetPay", a: [["n3NetPay", 2], ["n3LeftOver", 2]], b: [["n3SaveEach", 2], ["n3Discount", 2]], ch: ["n3Bonus", 3] },
       { t: "Catch-up: data", i: "Practise the questions you still need.", look: "n3Freq", a: [["n3Freq", 2], ["barRead", 2]], b: [["n3Compare", 2]], ch: ["n3Compare", 3] },
     ], aq: ["mmd1", "mmd3", "mmd6", "mmd8"], tool: "Payslip",
-    vocab: "(whole unit)", watch: "Unit 1 sign-off before Christmas." },
+    vocab: "(whole unit)", watch: "Unit 1 check-in before Christmas: record the Standards each pupil has met." },
 
   /* ------------------------------ TERM 3: SHAPE, SPACE AND MEASURES ------------------------------ */
   { n: 11, mon: "2027-01-04", note: "Starts Tuesday", unit: "SSM", topic: "Time: 12 and 24-hour, time intervals", std: ["2.5"],
@@ -2499,14 +2544,14 @@ const WEEKS = [
       { t: "Catch-up: patterns and scale", i: "Q5 and Q6 practice.", look: "n3Pattern", a: [["n3Pattern", 2]], b: [["n3ScaleMap", 2]], ch: ["n3Pattern", 3] },
     ], aq: ["ssm5", "ssm6", "ssm1", "ssm2"], tool: "Pattern builder",
     vocab: "(whole unit)", watch: "Gather any missing evidence." },
-  { n: 22, mon: "2027-03-22", note: "No Friday", unit: "SSM", topic: "Unit sign-off", std: ["1.1", "1.2", "1.3", "1.4", "2.1", "2.2", "2.3", "2.4", "2.5"],
-    app: "Final sign-off: Unit 2 complete.",
+  { n: 22, mon: "2027-03-22", note: "No Friday", unit: "SSM", topic: "Unit check-in", std: ["1.1", "1.2", "1.3", "1.4", "2.1", "2.2", "2.3", "2.4", "2.5"],
+    app: "Unit check-in: record the Standards each pupil has met.",
     aims: ["Get the unit done"],
     lessons: [
       { t: "Mixed: shape and space", i: "Mixed questions.", look: "n3Perim", a: [["n3Perim", 2], ["n3Vol", 2]], b: [["n3Compass", 2], ["n3Pattern", 2]], ch: ["areaReal", 3] },
       { t: "Mixed: measures", i: "Mixed questions.", look: "n3ScaleMap", a: [["n3ScaleMap", 2], ["n3TimeInt", 2]], b: [["convert", 2], ["n3ScaleFactor", 2]], ch: ["n3TTnext", 3] },
     ], aq: ["ssm5", "ssm6", "ssm3", "ssm4"], tool: "Cuboid",
-    vocab: "(whole unit)", watch: "Q5 and Q6 checkpoint (1.4, 2.3). Unit 2 sign-off before Easter." },
+    vocab: "(whole unit)", watch: "Q5 and Q6 checkpoint (1.4, 2.3). Unit 2 check-in before Easter." },
 
   /* ------------------------------ TERM 4: NUMERACY ------------------------------ */
   { n: 23, mon: "2027-04-12", unit: "NUM", topic: "Whole numbers and money", std: ["1.1", "1.2"],
@@ -2604,7 +2649,7 @@ const WEEKS = [
     vocab: "distance, km, scale, straight line, shortest, measure",
     watch: "Print map pages at 100% (not 'fit to page') or the ruler measurements won't match." },
   { n: 31, mon: "2027-06-07", unit: "NUM", topic: "Unit evidence and catch-up", std: ["1.1", "1.2", "1.3", "1.4", "1.5", "2.1", "2.2", "2.3"],
-    app: "Unit assessment: evidence gathering, corrections, final sign-off. Revision: Managing Money and Data.",
+    app: "Unit assessment: evidence gathering, corrections, unit check-in. Revision: Managing Money and Data.",
     aims: ["Finish the test questions I still need to pass"],
     lessons: [
       { t: "Catch-up: graphs and timetables", i: "Q1 and Q2 practice.", look: "n3LineGraph", a: [["n3LineGraph", 2], ["timetable", 2]], b: [["n3TimeInt", 2]], ch: ["n3Likely", 3] },
@@ -2613,7 +2658,7 @@ const WEEKS = [
       { t: "Revision: money", i: "Payslips, budgets, savings, best deal.", look: "n3NetPay", a: [["n3NetPay", 2], ["n3LeftOver", 2]], b: [["n3SaveEach", 2], ["n3Discount", 2]], ch: ["n3Bonus", 3] },
       { t: "Revision: data", i: "Frequency tables, bar graphs and how many more.", look: "n3Freq", a: [["n3Freq", 2], ["barRead", 2]], b: [["n3Compare", 2]], ch: ["n3Compare", 3] },
     ], aq: ["num1", "num2", "num3", "num4", "num5", "num6"], tool: "Payslip",
-    vocab: "(whole unit)", watch: "Unit 3 sign-off." },
+    vocab: "(whole unit)", watch: "Unit 3 check-in: record the Standards each pupil has met." },
   { n: 32, mon: "2027-06-14", unit: "NUM", topic: "Revision: all three units", std: [],
     app: "Revision: Shape, Space and Measures. Revision: Numeracy. Mixed papers.",
     aims: ["Revise money and data", "Revise shape, space and measures", "Revise numeracy"],
@@ -2626,7 +2671,7 @@ const WEEKS = [
     ], aq: ["mmd1", "ssm4", "num4", "mmd8", "ssm1"], tool: "Payslip",
     vocab: "(whole course)", watch: "" },
   { n: 33, mon: "2027-06-21", note: "Last week", unit: "NUM", topic: "Course finish", std: [],
-    app: "Review, any re-sits, feedback: course complete.",
+    app: "Review and feedback.",
     aims: ["Finish any outstanding evidence", "Look back at the year"],
     lessons: [
       { t: "Mixed revision 1", i: "Mixed questions.", look: "n3PercOf", a: [["n3PercOf", 2], ["n3Vol", 2]], b: [["n3TimeInt", 2], ["n3SaveEach", 2]], ch: ["n3Discount", 3] },
@@ -2649,7 +2694,7 @@ const FIVE = [
 
 /* ===================================================================
    APP: calendar, day view (board), printing, extra practice, teaching guide, tools
-   Each lesson in the Nat 3 course:  5 a day (≤ 10 min) → the app (main part) →
+   Each lesson in the Nat 3 course:  5 a day (≤ 10 min) → topic practice sheet (main part) →
    one or two assessment-style questions at the end.
    =================================================================== */
 const LS = { days: "n3-planner-days-v1", swap: "n3-planner-swap-v1", opt: "n3-planner-opt-v1" };
@@ -2721,7 +2766,7 @@ function fivePage(x) {
   return h + `</div>${pageFoot(`${COURSE} · 5 a day`, dateLabel(x, true))}</section>`;
 }
 
-/* ---------- topic page (goes with the app work) */
+/* ---------- topic page (the main part of the lesson) */
 function lookBox(id, key) {
   const sk = SK[id], p = seeded(key, () => sk.gen(1)), o = sk.show(p, true);
   return `<span class="ptag look">Look</span><div class="lookbox">${o.vis ? `<div class="lv">${o.vis}</div>` : ""}<div class="lt"><div class="lq">${o.q}</div><ol>${o.steps.map(s => `<li>${s}</li>`).join("")}</ol></div></div>`;
@@ -2731,7 +2776,7 @@ function topicPage(x, pl) {
   return `<section class="page" data-day="${x}" data-sec="${esc(lessonName(pl))}">${pageHead(lessonName(pl), l.i, x)}<div class="body">${lookBox(l.look, key + "|look")}
     <span class="ptag turn">Your turn</span><div class="qs">${fill(l.a.concat(l.b), key + "|a")}</div>
     <span class="ptag ch">★ Challenge</span><div class="chq">${qRow(l.ch[0], l.ch[1], key + "|ch", "★", false, "keep")}</div>
-    <div class="hdi"><b>How did I do?</b> ${esc(l.t)} <span class="c3"><i></i><i></i><i></i></span></div></div>${pageFoot(`${COURSE} · Week ${w.n}: ${w.topic}`, "Practice to go with the app")}</section>`;
+    <div class="hdi"><b>How did I do?</b> ${esc(l.t)} <span class="c3"><i></i><i></i><i></i></span></div></div>${pageFoot(`${COURSE} · Week ${w.n}: ${w.topic}`, "Topic practice")}</section>`;
 }
 
 /* ---------- assessment practice */
@@ -2936,7 +2981,7 @@ function doPrint(fn) { fn(PR); setTimeout(() => window.print(), 80); }
 function calView() {
   const sel = [...st.sel].sort(), o = st.opt, nowMon = thisWeekMon();
   let h = `<div class="calwrap"><div>`;
-  h += `<div class="card"><h2>Pick the days, then print</h2><p class="muted" style="margin:.2rem 0">Every school day in Comhairle nan Eilean Siar's 2026–27 calendar, with the week's topic and assessment questions from the course schedule. Each lesson: <b>5 a day</b> (10 minutes) → <b>the app</b> (main part) → <b>assessment practice</b> (last part). <b>Click a date</b> to teach that lesson from the board, or <b>tick the boxes</b> to print several days at once. Numbers are made from the date, so a reprint and its answer sheet always match.</p>
+  h += `<div class="card"><h2>Pick the days, then print</h2><p class="muted" style="margin:.2rem 0">Every school day in Comhairle nan Eilean Siar's 2026–27 calendar, with the week's topic and assessment questions from the course schedule. Each lesson: <b>5 a day</b> (10 minutes) → <b>topic practice sheet</b> (main part) → <b>assessment practice</b> (last part). <b>Click a date</b> to teach that lesson from the board, or <b>tick the boxes</b> to print several days at once. Numbers are made from the date, so a reprint and its answer sheet always match.</p>
     <div class="days" style="margin-top:.5rem"><b>Our maths days:</b> ${["Mon", "Tue", "Wed", "Thu", "Fri"].map((d, i) => `<label><input type="checkbox" data-gday="${i}" ${GROUP_DAYS.includes(i) ? "checked" : ""}>${d}</label>`).join("")} <span class="muted" style="font-size:.8rem">Lessons 1, 2, 3… go on these days in order. Saved on this computer.</span></div></div>`;
   TERMS.forEach((t, ti) => {
     const startMon = iso(mondayOf(fromIso(t.from > GROUP_START ? t.from : GROUP_START)));
@@ -2961,7 +3006,7 @@ function calView() {
     <div class="grp"><button class="btn alt sm" data-wk="0">This week</button><button class="btn alt sm" data-wk="1">Next week</button><button class="lnk" id="clr">clear</button></div>
     <div class="chips">${sel.length ? sel.map(x => `<span>${dateLabel(x).replace(/day /, " ")}</span>`).join("") : `<span class="muted" style="background:none">No days ticked yet</span>`}</div>
     <div class="opt">
-      <span class="lab">Pages</span><span><label><input type="checkbox" data-o="five" ${o.five ? "checked" : ""}> 5 a day</label><br><label><input type="checkbox" data-o="topic" ${o.topic ? "checked" : ""}> Topic practice (goes with the app)</label><br><label><input type="checkbox" data-o="aq" ${o.aq ? "checked" : ""}> Assessment practice</label><br><label><input type="checkbox" data-o="hdi" ${o.hdi ? "checked" : ""}> How did I do? (end of week)</label><br><label><input type="checkbox" data-o="ext" ${o.ext ? "checked" : ""}> Extra practice pack for the week</label></span>
+      <span class="lab">Pages</span><span><label><input type="checkbox" data-o="five" ${o.five ? "checked" : ""}> 5 a day</label><br><label><input type="checkbox" data-o="topic" ${o.topic ? "checked" : ""}> Topic practice (main part)</label><br><label><input type="checkbox" data-o="aq" ${o.aq ? "checked" : ""}> Assessment practice</label><br><label><input type="checkbox" data-o="hdi" ${o.hdi ? "checked" : ""}> How did I do? (end of week)</label><br><label><input type="checkbox" data-o="ext" ${o.ext ? "checked" : ""}> Extra practice pack for the week</label></span>
       <span class="lab">Help boxes</span>${seg("aqhelp", String(o.aqhelp), [["true", "On"], ["false", "Off"]])}
       <span class="lab">Level</span>${seg("help", o.help, [["std", "As planned"], ["more", "More help"]])}
       <span class="lab">Numbers</span>${seg("ver", o.ver, [["A", "A"], ["B", "B"], ["C", "C"]])}
@@ -3046,12 +3091,12 @@ function dayView() {
   const opts = WEEKS.map(v => `<optgroup label="Week ${v.n}: ${esc(v.topic)}">${v.lessons.map((l, i) => `<option value="${v.n}.${i}" ${pl.swapped && SWAP[x] === `${v.n}.${i}` ? "selected" : ""}>Wk ${v.n} L${i + 1}: ${esc(l.t)}</option>`).join("")}<option value="${v.n}.-1" ${SWAP[x] === `${v.n}.-1` ? "selected" : ""}>Wk ${v.n}: mixed practice</option></optgroup>`).join("");
   h += `<div class="card"><div class="grp" style="justify-content:space-between"><div class="codes">${w.std.map(c => `<span title="${esc(stdName(w.unit, c))}">${w.unit} ${c}</span>`).join("")}</div>
     <div class="grp"><label class="muted" style="font-size:.9rem">Teach a different lesson today: <select id="swap"><option value="">As planned (${pl.swapped ? "Week " + pl.home.n : esc(lessonName(pl))})</option>${opts}</select></label></div></div>
-    <ol class="flow"><li><b>5 a day</b> <span class="muted">· 10 minutes, then move on</span></li><li><b>The app</b> <span class="muted">· ${esc(w.app)}</span></li><li><b>Assessment practice</b> <span class="muted">· ${AQ[pl.aq].q}: ${esc(AQ[pl.aq].t)}</span></li></ol>
+    <ol class="flow"><li><b>5 a day</b> <span class="muted">· 10 minutes, then move on</span></li><li><b>Topic practice</b> <span class="muted">· ${esc(pl.l.t)}</span></li><li><b>Assessment practice</b> <span class="muted">· ${AQ[pl.aq].q}: ${esc(AQ[pl.aq].t)}</span></li></ol>
     <div class="grp"><button class="btn" id="pr">🖨 Print this day</button><button class="btn alt" id="pa">Print answers</button><button class="btn alt" id="add">${st.sel.has(x) ? "✓ In the print list" : "+ Add to print list"}</button><button class="btn alt" id="ext">Print Week ${pl.home.n} extra practice</button><button class="btn alt" data-guide="${w.n}">Teaching guide for Week ${w.n}</button><button class="btn alt" data-tool="${esc(w.tool)}">🧰 ${esc(w.tool)}</button></div>
     <p class="muted" style="font-size:.82rem;margin:.5rem 0 0">Print settings (pages, help boxes, level, numbers A/B/C, colour) are on the calendar page. Swapping a lesson is saved on this computer only.</p></div>`;
   const F = fiveItems(x), j = st.fq, [fid, fd] = F[j];
   h += `<div class="card lesson"><div class="grp" style="justify-content:space-between"><h3>1 · 5 a day on the board</h3><span class="seg">${F.map((_, i) => `<button data-fq="${i}" aria-pressed="${i === j}">Q${i + 1}</button>`).join("")}</span></div><p class="ins">Same numbers as the printed sheet. Go through the answers together.</p>${exHTML(`five|${x}|${st.opt.ver}|${j}`, fid, helpD(fd), "5 a day", fiveKey(x, j))}</div>`;
-  h += `<div class="card lesson"><h3>2 · Teach it: ${esc(pl.l.t)}</h3><p class="ins">${esc(pl.l.i)} &nbsp;<span class="muted">Then on to the app: ${esc(w.app)}</span></p>${exHTML(`day|${x}|look`, pl.l.look, 1)}</div>`;
+  h += `<div class="card lesson"><h3>2 · Teach it: ${esc(pl.l.t)}</h3><p class="ins">${esc(pl.l.i)}</p>${exHTML(`day|${x}|look`, pl.l.look, 1)}</div>`;
   h += `<div class="card lesson" style="border-top-color:var(--gold)"><h3>3 · Assessment practice: ${AQ[pl.aq].q} ${esc(AQ[pl.aq].t)}</h3><p class="ins">Same numbers as the printed sheet.</p>${aqBoard(pl.aq, aqKey(x, pl.aq), `day|${x}|${st.opt.ver}`)}</div>`;
   h += `<div class="card"><h2>What prints</h2><div class="preview"><div id="pv"></div></div></div>`;
   app.innerHTML = h;
@@ -3091,7 +3136,7 @@ function guideView() {
   WEEKS.forEach(v => { const t = TERMS.find(t => v.mon <= t.to && iso(addDays(fromIso(v.mon), 4)) >= t.from) || TERMS[0]; if (t.name !== lastTerm) { side += `<div class="th">${t.name} · ${UNITS[v.unit]}</div>`; lastTerm = t.name; } side += `<button data-gw="${v.n}" aria-current="${v.n === w.n}"><b>${v.n}</b>${esc(v.topic)}</button>`; });
   side += `</div>`;
   let main = `<div class="card ghead"><h2>Week ${w.n}: ${esc(w.topic)}</h2><div class="codes">${w.std.map(c => `<span>${w.unit} ${c}</span>`).join("")} <span class="muted">w/c ${dateLabel(w.mon)}${w.note ? " · " + w.note : ""}</span></div>
-    <dl><dt>Assessment Standards</dt><dd>${w.std.length ? w.std.map(c => `<b>${c}</b> ${esc(stdName(w.unit, c))}`).join("<br>") : "Revision"}</dd><dt>On the app</dt><dd>${esc(w.app)}</dd><dt>This week</dt><dd>${w.aims.map(esc).join("<br>")}</dd><dt>Assessment practice</dt><dd>${[...new Set(w.aq)].map(a => `${AQ[a].q}: ${esc(AQ[a].t)}`).join("<br>")}</dd><dt>Vocabulary</dt><dd>${esc(w.vocab)}</dd><dt>Watch out for</dt><dd>${esc(w.watch)}</dd><dt>Board tool</dt><dd><button class="lnk" data-tool="${esc(w.tool)}" style="padding:0">${esc(w.tool)}</button></dd></dl>
+    <dl><dt>Assessment Standards</dt><dd>${w.std.length ? w.std.map(c => `<b>${c}</b> ${esc(stdName(w.unit, c))}`).join("<br>") : "Revision"}</dd><dt>This week</dt><dd>${w.aims.map(esc).join("<br>")}</dd><dt>Assessment practice</dt><dd>${[...new Set(w.aq)].map(a => `${AQ[a].q}: ${esc(AQ[a].t)}`).join("<br>")}</dd><dt>Vocabulary</dt><dd>${esc(w.vocab)}</dd><dt>Watch out for</dt><dd>${esc(w.watch)}</dd><dt>Board tool</dt><dd><button class="lnk" data-tool="${esc(w.tool)}" style="padding:0">${esc(w.tool)}</button></dd></dl>
     <div class="grp" style="margin-top:.6rem"><button class="btn alt" id="gext">Preview extra practice pack</button><button class="btn alt" id="pext">🖨 Print extra practice pack</button><button class="btn alt" id="aext">Print its answers</button></div></div>`;
   if (st.gx) main += `<div class="card lesson" style="border-top-color:var(--gold)"><div class="grp" style="justify-content:space-between"><h3>Practise: ${esc(SK[st.gx].t)}</h3><button class="lnk" id="gxc">close</button></div>${exHTML(`gx|${st.gx}`, st.gx, 2, "Try one")}</div>`;
   if (st.gext) main += `<div class="card"><div class="grp" style="justify-content:space-between"><h3 style="margin:0">Extra practice pack (Week ${w.n})</h3><button class="lnk" id="gxe">close</button></div><div class="preview"><div id="pvx"></div></div></div>`;
@@ -3361,20 +3406,12 @@ function pWeekView() {
     <p class="muted" style="margin:.3rem 0">${UNITS[w.unit]}${w.note ? " · " + esc(w.note) : ""}</p>
     <div data-sayid="aims"><h3>This week I'm learning to…</h3><ul class="ican">${w.aims.map(a => `<li>${esc(a)}</li>`).join("")}</ul></div>${sayBtn("aims")}
     ${w.std.length ? `<details><summary>Assessment Standards this week</summary><ul>${w.std.map(c => `<li><b>${w.unit} ${c}</b> ${esc(stdName(w.unit, c))}</li>`).join("")}</ul></details>` : ""}</div>
-    <div class="card"><h3>Each maths lesson</h3><ol class="flow"><li><b>5 a day</b>: five quick questions, no more than 10 minutes.</li><li><b>The app</b>: this week, ${esc(w.app.charAt(0).toLowerCase() + w.app.slice(1))}</li><li><b>Assessment practice</b>: questions like the real unit assessment.</li></ol>
+    <div class="card"><h3>Each maths lesson</h3><ol class="flow"><li><b>5 a day</b>: five quick questions, no more than 10 minutes.</li><li><b>Topic practice</b>: this week, ${esc(w.topic.charAt(0).toLowerCase() + w.topic.slice(1))}.</li><li><b>Assessment practice</b>: questions like the real unit assessment.</li></ol>
     <div class="grp"><button class="btn" data-go="five">Do a 5 a day</button>${w.lessons.map((l, i) => `<button class="btn alt" data-go="topic|${i}">Practise: ${esc(l.t)}</button>`).join("")}${[...new Set(w.aq)].map(a => `<button class="btn alt" data-go="aq|${a}" style="border-color:#B07800;color:#8A5A00">${AQ[a].q}: ${esc(AQ[a].t)}</button>`).join("")}</div></div>
     <div class="card"><h3>Words to know</h3><p>${esc(w.vocab)}</p>${w.watch ? `<p class="muted"><b>Careful:</b> ${esc(w.watch.replace(/Q\d.*?checkpoint[^.]*\.\s*/i, ""))}</p>` : ""}</div>`;
   app.innerHTML = h; bindPupil();
 }
-function pFiveView() {
-  const w = pupilWeek(), x = pupilDay(w), F = fiveItems(x);
-  let h = pupilNav() + `<div class="card"><div class="grp" style="justify-content:space-between"><h2 style="margin:0">5 a day</h2><div class="grp"><button class="btn alt" id="pnew">New questions</button><button class="btn alt" id="pprint">🖨 Print these</button></div></div>
-    <p class="muted">Try each one on paper first. Press <b>🔊 Read aloud</b> to hear it. Stuck? Press <b>Next step</b> for a hint. Then <b>Show answer</b> to check. No more than 10 minutes!</p></div>`;
-  F.forEach(([id, d], j) => { h += `<div class="card lesson"><h3>Question ${j + 1}</h3>${exHTML(`pf|${x}|${st.pn}|${j}`, id, d, "5 a day", `${x}|pupil|${st.pn}|five|${j}`)}</div>`; });
-  app.innerHTML = h; bindPupil();
-  document.getElementById("pnew").onclick = () => { st.pn++; render(); scrollTo(0, 0); };
-  document.getElementById("pprint").onclick = () => doPrint(r => { r.className = "bw"; const save = st.opt.ver; st.opt.ver = `pupil|${st.pn}`; r.innerHTML = fivePage(x).replace(/data-day="[^"]*"/, ""); st.opt.ver = save; });
-}
+/* pFiveView (interactive 5 a day) and pMoreView are in five.js */
 function pTopicView() {
   const w = pupilWeek(), li = st.pl ?? 0, l = w.lessons[li] || w.lessons[0];
   let h = pupilNav() + `<div class="card"><div class="grp" style="justify-content:space-between"><h2 style="margin:0">Practise a topic</h2>${weekPicker(w)}</div>
@@ -3397,8 +3434,250 @@ function pAqView() {
 }
 function render(keepScroll) {
   const y = scrollY;
-  ({ week: pWeekView, five: pFiveView, topic: pTopicView, aq: pAqView, tools: () => { toolsView(); app.insertAdjacentHTML("afterbegin", pupilNav()); bindPupil(); } })[st.view]();
+  ({ week: pWeekView, five: pFiveView, more: pMoreView, topic: pTopicView, aq: pAqView, tools: () => { toolsView(); app.insertAdjacentHTML("afterbegin", pupilNav()); bindPupil(); } })[st.view]();
   if (keepScroll) scrollTo(0, y);
+}
+
+const EO = {
+  "MNU 2-01a": ["Estimate, round and check answers", "I can use my knowledge of rounding to routinely estimate the answer to a problem then, after calculating, decide if my answer is reasonable, sharing my solution with others."],
+  "MNU 2-02a": ["Place value, including decimals", "I have extended the range of whole numbers I can work with and having explored how decimal fractions are constructed, can explain the link between a digit, its place and its value."],
+  "MNU 2-03a": ["Whole number problems", "Having determined which calculations are needed, I can solve problems involving whole numbers using a range of methods, sharing my approaches and solutions with others."],
+  "MNU 2-03b": ["Decimal fraction problems", "I have explored the contexts in which problems involving decimal fractions occur and can solve related problems using a variety of methods."],
+  "MNU 2-07a": ["Fractions, decimals, percentages in everyday contexts", "I have investigated the everyday contexts in which simple fractions, percentages or decimal fractions are used and can carry out the necessary calculations to solve related problems."],
+  "MNU 2-09a": ["Manage money, compare costs, afford", "I can manage money, compare costs from different retailers, and determine what I can afford to buy."],
+  "MNU 2-10a": ["Timetables and time calculations", "I can use and interpret electronic and paper-based timetables and schedules to plan events and activities, and make time calculations as part of my planning."],
+  "MNU 2-11a": ["Estimating measurements", "I can use my knowledge of the sizes of familiar objects or places to assist me when making an estimate of measure."],
+  "MNU 2-11b": ["Units of measure and converting", "I can use the common units of measure, convert between related units of the metric system and carry out calculations when solving problems."],
+  "MNU 2-11c": ["Perimeter, area and volume methods", "I can explain how different methods can be used to find the perimeter and area of a simple 2D shape or volume of a simple 3D object."],
+  "MTH 2-13a": ["Number sequences: explain the rule", "Having explored more complex number sequences, including well-known named number patterns, I can explain the rule used to generate the sequence, and apply it to extend the pattern."],
+  "MTH 2-17c": ["Compass points, directions and routes", "Through practical activities which include the use of technology, I have developed my understanding of the link between compass points and angles and can describe, follow and record directions, routes and journeys using appropriate vocabulary."],
+  "MTH 2-17d": ["Scale in models, maps and plans", "Having investigated where, why and how scale is used and expressed, I can apply my understanding to interpret simple models, maps and plans."],
+  "MNU 2-20a": ["Interpret data and draw conclusions", "Having discussed the variety of ways and range of media used to present data, I can interpret and draw conclusions from the information displayed, recognising that the presentation may be misleading."],
+  "MNU 2-20b": ["Surveys: gather, collate, organise", "I have carried out investigations and surveys, devising and using a variety of methods to gather information and have worked with others to collate, organise and communicate the results in an appropriate way."],
+  "MTH 2-21a / MTH 3-21a": ["Display data with a suitable scale", "I can display data in a clear way using a suitable scale, by choosing appropriately from an extended range of tables, charts, diagrams and graphs, making effective use of technology."],
+  "MNU 2-22a": ["Chance and the vocabulary of probability", "I can conduct simple experiments involving chance and communicate my predictions and findings using the vocabulary of probability."],
+  "MNU 3-01a": ["Round to an appropriate accuracy", "I can round a number using an appropriate degree of accuracy, having taken into account the context of the problem."],
+  "MNU 3-03a": ["Number problems in familiar contexts", "I can use a variety of methods to solve number problems in familiar contexts, clearly communicating my processes and solutions."],
+  "MNU 3-03b": ["Recall number facts", "I can continue to recall number facts quickly and use them accurately when making calculations."],
+  "MNU 3-04a": ["Numbers less than zero", "I can use my understanding of numbers less than zero to solve simple problems in context."],
+  "MNU 3-07a": ["Fractions, decimals, percentages: informed choices", "I can solve problems by carrying out calculations with a wide range of fractions, decimal fractions and percentages, using my answers to make comparisons and informed choices for real-life situations."],
+  "MNU 3-08a": ["Proportion", "Using proportion, I can calculate the change in one quantity caused by a change in a related quantity and solve real-life problems."],
+  "MNU 3-09a": ["Best value", "When considering how to spend my money, I can source, compare and contrast different contracts and services, discuss their advantages and disadvantages, and explain which offer best value to me."],
+  "MNU 3-09b": ["Budgeting and planning for future expenses", "I can budget effectively, making use of technology and other methods, to manage money and plan for future expenses."],
+  "MNU 3-10a": ["Journey times", "Using simple time periods, I can work out how long a journey will take, the speed travelled at or distance covered, using my knowledge of the link between time, speed and distance."],
+  "MNU 3-11a": ["Measure: units, accuracy, area and volume formulae", "I can solve practical problems by applying my knowledge of measure, choosing the appropriate units and degree of accuracy for the task and using a formula to calculate area or volume when required."],
+  "MTH 3-11b": ["Compound area and volume", "Having investigated different routes to a solution, I can find the area of compound 2D shapes and the volume of compound 3D objects, applying my knowledge to solve practical problems."],
+  "MTH 3-13a": ["Number sequences: find and use a rule", "Having explored number sequences, I can establish the set of numbers generated by a given rule and determine a rule for a given sequence, expressing it using appropriate notation."],
+  "MTH 3-15b": ["Simple formulae", "I can create and evaluate a simple formula representing information contained in a diagram, problem or statement."],
+  "MTH 3-17b": ["Maps, plans and scale drawings", "Having investigated navigation in the world, I can apply my understanding of bearings and scale to interpret maps and plans and create accurate plans, and scale drawings of routes and journeys."],
+  "MTH 3-17c": ["Scale: enlarging and reducing", "I can apply my understanding of scale when enlarging or reducing pictures and shapes, using different methods, including technology."],
+  "MNU 3-20a": ["Interpret information: robust, vague or misleading", "I can work collaboratively, making appropriate use of technology, to source information presented in a range of ways, interpret what it conveys and discuss whether I believe the information to be robust, vague or misleading."],
+  "MNU 3-22a": ["Probability of a simple event", "I can find the probability of a simple event happening and explain why the consequences of the event, as well as its probability, should be considered when making choices."],
+};
+const FIVE_INFO = {
+  n3RoundDec: [["MNU 3-01a"], "Numeracy 1.1, 1.4"], fracAmount: [["MNU 2-07a"], "SS&M Q4; Numeracy 1.2"],
+  n3PercOf: [["MNU 3-07a"], "MMD 1.1, 1.4; Numeracy 1.2"], n3BestValue: [["MNU 3-09a", "MNU 3-07a"], "MMD 1.4"],
+  n3TimeInt: [["MNU 2-10a"], "SS&M 2.5; Numeracy 1.2"], n3Perim: [["MNU 2-11c"], "SS&M 1.1"],
+  n3Vol: [["MNU 3-11a", "MTH 3-15b"], "SS&M 1.2, 2.2"], n3ScaleDraw: [["MTH 2-17d", "MTH 3-17b"], "SS&M 2.3, 2.4"],
+  n3Prob: [["MNU 3-22a"], "Numeracy 2.3"], n3DecOrder: [["MNU 2-02a"], "Numeracy 1.1"],
+  n3EstMeasure: [["MNU 2-11a"], "SS&M 2.1; Numeracy 1.1"], n3SaveEach: [["MNU 3-09b"], "MMD 1.3"],
+  ampm24: [["MNU 2-10a"], "SS&M 2.5; Numeracy 1.1"], areaLB: [["MNU 2-11c", "MNU 3-11a"], "SS&M 1.1"],
+  n3DecMoney: [["MNU 2-03b", "MNU 2-09a"], "MMD 1.1, 1.2; Numeracy 1.2"], n3NetPay: [["MNU 2-09a", "MNU 3-09b"], "MMD 1.1"],
+  n3Compass: [["MTH 2-17c"], "SS&M 1.3"], convert: [["MNU 2-11b"], "SS&M 2.1; Numeracy 1.1"],
+  n3Discount: [["MNU 3-07a", "MNU 3-09a"], "MMD 1.4"], n3ScaleMap: [["MTH 3-17b"], "SS&M 2.3; Numeracy 1.4"],
+  n3Likely: [["MNU 3-22a"], "Numeracy 2.3"], n3SavedIn: [["MNU 3-09b"], "MMD 1.3"], n3Pattern: [["MTH 3-13a"], "SS&M 1.4"],
+};
+/* ===================================================================
+   PUPIL 5 A DAY (course website only; loaded after pupil.js)
+   Each question: Es and Os it practises, a box to type the answer and Check,
+   a Hint (key steps + a worked example shown one step at a time),
+   Show answer (full solution), and "More like this" (endless practice of that type).
+   EO and FIVE_INFO are copied in by build_planner.py from build_schedule_doc.js,
+   so the website and the course schedule document always match.
+   Keep all wording short and plain (reading age 10: check_reading_age.js).
+   =================================================================== */
+
+/* key steps for each 5 a day question type (the method, before the worked example) */
+const KEY_STEPS = {
+  n3RoundDec: ["Find the digit you are rounding to.", "Look at the next digit along.", "5 or more: round up. 4 or less: keep it the same."],
+  fracAmount: ["Divide by the bottom number.", "That gives you one part.", "Times by the top number."],
+  n3PercOf: ["Find 10% first: divide by 10.", "Build the percent you need from 10%.", "5% is half of 10%. 1% is divide by 100."],
+  n3BestValue: ["Find the price for one in each deal.", "Divide the price by how many you get.", "The cheaper price for one is the better value."],
+  n3TimeInt: ["Count on from the start time to the next hour.", "Count on from there to the end time.", "Add the jumps together."],
+  n3Perim: ["Perimeter is the distance all the way round.", "A rectangle has two long sides and two short sides.", "Add all four sides."],
+  n3Vol: ["Volume = length × breadth × height.", "Times the three numbers.", "The answer is in cubes, like cm³."],
+  n3ScaleDraw: ["Read the scale. What does 1 cm stand for?", "Times each length on the drawing by that.", "Give both real lengths."],
+  n3Prob: ["Top number: how many you want.", "Bottom number: how many there are in total.", "Write it as a fraction: top / bottom."],
+  n3DecOrder: ["Line up the decimal points.", "Fill any gaps with zeros.", "Compare digit by digit, from the left."],
+  n3EstMeasure: ["Think of something you know.", "A door is about 2 m tall. A bag of sugar is 1 kg.", "Pick the answer that makes sense."],
+  n3SaveEach: ["Find the total you need to save.", "Divide it by the number of months.", "Check: your answer × the months = the total."],
+  ampm24: ["am is the morning. pm is after 12 noon.", "pm to 24-hour time: add 12 to the hour.", "24-hour to pm: take 12 off the hour.", "24-hour time has 4 digits, like 09:15."],
+  areaLB: ["Area = length × breadth.", "Times the two sides.", "The answer is in squares, like cm²."],
+  n3DecMoney: ["Line up the decimal points.", "Add or take away, starting from the right.", "Put the £ sign and the point in your answer."],
+  n3NetPay: ["Gross pay is the pay before anything is taken off.", "Deductions are the money taken off.", "Net pay = gross pay − deductions."],
+  n3Compass: ["Picture the compass: N, NE, E, SE, S, SW, W, NW.", "90° is a quarter turn. 45° is half of that.", "Clockwise is the way clock hands go."],
+  convert: ["Know the link: 1 m = 100 cm, 1 km = 1000 m, 1 kg = 1000 g, 1 l = 1000 ml.", "Big unit to small unit: times.", "Small unit to big unit: divide."],
+  n3Discount: ["Find the discount. 10% is divide by 10.", "Take the discount off the price.", "Compare the two prices. Pick the cheaper one."],
+  n3ScaleMap: ["Read the scale. What does 1 cm stand for?", "Times the map length by that.", "Use the unit from the scale."],
+  n3Likely: ["Less than 50%: unlikely.", "Exactly 50%: even chance.", "More than 50%: likely."],
+  n3SavedIn: ["The same amount is saved each time.", "Times the amount by the number of months or weeks."],
+  n3Pattern: ["Find how much it goes up by each time.", "Keep adding that amount.", "Check each number fits the pattern."],
+};
+
+/* ---------- small helpers */
+const f5strip = s => String(s).replace(/<[^>]+>/g, "").replace(/\s+/g, " ").trim();
+const f5core = a => String(a).replace(/\s*\(.*\)\s*$/, "").trim();       // "5 for £2.85 (57p each)" -> "5 for £2.85"
+const f5nums = s => (String(s).match(/\d+(?:\.\d+)?/g) || []).map(Number);
+const f5norm = s => String(s).toLowerCase().replace(/north/g, "n").replace(/south/g, "s").replace(/east/g, "e").replace(/west/g, "w").replace(/[^a-z0-9.]/g, "");
+const F5SALT = Math.random().toString(36).slice(2, 7);                     // new "more practice" questions each visit
+
+/* is the typed answer t the same as the answer a? */
+function f5same(a, t) {
+  a = String(a); t = String(t).trim();
+  const fa = a.match(/^(\d+)\/(\d+)$/);                                     // fractions: any equal fraction counts
+  if (fa) { const ft = t.match(/(\d+)\s*(?:\/|out of)\s*(\d+)/i); return !!ft && +ft[2] > 0 && Math.abs(fa[1] / fa[2] - ft[1] / ft[2]) < 1e-9; }
+  if (/:/.test(a)) t = t.replace(/(\d)\s*[.\s]\s*(\d\d)(?!\d)/, "$1:$2").replace(/^(\d{1,2})(\d\d)(?!\d)/, "$1:$2");   // 14.35 / 1435 -> 14:35
+  const na = f5nums(a);
+  if (!na.length) return f5norm(a) === f5norm(t);
+  let nt = f5nums(t.replace(/(\d),(\d{3})\b/g, na.length > 1 ? "$1,$2" : "$1$2"));
+  if (/£/.test(a) && !/£/.test(t) && /\d\s*p\b/i.test(t) && nt.length === 1) nt = [nt[0] / 100];   // typed 824p for £8.24
+  if (na.length !== nt.length || na.some((x, i) => Math.abs(x - nt[i]) > 1e-6)) return false;
+  const ap = (a.match(/\b(am|pm)\b/i) || [])[1];
+  if (ap) { const tp = (t.match(/(?:^|[^a-z])([ap])\.?m\b/i) || [])[1]; if (!tp || tp.toLowerCase() !== ap[0].toLowerCase()) return false; }
+  return true;
+}
+/* mark one answer: "right", "slip" (a common mistake), "wrong", "nopm" (right time, no am/pm) or "empty" */
+function f5mark(o, t) {
+  if (!String(t).trim()) return "empty";
+  const ans = String(o.ans), core = f5core(ans), paren = (ans.match(/\(([^)]*)\)\s*$/) || [])[1];
+  const alts = [core]; if (paren && /^\d/.test(paren)) alts.push(paren);   // "1 h 49 min (109 min)": both count
+  if (alts.some(a => f5same(a, t))) return "right";
+  if (/\b(am|pm)\b/i.test(core) && !/(?:^|[^a-z])[ap]\.?m\b/i.test(t) && f5same(core.replace(/\s*\b(am|pm)\b/i, ""), t.replace(/\s*\b[ap]\.?m\.?/i, ""))) return "nopm";
+  if ((o.wrong || []).some(w => f5same(f5core(w), t))) return "slip";
+  return "wrong";
+}
+/* what kind of answer: pick from options, or type it in */
+function f5kind(id, o) {
+  const box = document.createElement("div"); box.innerHTML = o.q;
+  const opts = box.querySelector(".opts"), yn = box.querySelector(".yn");
+  if (opts) return { pick: [...opts.children].map(x => f5strip(x.innerHTML)) };
+  if (yn) return { pick: ["yes", "no"] };
+  const a = f5core(o.ans);
+  let tip = "Type your answer.";
+  if (/^\d+\/\d+$/.test(a)) tip = "Type a fraction, like 3/7.";
+  else if (id === "n3DecOrder") tip = "Type the numbers in order, with commas.";
+  else if (id === "n3Pattern" && o.nobox) tip = "Type the missing numbers in order, with commas.";
+  else if (/ by /.test(a)) tip = "Type both lengths, like 8 by 6.";
+  else if (id === "n3TimeInt") tip = "Type like 1 h 20 min, or 80 min.";
+  else if (/\b(am|pm)$/.test(a)) tip = "Type the time with am or pm, like 3:45 pm.";
+  else if (/:/.test(a)) tip = "Type the 24-hour time, like 14:35.";
+  else if (/^£/.test(a)) tip = "Type the amount, like £12.50.";
+  else if (id === "n3Compass") tip = "Type a direction, like NE.";
+  return { tip };
+}
+
+/* ---------- Es and Os for a question type */
+function f5eo(id) {
+  const f = typeof FIVE_INFO !== "undefined" && FIVE_INFO[id];
+  if (!f) return { chips: "", more: "" };
+  const [codes, std] = f;
+  return {
+    chips: `<span class="eochips">${codes.map(c => `<span class="eochip" title="${esc(EO[c] ? EO[c][0] : "")}">${c}</span>`).join("")}</span>`,
+    more: `<details class="eodet"><summary>What this practises (Es and Os)</summary><ul>${codes.map(c => `<li><b>${c}</b> ${EO[c] ? `${esc(EO[c][0])}<br><i>“${esc(EO[c][1])}”</i>` : ""}</li>`).join("")}</ul><p class="muted" style="margin:.3rem 0 0">National 3 Assessment Standard: ${esc(std)}</p></details>`,
+  };
+}
+
+/* ---------- one interactive question card */
+st.f5 = st.f5 || {};
+function f5make(id, d, seed) {        // same numbers as the printed sheet when seed is the print key
+  const sk = SK[id];
+  return seeded(seed, () => { const p = sk.gen(d); return { p, q: sk.show(p, "?"), blank: sk.show(p, false), done: sk.show(p, true) }; });
+}
+function f5example(id, d, seed, mine) {   // a different question of the same type
+  for (let k = 0; k < 8; k++) { const e = f5make(id, d, `${seed}|eg${k}`); if (f5strip(e.q.q) !== f5strip(mine.q.q) || k === 7) return e; }
+}
+function f5card(key, id, d, title, seed) {
+  const sk = SK[id], Q = f5make(id, d, seed), o = Q.q, kind = f5kind(id, Q.blank), s = st.f5[key] = st.f5[key] || { v: "", res: null, tries: 0, hint: false, hs: 0, sol: false }, eo = f5eo(id);
+  const ok = s.res === "right", shown = ok || s.sol;
+  const qhtml = kind.pick ? Q.blank.q : o.q;
+  let h = `<div class="card lesson f5 ${ok ? "f5ok" : ""}" data-f5="${key}" data-f5src="${id}¦${d}¦${esc(seed)}">
+    <div class="grp" style="justify-content:space-between"><h3>${title} <span class="muted f5t">· ${esc(sk.t)}</span></h3>${eo.chips}</div>
+    <div class="f5body"><div class="f5q ${kind.pick ? "pickq" : ""}" data-sayid="f5|${key}">${qhtml}</div>${o.vis ? `<div class="f5v">${(shown ? Q.done.vis : o.vis) || o.vis}</div>` : ""}</div>`;
+  if (kind.pick) {
+    h += `<div class="f5ans"><span class="f5lab">Choose:</span>${kind.pick.map(x => `<button class="f5pick ${s.v === x ? (ok ? "is-ok" : "is-no") : ""}" data-f5pick="${esc(x)}" ${ok ? "disabled" : ""}>${esc(x)}</button>`).join("")}</div>`;
+  } else {
+    h += `<div class="f5ans"><label class="f5lab" for="in-${key}">Your answer:</label><input id="in-${key}" class="f5in" data-f5in autocomplete="off" spellcheck="false" value="${esc(s.v)}" ${ok ? "readonly" : ""}>
+      <button class="btn" data-f5a="check" ${ok ? "disabled" : ""}>Check</button><span class="muted f5tip">${kind.tip}</span></div>`;
+  }
+  const FB = {
+    right: `✅ Correct! ${s.tries > 1 ? "Well done for sticking with it." : "Well done."}`,
+    slip: "❌ Not quite. That is a common mistake. Press <b>💡 Hint</b> and try again.",
+    wrong: "❌ Not quite. Check your working and try again, or press <b>💡 Hint</b>.",
+    nopm: "Nearly! Is it <b>am</b> or <b>pm</b>? Add it to your answer.",
+    empty: "Type an answer first.",
+  };
+  if (s.res) h += `<div class="f5fb ${ok ? "ok" : "no"}" role="status">${FB[s.res]}</div>`;
+  h += `<div class="grp f5bar">${sayBtn(`f5|${key}`)}<button class="btn alt" data-f5a="hint" aria-expanded="${s.hint}">💡 ${s.hint ? "Hide hint" : "Hint"}</button>
+    ${shown ? "" : `<button class="btn alt" data-f5a="sol" ${s.tries || s.hint ? "" : `title="Have a go or look at the hint first" disabled`}>Show answer</button>`}
+    <button class="btn alt" data-f5more="${id}|${d}">More like this →</button></div>`;
+  if (s.hint) {
+    const E = f5example(id, d, seed, Q), es = E.q.steps, n = Math.min(s.hs, es.length), ks = KEY_STEPS[id] || [];
+    h += `<div class="f5hint">${ks.length ? `<div data-sayid="f5k|${key}"><h4>Key steps</h4><ol class="f5keys">${ks.map(x => `<li>${x}</li>`).join("")}</ol></div>${sayBtn(`f5k|${key}`)}` : ""}
+      <h4>Worked example</h4><div class="f5eg"><div><div class="f5q" data-sayid="f5e|${key}">${n >= es.length ? E.done.q : E.q.q}</div>${E.q.vis ? `<div class="f5v">${n >= es.length ? E.done.vis || E.q.vis : E.q.vis}</div>` : ""}</div>
+      <ol class="f5steps">${es.map((x, i) => `<li class="${i < n ? "" : "hid"}"><span class="stepno">Step ${i + 1}</span> ${x}</li>`).join("")}</ol></div>
+      <div class="grp">${n < es.length ? `<button class="btn" data-f5a="step">Next step (${n + 1} of ${es.length})</button><button class="btn alt" data-f5a="allsteps">Show all steps</button>` : `<b>Now do the same with your numbers.</b> <button class="btn alt sm" data-f5a="restart">Start the example again</button>`}</div></div>`;
+  }
+  if (shown) h += `<div class="f5sol"><h4>${ok ? "How to do it" : "Answer"}</h4><ol>${Q.done.steps.map(x => `<li>${x}</li>`).join("")}</ol><p><b>Answer: ${esc(f5strip(f5core(o.ans)))}</b></p></div>`;
+  return h + eo.more + `</div>`;
+}
+function f5bind(onCheck) {
+  app.querySelectorAll("[data-f5]").forEach(card => {
+    const key = card.dataset.f5, s = st.f5[key], o = () => { const [id, d, seed] = card.dataset.f5src.split("¦"); return f5make(id, +d, seed).q; };
+    const check = v => { s.v = v; const r = f5mark(o(), v); if (r !== "empty") { s.tries++; if (onCheck) onCheck(s, r); } s.res = r; render(true); if (r !== "right") { const i = document.getElementById(`in-${key}`); if (i) { i.focus(); i.select(); } } };
+    const inp = card.querySelector("[data-f5in]");
+    if (inp) { inp.oninput = () => { s.v = inp.value; }; inp.onkeydown = e => { if (e.key === "Enter") check(inp.value); }; }
+    card.querySelectorAll("[data-f5pick]").forEach(b => b.onclick = () => check(b.dataset.f5pick));
+    card.querySelectorAll("[data-f5a]").forEach(b => b.onclick = () => {
+      const a = b.dataset.f5a;
+      if (a === "check") return check(inp.value);
+      if (a === "hint") s.hint = !s.hint;
+      if (a === "step") s.hs++;
+      if (a === "allsteps") s.hs = 99;
+      if (a === "restart") s.hs = 0;
+      if (a === "sol") s.sol = true;
+      render(true);
+    });
+    card.querySelectorAll("[data-f5more]").forEach(b => b.onclick = () => { const [id, d] = b.dataset.f5more.split("|"); st.more = { id, d: +d, n: 0, right: 0, done: 0, back: st.view }; st.view = "more"; render(); scrollTo(0, 0); });
+  });
+}
+
+/* ---------- 5 a day page */
+function pFiveView() {
+  const w = pupilWeek(), x = pupilDay(w), F = fiveItems(x);
+  const keys = F.map((_, j) => `pf|${x}|${st.pn}|${j}`), got = keys.filter(k => st.f5[k] && st.f5[k].res === "right").length;
+  let h = pupilNav() + `<div class="card"><div class="grp" style="justify-content:space-between"><h2 style="margin:0">5 a day</h2><div class="grp"><button class="btn alt" id="pnew">New questions</button><button class="btn alt" id="pprint">🖨 Print these</button></div></div>
+    <p class="muted" style="margin:.4rem 0">Work it out on paper. Type your answer and press <b>Check</b>. Stuck? Press <b>💡 Hint</b> for the key steps and a worked example. Want more? Press <b>More like this</b>. No more than 10 minutes!</p>
+    <div class="f5score" aria-live="polite"><span class="f5dots">${keys.map(k => `<i class="${st.f5[k] && st.f5[k].res === "right" ? "on" : ""}"></i>`).join("")}</span> <b>${got} out of 5</b> correct${got === 5 ? " 🎉 Brilliant!" : ""}</div></div>`;
+  F.forEach(([id, d], j) => { const seed = `${x}|pupil|${st.pn}|five|${j}`; h += f5card(keys[j], id, d, `Question ${j + 1}`, seed); });
+  app.innerHTML = h; bindPupil(); f5bind();
+  document.getElementById("pnew").onclick = () => { st.pn++; render(); scrollTo(0, 0); };
+  document.getElementById("pprint").onclick = () => doPrint(r => { r.className = "bw"; const save = st.opt.ver; st.opt.ver = `pupil|${st.pn}`; r.innerHTML = fivePage(x).replace(/data-day="[^"]*"/, ""); st.opt.ver = save; });
+}
+
+/* ---------- More like this: endless questions of one type */
+function pMoreView() {
+  const m = st.more, sk = SK[m.id], eo = f5eo(m.id), key = `more|${m.id}|${m.d}|${m.n}`, seed = `more|${F5SALT}|${m.id}|${m.d}|${m.n}`, s = st.f5[key];
+  let h = pupilNav() + `<div class="card"><div class="grp" style="justify-content:space-between"><h2 style="margin:0">More practice: ${esc(sk.t)}</h2><button class="btn alt" id="mback">← Back to ${m.back === "five" ? "5 a day" : "where I was"}</button></div>
+    <div class="grp" style="margin:.5rem 0">${eo.chips}<span class="seg" style="margin-left:auto">${[[1, "More help"], [2, "Standard"], [3, "Challenge"]].map(([v, l]) => `<button data-md="${v}" aria-pressed="${m.d === v}">${l}</button>`).join("")}</span></div>
+    <div class="f5score" aria-live="polite"><b>${m.right} correct</b> out of ${m.done} tried${m.done >= 5 && m.right === m.done ? " · 🌟 Perfect so far!" : ""}</div></div>`;
+  h += f5card(key, m.id, m.d, `Question ${m.n + 1}`, seed);
+  h += `<div class="grp"><button class="btn" id="mnext">${s && (s.res === "right" || s.sol) ? "Next question →" : "Skip to a new question →"}</button></div>`;
+  app.innerHTML = h; bindPupil();
+  f5bind((q, r) => { if (!q.counted) { q.counted = true; m.done++; } if (r === "right" && !q.scored) { q.scored = true; m.right++; } });
+  const next = () => { m.n++; render(); const i = app.querySelector("[data-f5in]"); if (i) i.focus(); };
+  document.getElementById("mnext").onclick = next;
+  document.getElementById("mback").onclick = () => { st.view = m.back || "five"; render(); scrollTo(0, 0); };
+  app.querySelectorAll("[data-md]").forEach(b => b.onclick = () => { m.d = +b.dataset.md; m.n++; render(true); });
 }
 
 render();
