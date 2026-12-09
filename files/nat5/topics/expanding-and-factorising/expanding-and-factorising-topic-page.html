@@ -220,6 +220,41 @@ table.grid td input{width:6.5rem;padding:.35rem .4rem;border:1.5px solid var(--l
 #vocab:fullscreen .ws-list .scr{font-size:2rem}
 
 footer{color:var(--muted);font-size:.85rem;margin-top:3rem}
+
+/* Gap busters */
+.gb-top{display:flex;flex-wrap:wrap;gap:.6rem 1rem;align-items:center;margin-bottom:1rem}
+.gb-pick{display:flex;flex-wrap:wrap;gap:.4rem}
+.gb-chip{border:1.5px solid var(--line);background:var(--paper);border-radius:999px;padding:.35rem .8rem;cursor:pointer;font-size:.92rem;color:var(--ink);display:inline-flex;gap:.35rem;align-items:center}
+.gb-chip[aria-pressed="true"]{background:var(--deep);border-color:var(--deep);color:#fff;font-weight:700}
+.gb-chip .tick{color:var(--good);font-weight:700}
+.gb-chip[aria-pressed="true"] .tick{color:var(--sand)}
+.gb-score{margin-left:auto;font-family:var(--head);color:var(--muted);font-size:.95rem}
+.gb-head{display:flex;flex-wrap:wrap;gap:.5rem 1rem;align-items:baseline}
+.gb-head h3{font-size:1.3rem;color:var(--deep)}
+.gb-steps{font-size:.85rem;font-weight:700;color:var(--sea);background:var(--sea-soft);border-radius:999px;padding:.1rem .6rem}
+.gb-seen{color:var(--muted);font-size:.92rem;margin:.4rem 0 1rem;border-left:4px solid var(--sand);padding:.2rem 0 .2rem .7rem}
+.gb-seen b{color:var(--ink)}
+.gb-cols{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:1rem}
+.gb-part{border:1px solid var(--line);border-radius:8px;padding:1rem;background:#FBFCFC;min-width:0}
+.gb-part h4{font-family:var(--head);font-size:1.05rem;color:var(--deep);margin:0;display:flex;align-items:center;gap:.5rem}
+.gb-n{display:inline-grid;place-items:center;width:1.6rem;height:1.6rem;border-radius:50%;background:var(--deep);color:#fff;font-size:.85rem}
+.gb-part .sub{color:var(--muted);margin:.3rem 0 .75rem;font-size:.92rem}
+.gb-q{font-family:var(--head);font-weight:700;color:var(--deep);font-size:1.1rem;line-height:1.7;margin-bottom:.5rem}
+.gb-lines{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:.35rem}
+.gb-line{width:100%;text-align:left;border:1.5px solid var(--line);background:var(--paper);border-radius:6px;padding:.45rem .7rem;cursor:pointer;font-family:var(--head);font-size:1.05rem;line-height:1.7;color:var(--ink)}
+.gb-line:hover{border-color:var(--sea)}
+.gb-line.right{border-color:var(--bad);background:var(--neg-soft)}
+.gb-line.fine{border-color:var(--good);background:#E3F2E8}
+#gbFix p{margin:.3rem 0 .6rem;line-height:1.7}
+#gbFix .exa{font-family:var(--head);font-weight:700;font-size:1.1rem;color:var(--sea);line-height:1.7}
+#gbFix .tip{background:var(--sand-soft);border-radius:6px;padding:.45rem .7rem;font-size:.95rem;line-height:1.7}
+.gb-bust{margin-top:1rem}
+.gb-qs{margin:0 0 1rem;padding-left:1.4rem;display:flex;flex-direction:column;gap:.9rem}
+.gb-qs li{line-height:1.7}
+.gb-qs .qt{font-family:var(--head);font-weight:600;color:var(--deep);font-size:1.08rem}
+.gb-qs .row{display:flex;flex-wrap:wrap;gap:.5rem;align-items:center;margin-top:.3rem}
+.gb-qs .feedback{margin-top:.2rem;min-height:0}
+.gb-done{background:#E3F2E8;border:1.5px solid var(--good);color:var(--good);font-weight:700;border-radius:8px;padding:.5rem .8rem;margin:0 0 1rem}
 </style>
 <style>#vocab{display:none!important}</style>
 </head>
@@ -236,7 +271,7 @@ footer{color:var(--muted);font-size:.85rem;margin-top:3rem}
     <p class="hint">Choose a step to see examples, questions, help and links for that step.</p>
     <div id="seqWrap"></div>
     <div class="whole">
-      <button class="step" data-view="all"><span class="num">★</span><span class="txt">Whole topic<span class="eg">Mixed check in, flashcards, rich tasks</span></span></button>
+      <button class="step" data-view="all"><span class="num">★</span><span class="txt">Whole topic<span class="eg">Mixed check in, flashcards, gap busters, rich tasks</span></span></button>
     </div>
   </aside>
 
@@ -373,6 +408,42 @@ footer{color:var(--muted);font-size:.85rem;margin-top:3rem}
           <button class="btn got" id="fcYes" disabled>Got it</button>
         </div>
         <div class="fc-end" id="fcEnd" hidden></div>
+      </div>
+    </section>
+
+    <section class="block" id="gaps" aria-labelledby="gb-title">
+      <div class="block-head"><h2 id="gb-title">Gap busters</h2><p id="gbSub">The mistakes examiners see most often in this topic. Spot it, fix it, bust it.</p></div>
+      <div class="gb-top">
+        <div class="gb-pick" id="gbPick" role="group" aria-label="Choose a gap"></div>
+        <span class="gb-score" id="gbScore" aria-live="polite"></span>
+      </div>
+      <div class="panel gb" id="gbPanel">
+        <div class="gb-head"><h3 id="gbTitle"></h3><span class="gb-steps" id="gbSteps"></span></div>
+        <p class="gb-seen" id="gbSeen"></p>
+        <div class="gb-cols">
+          <div class="gb-part">
+            <h4><span class="gb-n">1</span>Spot the mistake</h4>
+            <p class="sub">This answer is wrong. Press the line where it first goes wrong.</p>
+            <div class="gb-q" id="gbQ"></div>
+            <ol class="gb-lines" id="gbLines"></ol>
+            <div class="feedback" id="gbSpotFb" role="status"></div>
+          </div>
+          <div class="gb-part">
+            <h4><span class="gb-n">2</span>The fix</h4>
+            <div id="gbFix" hidden></div>
+            <button class="btn alt" id="gbShowFix">Show me the fix</button>
+          </div>
+        </div>
+        <div class="gb-part gb-bust">
+          <h4><span class="gb-n">3</span>Bust it</h4>
+          <p class="sub">Three questions with the same trap. Get all three right to bust this gap.</p>
+          <ol class="gb-qs" id="gbQs"></ol>
+          <div class="btn-row" style="margin-left:0">
+            <button class="btn alt" id="gbNewQs">New questions</button>
+            <button class="btn" id="gbNext">Next gap →</button>
+          </div>
+          <p class="typing" id="gbTyping"></p>
+        </div>
       </div>
     </section>
 
@@ -862,8 +933,8 @@ function showView(v){
   document.querySelectorAll('.step').forEach(b=>b.setAttribute('aria-current',String(b.dataset.view===v)));
   document.querySelectorAll('[data-for]').forEach(s=>s.hidden = s.dataset.for==='vocab' ? !(v==='all'||v==='1.1') : (s.dataset.for==='step')!==isStep);
   const jumps=isStep
-    ? [['examples','Worked examples'],['questions','Questions'],['scaffold','Scaffold'],['flashcards','Flashcards'],['links','Links and files']]
-    : [['questions','Check in'],['flashcards','Flashcards'],['tasks','Rich tasks'],['games','Tools and files']];
+    ? [['examples','Worked examples'],['questions','Questions'],['scaffold','Scaffold'],['flashcards','Flashcards'],...(gapsFor(v).length?[['gaps','Gap busters']]:[]),['links','Links and files']]
+    : [['questions','Check in'],['flashcards','Flashcards'],['gaps','Gap busters'],['tasks','Rich tasks'],['games','Tools and files']];
   document.getElementById('jump').innerHTML=jumps.map(([id,t])=>`<li><a href="#${id}" data-jump>${t}</a></li>`).join('')+
     (isStep?`<li class="stepnav">${at>0?`<button class="btn alt" data-go="${CODES[at-1]}">← Step ${CODES[at-1]}</button>`:''}${at<CODES.length-1?`<button class="btn" data-go="${CODES[at+1]}">Step ${CODES[at+1]} →</button>`:''}</li>`:'');
   const kicker=document.getElementById('kicker'),title=document.getElementById('title'),heroEg=document.getElementById('heroEg');
@@ -884,6 +955,7 @@ function showView(v){
   document.getElementById('chips').hidden=isStep;
   buildDeckMenu(v);
   newChecks();
+  renderGaps(v);
 }
 document.getElementById('jump').addEventListener('click',e=>{
   const g=e.target.closest('[data-go]'); if(g) location.hash='step-'+g.dataset.go;
@@ -1126,6 +1198,226 @@ const wsShowAll=$('wsShowAll');
 wsShowAll.onclick=()=>{const on=wsList.classList.toggle('show');wsShowAll.setAttribute('aria-pressed',on);wsShowAll.textContent=on?'Hide answers':'Show answers';};
 $('wsFull').onclick=()=>{const el=$('vocab');document.fullscreenElement?document.exitFullscreen():el.requestFullscreen&&el.requestFullscreen();};
 wsStart();
+
+/* =====================================================================
+   GAP BUSTERS: the mistakes examiners report most for this topic.
+   Sources: SQA National 5 Mathematics course reports 2024, 2025, 2026;
+   AQA, Pearson (iGCSE) and WJEC GCSE examiner reports.
+   Each gap: spot (wrong working, index of the first wrong line), fix,
+   gen() makes a question {q, a, kind, traps:[{v: wrong answer, m: message}]}.
+   ===================================================================== */
+const GAPS = [
+ {id:'sq', title:'Squaring a bracket', steps:['1.2'],
+  seen:'SQA course report 2024 (paper 1): (√7 + √3)² worked out as 7 + 3. WJEC GCSE report 2025: (2x + 1)² expanded to 4x² + 1.',
+  spot:{q:'Expand (x + 5)²', lines:['(x + 5)²','= x² + 5²','= x² + 25'], wrong:1,
+        why:'Squaring doesn’t share out over a +. (x + 5)² means (x + 5)(x + 5), so there are four products and a middle term.'},
+  fix:{text:'Write the bracket out twice, then multiply every term by every term:\n(x + 5)(x + 5) = x² + 5x + 5x + 25', answer:'x² + 10x + 25',
+       tip:'Quick check: put x = 1. (1 + 5)² = 36, but 1² + 25 = 26, so x² + 25 must be wrong.'},
+  typing:'Type powers with ^, e.g. 4x^2+12x+9.',
+  gen(){const b=pick([1,1,2,3]),a=nz(-9,9),inner=lin(b,a);
+    return {q:`Expand and simplify (${inner})²`,a:polyS([a*a,2*a*b,b*b]),kind:'expand',
+      traps:[{v:polyS([a*a,0,b*b]),m:`That’s the trap: you’ve squared each term and missed the middle term. Write (${inner})(${inner}) and find all four products.`},
+             {v:polyS([-a*a,0,b*b]),m:'Not yet. There’s a middle term, and the last term is a square, so it can’t be negative.'}]};}},
+ {id:'sign', title:'A minus in front of a bracket', steps:['1.1'],
+  seen:'SQA course report 2025 (paper 1): a bracket multiplied out to give x − 4 instead of x + 4. Pearson iGCSE 2024 and WJEC GCSE 2025 reports: not every term in the bracket was multiplied.',
+  spot:{q:'Expand and simplify 5x − 2(x − 4)', lines:['5x − 2(x − 4)','= 5x − 2x − 8','= 3x − 8'], wrong:1,
+        why:'The number outside is −2, not 2. It multiplies every term inside: −2 × −4 = +8.'},
+  fix:{text:'Multiply every term inside by −2, sign included:\n−2 × x = −2x and −2 × −4 = +8\n5x − 2x + 8', answer:'3x + 8',
+       tip:'Circle the number outside with its sign before you start. Then draw an arrow to every term inside.'},
+  typing:'Type your answer simplified, e.g. 3x+8 or 19-6x.',
+  gen(){const k=rnd(2,6),b=rnd(1,4),c=rnd(1,9);
+    if(Math.random()<.6){let a=rnd(2,12);if(a===k*b)a++;
+      return {q:`Expand and simplify ${a}x − ${k}(${lin(b,-c)})`,a:T([[a-k*b,'x'],[k*c,'']]),kind:'expand',
+        traps:[{v:T([[a-k*b,'x'],[-k*c,'']]),m:`That’s the sign trap: −${k} × −${c} = +${k*c}, not −${k*c}.`},
+               {v:T([[a-k*b,'x'],[-c,'']]),m:`The −${k} has to multiply every term in the bracket, including the ${c}.`}]};}
+    const m=rnd(k+1,15);
+    return {q:`Expand and simplify ${m} − ${k}(${lin(b,-c)})`,a:T([[-k*b,'x'],[m+k*c,'']]),kind:'expand',
+      traps:[{v:T([[-k*b,'x'],[m-k*c,'']]),m:`That’s the sign trap: −${k} × −${c} = +${k*c}.`},
+             {v:T([[(m-k)*b,'x'],[-(m-k)*c,'']]),m:`Don’t work out ${m} − ${k} first: multiplying comes before subtracting. Expand −${k}(${lin(b,-c)}) first.`}]};}},
+ {id:'tri', title:'Every term times every term', steps:['1.3'],
+  seen:'Pearson iGCSE report 2025: when expanding three brackets, some candidates multiplied only part of the way, then added the last factor instead of multiplying by it.',
+  spot:{q:'Expand and simplify (x + 2)(x² + 3x − 1)', lines:['x × (x² + 3x − 1) = x³ + 3x² − x','2 × (x² + 3x − 1) = 2x²','= x³ + 5x² − x'], wrong:1,
+        why:'The 2 has to multiply all three terms in the second bracket, not just the first one.'},
+  fix:{text:'x × (x² + 3x − 1) = x³ + 3x² − x\n2 × (x² + 3x − 1) = 2x² + 6x − 2\nCollect like terms.', answer:'x³ + 5x² + 5x − 2',
+       tip:'2 terms × 3 terms = 6 products. Count them before you collect like terms. A grid helps.'},
+  typing:'Type powers with ^, e.g. x^3+5x^2+5x-2.',
+  gen(){const a=nz(-5,5),b=nz(-5,5),c=nz(-6,6);
+    return {q:`Expand and simplify (${lin(1,a)})(${polyS([c,b,1])})`,a:polyS(pmul([a,1],[c,b,1])),kind:'expand',
+      traps:[{v:polyS([0,c,b+a,1]),m:`The ${N(a)} has to multiply every term in the second bracket. There should be 6 products.`},
+             {v:polyS([a,c,b,1]),m:`You’ve added the ${N(a)} instead of multiplying by it. Multiply each term of the second bracket by ${N(a)} too.`}]};}},
+ {id:'hcf', title:'Factorise fully: take out the highest common factor', steps:['2.1'],
+  seen:'AQA GCSE guide to common misunderstandings: 24y² − 20y factorised as y(24y − 20), which isn’t fully factorised. Pearson iGCSE 2024: only part of the common factor taken out.',
+  spot:{q:'Factorise fully 24y² − 20y', lines:['The common factor is y.','= y(24y − 20)'], wrong:0,
+        why:'y is common, but so is 4. The highest common factor is 4y.'},
+  fix:{text:'HCF of 24 and 20 is 4, and both terms have a y, so take out 4y:\n24y² ÷ 4y = 6y and 20y ÷ 4y = 5', answer:'4y(6y − 5)',
+       tip:'When you’ve finished, look inside your bracket. If a number or letter still goes into every term, you’re not done.'},
+  typing:'Use brackets, e.g. 4y(6y-5).',
+  gen(){const L=pick(['x','y','a']);let m,n;do{m=rnd(2,7);n=rnd(1,9);}while(gcd(m,n)!==1);const k=rnd(2,6);
+    return {q:`Factorise fully ${T([[k*m,L+'²'],[-k*n,L]])}`,a:`${k}${L}(${T([[m,L],[-n,'']])})`,kind:'factor',
+      midMsg:`That’s equal, but not fully factorised. Look inside your bracket: something still goes into every term. The HCF is ${k}${L}.`,traps:[]};}},
+ {id:'dots', title:'Difference of two squares', steps:['2.2','2.3'],
+  seen:'Pearson iGCSE report 2025: (x + y) and (x − y) treated as if they were the same bracket. A difference of two squares always has one of each.',
+  spot:{q:'Factorise x² − 49', lines:['x² = x × x and 49 = 7 × 7','= (x − 7)²'], wrong:1,
+        why:'(x − 7)² = x² − 14x + 49. That has a middle term, and x² − 49 doesn’t.'},
+  fix:{text:'a² − b² = (a − b)(a + b), one minus and one plus.\nThe middle terms cancel: −7x + 7x = 0', answer:'(x − 7)(x + 7)',
+       tip:'Check by expanding. If you get a middle term, your signs are wrong.'},
+  typing:'Use brackets, e.g. (x-7)(x+7) or 2(x-3)(x+3).',
+  gen(){const v=rnd(0,2);let k=1,a=rnd(2,12),m=1;
+    if(v===1){k=rnd(2,5);do a=rnd(1,9);while(gcd(k,a)!==1);}
+    if(v===2){m=rnd(2,5);a=rnd(2,7);}
+    const kx=k===1?'x':k+'x',lead=k*k*m,pre=m===1?'':String(m);
+    const traps=[{v:`${pre}(${kx}-${a})^2`,m:'That’s a perfect square: it has a middle term when you expand it. A difference of two squares needs one − and one +.'},
+                 {v:`${pre}(${kx}+${a})^2`,m:'That’s a perfect square: it has a middle term when you expand it. A difference of two squares needs one − and one +.'}];
+    if(m>1) traps.push({v:`(x-${a})(x+${a})`,m:`You’ve lost the common factor ${m}. Take it out first, then factorise what’s left.`});
+    return {q:`Factorise fully ${T([[lead,'x²'],[-m*a*a,'']])}`,a:`${pre}(${kx} − ${a})(${kx} + ${a})`,kind:'factor',traps,
+      midMsg:'Right so far, but it can be factorised further. Common factor first, then look for a difference of two squares.'};}},
+ {id:'cf', title:'Common factor first, and keep it', steps:['3.3','2.3'],
+  seen:'SQA course report 2024 (paper 2): many missed the common factor and went straight to two brackets, losing the factor. SQA reports 2024, 2025 and 2026: basic algebra (rearranging, factorising, simplifying) costs marks in both papers.',
+  spot:{q:'Factorise fully 3x² − 3x − 18', lines:['3x² − 3x − 18','= x² − x − 6','= (x − 3)(x + 2)'], wrong:1,
+        why:'Dividing by 3 changes the expression: x² − x − 6 isn’t equal to 3x² − 3x − 18. You can’t just drop the 3.'},
+  fix:{text:'Take the 3 out as a factor and keep it at the front:\n3(x² − x − 6)\nThen factorise the bracket.', answer:'3(x − 3)(x + 2)',
+       tip:'Factorising isn’t solving an equation. You can only divide both sides of an equation, and there’s no “= 0” here.'},
+  typing:'Use brackets, e.g. 3(x-3)(x+2).',
+  gen(){const k=rnd(2,5);let p,q;do{p=nz(-6,6);q=nz(-6,6);}while(p+q===0);
+    return {q:`Factorise fully ${polyS([k*p*q,k*(p+q),k])}`,a:`${k}(${lin(1,p)})(${lin(1,q)})`,kind:'factor',
+      traps:[{v:`(${lin(1,p)})(${lin(1,q)})`,m:`That’s the trap SQA saw: you’ve lost the common factor ${k}. Expand your answer and you’ll see it isn’t the same as the question.`}],
+      midMsg:'That’s equal, but the bracket still factorises. Find two numbers that multiply to the constant and add to the x coefficient.'};}},
+ {id:'eq', title:'Keep every line equal', steps:['3.2'],
+  seen:'SQA course report 2026 (paper 1): candidates reached the correct brackets, but lines of working that weren’t equal to each other meant they didn’t get full marks. WJEC GCSE 2025: some methods gave a multiple of the correct factors.',
+  spot:{q:'Factorise 2x² + 5x − 3', lines:['2x² + 5x − 3','= x² + 5x − 6','= (x + 6)(x − 1)','= (2x − 1)(x + 3)'], wrong:1,
+        why:'x² + 5x − 6 isn’t equal to 2x² + 5x − 3, so that = sign is false (and so is the next one). Markers don’t give full marks for false = signs, even with the right final answer.'},
+  fix:{text:'Start with (2x   )(x   ) and try the factor pairs of −3, checking the middle term each time.\nDo any side working away from the line, without = signs.', answer:'(2x − 1)(x + 3)',
+       tip:'Only write = between things that really are equal. Expand your final answer to check it gives 2x² + 5x − 3.'},
+  typing:'Use brackets, e.g. (2x-1)(x+3).',
+  gen(){const a=pick([2,3,5]);let p,q;do{p=nz(-7,7);q=nz(-6,6);}while(gcd(a,Math.abs(p))!==1||a*q+p===0);
+    return {q:`Factorise ${polyS([p*q,a*q+p,a])}`,a:`(${lin(a,p)})(${lin(1,q)})`,kind:'factor',
+      traps:[{v:polyS([a*p*q,a*q+p,1]),m:`That multiplies out to ${polyS([a*p*q,a*q+p,1])}, not ${polyS([p*q,a*q+p,a])}. Those aren’t equal. Expand your answer to check it matches the question.`},
+             {v:polyS([p*q,a*q+p,1]),m:`That multiplies out to ${polyS([p*q,a*q+p,1])}: you’ve lost the ${a}x². One bracket needs to start with ${a}x.`}]};}},
+ {id:'cts', title:'Finish completing the square', steps:['4.1','4.2'],
+  seen:'SQA course reports 2024 and 2025 (paper 2): many got the correct bracket with the square but didn’t finish the process. Pearson iGCSE 2025: understand the process rather than relying on a memorised formula.',
+  spot:{q:'Write x² + 6x + 2 in the form (x + p)² + q', lines:['Half of 6 is 3.','(x + 3)² + 2'], wrong:1,
+        why:'(x + 3)² = x² + 6x + 9. That gives 9, but we only want 2, so the 9 has to be taken away.'},
+  fix:{text:'(x + 3)² = x² + 6x + 9\nWe need + 2, not + 9: q = 2 − 9 = −7', answer:'(x + 3)² − 7',
+       tip:'Check by expanding: (x + 3)² − 7 = x² + 6x + 9 − 7 = x² + 6x + 2 ✓'},
+  typing:'Type it like (x+3)^2-7. Fractions are fine: (x+5/2)^2-21/4.',
+  gen(){const b=nz(-10,10),c=nz(-9,12),p=b/2,q=c-p*p;
+    return {q:`Write ${T([[1,'x²'],[b,'x'],[c,'']])} in the form (x + p)² + q`,a:sqForm(p,q),kind:'cts',
+      traps:[{v:sqForm(p,c),m:`You’ve got the bracket, but it isn’t finished. (${sqForm(p,0).slice(1,-2)})² has an extra ${fmtAbs(p*p)} in it, so take ${fmtAbs(p*p)} away from ${N(c)}.`},
+             {v:sqForm(p,c+p*p),m:`Nearly: you added ${fmtAbs(p*p)} instead of taking it away. q = ${N(c)} − ${fmtAbs(p*p)}.`},
+             {v:sqForm(-p,q),m:'Check the sign in the bracket: it’s the same sign as the x term.'}]};}},
+ {id:'tp', title:'Turning point from completed square form', steps:['4.3'],
+  seen:'SQA course report 2024 (paper 2): many didn’t use their completed square from part (a) to find the turning point in part (b). SQA advises learning y = (x + p)² + q graphs alongside completing the square.',
+  spot:{q:'y = (x + 3)² − 7. State the turning point.', lines:['The bracket is (x + 3).','Turning point (3, −7)'], wrong:1,
+        why:'The turning point is where the bracket is 0. x + 3 = 0 when x = −3, not 3.'},
+  fix:{text:'y = (x + p)² + q has turning point (−p, q).\nx + 3 = 0 when x = −3, and then y = 0 − 7', answer:'(−3, −7)',
+       tip:'The x-coordinate has the opposite sign to the number in the bracket. The y-coordinate has the same sign as q.'},
+  typing:'Type coordinates like (-3, -7). Fractions are fine: (5/2, -1/4).',
+  gen(){if(Math.random()<.5){const p=nz(-9,9),q=nz(-9,9);
+      return {q:`y = ${sqForm(p,q)}. State the coordinates of the turning point.`,a:`(${fmt(-p)}, ${fmt(q)})`,pt:[-p,q],kind:'point',
+        traps:[{pt:[p,q],m:'Check the x-coordinate: it makes the bracket equal 0, so it has the opposite sign to the number in the bracket.'}]};}
+    const b=2*nz(-5,5),c=nz(-9,12),p=b/2,q=c-p*p;
+    return {q:`Write y = ${T([[1,'x²'],[b,'x'],[c,'']])} in the form y = (x + p)² + q, then state the coordinates of the turning point.`,long:true,
+      a:`${sqForm(p,q)}, so (${fmt(-p)}, ${fmt(q)})`,pt:[-p,q],kind:'point',
+      traps:[{pt:[p,q],m:'Check the x-coordinate: it makes the bracket equal 0, so it has the opposite sign to the number in the bracket.'},
+             {pt:[-p,c],m:`Your y-coordinate is the constant from the question. Complete the square first: q = ${N(c)} − ${fmtAbs(p*p)}.`}]};}}
+];
+const GB_KEY='n5-expanding-factorising-gapbusters';
+let gbBusted=new Set();try{gbBusted=new Set(JSON.parse(localStorage.getItem(GB_KEY)||'[]'));}catch(e){}
+let gbList=GAPS,gbCur=null;
+const gapsFor=v=>v==='all'?GAPS:GAPS.filter(g=>g.steps.includes(v));
+const stepTag=s=>s.length>1?'Steps '+s.join(', '):'Step '+s[0];
+
+function gbJudge(raw,g){
+  const unread=['no',"I can’t read that. Use ^ for powers, e.g. x^2, and brackets, e.g. (x+3)(x-5)."];
+  if(g.kind==='point'){
+    const parts=raw.replace(/[\s()]/g,'').replace(/[−–]/g,'-').split(',');
+    if(parts.length!==2) return ['no','Type the turning point as coordinates, e.g. (−3, 5).'];
+    const v=parts.map(numVal);if(v.some(isNaN)) return unread;
+    const same=pt=>Math.abs(v[0]-pt[0])<1e-9&&Math.abs(v[1]-pt[1])<1e-9;
+    if(same(g.pt)) return ['ok',`Correct: ${M(g.a)}`];
+    const t=(g.traps||[]).find(t=>same(t.pt));
+    return ['no',t?t.m:'Not yet. The turning point of y = (x + p)² + q is (−p, q).'];
+  }
+  try{for(const t of g.traps||[]) if(equiv(raw,t.v)) return ['no',t.m];}catch(e){return unread;}
+  if(g.kind==='cts'){
+    let ok;try{ok=equiv(raw,g.a);}catch(e){return unread;}
+    if(!ok) return ['no','Not yet. p is half the x coefficient, and q is the constant take away p².'];
+    if(!/^\(x[-+](?:[^()]|\([^()]*\))+\)\^2([-+].+)?$/.test(nrm(raw))) return ['mid','That’s equal, but write it in the form (x + p)² + q.'];
+    return ['ok',`Correct: ${M(g.a)}`];
+  }
+  const r=judge(raw,g);
+  return r[0]==='mid'&&g.midMsg?['mid',g.midMsg]:r;
+}
+
+function gbScore(){
+  const n=gbList.filter(g=>gbBusted.has(g.id)).length;
+  $('gbScore').textContent=`Gaps busted: ${n} of ${gbList.length}`;
+}
+function gbChips(){
+  $('gbPick').innerHTML=gbList.map((g,i)=>`<button class="gb-chip" data-gap="${g.id}" aria-pressed="${g===gbCur}">${i+1}. ${esc(g.title)}${gbBusted.has(g.id)?'<span class="tick" aria-label="busted">✓</span>':''}</button>`).join('');
+}
+function renderGaps(v){
+  gbList=gapsFor(v);
+  $('gaps').hidden=!gbList.length;
+  if(!gbList.length) return;
+  $('gbSub').textContent=v==='all'
+    ?'The mistakes examiners see most often in this topic. Spot it, fix it, bust it.'
+    :'The mistake examiners see most often at this step. Spot it, fix it, bust it.';
+  $('gbPick').hidden=gbList.length<2;
+  showGap(gbList.find(g=>!gbBusted.has(g.id))||gbList[0]);
+}
+function showGap(g){
+  gbCur=g;gbChips();gbScore();
+  $('gbTitle').textContent=g.title;
+  $('gbSteps').textContent=stepTag(g.steps);
+  $('gbSeen').innerHTML=`<b>Seen by examiners:</b> ${M(g.seen)}`;
+  $('gbQ').innerHTML=M(g.spot.q);
+  $('gbLines').innerHTML=g.spot.lines.map((l,i)=>`<li><button class="gb-line" data-line="${i}">${M(l)}</button></li>`).join('');
+  setFb($('gbSpotFb'),'');
+  $('gbFix').innerHTML=`<p>${M(g.fix.text)}</p><div class="exa">Correct answer: ${M(g.fix.answer)}</div><div class="tip">${M(g.fix.tip)}</div>`;
+  $('gbFix').hidden=true;$('gbShowFix').hidden=false;
+  $('gbTyping').textContent=g.typing||'';
+  $('gbNext').hidden=gbList.length<2;
+  gbNewQs();
+}
+function gbNewQs(){
+  const g=gbCur,qs=[],seen=new Set();let guard=0;
+  while(qs.length<3&&guard++<100){const q=g.gen();if(seen.has(q.q))continue;seen.add(q.q);qs.push(q);}
+  g.qs=qs;g.ok=new Set();
+  $('gbQs').innerHTML=qs.map((q,i)=>`<li><div class="qt">${M(q.q)}</div>
+    <div class="row"><input class="ans-in" data-gq="${i}" autocomplete="off" spellcheck="false" aria-label="Answer to question ${i+1}">
+    <button class="btn" data-gcheck="${i}">Check</button><button class="btn alt" data-gshow="${i}">Show answer</button></div>
+    <div class="feedback" data-gfb="${i}" role="status"></div></li>`).join('');
+  document.querySelector('.gb-done')?.remove();
+}
+function gbCheck(i){
+  const g=gbCur,inp=document.querySelector(`[data-gq="${i}"]`),fb=document.querySelector(`[data-gfb="${i}"]`);
+  inp.classList.remove('good','bad');
+  if(!inp.value.trim()){setFb(fb,'Type your answer first.','no');return;}
+  const [st,msg]=gbJudge(inp.value,g.qs[i]);
+  inp.classList.add(st==='no'?'bad':'good');setFb(fb,msg,st);
+  if(st==='ok') g.ok.add(i);
+  if(g.ok.size===g.qs.length&&!document.querySelector('.gb-done')){
+    gbBusted.add(g.id);try{localStorage.setItem(GB_KEY,JSON.stringify([...gbBusted]));}catch(e){}
+    $('gbQs').insertAdjacentHTML('afterend','<p class="gb-done">Gap busted! ✓ All three right.</p>');
+    gbChips();gbScore();
+  }
+}
+$('gbPick').addEventListener('click',e=>{const b=e.target.closest('[data-gap]');if(b)showGap(GAPS.find(g=>g.id===b.dataset.gap));});
+$('gbLines').addEventListener('click',e=>{
+  const b=e.target.closest('[data-line]');if(!b)return;const i=+b.dataset.line;
+  if(i===gbCur.spot.wrong){b.classList.add('right');setFb($('gbSpotFb'),'Found it. '+M(gbCur.spot.why),'ok');$('gbFix').hidden=false;$('gbShowFix').hidden=true;}
+  else{b.classList.add('fine');setFb($('gbSpotFb'),i>gbCur.spot.wrong?'This line follows on from a mistake higher up. Look earlier.':'That line is fine. Keep looking.','mid');}
+});
+$('gbShowFix').onclick=()=>{$('gbFix').hidden=false;$('gbShowFix').hidden=true;
+  $('gbLines').querySelector(`[data-line="${gbCur.spot.wrong}"]`).classList.add('right');setFb($('gbSpotFb'),M(gbCur.spot.why),'mid');};
+$('gbQs').addEventListener('click',e=>{
+  const c=e.target.closest('[data-gcheck]');if(c){gbCheck(+c.dataset.gcheck);return;}
+  const s=e.target.closest('[data-gshow]');if(s){const i=+s.dataset.gshow;setFb(document.querySelector(`[data-gfb="${i}"]`),'Answer: '+M(gbCur.qs[i].a),'mid');}
+});
+$('gbQs').addEventListener('keydown',e=>{const t=e.target.closest('[data-gq]');if(t&&e.key==='Enter')gbCheck(+t.dataset.gq);});
+$('gbNewQs').onclick=gbNewQs;
+$('gbNext').onclick=()=>{const i=gbList.indexOf(gbCur);showGap(gbList[(i+1)%gbList.length]);};
 
 // Fractions written [top|bottom] in the fixed text (rich tasks)
 document.querySelectorAll('.m').forEach(el=>{el.innerHTML=el.innerHTML.replace(/\[([^\[\]|]*)\|([^\[\]]*)\]/g,'<span class="fr"><span>$1</span><span>$2</span></span>');});
