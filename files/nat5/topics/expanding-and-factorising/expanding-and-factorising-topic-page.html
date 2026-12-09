@@ -221,6 +221,11 @@ table.grid td input{width:6.5rem;padding:.35rem .4rem;border:1.5px solid var(--l
 
 footer{color:var(--muted);font-size:.85rem;margin-top:3rem}
 
+/* Learn: the topic explorer shown inside the page */
+.learn-how{margin:0 0 1rem;padding-left:1.3rem;color:var(--muted);font-size:.95rem;line-height:1.6}
+.learn-how b{color:var(--ink)}
+#learnFrame{display:block;width:100%;height:420px;border:0;background:transparent}
+
 /* Gap busters */
 .gb-top{display:flex;flex-wrap:wrap;gap:.6rem 1rem;align-items:center;margin-bottom:1rem}
 .gb-pick{display:flex;flex-wrap:wrap;gap:.4rem}
@@ -282,6 +287,18 @@ footer{color:var(--muted);font-size:.85rem;margin-top:3rem}
       <p class="eg" id="heroEg"></p>
       <ul class="jump" id="jump"></ul>
     </div>
+
+    <section class="block" id="learn" aria-labelledby="learn-title">
+      <div class="block-head"><h2 id="learn-title">Learn</h2><p id="learnSub">Work through an example one step at a time.</p></div>
+      <div class="panel learn">
+        <ol class="learn-how">
+          <li>Read the question and try the first step yourself.</li>
+          <li>Press <b>Next step</b> (or press W) to check it and see the next line.</li>
+          <li>Press <b>New example</b> for different numbers, or pick another kind of example from the list.</li>
+        </ol>
+        <iframe id="learnFrame" title="Worked example, step by step" src="expanding-and-factorising-explorer.html#embed"></iframe>
+      </div>
+    </section>
 
     <section class="block" id="examples" data-for="step" aria-labelledby="ex-title">
       <div class="block-head"><h2 id="ex-title">Worked examples</h2><p>Read these first, step by step.</p></div>
@@ -520,8 +537,6 @@ footer{color:var(--muted);font-size:.85rem;margin-top:3rem}
     <section class="block" id="games" data-for="all" aria-labelledby="gm-title">
       <div class="block-head"><h2 id="gm-title">Tools and files</h2><p>Practice for the whole topic.</p></div>
       <div class="cards">
-        <div class="card"><span class="kind">Explorer</span><h3>Expanding and factorising explorer</h3><p>Worked examples revealed one step at a time, and practice questions with worked solutions under every tab.</p>
-          <a class="open" href="expanding-and-factorising-explorer.html" target="_blank" rel="noopener">Open explorer</a></div>
         <div class="card"><span class="kind">Notes</span><h3>Expanding and factorising: pupil notes</h3><p>Key facts, Examples 1–17 each with a “Your turn”, a test-yourself table and answers.</p>
           <a class="open" href="expanding-and-factorising-notes.pdf" target="_blank" rel="noopener">Open file</a></div>
         <div class="card"><span class="kind">Website</span><h3>Desmos graphing calculator</h3><p>Type in y = x² − 6x + 14 to see the turning point. Compare it with (x − 3)² + 5.</p>
@@ -584,10 +599,7 @@ const FILES = [
   {steps:["3.3"], kind:"Notes", title:"Pupil notes: Example 13", path:"expanding-and-factorising-notes.pdf"},
   {steps:["4.1"], kind:"Notes", title:"Pupil notes: Examples 14–15", path:"expanding-and-factorising-notes.pdf"},
   {steps:["4.2"], kind:"Notes", title:"Pupil notes: Example 16", path:"expanding-and-factorising-notes.pdf"},
-  {steps:["4.3"], kind:"Notes", title:"Pupil notes: Example 17", path:"expanding-and-factorising-notes.pdf"},
-  {steps:["1.1","1.2","1.3"], kind:"Explorer", title:"Explorer: Expanding tab", path:"expanding-and-factorising-explorer.html"},
-  {steps:["2.1","2.2","2.3","3.1","3.2","3.3"], kind:"Explorer", title:"Explorer: Factorising tab", path:"expanding-and-factorising-explorer.html"},
-  {steps:["4.1","4.2","4.3"], kind:"Explorer", title:"Explorer: Completing the square tab", path:"expanding-and-factorising-explorer.html"}
+  {steps:["4.3"], kind:"Notes", title:"Pupil notes: Example 17", path:"expanding-and-factorising-notes.pdf"}
 ];
 
 /* Worked examples (from the pupil notes and the teacher sequence) */
@@ -933,8 +945,8 @@ function showView(v){
   document.querySelectorAll('.step').forEach(b=>b.setAttribute('aria-current',String(b.dataset.view===v)));
   document.querySelectorAll('[data-for]').forEach(s=>s.hidden = s.dataset.for==='vocab' ? !(v==='all'||v==='1.1') : (s.dataset.for==='step')!==isStep);
   const jumps=isStep
-    ? [['examples','Worked examples'],['questions','Questions'],['scaffold','Scaffold'],['flashcards','Flashcards'],...(gapsFor(v).length?[['gaps','Gap busters']]:[]),['links','Links and files']]
-    : [['questions','Check in'],['flashcards','Flashcards'],['gaps','Gap busters'],['tasks','Rich tasks'],['games','Tools and files']];
+    ? [['learn','Learn'],['examples','Worked examples'],['questions','Questions'],['scaffold','Scaffold'],['flashcards','Flashcards'],...(gapsFor(v).length?[['gaps','Gap busters']]:[]),['links','Links and files']]
+    : [['learn','Learn'],['questions','Check in'],['flashcards','Flashcards'],['gaps','Gap busters'],['tasks','Rich tasks'],['games','Tools and files']];
   document.getElementById('jump').innerHTML=jumps.map(([id,t])=>`<li><a href="#${id}" data-jump>${t}</a></li>`).join('')+
     (isStep?`<li class="stepnav">${at>0?`<button class="btn alt" data-go="${CODES[at-1]}">← Step ${CODES[at-1]}</button>`:''}${at<CODES.length-1?`<button class="btn" data-go="${CODES[at+1]}">Step ${CODES[at+1]} →</button>`:''}</li>`:'');
   const kicker=document.getElementById('kicker'),title=document.getElementById('title'),heroEg=document.getElementById('heroEg');
@@ -956,6 +968,7 @@ function showView(v){
   buildDeckMenu(v);
   newChecks();
   renderGaps(v);
+  renderLearn(v);
 }
 document.getElementById('jump').addEventListener('click',e=>{
   const g=e.target.closest('[data-go]'); if(g) location.hash='step-'+g.dataset.go;
@@ -1198,6 +1211,30 @@ const wsShowAll=$('wsShowAll');
 wsShowAll.onclick=()=>{const on=wsList.classList.toggle('show');wsShowAll.setAttribute('aria-pressed',on);wsShowAll.textContent=on?'Hide answers':'Show answers';};
 $('wsFull').onclick=()=>{const el=$('vocab');document.fullscreenElement?document.exitFullscreen():el.requestFullscreen&&el.requestFullscreen();};
 wsStart();
+
+/* =====================================================================
+   LEARN: the explorer (built by Course planning/explorer-maker) shown at the top.
+   Each step opens the matching explorer tab and example ("type" = start of
+   the example's name in the explorer's list). Whole topic shows all tabs.
+   ===================================================================== */
+const LEARN = {
+  "1.1":['expand','Expand and simplify single brackets'], "1.2":['expand','Double brackets'], "1.3":['expand','A bracket times a trinomial'],
+  "2.1":['factorise','Common factor'], "2.2":['factorise','Difference of two squares'], "2.3":['factorise','Factorise fully'],
+  "3.1":['factorise','Trinomial x² + bx + c'], "3.2":['factorise','Trinomial ax² + bx + c'], "3.3":['factorise','Factorise fully'],
+  "4.1":['square','Even b'], "4.2":['square','Odd b'], "4.3":['square','Turning point']
+};
+const learnFrame=document.getElementById('learnFrame'),learnBase=learnFrame.getAttribute('src').split('#')[0];
+function renderLearn(v){
+  const p=new URLSearchParams();p.set('embed','');
+  if(LEARN[v]){p.set('tab',LEARN[v][0]);p.set('type',LEARN[v][1]);}
+  learnFrame.src=learnBase+'#'+p.toString();
+  document.getElementById('learnSub').textContent=LEARN[v]
+    ?'Work through an example for this step, one line at a time.'
+    :'Choose Expanding, Factorising or Completing the square, then work through an example one line at a time.';
+}
+window.addEventListener('message',e=>{
+  if(e.source===learnFrame.contentWindow&&e.data&&e.data.explorerHeight) learnFrame.style.height=Math.ceil(e.data.explorerHeight)+8+'px';
+});
 
 /* =====================================================================
    GAP BUSTERS: the mistakes examiners report most for this topic.
