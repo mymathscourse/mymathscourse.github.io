@@ -219,6 +219,52 @@ svg.fig{display:block;width:100%;max-width:250px;height:auto;margin:.4rem 0 .2re
 #vocab:fullscreen .ws-list .scr{font-size:2rem}
 
 footer{color:var(--muted);font-size:.85rem;margin-top:3rem}
+
+/* Learn: the topic explorer shown inside the page */
+.learn-how{margin:0 0 1rem;padding-left:1.3rem;color:var(--muted);font-size:.95rem;line-height:1.6}
+.learn-how b{color:var(--ink)}
+#learnFrame{display:block;width:100%;height:420px;border:0;background:transparent}
+
+/* Gap busters */
+.gb-top{display:flex;flex-wrap:wrap;gap:.6rem 1rem;align-items:center;margin-bottom:1rem}
+.gb-pick{display:flex;flex-wrap:wrap;gap:.4rem}
+.gb-chip{border:1.5px solid var(--line);background:var(--paper);border-radius:999px;padding:.35rem .8rem;cursor:pointer;font-size:.92rem;color:var(--ink);display:inline-flex;gap:.35rem;align-items:center}
+.gb-chip[aria-pressed="true"]{background:var(--deep);border-color:var(--deep);color:#fff;font-weight:700}
+.gb-chip .tick{color:var(--good);font-weight:700}
+.gb-chip[aria-pressed="true"] .tick{color:var(--sand)}
+.gb-score{margin-left:auto;font-family:var(--head);color:var(--muted);font-size:.95rem}
+.gb-head{display:flex;flex-wrap:wrap;gap:.5rem 1rem;align-items:baseline}
+.gb-head h3{font-size:1.3rem;color:var(--deep)}
+.gb-steps{font-size:.85rem;font-weight:700;color:var(--sea);background:var(--sea-soft);border-radius:999px;padding:.1rem .6rem}
+.gb-seen{color:var(--muted);font-size:.92rem;margin:.4rem 0 1rem;border-left:4px solid var(--sand);padding:.2rem 0 .2rem .7rem}
+.gb-seen b{color:var(--ink)}
+.gb-cols{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:1rem}
+.gb-part{border:1px solid var(--line);border-radius:8px;padding:1rem;background:#FBFCFC;min-width:0}
+.gb-part h4{font-family:var(--head);font-size:1.05rem;color:var(--deep);margin:0;display:flex;align-items:center;gap:.5rem}
+.gb-n{display:inline-grid;place-items:center;width:1.6rem;height:1.6rem;border-radius:50%;background:var(--deep);color:#fff;font-size:.85rem}
+.gb-part .sub{color:var(--muted);margin:.3rem 0 .75rem;font-size:.92rem}
+.gb-q{font-family:var(--head);font-weight:700;color:var(--deep);font-size:1.1rem;line-height:1.7;margin-bottom:.5rem}
+.gb-lines{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:.35rem}
+.gb-line{width:100%;text-align:left;border:1.5px solid var(--line);background:var(--paper);border-radius:6px;padding:.45rem .7rem;cursor:pointer;font-family:var(--head);font-size:1.05rem;line-height:1.7;color:var(--ink)}
+.gb-line:hover{border-color:var(--sea)}
+.gb-line.right{border-color:var(--bad);background:var(--neg-soft)}
+.gb-line.fine{border-color:var(--good);background:#E3F2E8}
+#gbFix p{margin:.3rem 0 .6rem;line-height:1.7}
+#gbFix .exa{font-family:var(--head);font-weight:700;font-size:1.1rem;color:var(--sea);line-height:1.7}
+#gbFix .tip{background:var(--sand-soft);border-radius:6px;padding:.45rem .7rem;font-size:.95rem;line-height:1.7}
+.gb-bust{margin-top:1rem}
+.gb-qs{margin:0 0 1rem;padding-left:1.4rem;display:flex;flex-direction:column;gap:.9rem}
+.gb-qs li{line-height:1.7}
+.gb-qs .qt{font-family:var(--head);font-weight:600;color:var(--deep);font-size:1.08rem}
+.gb-qs .row{display:flex;flex-wrap:wrap;gap:.5rem;align-items:center;margin-top:.3rem}
+.gb-qs .feedback{margin-top:.2rem;min-height:0}
+.gb-done{background:#E3F2E8;border:1.5px solid var(--good);color:var(--good);font-weight:700;border-radius:8px;padding:.5rem .8rem;margin:0 0 1rem}
+/* fallbacks for pages without these styles */
+.gb .gb-in{width:min(17rem,100%);padding:.45rem .6rem;border:1.5px solid var(--line);border-radius:6px;font-size:1.05rem}
+.gb .gb-in.good{border-color:var(--good);background:#E3F2E8}.gb .gb-in.bad{border-color:var(--bad);background:#F8E1D6}
+.gb .typing{color:var(--muted);font-size:.9rem;margin:.6rem 0 0}
+.gb .fr{display:inline-flex;flex-direction:column;vertical-align:middle;text-align:center;margin:0 .12em;font-size:.9em;line-height:1.25}
+.gb .fr>span{padding:0 .2em;white-space:nowrap}.gb .fr>span:first-child{border-bottom:2px solid currentColor}
 </style>
 <style>#vocab{display:none!important}</style>
 </head>
@@ -235,7 +281,7 @@ footer{color:var(--muted);font-size:.85rem;margin-top:3rem}
     <p class="hint">Choose a step to see examples, questions, help and links for that step.</p>
     <div id="seqWrap"></div>
     <div class="whole">
-      <button class="step" data-view="all"><span class="num">★</span><span class="txt">Whole topic<span class="eg">Mixed check in, flashcards, rich tasks</span></span></button>
+      <button class="step" data-view="all"><span class="num">★</span><span class="txt">Whole topic<span class="eg">Mixed check in, flashcards, gap busters, rich tasks</span></span></button>
     </div>
   </aside>
 
@@ -246,6 +292,19 @@ footer{color:var(--muted);font-size:.85rem;margin-top:3rem}
       <p class="eg" id="heroEg"></p>
       <ul class="jump" id="jump"></ul>
     </div>
+
+    <section class="block" id="learn" aria-labelledby="learn-title">
+      <div class="block-head"><h2 id="learn-title">Learn</h2><p id="learnSub">Work through an example one step at a time.</p></div>
+      <div class="panel learn">
+        <ol class="learn-how">
+          <li>Read the question and try the first step yourself.</li>
+          <li>Press <b>Next step</b> (or press W) to check it and see the next line.</li>
+          <li>Press <b>New example</b> for different numbers, or pick another kind of example from the list.</li>
+        </ol>
+        <iframe id="learnFrame" title="Worked example, step by step" src="arcs-sectors-and-volume-explorer.html#embed"></iframe>
+      </div>
+    </section>
+
 
     <section class="block" id="examples" data-for="step" aria-labelledby="ex-title">
       <div class="block-head"><h2 id="ex-title">Worked examples</h2><p>Read these first, step by step.</p></div>
@@ -317,6 +376,42 @@ footer{color:var(--muted);font-size:.85rem;margin-top:3rem}
           <button class="btn got" id="fcYes" disabled>Got it</button>
         </div>
         <div class="fc-end" id="fcEnd" hidden></div>
+      </div>
+    </section>
+
+    <section class="block" id="gaps" aria-labelledby="gb-title">
+      <div class="block-head"><h2 id="gb-title">Gap busters</h2><p id="gbSub">The mistakes examiners see most often in this topic. Spot it, fix it, bust it.</p></div>
+      <div class="gb-top">
+        <div class="gb-pick" id="gbPick" role="group" aria-label="Choose a gap"></div>
+        <span class="gb-score" id="gbScore" aria-live="polite"></span>
+      </div>
+      <div class="panel gb" id="gbPanel">
+        <div class="gb-head"><h3 id="gbTitle"></h3><span class="gb-steps" id="gbSteps"></span></div>
+        <p class="gb-seen" id="gbSeen"></p>
+        <div class="gb-cols">
+          <div class="gb-part">
+            <h4><span class="gb-n">1</span>Spot the mistake</h4>
+            <p class="sub">This answer is wrong. Press the line where it first goes wrong.</p>
+            <div class="gb-q" id="gbQ"></div>
+            <ol class="gb-lines" id="gbLines"></ol>
+            <div class="feedback" id="gbSpotFb" role="status"></div>
+          </div>
+          <div class="gb-part">
+            <h4><span class="gb-n">2</span>The fix</h4>
+            <div id="gbFix" hidden></div>
+            <button class="btn alt" id="gbShowFix">Show me the fix</button>
+          </div>
+        </div>
+        <div class="gb-part gb-bust">
+          <h4><span class="gb-n">3</span>Bust it</h4>
+          <p class="sub">Three questions with the same trap. Get all three right to bust this gap.</p>
+          <ol class="gb-qs" id="gbQs"></ol>
+          <div class="btn-row" style="margin-left:0">
+            <button class="btn alt" id="gbNewQs">New questions</button>
+            <button class="btn" id="gbNext">Next gap →</button>
+          </div>
+          <p class="typing" id="gbTyping"></p>
+        </div>
       </div>
     </section>
 
@@ -394,8 +489,6 @@ footer{color:var(--muted);font-size:.85rem;margin-top:3rem}
     <section class="block" id="games" data-for="all" aria-labelledby="gm-title">
       <div class="block-head"><h2 id="gm-title">Tools and files</h2><p>Practice for the whole topic.</p></div>
       <div class="cards">
-        <div class="card"><span class="kind">Explorer</span><h3>Arcs, sectors and volume explorer</h3><p>Worked examples revealed one step at a time, and practice questions with worked solutions under every tab.</p>
-          <a class="open" href="arcs-sectors-and-volume-explorer.html" target="_blank" rel="noopener">Open explorer</a></div>
         <div class="card"><span class="kind">Notes</span><h3>Arcs, sectors and volume: pupil notes</h3><p>Key facts, Examples 1–15 each with a “Your turn”, a test-yourself table and answers.</p>
           <a class="open" href="arcs-sectors-and-volume-notes.pdf" target="_blank" rel="noopener">Open file</a></div>
         <div class="card empty"><h3>Add a game</h3><p>Title, one line on how to play, and a link or file.</p></div>
@@ -451,9 +544,7 @@ const FILES = [
   {steps:["3.3"], kind:"Notes", title:"Pupil notes: Example 10", path:"arcs-sectors-and-volume-notes.pdf"},
   {steps:["4.1"], kind:"Notes", title:"Pupil notes: Examples 11–12", path:"arcs-sectors-and-volume-notes.pdf"},
   {steps:["4.2"], kind:"Notes", title:"Pupil notes: Example 13", path:"arcs-sectors-and-volume-notes.pdf"},
-  {steps:["4.3"], kind:"Notes", title:"Pupil notes: Examples 14–15", path:"arcs-sectors-and-volume-notes.pdf"},
-  {steps:["1.1","1.2","1.3","2.1","2.2","2.3"], kind:"Explorer", title:"Explorer: Arcs and sectors tab", path:"arcs-sectors-and-volume-explorer.html"},
-  {steps:["3.1","3.2","3.3","4.1","4.2","4.3"], kind:"Explorer", title:"Explorer: Volume tab", path:"arcs-sectors-and-volume-explorer.html"}
+  {steps:["4.3"], kind:"Notes", title:"Pupil notes: Examples 14–15", path:"arcs-sectors-and-volume-notes.pdf"}
 ];
 
 const RULES = [
@@ -765,8 +856,8 @@ function showView(v){
   document.querySelectorAll('.step').forEach(b=>b.setAttribute('aria-current',String(b.dataset.view===v)));
   document.querySelectorAll('[data-for]').forEach(s=>s.hidden = s.dataset.for==='vocab' ? !(v==='all'||v==='1.1') : (s.dataset.for==='step')!==isStep);
   const jumps=isStep
-    ? [['examples','Worked examples'],['questions','Questions'],['scaffold','Scaffold'],['flashcards','Flashcards'],['links','Links and files']]
-    : [['questions','Check in'],['flashcards','Flashcards'],['tasks','Rich tasks'],['games','Tools and files']];
+    ? [['learn','Learn'],['examples','Worked examples'],['questions','Questions'],['scaffold','Scaffold'],['flashcards','Flashcards'],...(gapsFor(v).length?[['gaps','Gap busters']]:[]),['links','Links and files']]
+    : [['learn','Learn'],['questions','Check in'],['flashcards','Flashcards'],['gaps','Gap busters'],['tasks','Rich tasks'],['games','Tools and files']];
   document.getElementById('jump').innerHTML=jumps.map(([id,t])=>`<li><a href="#${id}" data-jump>${t}</a></li>`).join('')+
     (isStep?`<li class="stepnav">${at>0?`<button class="btn alt" data-go="${CODES[at-1]}">← Step ${CODES[at-1]}</button>`:''}${at<CODES.length-1?`<button class="btn" data-go="${CODES[at+1]}">Step ${CODES[at+1]} →</button>`:''}</li>`:'');
   const kicker=document.getElementById('kicker'),title=document.getElementById('title'),heroEg=document.getElementById('heroEg');
@@ -787,6 +878,8 @@ function showView(v){
   document.getElementById('chips').hidden=isStep;
   buildDeckMenu(v);
   newChecks();
+  renderGaps(v);
+  renderLearn(v);
 }
 document.getElementById('jump').addEventListener('click',e=>{
   const g=e.target.closest('[data-go]'); if(g) location.hash='step-'+g.dataset.go;
@@ -958,6 +1051,248 @@ wsStart();
 
 // Fractions written [top|bottom] in the fixed text (rich tasks)
 document.querySelectorAll('.m').forEach(el=>{el.innerHTML=el.innerHTML.replace(/\[([^\[\]|]*)\|([^\[\]]*)\]/g,'<span class="fr"><span>$1</span><span>$2</span></span>');});
+
+/* =====================================================================
+   LEARN: step → [explorer tab, start of the example's name]
+   ===================================================================== */
+const LEARN = {
+  "1.1":['sector','Arc length'], "1.2":['sector','Perimeter'], "1.3":['sector','Find the angle'],
+  "2.1":['sector','Sector area'], "2.2":['sector','Find the angle'], "2.3":['sector','Sector area'],
+  "3.1":['volume','Cylinder or prism'], "3.2":['volume','Cone, pyramid or sphere'], "3.3":['volume','Cone, pyramid or sphere'],
+  "4.1":['volume','Cone, pyramid or sphere'], "4.2":['volume','Composite solid'], "4.3":['volume','Working backwards']
+};
+/* =====================================================================
+   GAP BUSTERS: the mistakes examiners report most for this topic.
+   Sources: SQA National 5 Mathematics course reports 2024, 2025, 2026;
+   Pearson iGCSE 2024; WJEC GCSE 2025.
+   ===================================================================== */
+const GB_KEY='n5-arcs-sectors-and-volume-gapbusters';
+const gx1=v=>gbRound(v,1).toFixed(1);
+const GAPS = [
+ {id:'arcsec', title:'Arc or sector? πd or πr²?', steps:['1.1','2.1'],
+  seen:'SQA course report 2025 (paper 2): some found the arc length when the question asked for the sector area. SQA 2026 (paper 2): some used the circumference to find a sector area. Pearson iGCSE 2024: the area of a circle used for an arc length.',
+  spot:{q:'A sector has radius 6 cm and angle 80°. Find its area.', lines:['Area = [80|360] × π × 12','= 8.4 cm²'], wrong:0,
+        why:'π × 12 is π × diameter, the circumference. That gives an arc length (a distance round the edge). An area uses πr².'},
+  fix:{text:'Area = [80|360] × π × 6²', answer:'25.1 cm²',
+       tip:'Arc = a length round the edge: [θ|360] × πd. Sector = an area: [θ|360] × πr². Areas have square units.'},
+  typing:'Give your answer to 1 decimal place. Units are optional.',
+  gen(){const r=gbR(3,15),th=gbR(4,66)*5,arc=th/360*Math.PI*2*r,area=th/360*Math.PI*r*r;
+    if(gbR(0,1)) return {q:`A sector has radius ${r} cm and angle ${th}°. Find the length of its arc.`,a:`${gx1(arc)} cm`,kind:'num',ans:arc,tol:0.051,
+      traps:[{v:area,m:'That’s the sector area. An arc is a length round the edge: use πd, not πr².'},
+             {v:arc/2,m:'πd uses the diameter, which is 2 × the radius.'}]};
+    return {q:`A sector has radius ${r} cm and angle ${th}°. Find its area.`,a:`${gx1(area)} cm²`,kind:'num',ans:area,tol:0.051,
+      traps:[{v:arc,m:'That’s the arc length. A sector is an area: use πr², not πd.'},
+             {v:area*4,m:'πr² uses the radius, not the diameter.'}]};}},
+ {id:'angle', title:'Working backwards to the angle', steps:['1.3','2.2'],
+  seen:'SQA course report 2024 (paper 2): finding a sector area from an arc length, many didn’t rearrange their equation to find the angle at the centre. Some guessed the angle or used the cosine rule.',
+  spot:{q:'An arc of length 15 cm is on a circle of radius 8 cm. Find the angle at the centre.', lines:['15 = [θ|360] × π × 16','15 = [θ|360] × 50.27','θ = 15 × 50.27 ÷ 360 = 2.1°'], wrong:2,
+        why:'To undo “× 50.27” you divide by 50.27, and to undo “÷ 360” you multiply by 360.'},
+  fix:{text:'[θ|360] = [15|50.27] = 0.298…\nθ = 0.298… × 360', answer:'107.4°',
+       tip:'Sense check: 15 cm is a bit under a third of the whole circumference (50.3 cm), so the angle is a bit under 120°.'},
+  typing:'Give your answer to 1 decimal place.',
+  gen(){const r=gbR(4,12),th=gbR(25,300);
+    if(gbR(0,1)){const L=gbRound(th/360*Math.PI*2*r,1),ans=L/(Math.PI*2*r)*360;
+      return {q:`An arc of length ${L} cm is on a circle of radius ${r} cm. Find the angle at the centre.`,a:`${gx1(ans)}°`,kind:'num',ans,tol:0.051,
+        traps:[{v:ans*2,m:'The arc formula uses the diameter: π × '+(2*r)+', not π × '+r+'.',tol:0.06},
+               {v:L*Math.PI*2*r/360,m:'You multiplied where you should divide. θ = arc ÷ (πd) × 360.',tol:0.06}]};}
+    const A=gbRound(th/360*Math.PI*r*r,1),ans=A/(Math.PI*r*r)*360;
+    return {q:`A sector of area ${A} cm² is cut from a circle of radius ${r} cm. Find the angle at the centre.`,a:`${gx1(ans)}°`,kind:'num',ans,tol:0.051,
+      traps:[{v:A/(Math.PI*2*r)*360,m:'For an area use πr², not πd.',tol:0.06},
+             {v:A*Math.PI*r*r/360,m:'You multiplied where you should divide. θ = area ÷ (πr²) × 360.',tol:0.06}]};}},
+ {id:'cone', title:'Working backwards from a volume', steps:['4.3','3.2'],
+  seen:'SQA course report 2026 (paper 2): finding the height of a cone, some rearranged the cone formula wrongly, and some put the sphere’s volume in place of the height.',
+  spot:{q:'A cone has volume 300 cm³ and radius 5 cm. Find its height.', lines:['300 = [1|3] × π × 5² × h','300 = 26.18h','h = 300 × 26.18 = 7854 cm'], wrong:2,
+        why:'26.18 is multiplying h, so to get h on its own you divide: h = 300 ÷ 26.18.'},
+  fix:{text:'[1|3] × π × 5² = 26.18 (keep the full value on your calculator)\nh = 300 ÷ 26.18', answer:'11.5 cm',
+       tip:'Sense check: put your height back into the formula. Do you get the volume you started with?'},
+  typing:'Give your answer to 1 decimal place.',
+  gen(){const r=gbR(3,10),V=gbR(10,200)*10,h=3*V/(Math.PI*r*r);
+    return {q:`A cone has volume ${V} cm³ and radius ${r} cm. Find its height.`,a:`${gx1(h)} cm`,kind:'num',ans:h,tol:0.051,
+      traps:[{v:V/(Math.PI*r*r),m:'Don’t drop the [1|3]. Dividing by [1|3]πr² is the same as multiplying by 3, then dividing by πr².'},
+             {v:3*V/(Math.PI*r),m:'Square the radius: the formula has r².'},
+             {v:V*Math.PI*r*r/3,m:'h is being multiplied by [1|3]πr², so divide by it.'}]};}},
+ {id:'sphere', title:'Sphere: cube the radius, round at the end', steps:['4.1'],
+  seen:'SQA course report 2025 (paper 2): some used a wrong formula for the volume of a sphere, with r² instead of r³. Some didn’t round to 3 significant figures, or rounded wrongly. SQA 2024 and 2026: avoid rounding too early.',
+  spot:{q:'Find the volume of a sphere with radius 10.5 cm.\nGive your answer to 3 significant figures.', lines:['V = [4|3] × π × 10.5²','= 461.8…','= 462 cm³'], wrong:0,
+        why:'Volume is 3D, so the formula has the radius cubed: r³, not r².'},
+  fix:{text:'V = [4|3] × π × 10.5³ = 4849.04…', answer:'4850 cm³',
+       tip:'3 significant figures: 4849.04 → 4850. Keep the zero so the size stays right. Only round at the very end.'},
+  typing:'Give your answer to 3 significant figures.',
+  gen(){const dia=gbR(0,2)===0,r=gbR(20,150)/10,V=4/3*Math.PI*r**3,ans=gbSF(V,3);
+    const traps=[{v:V,tol:0.6+V*0.001,m:'Nearly: now round to 3 significant figures.'},
+                 {v:4/3*Math.PI*r*r,tol:Math.max(0.6,V*0.002),m:'Volume needs r³ (radius cubed), not r².'}];
+    if(dia) traps.push({v:4/3*Math.PI*(2*r)**3,tol:(2*r)**3*0.01,m:`The formula uses the radius. The diameter is ${+(2*r).toFixed(1)} cm, so the radius is ${+r.toFixed(1)} cm.`});
+    return {q:dia?`A sphere has diameter ${+(2*r).toFixed(1)} cm. Find its volume.\nGive your answer to 3 significant figures.`
+                 :`Find the volume of a sphere with radius ${+r.toFixed(1)} cm.\nGive your answer to 3 significant figures.`,
+      a:`${ans} cm³`,kind:'num',ans,tol:1e-6*ans,traps};}}
+];
+
+/* =====================================================================
+   LEARN + GAP BUSTERS ENGINE (the same on every Nat 5 topic page that has them).
+   Topic data is above: LEARN (step → explorer tab and example) and GAPS.
+   A gap: {id, title, steps, seen, spot:{q, lines, wrong, why}, fix:{text, answer, tip}, typing, gen()}
+   gen() returns a question {q, a (shown), kind, ans, traps, form?, tol?, no?}
+     kind 'expr'  : ans is an expression; any equivalent answer is right (form(norm, raw) can ask for a tidier form)
+     kind 'num'   : ans is a number; right if within tol (units like cm³ or ° are ignored)
+     kind 'tuple' : ans is a list of numbers, typed with commas, e.g. (3, −4) or x = 2, y = 5
+     traps: [{v, m}]: a typical wrong answer (expression / number / list) and the message to show for it
+   ===================================================================== */
+const gb$=id=>document.getElementById(id);
+const gbR=(a,b)=>Math.floor(Math.random()*(b-a+1))+a, gbPick=a=>a[gbR(0,a.length-1)];
+const gbNZ=(a,b)=>{let v;do v=gbR(a,b);while(!v);return v;}, gbGcd=(a,b)=>b?gbGcd(b,a%b):Math.abs(a);
+const gbN=v=>v<0?'−'+(-v):String(v);
+const gbRound=(v,dp)=>Math.round(v*10**dp)/10**dp;
+const gbSF=(v,sf)=>{if(!v)return 0;const k=sf-1-Math.floor(Math.log10(Math.abs(v)));return k>=0?Math.round(v*10**k)/10**k:Math.round(v/10**-k)*10**-k;};
+function gbFb(el,html,state){el.innerHTML=html;el.className='feedback'+(state?' '+state:'');}
+
+/* ---------- Reading typed answers: numbers, letters, √, π, powers, brackets ---------- */
+function gbNorm(s){
+  return String(s).toLowerCase().replace(/\[([^\[\]|]*)\|([^\[\]]*)\]/g,'(($1)/($2))')
+    .replace(/[−–—]/g,'-').replace(/÷/g,'/').replace(/²/g,'^2').replace(/³/g,'^3').replace(/⁴/g,'^4')
+    .replace(/(\d)\s*[x×*]\s*10\s*\^/g,'$1*10^').replace(/[×·]/g,'*')
+    .replace(/sqrt/g,'√').replace(/π|pi/g,'#').replace(/\{|\}/g,m=>m==='{'?'(':')').replace(/\s+/g,'')
+    .replace(/(^|[^\d.)^])(\d+)\/(\d+)(?=[a-z(√#])/g,'$1($2/$3)');   // 1/2a means (1/2)a
+}
+function gbParse(src){
+  const s=gbNorm(src),toks=s.match(/\d+(\.\d+)?|\.\d+|[a-z]|[-+*/^()#√]/g)||[];
+  if(!s||toks.join('')!==s) throw new Error('bad');
+  let i=0;const peek=()=>toks[i],next=()=>toks[i++];
+  const starts=t=>t!==undefined&&/^([a-z(#√]|\d|\.)/.test(t);
+  const expr=()=>{let f=term();while(peek()==='+'||peek()==='-'){const op=next(),g=term(),h=f;f=op==='+'?e=>h(e)+g(e):e=>h(e)-g(e);}return f;};
+  const term=()=>{let f=imp();while(peek()==='*'||peek()==='/'){const op=next(),g=imp(),h=f;f=op==='*'?e=>h(e)*g(e):e=>h(e)/g(e);}return f;};
+  const imp=()=>{let f=unary();while(starts(peek())){const g=power(),h=f;f=e=>h(e)*g(e);}return f;};
+  const unary=()=>{if(peek()==='-'){next();const g=unary();return e=>-g(e);}if(peek()==='+'){next();return unary();}return power();};
+  const power=()=>{const f=root();if(peek()==='^'){next();let neg=false;if(peek()==='-'){next();neg=true;}const g=root();return e=>Math.pow(f(e),neg?-g(e):g(e));}return f;};
+  const root=()=>{if(peek()==='√'){next();const g=root();return e=>Math.sqrt(g(e));}return atom();};
+  const atom=()=>{const t=next();if(t===undefined) throw new Error('bad');
+    if(t==='('){const f=expr();if(next()!==')') throw new Error('bad');return f;}
+    if(t==='#') return ()=>Math.PI;
+    if(/^[\d.]/.test(t)){const v=+t;return ()=>v;}
+    if(/^[a-z]$/.test(t)) return e=>e[t];
+    throw new Error('bad');};
+  const f=expr();if(i!==toks.length) throw new Error('bad');return f;
+}
+const gbVal=s=>gbParse(s)({});
+function gbEq(u,v){
+  const f=gbParse(u),g=gbParse(v);let n=0;
+  for(let t=0;t<60&&n<8;t++){
+    const e={};for(const c of 'abcdefghijklmnopqrstuvwxyz') e[c]=Math.random()*3+0.6;
+    const a=f(e),b=g(e);if(!isFinite(a)||!isFinite(b)) continue;
+    n++;if(Math.abs(a-b)>1e-7*Math.max(1,Math.abs(a),Math.abs(b))) return false;
+  }
+  return n>=3;
+}
+const gbUnits=s=>String(s).replace(/°|degrees?|£/gi,'').replace(/\s*(mm|cm|km|m|ml|litres?|l|kg|g)\s*(\^?[23²³])?\s*$/i,'');
+function gbJudge(raw,q){
+  const s=raw.trim(),unread=['no','I can’t read that. '+(q.typing||'')];
+  try{
+    if(q.kind==='num'){
+      const v=gbVal(gbUnits(s));if(!isFinite(v)) return unread;
+      const tol=q.tol??1e-6;
+      if(Math.abs(v-q.ans)<=tol+1e-9){const f=q.form&&q.form(s,v);return f?['mid',f]:['ok','Correct: '+M(q.a)];}
+      for(const t of q.traps||[]) if(Math.abs(v-t.v)<=(t.tol??tol)+1e-9) return ['no',t.m];
+      return ['no',q.no||'Not yet. Check your working, or look at the fix again.'];
+    }
+    if(q.kind==='tuple'){
+      const parts=s.replace(/[()[\]{}]/g,'').split(/[,;]|\band\b/).map(p=>p.replace(/^\s*[a-z]\s*=/i,'').trim()).filter(Boolean);
+      if(parts.length!==q.ans.length) return ['no',`Give ${q.ans.length} values, separated by commas.`];
+      const v=parts.map(gbVal);if(v.some(x=>!isFinite(x))) return unread;
+      const same=a=>a.every((x,i)=>Math.abs(x-v[i])<1e-6);
+      if(same(q.ans)) return ['ok','Correct: '+M(q.a)];
+      for(const t of q.traps||[]) if(same(t.v)) return ['no',t.m];
+      return ['no',q.no||'Not yet. Check your working, or look at the fix again.'];
+    }
+    if(gbEq(s,q.ans)){const f=q.form&&q.form(gbNorm(s),s);return f?['mid',f]:['ok','Correct: '+M(q.a)];}
+    for(const t of q.traps||[]) if(gbEq(s,t.v)) return ['no',t.m];
+    return ['no',q.no||'Not yet. Check your working, or look at the fix again.'];
+  }catch(e){return unread;}
+}
+
+/* ---------- Learn: the explorer shown at the top ---------- */
+const learnFrame=gb$('learnFrame'),learnBase=learnFrame.getAttribute('src').split('#')[0];
+function renderLearn(v){
+  const p=new URLSearchParams();p.set('embed','');
+  if(LEARN[v]){p.set('tab',LEARN[v][0]);if(LEARN[v][1])p.set('type',LEARN[v][1]);}
+  learnFrame.src=learnBase+'#'+p.toString();
+  gb$('learnSub').textContent=LEARN[v]
+    ?'Work through an example for this step, one line at a time.'
+    :'Choose a tab, then work through an example one line at a time.';
+}
+window.addEventListener('message',e=>{
+  if(e.source===learnFrame.contentWindow&&e.data&&e.data.explorerHeight) learnFrame.style.height=Math.ceil(e.data.explorerHeight)+8+'px';
+});
+
+/* ---------- Gap busters ---------- */
+let gbBusted=new Set();try{gbBusted=new Set(JSON.parse(localStorage.getItem(GB_KEY)||'[]'));}catch(e){}
+let gbList=GAPS,gbCur=null;
+const gapsFor=v=>v==='all'?GAPS:GAPS.filter(g=>g.steps.includes(v));
+const gbStepTag=s=>s.length>1?'Steps '+s.join(', '):'Step '+s[0];
+function gbScore(){gb$('gbScore').textContent=`Gaps busted: ${gbList.filter(g=>gbBusted.has(g.id)).length} of ${gbList.length}`;}
+function gbChips(){
+  gb$('gbPick').innerHTML=gbList.map((g,i)=>`<button class="gb-chip" data-gap="${g.id}" aria-pressed="${g===gbCur}">${i+1}. ${esc(g.title)}${gbBusted.has(g.id)?'<span class="tick" aria-label="busted">✓</span>':''}</button>`).join('');
+}
+function renderGaps(v){
+  gbList=gapsFor(v);
+  gb$('gaps').hidden=!gbList.length;
+  if(!gbList.length) return;
+  gb$('gbSub').textContent=v==='all'
+    ?'The mistakes examiners see most often in this topic. Spot it, fix it, bust it.'
+    :'The mistake examiners see most often at this step. Spot it, fix it, bust it.';
+  gb$('gbPick').hidden=gbList.length<2;
+  showGap(gbList.find(g=>!gbBusted.has(g.id))||gbList[0]);
+}
+function showGap(g){
+  gbCur=g;gbChips();gbScore();
+  gb$('gbTitle').textContent=g.title;
+  gb$('gbSteps').textContent=gbStepTag(g.steps);
+  gb$('gbSeen').innerHTML=`<b>Seen by examiners:</b> ${M(g.seen)}`;
+  gb$('gbQ').innerHTML=M(g.spot.q);
+  gb$('gbLines').innerHTML=g.spot.lines.map((l,i)=>`<li><button class="gb-line" data-line="${i}">${M(l)}</button></li>`).join('');
+  gbFb(gb$('gbSpotFb'),'');
+  gb$('gbFix').innerHTML=`<p>${M(g.fix.text)}</p><div class="exa">Correct answer: ${M(g.fix.answer)}</div><div class="tip">${M(g.fix.tip)}</div>`;
+  gb$('gbFix').hidden=true;gb$('gbShowFix').hidden=false;
+  gb$('gbTyping').textContent=g.typing||'';
+  gb$('gbNext').hidden=gbList.length<2;
+  gbNewQs();
+}
+function gbNewQs(){
+  const g=gbCur,qs=[],seen=new Set();let guard=0;
+  while(qs.length<3&&guard++<100){const q=g.gen();if(!q||seen.has(q.q))continue;seen.add(q.q);q.typing=g.typing;qs.push(q);}
+  g.qs=qs;g.ok=new Set();
+  gb$('gbQs').innerHTML=qs.map((q,i)=>`<li><div class="qt">${M(q.q)}</div>
+    <div class="row"><input class="ans-in gb-in" data-gq="${i}" autocomplete="off" spellcheck="false" aria-label="Answer to question ${i+1}">
+    <button class="btn" data-gcheck="${i}">Check</button><button class="btn alt" data-gshow="${i}">Show answer</button></div>
+    <div class="feedback" data-gfb="${i}" role="status"></div></li>`).join('');
+  document.querySelector('.gb-done')?.remove();
+}
+function gbCheck(i){
+  const g=gbCur,inp=document.querySelector(`[data-gq="${i}"]`),fb=document.querySelector(`[data-gfb="${i}"]`);
+  inp.classList.remove('good','bad');
+  if(!inp.value.trim()){gbFb(fb,'Type your answer first.','no');return;}
+  const [st,msg]=gbJudge(inp.value,g.qs[i]);
+  inp.classList.add(st==='no'?'bad':'good');gbFb(fb,msg,st);
+  if(st==='ok') g.ok.add(i);
+  if(g.ok.size===g.qs.length&&!document.querySelector('.gb-done')){
+    gbBusted.add(g.id);try{localStorage.setItem(GB_KEY,JSON.stringify([...gbBusted]));}catch(e){}
+    gb$('gbQs').insertAdjacentHTML('afterend','<p class="gb-done">Gap busted! ✓ All three right.</p>');
+    gbChips();gbScore();
+  }
+}
+gb$('gbPick').addEventListener('click',e=>{const b=e.target.closest('[data-gap]');if(b)showGap(GAPS.find(g=>g.id===b.dataset.gap));});
+gb$('gbLines').addEventListener('click',e=>{
+  const b=e.target.closest('[data-line]');if(!b)return;const i=+b.dataset.line;
+  if(i===gbCur.spot.wrong){b.classList.add('right');gbFb(gb$('gbSpotFb'),'Found it. '+M(gbCur.spot.why),'ok');gb$('gbFix').hidden=false;gb$('gbShowFix').hidden=true;}
+  else{b.classList.add('fine');gbFb(gb$('gbSpotFb'),i>gbCur.spot.wrong?'This line follows on from a mistake higher up. Look earlier.':'That line is fine. Keep looking.','mid');}
+});
+gb$('gbShowFix').onclick=()=>{gb$('gbFix').hidden=false;gb$('gbShowFix').hidden=true;
+  gb$('gbLines').querySelector(`[data-line="${gbCur.spot.wrong}"]`).classList.add('right');gbFb(gb$('gbSpotFb'),M(gbCur.spot.why),'mid');};
+gb$('gbQs').addEventListener('click',e=>{
+  const c=e.target.closest('[data-gcheck]');if(c){gbCheck(+c.dataset.gcheck);return;}
+  const s=e.target.closest('[data-gshow]');if(s){const i=+s.dataset.gshow;gbFb(document.querySelector(`[data-gfb="${i}"]`),'Answer: '+M(gbCur.qs[i].a),'mid');}
+});
+gb$('gbQs').addEventListener('keydown',e=>{const t=e.target.closest('[data-gq]');if(t&&e.key==='Enter')gbCheck(+t.dataset.gq);});
+gb$('gbNewQs').onclick=gbNewQs;
+gb$('gbNext').onclick=()=>{const i=gbList.indexOf(gbCur);showGap(gbList[(i+1)%gbList.length]);};
 
 fromHash();
 </script>

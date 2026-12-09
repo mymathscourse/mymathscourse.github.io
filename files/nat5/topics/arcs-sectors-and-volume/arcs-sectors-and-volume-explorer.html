@@ -174,6 +174,22 @@
     .plist > li { border: 0; border-bottom: 1px solid #ccc; border-radius: 0; margin-bottom: 8px; }
   }
 
+  /* Embedded in a pupil topic page (#embed): no header, light colours to match the page */
+  html.embed {
+    --ink: #1b2733; --muted: #5b6977; --paper: #f4f6f8; --panel: #ffffff; --line: #d8dfe6;
+    --accent: #2d6a8f; --accent-soft: #e3eef5; --btn: #ffffff; --on: #1b2733; --on-text: #ffffff;
+    --f: #2d70b3; --g: #6042a6; --hi: #e07a00; --sp: #c2185b;
+    --up: #2b7a3a; --down: #b83c38; --up-bg: #e3f2e6; --down-bg: #f8e3e2;
+    --c-bg: #e3f2e6; --c-ink: #22662f; --a-bg: #e8e2f6; --a-ink: #4d3391; --e-bg: #fbe3ec; --e-ink: #a0154c;
+    --answer-bg: #fff8dc; --answer-line: #e3c766; --shade: rgba(45, 112, 179, .16); --shade2: rgba(224, 122, 0, .18);
+    --grid: #e9ecf0; --axis: #5b6573;
+    color-scheme: light;
+  }
+  html.embed body { background: transparent; }
+  html.embed .top, html.embed h1, html.embed .seq { display: none; }
+  html.embed.one .tabs { display: none; }
+  html.embed .wrap { max-width: none; padding: 0 0 4px; }
+
 </style>
 </head>
 <body>
@@ -732,9 +748,14 @@ function PracticeBox(host, types, title = 'Practice questions', start = 6) {
 }
 
 // ---------- tabs ----------
+// Embedded in a pupil topic page (#embed&tab=<id>&type=<start of example name>): no header, no
+// practice box (the topic page has its own questions), tells the page its height, and follows
+// hash changes so the page can switch tab or example without reloading.
+const EMBED = new URLSearchParams(location.hash.slice(1)).has('embed');
+if (EMBED) document.documentElement.classList.add('embed');
 const TABS = TOPIC.tabs.slice();
 const allTypes = [...new Set(TABS.flatMap(t => t.types || []))];
-if (TABS.length > 1) TABS.push({ id: 'mixed', name: 'Mixed practice', seq: 'Questions from every tab, C grade first, then A grade, then extension.', mixed: true });
+if (TABS.length > 1 && !EMBED) TABS.push({ id: 'mixed', name: 'Mixed practice', seq: 'Questions from every tab, C grade first, then A grade, then extension.', mixed: true });
 const tabsEl = document.getElementById('tabs'), panesEl = document.getElementById('panes'), seqEl = document.getElementById('seq');
 const built = {};
 let current = null;
@@ -759,10 +780,10 @@ function show(id) {
       built[t.id] = {};
       if (t.build) { const ex = document.createElement('div'); ex.className = 'explore'; pane.appendChild(ex); built[t.id] = t.build(ex) || {}; }
       if (!t.build || t.examples) Object.assign(built[t.id], buildExamples(pane, t));
-      if (t.types && t.types.length) PracticeBox(pane, t.types);
+      if (t.types && t.types.length && !EMBED) PracticeBox(pane, t.types);
     }
   }
-  history.replaceState(null, '', '#' + t.id);
+  if (!EMBED) history.replaceState(null, '', '#' + t.id);
 }
 document.addEventListener('keydown', e => {
   if (e.metaKey || e.ctrlKey || e.altKey) return;
@@ -776,7 +797,23 @@ document.addEventListener('keydown', e => {
   else return;
   e.preventDefault();
 });
-show(location.hash.slice(1) || TABS[0].id);
+function applyEmbed() {
+  const p = new URLSearchParams(location.hash.slice(1));
+  document.documentElement.classList.toggle('one', p.has('tab'));
+  show(p.get('tab') || TABS[0].id);
+  const type = p.get('type'), sel = document.querySelector('#p-' + current + ' .typ');
+  if (type && sel) {
+    const o = [...sel.options].find(o => o.text.startsWith(type));
+    if (o) { sel.value = o.value; sel.dispatchEvent(new Event('change')); }
+  }
+}
+if (EMBED) {
+  applyEmbed();
+  window.addEventListener('hashchange', applyEmbed);
+  const post = () => parent.postMessage({ explorerHeight: document.body.getBoundingClientRect().height }, '*');
+  new ResizeObserver(post).observe(document.body);
+  post();
+} else show(location.hash.slice(1) || TABS[0].id);
 })();
 
 </script>
