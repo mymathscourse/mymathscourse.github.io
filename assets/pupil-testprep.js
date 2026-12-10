@@ -1,4 +1,4 @@
-/* Pupil version of the S1 Term 2 test preparation page on the course website.
+/* Pupil version of the S1 and S2 Term 2 test preparation pages on the course website.
    build.py adds this (with pupil-testprep.css) to the pages listed in PUPIL_TESTPREP. The hub copy is unchanged.
 
    - Every question gets answer boxes. The expected answers are read from the page's own worked solutions
@@ -14,23 +14,41 @@
   const H = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
   const STORE = KEY + '-pupil';
 
-  /* Skills: [topic, topic-page step] for each question part, when it differs from the question's own step */
-  const PART_STEP = {
-    1: { '(a)': 2, '(b)': 3, '(c)': 4 },
-    5: { '(d)': 4, '(e)': 4, '(f)': 4 },
-    8: { '(b)': 5 },
-    9: { '(a)': 1, '(b)': 3 },
-    10: { '(a)': 2, '(b)': 7 }
+  /* Each page's skills. PART_STEP: the topic-page step for a question part, when it differs from the question's own step */
+  const CONFIG = {
+    s1: {
+      PART_STEP: {
+        1: { '(a)': 2, '(b)': 3, '(c)': 4 },
+        5: { '(d)': 4, '(e)': 4, '(f)': 4 },
+        8: { '(b)': 5 },
+        9: { '(a)': 1, '(b)': 3 },
+        10: { '(a)': 2, '(b)': 7 }
+      },
+      SKILL: {
+        int: { 2: 'Subtracting past zero', 3: 'Subtracting below zero', 4: 'Adding to a negative number', 5: 'Adding and subtracting negatives',
+               6: 'Negative numbers in real life', 9: 'Problems with negative numbers' },
+        alg: { 2: 'Collecting like terms', 4: 'Simplifying products', 5: 'Substituting numbers', 6: 'Substituting negative numbers',
+               7: 'Expressions for perimeter' },
+        area: { 1: 'Area of a rectangle', 2: 'Area of an L-shape', 3: 'Area of a triangle', 4: 'Area of a shape made of a rectangle and a triangle',
+                5: 'Area problems with units and money', 7: 'Perimeter with missing sides', 8: 'Area and perimeter puzzles' },
+        coord: { 2: 'Coordinates in all four quadrants', 4: 'Reflecting and translating shapes' }
+      }
+    },
+    s2: {
+      PART_STEP: {
+        1: { '(c)': 4, '(d)': 4 },
+        12: { '(a)': 2 }
+      },
+      SKILL: {
+        frac: { 2: 'Multiplying fractions', 4: 'Dividing fractions', 5: 'Multiplying and dividing mixed numbers', 7: 'Word problems with fractions' },
+        scale: { 1: 'Using a scale to find real lengths', 3: 'Enlarging with a scale factor', 4: 'Three-figure bearings', 6: 'Back bearings',
+                 7: 'Scale drawings of journeys', 8: 'Accurate scale drawings of triangles' },
+        stats: { 1: 'Median, mode and range', 2: 'Finding the mean', 3: 'Comparing data and choosing an average', 4: 'Fair surveys',
+                 5: 'Reading a bar chart' }
+      }
+    }
   };
-  const SKILL = {
-    int: { 2: 'Subtracting past zero', 3: 'Subtracting below zero', 4: 'Adding to a negative number', 5: 'Adding and subtracting negatives',
-           6: 'Negative numbers in real life', 9: 'Problems with negative numbers' },
-    alg: { 2: 'Collecting like terms', 4: 'Simplifying products', 5: 'Substituting numbers', 6: 'Substituting negative numbers',
-           7: 'Expressions for perimeter' },
-    area: { 1: 'Area of a rectangle', 2: 'Area of an L-shape', 3: 'Area of a triangle', 4: 'Area of a shape made of a rectangle and a triangle',
-            5: 'Area problems with units and money', 7: 'Perimeter with missing sides', 8: 'Area and perimeter puzzles' },
-    coord: { 2: 'Coordinates in all four quadrants', 4: 'Reflecting and translating shapes' }
-  };
+  const { PART_STEP, SKILL } = TOPIC.frac ? CONFIG.s2 : CONFIG.s1;
   const skillName = (t, s) => (SKILL[t] && SKILL[t][s]) || `${TOPIC[t].name}: step ${s}`;
 
   let P = { ans: {}, marked: {} };
@@ -45,17 +63,27 @@
       const list = [];
       p.sol.forEach(l => {
         tpl.innerHTML = l[1];
+        // fractions are drawn as stacked spans: write them as 3/4 (and 2 1/4)
+        tpl.content.querySelectorAll('.fr').forEach(f => f.replaceWith(` ${f.children[0].textContent}/${f.children[1].textContent}`));
+        const line = tpl.content.textContent;
+        // "anything from 32 m to 36 m is fine": a measured answer, so any value in that range is right
+        const rg = line.match(/anything from (.+?) to (.+?)(?: is fine|\)|$)/);
+        const range = rg && nums(rg[1]).length && nums(rg[2]).length ? [nums(rg[1])[0], nums(rg[2])[0]] : null;
         tpl.content.querySelectorAll('.ans').forEach(span => {
           span.querySelectorAll('sup').forEach(s => s.replaceWith(s.textContent === '2' ? '²' : '^' + s.textContent));
           let lab = '';
           const prev = span.previousSibling;
-          if (prev && prev.nodeType === 3) lab = prev.textContent.replace(/[,:]/g, ' ').trim().split(/\s+/).slice(-3).join(' ');
-          list.push({ exp: span.textContent.trim(), lab });
+          if (prev && prev.nodeType === 3) {
+            lab = prev.textContent.replace(/[,:]/g, ' ').trim().split(/\s+/).slice(-3).join(' ');
+            if (!/[a-z]/i.test(lab)) { const w = prev.textContent.match(/[A-Za-z]+/g); if (w) lab = w[w.length - 1] + ' ='; }
+          }
+          list.push({ exp: span.textContent.replace(/\s+/g, ' ').trim(), lab, range });
         });
       });
       const marks = p.sol.filter(l => l[0]).length;
       const step = (PART_STEP[q.n] && PART_STEP[q.n][p.lab]) || q.step;
-      return { pi, lab: p.lab, q: p.q, list, marks, step };
+      const drawing = /\b(draw|construct|sketch|scale drawing)\b/i.test(String(p.q || '').replace(/<[^>]+>/g, ''));
+      return { pi, lab: p.lab, q: p.q, list, marks, step, drawing };
     });
   }
 
@@ -86,10 +114,51 @@
     keys.forEach(k => { if (Math.abs(map[k]) < 1e-9) delete map[k]; });
     return { map, messy };
   }
+  // Fractions: "3/4", "2 1/4", "9/4", "6", "½" -> {v:[top, bottom] simplified, simple, top-heavy}
+  const UNI = { '½': '1/2', '¼': '1/4', '¾': '3/4', '⅓': '1/3', '⅔': '2/3', '⅕': '1/5', '⅖': '2/5', '⅗': '3/5', '⅘': '4/5', '⅙': '1/6', '⅚': '5/6', '⅛': '1/8', '⅜': '3/8', '⅝': '5/8', '⅞': '7/8' };
+  const gcdF = (a, b) => b ? gcdF(b, a % b) : Math.abs(a);
+  function frac(s) {
+    s = String(s).replace(/[½¼¾⅓⅔⅕⅖⅗⅘⅙⅚⅛⅜⅝⅞]/g, c => ' ' + UNI[c]).replace(/[a-zA-Z£°]+/g, ' ').replace(/\s*\/\s*/g, '/').replace(/_/g, ' ').trim().replace(/\s+/g, ' ');
+    let m, n, d;
+    if ((m = s.match(/^(\d+)$/))) return { v: [+m[1], 1], simple: true, heavy: false };
+    if ((m = s.match(/^(\d+)\/(\d+)$/))) { n = +m[1]; d = +m[2]; }
+    else if ((m = s.match(/^(\d+) (\d+)\/(\d+)$/))) { if (+m[2] >= +m[3]) return null; n = +m[1] * +m[3] + +m[2]; d = +m[3]; }
+    else return null;
+    if (!d) return null;
+    const g = gcdF(n, d), simple = (m[3] ? gcdF(+m[2], d) : g) === 1;
+    return { v: [n / g, d / g], simple, heavy: !m[3] && n > d };
+  }
+  const isFrac = exp => /\d\/\d/.test(exp);
+  const isBearing = exp => /^\d{3}°$/.test(exp);
+  const words = s => String(s).toLowerCase().replace(/[^a-z ]/g, ' ').trim().split(/\s+/);
   // -> {ok, note}
-  function mark(q, exp, raw) {
+  function mark(q, a, raw) {
+    const exp = a.exp;
     raw = String(raw || '').trim();
     if (!raw) return { ok: false, empty: true };
+    if (!/\d/.test(exp)) {   // a word answer, e.g. Yes or No
+      const w = words(exp)[0], got = words(raw)[0];
+      return { ok: got === w || (w.length > 1 && got === w[0]) };
+    }
+    if (isFrac(exp)) {
+      const want = frac(exp), got = frac(raw);
+      if (!got) return { ok: false, note: 'Write fractions like 3/4, or 2 1/4 for a mixed number.' };
+      const same = got.v[0] === want.v[0] && got.v[1] === want.v[1];
+      if (same && !got.simple) return { ok: false, note: 'Right value, but simplify it fully.' };
+      return { ok: same, note: same && got.heavy ? `You could also write it as ${exp}.` : '' };
+    }
+    if (a.range) {
+      const got = nums(raw); if (!got.length) return { ok: false };
+      const v = got[got.length - 1], [lo, hi] = a.range;
+      const ok = lo <= hi ? v >= lo && v <= hi : v >= lo || v <= hi;
+      if (ok && isBearing(exp) && !/\d{3}/.test(raw)) return { ok: false, note: 'Bearings always have three figures, e.g. 045°.' };
+      return { ok };
+    }
+    if (isBearing(exp)) {
+      const got = nums(raw), ok = got.length && got[got.length - 1] === nums(exp)[0];
+      if (ok && !/\d{3}/.test(raw)) return { ok: false, note: 'Bearings always have three figures, e.g. 045°.' };
+      return { ok: !!ok };
+    }
     if (isAlg(q, exp)) {
       const a = expr(exp), b = expr(raw);
       if (!b) return { ok: false };
@@ -101,10 +170,10 @@
     if (!want.length || got.length < want.length) return { ok: false };
     const last = got.slice(-want.length);
     const ok = last.every((v, i) => Math.abs(v - want[i]) < 1e-6);
-    const noUnits = ok && hasUnits(exp) && !/[a-z£°²]/i.test(raw);
+    const noUnits = ok && hasUnits(exp) && !isBearing(exp) && !/[a-z£°²]/i.test(raw);
     return { ok, units: noUnits, note: noUnits ? 'Remember the units.' : '' };
   }
-  const placeholder = (q, exp) => isAlg(q, exp) ? 'e.g. 5a + 2' : /^\(/.test(exp) ? '( , )' : '';
+  const placeholder = (q, exp) => isAlg(q, exp) ? 'e.g. 5a + 2' : /^\(/.test(exp) ? '( , )' : isFrac(exp) ? 'e.g. 2 1/4' : isBearing(exp) ? 'e.g. 045°' : !/\d/.test(exp) ? 'Yes or No' : '';
 
   /* ---------------- Answer boxes on each question ---------------- */
   const akey = (q, pi, ai) => `${q.n}|${seedOf(q)}|${pi}|${ai}`;
@@ -113,7 +182,9 @@
     const parts = answersOf(q);
     const rows = parts.map(p => {
       const short = p.q && !/<svg|<br/.test(p.q) && p.q.replace(/<[^>]+>/g, '').length < 40 ? p.q : '';
-      if (!p.list.length) return `<div class="pt-row">${p.lab ? `<span class="pl">${p.lab}</span>` : ''}<span class="pt-draw">This part is a drawing. Do it on paper, then check it with the worked solution after marking.</span></div>`;
+      if (!p.list.length) return `<div class="pt-row">${p.lab ? `<span class="pl">${p.lab}</span>` : ''}<span class="pt-draw">${p.drawing
+        ? 'This part is a drawing. Do it on paper, then check it with the worked solution after marking.'
+        : 'Write this answer in a sentence on paper, then check it with the worked solution after marking.'}</span></div>`;
       return `<div class="pt-row">${p.lab ? `<span class="pl">${p.lab}</span>` : ''}${short ? `<span class="pq">${short} =</span>` : ''}` +
         p.list.map((a, ai) => `<label>${p.list.length > 1 && a.lab ? H(a.lab) : ''}<input data-ak="${akey(q, p.pi, ai)}" data-n="${q.n}" data-pi="${p.pi}" data-ai="${ai}"
           value="${H(P.ans[akey(q, p.pi, ai)] || '')}" placeholder="${H(placeholder(q, a.exp))}" autocomplete="off" spellcheck="false"
@@ -131,7 +202,7 @@
       const p = parts[+inputs[0].dataset.pi], fb = row.querySelector('.pt-fb');
       let allOk = true, notes = [], wrong = [];
       inputs.forEach(inp => {
-        const a = p.list[+inp.dataset.ai], r = mark(q, a.exp, inp.value);
+        const a = p.list[+inp.dataset.ai], r = mark(q, a, inp.value);
         inp.classList.toggle('ok', r.ok); inp.classList.toggle('no', !r.ok);
         if (!r.ok) { allOk = false; wrong.push(a.exp); }
         if (r.note) notes.push(r.note);
@@ -177,7 +248,7 @@
       answersOf(q).forEach(p => {
         if (!p.list.length) { drawMarks += p.marks; return; }
         let right = 0;
-        p.list.forEach((a, ai) => { const r = mark(q, a.exp, P.ans[akey(q, p.pi, ai)]); if (r.ok) right++; if (r.units) missingUnits++; });
+        p.list.forEach((a, ai) => { const r = mark(q, a, P.ans[akey(q, p.pi, ai)]); if (r.ok) right++; if (r.units) missingUnits++; });
         const earned = right === p.list.length ? p.marks : Math.floor(p.marks * right / p.list.length);
         got += earned; tot += p.marks;
         const t = topics[q.topic] = topics[q.topic] || [0, 0]; t[0] += earned; t[1] += p.marks;
@@ -200,7 +271,7 @@
     box.innerHTML = `<h3>Your results: Paper ${n}</h3>
       <div class="pt-big">${R.got} <small>out of ${R.tot} marks (${pc}%)</small></div>
       <p class="pt-msg">${msg}</p>
-      <p class="pt-note">This counts the answers you typed in. In the real test you can also get marks for your working, so always show it.${R.drawMarks ? ` ${R.drawMarks} more mark${R.drawMarks > 1 ? 's are' : ' is'} for drawing: check ${R.drawMarks > 1 ? 'them' : 'it'} yourself with the worked solution.` : ''}</p>
+      <p class="pt-note">This counts the answers you typed in. In the real test you can also get marks for your working, so always show it.${R.drawMarks ? ` ${R.drawMarks} more mark${R.drawMarks > 1 ? 's are' : ' is'} for drawings or written answers: check ${R.drawMarks > 1 ? 'them' : 'it'} yourself with the worked solution.` : ''}</p>
       <h4>How each topic went</h4>
       <div class="pt-topics">${Object.entries(R.topics).map(([t, [g, tt]]) => `<div class="pt-topic"><b>${H(TOPIC[t].name)}</b><div class="pt-meter"><span style="width:${tt ? Math.round(100 * g / tt) : 0}%"></span></div><span>${g} / ${tt} ${tag(g, tt)}</span></div>`).join('')}</div>
       ${R.good.length ? `<h4>What went well</h4><ul class="pt-well">${R.good.map(k => { const [t, s] = k.split('|'); return `<li>${H(skillName(t, +s))}</li>`; }).join('')}</ul>` : ''}

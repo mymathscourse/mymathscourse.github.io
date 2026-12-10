@@ -1,4 +1,4 @@
-/* Pupil layout for the S1 Term 2 topic pages on the course website.
+/* Pupil layout for the S1 and S2 Term 2 topic pages on the course website.
    build.py adds this (with pupil-topic.css and window.PUPIL_TOPIC) to the pages listed in PUPIL_TOPICS.
    The teaching hub's own copy of each page is not changed.
 
@@ -27,6 +27,7 @@
   /* ---------------- What each topic has ---------------- */
   const TOPICS = {
     integers: {
+      year: 'S1',
       learnTools: n => n >= 2 && n <= 6 ? ['sc-tool'] : n >= 7 ? ['sc-grid'] : [],
       toolHash: n => TOOL_START[n] || [4, '-', 6],
       extra: { 1: ['sc-ord'] },
@@ -34,6 +35,7 @@
       tip: 'For a minus sign, use the − or - key.'
     },
     area: {
+      year: 'S1',
       learnTools: n => TOOL_START[n] ? ['sc-tool'] : [],
       toolHash: n => TOOL_START[n],
       extra: {},
@@ -41,6 +43,7 @@
       tip: 'Give the units too, e.g. cm, m², £. You can type cm² as cm2.'
     },
     coords: {
+      year: 'S1',
       learnTools: () => ['sc-tool'],
       toolHash: n => toolStart(n),
       extra: { 1: ['sc-plot'], 2: ['sc-plot'], 3: ['sc-plot'] },
@@ -48,16 +51,44 @@
       tip: 'Write coordinates in brackets, e.g. (−3, 2). Fractions like 1½ or 1 1/2 are fine.'
     },
     algebra: {
+      year: 'S1',
       learnTools: n => TOOL_START[n] ? ['sc-tool'] : [],
       toolHash: n => TOOL_START[n],
       extra: { 7: ['sc-perim'], 8: ['sc-pyr'] },
       ph: 'e.g. 5a + 2b',
       tip: 'Type x² as x^2. For a minus sign, use the − or - key.'
+    },
+    fractions: {
+      year: 'S2',
+      learnTools: n => (SCAFFOLD[n] || []).includes('tool') ? ['sc-tool'] : [],
+      toolHash: n => TOOL_START[n],
+      extra: {},
+      ph: 'e.g. 2 1/4',
+      tip: 'Type fractions with a slash, e.g. 3/4. Mixed numbers with a space, e.g. 2 1/4. Simplify your answer.',
+      fmt: s => M(H(s))
+    },
+    scale: {
+      year: 'S2',
+      learnTools: n => (SCAFFOLD[n] || []).includes('draw') ? ['sc-draw'] : [],
+      extra: {},
+      ph: 'your answer',
+      tip: 'You don’t need to type the units. Write bearings with three figures, e.g. 045.',
+      fmt: s => String(s), weFig: ex => ex.diag && typeof diag === 'function' ? diag(ex.diag) : ''
+    },
+    stats: {
+      year: 'S2',
+      learnTools: n => (SCAFFOLD[n] || []).includes('draw') ? ['sc-draw'] : [],
+      extra: {},
+      ph: 'your answer',
+      tip: 'Type just the answer. You don’t need to type the units.',
+      fmt: s => String(s)
     }
   };
   const TP = TOPICS[T];
   if (!TP) return;
-  const TOOL_IDS = ['sc-tool', 'sc-grid'];
+  const fmt = TP.fmt || H;   // how the page writes questions, answers and hints (fractions use {3/4} markup; S2 pages use HTML)
+  const S2 = T === 'fractions' || T === 'scale' || T === 'stats';
+  const TOOL_IDS = ['sc-tool', 'sc-grid', 'sc-draw'];
   const EXTRA_IDS = ['sc-ord', 'sc-plot', 'sc-perim', 'sc-pyr'];
 
   /* ---------------- Checking an answer: {ok, msg}, or null when pupils mark it themselves ---------------- */
@@ -102,6 +133,19 @@
       const ok = checkAnswer(raw, g);
       return { ok, msg: ok ? '' : 'Multiply before you add or subtract, and check any negative signs.' };
     }
+    if (T === 'fractions') {
+      const p = parseAns(String(raw).replace(/\s+of\b.*$/i, ''));   // "1/12 of S2" -> 1/12
+      if (!p) return { ok: false, msg: 'Type a number like 3/4, 2 1/2 or 6.' };
+      const same = p.v[0] === g.v[0] && p.v[1] === g.v[1];
+      if (same && !p.simple) return { ok: false, msg: 'That is the right amount, but simplify it.' };
+      return { ok: same, msg: same ? '' : 'Check your working: multiply across, or keep, change, flip.' };
+    }
+    if (T === 'scale' || T === 'stats') {
+      const [ok, m] = judge(g, raw);
+      if (ok) return { ok: true };
+      if (/three figures/.test(m)) return { ok: false, msg: 'Bearings always have three figures, e.g. 045.' };
+      return { ok: false, msg: m.replace(/^Not yet\.\s*/, '').replace(/Check your working, or show a hint\./, '').trim() };
+    }
     return null;
   }
 
@@ -138,10 +182,11 @@
     if (T === 'coords' && g.chk) return g.chk.pts ? (g.chk.pts.length > 1 ? 'e.g. (1, 2), (3, −1)' : 'e.g. (−3, 2)') : g.chk.num !== undefined ? 'a number' : 'your answer';
     if (T === 'area' && Array.isArray(g.n)) return 'e.g. 40 m and 96 m²';
     if (T === 'integers' && g.n === undefined) return 'e.g. −5, −1, 0, 3, 4';
+    if (T === 'scale' || T === 'stats') return g.alts ? 'type your answer' : g.bear ? 'e.g. 045' : g.v && g.v.length > 1 ? 'all the numbers' : 'a number';
     return TP.ph;
   }
   const figOf = g => g.fig && typeof figSVG === 'function' ? figSVG(g.fig) : '';
-  const qHTML = (g, cls) => { const L = long(g.q); return `<div class="${cls}${L ? ' long' : ''}">${H(g.q)}${L ? '' : ' = ?'}${g.fig ? `<div>${figOf(g)}</div>` : ''}</div>`; };
+  const qHTML = (g, cls) => { const L = long(g.q); return `<div class="${cls}${L ? ' long' : ''}">${fmt(g.q)}${L ? '' : ' = ?'}${g.fig ? `<div>${figOf(g)}</div>` : ''}${g.svg || ''}${g.tip ? `<p class="p-tip" style="margin:.4rem 0 0">${H(g.tip)}</p>` : ''}</div>`; };
 
   /* ---------------- Page header, tabs and panels ---------------- */
   const main = $('main');
@@ -154,7 +199,7 @@
   ];
   const head = document.createElement('div');
   head.className = 'p-head';
-  head.innerHTML = `<p class="kicker">S1 · Term 2</p><h1>${H(topic)}</h1><div id="pTabsTop"></div>`;
+  head.innerHTML = `<p class="kicker">${TP.year} · Term 2</p><h1>${H(topic)}</h1><div id="pTabsTop"></div>`;
   // The tabs sit directly in <main> so they can stay stuck to the top of the screen while scrolling
   const tabsEl = document.createElement('div');
   tabsEl.className = 'p-tabs'; tabsEl.setAttribute('role', 'tablist'); tabsEl.setAttribute('aria-label', 'What do you want to do?');
@@ -257,7 +302,7 @@
   const brand = document.querySelector('.topbar .brand');
   if (brand && window.PUPIL_SITE) { brand.textContent = 'Maths course guide'; brand.href = window.PUPIL_SITE.root + '/index.html'; }
   const crumbs = document.querySelector('.topbar .crumbs');
-  if (crumbs) crumbs.innerHTML = `<a href="../../index.html">S1</a> › ${H(topic)}`;
+  if (crumbs) crumbs.innerHTML = `<a href="../../index.html">${TP.year}</a> › ${H(topic)}`;
 
   /* ---------------- State and addresses ---------------- */
   const S = { tab: 'learn', step: 'all' };
@@ -289,7 +334,11 @@
 
   function apply(scroll) {
     const stepChanged = S.step !== shownView;
-    if (stepChanged) { showView(S.step); shownView = S.step; }
+    if (stepChanged) {
+      showView(S.step); shownView = S.step;
+      TOOL_IDS.forEach(id => { if ($(id)) tools.appendChild($(id)); });
+      EXTRA_IDS.forEach(id => { if ($(id)) $('scMore').appendChild($(id)); });
+    }
     const st = S.step, needStep = (S.tab === 'learn' || S.tab === 'scaffold') && st === 'all';
 
     // Tabs, step picker and "I can"
@@ -311,8 +360,10 @@
       const on = st !== 'all' && TP.learnTools(st).includes(id);
       el.hidden = !on; anyTool = anyTool || on;
       if (on && id === 'sc-tool' && stepChanged) toolLoad(TP.toolHash(st));
+      if (on && id === 'sc-draw' && stepChanged && typeof DRAW_START !== 'undefined' && DRAW_START[st]) drLoad(DRAW_START[st]);
     });
     tools.hidden = !anyTool;
+    tools.querySelector('h2').textContent = $('sc-draw') && !$('sc-draw').hidden ? 'Step-by-step drawing tool' : 'Interactive tool';
     if (links) setTimeout(() => {
       const cards = [...$('linkCards').children].filter(c => getComputedStyle(c).display !== 'none');
       links.hidden = st === 'all' || !cards.length;
@@ -379,8 +430,8 @@
     li.classList.add(q.state === 'ok' ? 'ok' : 'shown');
     const inp = li.querySelector('input'); if (inp) inp.disabled = true;
     li.querySelectorAll('[data-a="check"],[data-a="show"],[data-a="reveal"]').forEach(b => b.remove());
-    li.querySelector('.p-after').innerHTML = `<div class="p-ans">${label || 'Answer'}: <b>${H(q.g.a)}</b></div>` +
-      (q.g.steps && q.g.steps.length ? `<details><summary>How to do it</summary><ol>${q.g.steps.map(s => `<li>${H(s)}</li>`).join('')}</ol></details>` : '');
+    li.querySelector('.p-after').innerHTML = `<div class="p-ans">${label || 'Answer'}: <b>${fmt(q.g.a)}</b></div>` +
+      (q.g.steps && q.g.steps.length ? `<details><summary>How to do it</summary><ol>${q.g.steps.map(s => `<li>${fmt(s)}</li>`).join('')}</ol></details>` : '');
   }
   function prCheck(li) {
     const i = +li.dataset.i, q = PR.qs[i], inp = li.querySelector('input'), fb = li.querySelector('.feedback');
@@ -448,7 +499,7 @@
   }
   function scHint() {
     if (SC.shown < SC.hints.length) {
-      const li = document.createElement('li'); li.textContent = SC.hints[SC.shown++]; $('scSteps').appendChild(li);
+      const li = document.createElement('li'); li.innerHTML = fmt(SC.hints[SC.shown++]); $('scSteps').appendChild(li);
     }
     if (SC.shown >= SC.hints.length) { $('scHint').disabled = true; $('scHint').textContent = 'No more hints'; if (!SC.done) $('scShow').hidden = false; }
   }
@@ -462,7 +513,7 @@
       const helped = SC.shown > 0;
       SC.streak = helped ? 0 : SC.streak + 1;
       fb.className = 'feedback ok';
-      fb.textContent = `Correct: ${SC.g.a}.` + (r.msg && /units/.test(r.msg) ? ' Remember the units.' : '') + ' Press New question (or Enter) for another.';
+      fb.innerHTML = `Correct: ${fmt(SC.g.a)}.` + (r.msg && /units/.test(r.msg) ? ' Remember the units.' : '') + ' Press New question (or Enter) for another.';
       $('scStreak').textContent = SC.streak >= 3 ? `${SC.streak} in a row without hints! You could try Practice now.` : '';
       $('scShow').hidden = true;
     } else {
@@ -481,7 +532,7 @@
   $('scShow').onclick = () => {
     SC.done = true; SC.streak = 0;
     while (SC.shown < SC.hints.length) scHint();
-    $('scFb').className = 'feedback'; $('scFb').innerHTML = `The answer is <b>${H(SC.g.a)}</b>. Read the hints, then press New question and try another.`;
+    $('scFb').className = 'feedback'; $('scFb').innerHTML = `The answer is <b>${fmt(SC.g.a)}</b>. Read the hints, then press New question and try another.`;
     $('scShow').hidden = true; $('scStreak').textContent = '';
   };
 
@@ -490,9 +541,10 @@
     let fig = '';
     if (ex.fig && typeof figSVG === 'function') fig = `<div class="ex-fig">${T === 'coords' ? figSVG({ m: 'dec', ...ex.fig }) : figSVG(ex.fig)}</div>`;
     if (ex.shapes && typeof shapesSVG === 'function') fig += `<div class="ex-fig">${shapesSVG()}</div>`;
-    const L = long(ex.q);
-    return `<div class="ex"><div class="exq${L ? ' long' : ''}">${ex.q}</div>${fig}<ol>${ex.steps.map(s => `<li>${s}</li>`).join('')}</ol>
-      <div class="exa">${L ? 'Answer: ' : ex.q + ' = '}${ex.a}</div>${ex.note ? `<div class="note">${ex.note}</div>` : ''}</div>`;
+    if (TP.weFig) fig += TP.weFig(ex);
+    const f = S2 ? fmt : (x => x), L = long(ex.q);
+    return `<div class="ex"><div class="exq${L ? ' long' : ''}">${f(ex.q)}</div>${fig}<ol>${ex.steps.map(s => `<li>${f(s)}</li>`).join('')}</ol>
+      <div class="exa">${L ? 'Answer: ' : f(ex.q) + ' = '}${f(ex.a)}</div>${ex.note ? `<div class="note">${f(ex.note)}</div>` : ''}</div>`;
   }
   $('scWeBtn').onclick = () => {
     const list = (typeof WE !== 'undefined' && WE[SC.step]) || [];

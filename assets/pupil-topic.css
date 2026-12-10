@@ -1,6 +1,6 @@
 /* Pupil layout for the S1 Term 2 topic pages on the course website (added by build.py, see PUPIL_TOPICS).
    Hides the teaching-page layout straight away so pupils never see it flash up. */
-.sequence, main > .hero, #questions, #vocab, #tasks, #games, #sc-bd,
+.sequence, main > .hero, #questions, #vocab, #tasks, #talks, #games, #sc-bd,
 #scaffold > .block-head, #flashcards > .block-head { display:none !important; }
 .layout { display:block !important; min-height:0 !important; }
 main { margin:0 auto; max-width:1100px !important; }
@@ -94,3 +94,6 @@ main { margin:0 auto; max-width:1100px !important; }
 main > #scaffold { display:none !important; }
 .p-stepbar { margin-top:.9rem; }
 @media (max-width:760px){ .p-tabs{ position:static; } }
+/* S2 pages: diagrams, tables and charts drawn with the question */
+.p-q .dr svg, .p-sc-q .dr svg { max-width:300px; width:100%; margin:.4rem 0; }
+.p-sc-q .p-tip { font-family:var(--body); font-weight:400; font-size:.92rem; }
