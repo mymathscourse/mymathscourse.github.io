@@ -262,6 +262,34 @@
     decorate(q); updateBars();
   };
 
+  /* ---------------- "What I can do": a compact card per topic, with a dropdown for each statement ---------------- */
+  function renderIcan() {
+    const list = $('icanList'); if (!list || typeof ICAN === 'undefined') return;
+    const groups = [];
+    ICAN.forEach(([g, t, tp, st], i) => { let grp = groups.find(x => x.g === g); if (!grp) groups.push(grp = { g, items: [] }); grp.items.push({ i, t, tp, st }); });
+    const opts = ['Not yet', 'Nearly', 'Got it'];
+    const wrap = document.createElement('div');
+    wrap.className = 'pt-ican'; wrap.id = 'icanList';
+    wrap.innerHTML = groups.map(({ g, items }) => `<div class="pt-ican-card">
+      <a class="pt-ican-h" href="${H(TOPIC[g].page)}">${H(TOPIC[g].name)} <span>Open the topic page →</span></a>
+      <ul>${items.map(({ i, t, tp, st }) => { const v = S.ican[i];
+        return `<li><span class="pt-ican-t">I can ${H(t)} <a href="${H(TOPIC[tp].page)}#learn-${st}">Revise</a></span>
+          <select data-icansel="${i}" class="v${v === undefined || v === null ? '' : v}" aria-label="How sure are you: I can ${H(t)}">
+            <option value="">How sure?</option>${opts.map((w, k) => `<option value="${k}"${v === k ? ' selected' : ''}>${w}</option>`).join('')}
+          </select></li>`; }).join('')}</ul></div>`).join('');
+    list.replaceWith(wrap);
+    const sub = document.querySelector('#ican .block-head p');
+    if (sub) sub.textContent = 'Choose how sure you feel now, and again after the practice papers. Click a topic name to open its topic page. Saved on this device.';
+  }
+  document.addEventListener('change', e => {
+    const sel = e.target.closest && e.target.closest('[data-icansel]'); if (!sel) return;
+    const i = +sel.dataset.icansel;
+    S.ican[i] = sel.value === '' ? undefined : +sel.value;
+    sel.className = 'v' + sel.value;
+    try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (err) { }
+  });
+  renderIcan();
+
   /* Words at the top */
   const lede = document.querySelector('.hero .lede');
   if (lede) lede.innerHTML = 'Everything for the test is on this page. Try the two practice papers: they are set out like the real test, with different numbers. ' +
