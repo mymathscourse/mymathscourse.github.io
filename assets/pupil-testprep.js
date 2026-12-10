@@ -191,7 +191,7 @@
           aria-label="Question ${q.n}${p.lab ? ' ' + p.lab : ''} answer${p.list.length > 1 ? ' ' + (a.lab || ai + 1) : ''}"></label>`).join('') +
         `<span class="pt-fb"></span></div>`;
     }).join('');
-    card.querySelector('.qbody').insertAdjacentHTML('afterend', `<div class="pt-ans"><h4>Your answers</h4>${rows}</div>`);
+    card.querySelector('.qbody').insertAdjacentHTML('afterend', `<div class="pt-ans"><h3>Your answers</h3>${rows}</div>`);
     if (P.marked[q.paper]) showMarks(q);
   }
   function showMarks(q) {

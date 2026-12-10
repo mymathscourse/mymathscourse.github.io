@@ -87,3 +87,14 @@
     none.hidden = any;
   });
 })();
+
+/* Word bank: print the cards (black and white, or colour) for cutting out. */
+document.querySelectorAll("[data-print-cards]").forEach(b => b.addEventListener("click", () => {
+  const H = document.documentElement;
+  const target = b.closest(".wordbank") || document.querySelector("main");
+  target.classList.add("print-target");
+  H.classList.add("print-cards", b.dataset.printCards === "colour" ? "print-colour" : "print-bw");
+  const done = () => { H.classList.remove("print-cards", "print-colour", "print-bw"); target.classList.remove("print-target"); window.removeEventListener("afterprint", done); };
+  window.addEventListener("afterprint", done);
+  window.print();
+}));

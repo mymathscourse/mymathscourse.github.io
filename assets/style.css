@@ -140,3 +140,27 @@ a { color: var(--sea) }
 .wb-search { font-weight: 700 }
 .wb-search input { font: inherit; font-weight: 400; margin-left: .5rem; padding: .45rem .7rem; border: 1.5px solid var(--line); border-radius: 8px; background: var(--paper); color: var(--ink); width: min(18rem, 100%) }
 @media print { .say, .tipsbtn, .wb-search { display: none } .wb-item { break-inside: avoid } }
+.tipsbtn span { font-family: var(--head) }
+.wb-gd { display: block; margin-top: .25rem; font-size: .93rem }
+.wb-print { margin-top: .7rem; color: var(--muted); font-size: .95rem }
+.wb-print .btn { margin: .2rem .2rem 0 0 }
+.btn.alt { background: var(--paper); color: var(--sea) !important; border: 2px solid var(--sea); cursor: pointer; font: inherit; font-weight: 700 }
+button.btn { font: inherit; font-weight: 700; border: 0; cursor: pointer }
+button.btn.alt { border: 2px solid var(--sea) }
+
+/* printing word cards: only the chosen word bank, as cut-out cards (2 across) */
+@media print {
+  html.print-cards body > :not(main), html.print-cards main:not(.print-target) > :not(.print-target):not(.hero), html.print-cards .wb-print,
+  html.print-cards .wb-all, html.print-cards .wordbank > p.muted, html.print-cards .hero > :not(h1):not(.eyebrow), html.print-cards .say, html.print-cards #a11y-fab { display: none !important }
+  html.print-cards body { background: #fff !important; color: #000 }
+  html.print-cards .wb { grid-template-columns: 1fr 1fr !important; gap: 0 !important }
+  html.print-cards .wb-item { border: 1.5px dashed #555 !important; border-radius: 0 !important; padding: 5mm 6mm !important; min-height: 38mm; break-inside: avoid; background: #fff !important }
+  html.print-cards .wb dt { font-size: 15pt; color: #000 !important }
+  html.print-cards .wb dd { font-size: 11.5pt; color: #000 }
+  html.print-cards .wb-eg, html.print-cards .wb-eg b { color: #222 !important }
+  html.print-cards .wordbank h2 { break-after: avoid; margin-top: 6mm }
+  html.print-bw .wb-item { border-left: 1.5px dashed #555 !important }
+  html.print-colour .wb-item { border-left: 7mm solid var(--course) !important; -webkit-print-color-adjust: exact; print-color-adjust: exact }
+  html.print-colour .wb dt { color: var(--course-dark) !important }
+}
+.crumbs a { display: inline-block; padding: .25rem 0; min-height: 24px }

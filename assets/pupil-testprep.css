@@ -3,7 +3,7 @@
 section:not(.pt-marked) > div [data-togglesol], section:not(.pt-marked) > div [data-sol] { display:none !important; }
 
 .pt-ans { margin:0 1.1rem 1rem; padding:.8rem 1rem; background:var(--sea-soft); border-radius:8px; }
-.pt-ans h4 { font-family:var(--head); font-size:1rem; color:var(--deep); margin:0 0 .5rem; }
+.pt-ans h3, .pt-ans h4 { font-family:var(--head); font-size:1rem; color:var(--deep); margin:0 0 .5rem; }
 .pt-row { display:flex; flex-wrap:wrap; align-items:center; gap:.4rem .6rem; margin:.4rem 0; }
 .pt-row .pl { font-family:var(--head); font-weight:700; color:var(--sea); min-width:2rem; }
 .pt-row .pq { font-family:var(--head); font-weight:600; }

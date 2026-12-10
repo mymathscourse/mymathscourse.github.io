@@ -42,7 +42,8 @@ html.wordtips-off .gloss { border-bottom: 0; cursor: inherit; background: none }
     speechSynthesis.speak(u);
   }
   window.wordtipsSay = say;
-  const spoken = w => `${w.w}. ${w.d}${w.eg ? ". For example, " + w.eg.replace(/[×]/g, " times ").replace(/÷/g, " divided by ").replace(/−/g, " minus ") : ""}`;
+  const spoken = w => { const t = `${w.w}. ${w.d}${w.eg ? ". For example, " + w.eg : ""}`;
+    return window.A11Y ? window.A11Y.mathWords(t) : t.replace(/×/g, " times ").replace(/÷/g, " divided by ").replace(/−/g, " minus "); };
 
   // ---------- word bank "Hear it" buttons on site pages
   document.querySelectorAll("[data-say]").forEach(b => {
@@ -130,6 +131,7 @@ html.wordtips-off .gloss { border-bottom: 0; cursor: inherit; background: none }
     }
     const d = document.createElement("p"); d.textContent = w.d;
     tip.append(head, d);
+    if (w.gd) { const g = document.createElement("p"); g.className = "gt-eg"; g.lang = "gd"; const lb = document.createElement("b"); lb.textContent = "Gàidhlig: "; g.append(lb, w.gd); tip.append(g); }
     if (w.eg) { const e = document.createElement("p"); e.className = "gt-eg"; const lb = document.createElement("b"); lb.textContent = "Example: "; e.append(lb, w.eg); tip.append(e); }
     tip.hidden = false;
     owner = el; el.setAttribute("aria-expanded", "true"); el.setAttribute("aria-describedby", "gloss-tip");
