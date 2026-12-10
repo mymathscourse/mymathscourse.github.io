@@ -120,3 +120,23 @@ a { color: var(--sea) }
 .prephome { border-left-color: #c8913a; max-width: 30rem }
 @media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .toplink { color: #F3C64F; border-color: #5c4a2a } }
 :root[data-theme="dark"] .toplink { color: #F3C64F; border-color: #5c4a2a }
+
+/* word bank (word-bank.json) and the Word tips switch */
+.tipsbtn { font: inherit; font-size: .85rem; font-weight: 700; color: var(--sea); background: var(--paper); border: 1.5px solid var(--line); border-radius: 999px; padding: .12rem .7rem; cursor: pointer }
+.tipsbtn[aria-pressed="false"] { color: var(--muted) }
+.top .wrap > .tipsbtn:first-of-type { margin-left: auto }
+.toplink + .tipsbtn { margin-left: 0 }
+.wb { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(18rem, 100%), 1fr)); gap: .6rem; margin: .5rem 0 0 }
+.wb-item { background: var(--paper); border: 1px solid var(--line); border-left: 6px solid var(--tint); border-radius: 10px; padding: .6rem .85rem }
+.wb dt { font-family: var(--head); font-weight: 700; font-size: 1.08rem; color: var(--deep); display: flex; align-items: center; justify-content: space-between; gap: .5rem }
+.wb dd { margin: .2rem 0 0 }
+.wb-eg { display: block; margin-top: .3rem; font-size: .93rem; color: var(--muted) }
+.wb-eg b { color: var(--ink) }
+.say { font-size: 1rem; line-height: 1; background: var(--sea-soft); border: 1.5px solid transparent; border-radius: 999px; padding: .25rem .45rem; cursor: pointer }
+.say:hover { border-color: var(--sea) }
+.wb-all { margin-top: .6rem }
+.wb-cta p { margin: 0 }
+.wb-cta .btn { margin: 0 0 0 .4rem }
+.wb-search { font-weight: 700 }
+.wb-search input { font: inherit; font-weight: 400; margin-left: .5rem; padding: .45rem .7rem; border: 1.5px solid var(--line); border-radius: 8px; background: var(--paper); color: var(--ink); width: min(18rem, 100%) }
+@media print { .say, .tipsbtn, .wb-search { display: none } .wb-item { break-inside: avoid } }

@@ -70,3 +70,20 @@
     resume.hidden = false;
   }
 })();
+
+/* Word bank page: the search box hides words that don't match. */
+(function () {
+  const box = document.querySelector("[data-wb-filter]");
+  if (!box) return;
+  const none = document.querySelector("[data-wb-none]");
+  box.addEventListener("input", () => {
+    const q = box.value.trim().toLowerCase();
+    let any = false;
+    document.querySelectorAll(".wb-topic").forEach(sec => {
+      let shown = 0;
+      sec.querySelectorAll(".wb-item").forEach(it => { const ok = !q || it.dataset.text.includes(q); it.hidden = !ok; if (ok) shown++; });
+      sec.hidden = !shown; if (shown) any = true;
+    });
+    none.hidden = any;
+  });
+})();
