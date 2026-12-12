@@ -1,4 +1,4 @@
-/* Pupil layout for the S1 and S2 Term 2 topic pages on the course website.
+/* Pupil layout for the S1 topic pages and the S2 Term 2 topic pages on the course website.
    build.py adds this (with pupil-topic.css and window.PUPIL_TOPIC) to the pages listed in PUPIL_TOPICS.
    The teaching hub's own copy of each page is not changed.
 
@@ -75,6 +75,15 @@
       tip: 'You don’t need to type the units. Write bearings with three figures, e.g. 045.',
       fmt: s => String(s), weFig: ex => ex.diag && typeof diag === 'function' ? diag(ex.diag) : ''
     },
+    // Pages made by "BGE/2 S1/_maker": each page says what it has (META, LEARN_TOOLS) and checks its own answers (pageCheck)
+    generic: {
+      year: typeof META !== 'undefined' ? META.year : 'S1',
+      toolIds: typeof LEARN_TOOLS !== 'undefined' ? [...new Set(Object.values(LEARN_TOOLS).flat())] : [],
+      learnTools: n => (typeof LEARN_TOOLS !== 'undefined' && LEARN_TOOLS[n]) || [],
+      extra: {},
+      ph: 'your answer',
+      tip: (typeof META !== 'undefined' && META.tip) || 'Type just the answer. You don’t need to type the units.'
+    },
     stats: {
       year: 'S2',
       learnTools: n => (SCAFFOLD[n] || []).includes('draw') ? ['sc-draw'] : [],
@@ -88,11 +97,12 @@
   if (!TP) return;
   const fmt = TP.fmt || H;   // how the page writes questions, answers and hints (fractions use {3/4} markup; S2 pages use HTML)
   const S2 = T === 'fractions' || T === 'scale' || T === 'stats';
-  const TOOL_IDS = ['sc-tool', 'sc-grid', 'sc-draw'];
+  const TOOL_IDS = TP.toolIds || ['sc-tool', 'sc-grid', 'sc-draw'];
   const EXTRA_IDS = ['sc-ord', 'sc-plot', 'sc-perim', 'sc-pyr'];
 
   /* ---------------- Checking an answer: {ok, msg}, or null when pupils mark it themselves ---------------- */
   function check(g, raw) {
+    if (T === 'generic') return pageCheck(g, raw);
     const c = String(raw).replace(/[−–—]/g, '-');
     if (T === 'integers') {
       if (g.n === undefined) {   // putting numbers in order
@@ -199,7 +209,7 @@
   ];
   const head = document.createElement('div');
   head.className = 'p-head';
-  head.innerHTML = `<p class="kicker">${TP.year} · Term 2</p><h1>${H(topic)}</h1><div id="pTabsTop"></div>`;
+  head.innerHTML = `<p class="kicker">${TP.year} · ${typeof META !== 'undefined' ? H(META.term) : 'Term 2'}</p><h1>${H(topic)}</h1><div id="pTabsTop"></div>`;
   // The tabs sit directly in <main> so they can stay stuck to the top of the screen while scrolling
   const tabsEl = document.createElement('div');
   tabsEl.className = 'p-tabs'; tabsEl.setAttribute('role', 'tablist'); tabsEl.setAttribute('aria-label', 'What do you want to do?');
@@ -359,7 +369,7 @@
       const el = $(id); if (!el) return;
       const on = st !== 'all' && TP.learnTools(st).includes(id);
       el.hidden = !on; anyTool = anyTool || on;
-      if (on && id === 'sc-tool' && stepChanged) toolLoad(TP.toolHash(st));
+      if (on && id === 'sc-tool' && stepChanged && TP.toolHash) toolLoad(TP.toolHash(st));
       if (on && id === 'sc-draw' && stepChanged && typeof DRAW_START !== 'undefined' && DRAW_START[st]) drLoad(DRAW_START[st]);
     });
     tools.hidden = !anyTool;
@@ -542,6 +552,7 @@
     if (ex.fig && typeof figSVG === 'function') fig = `<div class="ex-fig">${T === 'coords' ? figSVG({ m: 'dec', ...ex.fig }) : figSVG(ex.fig)}</div>`;
     if (ex.shapes && typeof shapesSVG === 'function') fig += `<div class="ex-fig">${shapesSVG()}</div>`;
     if (TP.weFig) fig += TP.weFig(ex);
+    if (ex.svg) fig += `<div class="ex-fig">${ex.svg}</div>`;
     const f = S2 ? fmt : (x => x), L = long(ex.q);
     return `<div class="ex"><div class="exq${L ? ' long' : ''}">${f(ex.q)}</div>${fig}<ol>${ex.steps.map(s => `<li>${f(s)}</li>`).join('')}</ol>
       <div class="exa">${L ? 'Answer: ' : f(ex.q) + ' = '}${f(ex.a)}</div>${ex.note ? `<div class="note">${f(ex.note)}</div>` : ''}</div>`;

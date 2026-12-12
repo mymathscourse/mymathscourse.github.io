@@ -1,0 +1,1279 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head><meta name="robots" content="noindex">
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Number Work</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&family=Lexend:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#F3F6F5; --paper:#FFFFFF; --ink:#17262E; --muted:#55666E;
+  --sea:#1C6670; --sea-soft:#DCEDEC; --deep:#0E3A42; --sand:#F3C64F; --sand-soft:#FCEFC4; --line:#D3DCDB;
+  --good:#2E7D4F; --bad:#B23B3B; --neg:#B4532A; --neg-soft:#F8E1D6;
+  --head:"Lexend", "Segoe UI", system-ui, sans-serif;
+  --body:"Atkinson Hyperlegible", "Segoe UI", Verdana, system-ui, sans-serif;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}*{transition:none!important;animation:none!important}}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--body);font-size:1.0625rem;line-height:1.55}
+h1,h2,h3{font-family:var(--head);line-height:1.2;margin:0}
+a{color:var(--sea)}
+button,input,select{font:inherit}
+:focus-visible{outline:3px solid var(--sand);outline-offset:2px}
+[hidden]{display:none!important}
+
+.topbar{background:var(--paper);border-bottom:1px solid var(--line);padding:.7rem 1.5rem;display:flex;align-items:center;gap:1rem;flex-wrap:wrap}
+.brand{font-family:var(--head);font-weight:700;font-size:1.15rem;color:var(--deep);text-decoration:none}
+.crumbs{color:var(--muted);font-size:.95rem}
+.crumbs a{color:var(--muted)}
+
+.layout{display:grid;grid-template-columns:minmax(300px,360px) 1fr;min-height:calc(100vh - 52px)}
+@media (max-width:900px){.layout{grid-template-columns:1fr}}
+
+/* Learning sequence */
+.sequence{background:var(--deep);color:#E8F1F0;padding:1.75rem 1.1rem 2rem}
+@media (min-width:901px){.sequence{position:sticky;top:0;height:100vh;overflow-y:auto}}
+.sequence h2{font-size:1.25rem;color:#fff;padding:0 .3rem}
+.sequence .hint{font-size:.92rem;color:#A9C4C3;margin:.35rem .3rem 1rem}
+.wk{font-family:var(--head);font-size:.8rem;font-weight:600;letter-spacing:.06em;text-transform:uppercase;color:#A9C4C3;margin:1rem .3rem .3rem}
+.wk:first-of-type{margin-top:0}
+.steps{list-style:none;margin:0;padding:0;position:relative}
+.steps::before{content:"";position:absolute;left:25px;top:20px;bottom:20px;width:2px;background:#2C5F67}
+.step{width:100%;text-align:left;background:transparent;border:2px solid transparent;color:#E8F1F0;border-radius:10px;
+  display:grid;grid-template-columns:32px 1fr;gap:.75rem;align-items:start;padding:.55rem .55rem;cursor:pointer;position:relative}
+.step:hover{background:#174C55}
+.step[aria-current="true"]{background:#174C55;border-color:var(--sand)}
+.num{width:32px;height:32px;border-radius:50%;background:var(--sand);color:var(--deep);font-family:var(--head);font-weight:700;display:grid;place-items:center;font-size:.95rem;position:relative}
+.step .txt{font-size:.98rem;line-height:1.4}
+.step .eg{display:block;color:#A9C4C3;font-size:.88rem;margin-top:.2rem}
+.whole{margin-top:1rem;border-top:1px solid #2C5F67;padding-top:1rem}
+.whole .num{background:#E8F1F0;font-size:1.1rem}
+
+/* Main */
+main{padding:1.75rem clamp(1rem,3vw,2.75rem) 3rem;max-width:1150px;min-width:0}
+.kicker{font-family:var(--head);font-weight:600;color:var(--sea);font-size:.95rem;margin:0 0 .3rem}
+.hero h1{font-size:clamp(1.5rem,3vw,2.2rem);color:var(--deep);max-width:30ch}
+.hero p.eg{color:var(--muted);margin:.5rem 0 0;font-size:1.05rem;max-width:65ch}
+.stepnav{display:flex;gap:.5rem;flex-wrap:wrap}
+.jump{display:flex;flex-wrap:wrap;gap:.5rem;margin:1rem 0 0;padding:0;list-style:none;align-items:center}
+.jump a{display:block;padding:.4rem .85rem;border:1.5px solid var(--line);border-radius:999px;background:var(--paper);text-decoration:none;color:var(--ink);font-size:.95rem}
+.jump a:hover{border-color:var(--sea);color:var(--sea)}
+
+section.block{margin-top:2.25rem;scroll-margin-top:1rem}
+.block-head{display:flex;align-items:baseline;justify-content:space-between;gap:1rem;flex-wrap:wrap;border-bottom:2px solid var(--deep);padding-bottom:.4rem;margin-bottom:1rem}
+.block-head h2{font-size:1.45rem;color:var(--deep)}
+.block-head p{margin:0;color:var(--muted);font-size:.95rem}
+
+.btn{border:0;border-radius:8px;padding:.55rem 1rem;cursor:pointer;font-weight:700;background:var(--sea);color:#fff}
+.btn:hover{background:var(--deep)}
+.btn.alt{background:var(--paper);color:var(--deep);border:1.5px solid var(--deep)}
+.btn.alt:hover{background:var(--sand-soft)}
+.btn:disabled{opacity:.35;cursor:not-allowed}
+
+/* Worked examples */
+.exs{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:1rem}
+.ex{background:var(--paper);border:1px solid var(--line);border-left:5px solid var(--sand);border-radius:8px;padding:1rem 1.1rem}
+.ex .exq{font-family:var(--head);font-size:1.4rem;font-weight:700;color:var(--deep)}
+.ex .exq.long{font-family:var(--body);font-size:1.05rem;font-weight:700;line-height:1.4}
+.ex ol{margin:.4rem 0;padding-left:1.3rem}
+.ex .exa{font-family:var(--head);font-weight:700;font-size:1.2rem;color:var(--sea)}
+.ex .note{background:var(--sand-soft);border-radius:6px;padding:.45rem .7rem;font-size:.95rem;margin-top:.5rem}
+.ex .try{margin-top:.6rem}
+
+/* Questions */
+.panel{background:var(--paper);border:1px solid var(--line);border-radius:10px;padding:1.25rem}
+.controls{display:flex;flex-wrap:wrap;gap:.6rem 1.25rem;align-items:center;margin-bottom:1rem}
+.chips{display:flex;flex-wrap:wrap;gap:.35rem;align-items:center}
+.chips span{font-size:.92rem;color:var(--muted);margin-right:.25rem}
+.chip{width:34px;height:34px;border-radius:50%;border:1.5px solid var(--line);background:var(--paper);cursor:pointer;font-family:var(--head);font-weight:600;color:var(--muted)}
+.chip[aria-pressed="true"]{background:var(--sand);border-color:var(--sand);color:var(--deep)}
+.controls label{font-size:.95rem;color:var(--muted)}
+.controls select{padding:.3rem .4rem;border-radius:6px;border:1.5px solid var(--line)}
+.btn-row{display:flex;gap:.5rem;flex-wrap:wrap;margin-left:auto}
+.qs{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:.75rem;counter-reset:q}
+.qs li{counter-increment:q;border:1px solid var(--line);border-radius:8px;padding:.8rem 1rem;display:flex;flex-direction:column;gap:.2rem;background:#FBFCFC}
+.qs.wordy{grid-template-columns:repeat(auto-fill,minmax(330px,1fr))}
+@media (max-width:560px){.qs.wordy{grid-template-columns:1fr}}
+.qs li::before{content:counter(q);font-family:var(--head);font-weight:700;color:var(--sea);font-size:.9rem}
+.qs .q{font-family:var(--head);font-size:1.6rem;font-weight:600;font-variant-numeric:tabular-nums}
+.qs .q.long{font-family:var(--body);font-size:1.1rem;font-weight:400;line-height:1.4}
+.qs .a{font-family:var(--head);font-size:1.6rem;color:var(--sea);font-weight:700;visibility:hidden}
+.qs .a.long{font-size:1.15rem}
+.qs.show .a{visibility:visible}
+.qs .from{font-size:.8rem;color:var(--muted)}
+#qPanel:fullscreen{background:var(--bg);padding:2rem;overflow:auto}
+#qPanel:fullscreen .qs .q,#qPanel:fullscreen .qs .a{font-size:2.6rem}
+#qPanel:fullscreen .qs .q.long,#qPanel:fullscreen .qs .a.long{font-size:1.6rem}
+
+/* Scaffolds */
+.scaffold h3{font-size:1.15rem;color:var(--deep)}
+.scaffold .sub{color:var(--muted);margin:.25rem 0 1rem;font-size:.95rem}
+.feedback{font-weight:700;min-height:1.6rem;margin-top:.5rem}
+.feedback.ok{color:var(--good)}.feedback.no{color:var(--bad)}
+.own{border-top:1px dashed var(--line);margin-top:1rem;padding-top:.8rem}
+.own p{margin:0;color:var(--muted);font-size:.95rem}
+.bd-q{font-family:var(--head);font-size:2rem;font-weight:700;color:var(--deep)}
+.bd-q.long{font-family:var(--body);font-size:1.25rem;line-height:1.45;max-width:60ch}
+.bd-steps{margin:.75rem 0;padding-left:1.4rem}
+.bd-steps li{margin:.3rem 0}
+.bd-answer{display:flex;gap:.5rem;flex-wrap:wrap;align-items:center}
+.bd-answer input{width:9rem;padding:.45rem .6rem;border:1.5px solid var(--line);border-radius:6px;font-family:var(--head);font-size:1.1rem}
+
+/* Flashcards */
+.fc-wrap{display:flex;flex-direction:column;align-items:center;gap:1rem}
+.fc-top{display:flex;flex-wrap:wrap;gap:.6rem 1rem;align-items:center;justify-content:space-between;width:100%}
+.fc-top label{color:var(--muted);font-size:.95rem}
+.fc-top select{padding:.3rem .4rem;border-radius:6px;border:1.5px solid var(--line);margin-left:.3rem}
+.fc-count{font-family:var(--head);color:var(--muted);font-size:.95rem}
+.fc-card{width:min(580px,100%);height:250px;perspective:1200px;cursor:pointer;border:0;background:none;padding:0}
+.fc-inner{position:relative;width:100%;height:100%;transition:transform .5s ease;transform-style:preserve-3d}
+.fc-card.flipped .fc-inner{transform:rotateY(180deg)}
+.fc-face{position:absolute;inset:0;backface-visibility:hidden;-webkit-backface-visibility:hidden;border-radius:14px;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:1.5rem;text-align:center}
+.fc-front{background:var(--paper);border:2px solid var(--deep);box-shadow:0 6px 0 var(--deep)}
+.fc-back{background:var(--sand);border:2px solid #C99C25;box-shadow:0 6px 0 #C99C25;transform:rotateY(180deg)}
+.fc-side{position:absolute;top:.8rem;left:1rem;font-size:.85rem;color:var(--muted)}
+.fc-back .fc-side{color:#6B5413}
+.fc-text{font-family:var(--head);font-weight:600;font-size:clamp(1.15rem,2.6vw,1.7rem);color:var(--deep);line-height:1.35;max-width:28ch;white-space:pre-line}
+.fc-tap{position:absolute;bottom:.8rem;font-size:.85rem;color:var(--muted)}
+.fc-btns{display:flex;flex-wrap:wrap;gap:.5rem;justify-content:center}
+.btn.got{background:var(--good)}.btn.got:hover{background:#215C3A}
+.btn.notyet{background:var(--bad)}.btn.notyet:hover{background:#8A2D2D}
+.fc-end{text-align:center}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+.fc-end p{font-family:var(--head);font-size:1.4rem;color:var(--deep);margin:0 0 .75rem}
+
+/* Cards */
+.cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:1rem}
+.card{background:var(--paper);border:1px solid var(--line);border-radius:10px;padding:1rem 1.1rem;display:flex;flex-direction:column;gap:.4rem}
+.card h3{font-size:1.05rem;color:var(--deep)}
+.card p{margin:0;color:var(--muted);font-size:.95rem}
+.card p.task{color:var(--ink)}
+.card a.open{margin-top:auto;font-weight:700;padding-top:.5rem}
+.card .kind{font-size:.78rem;font-weight:700;color:var(--sea);text-transform:uppercase;letter-spacing:.04em}
+.card details{margin-top:auto;font-size:.95rem}
+.card summary{cursor:pointer;font-weight:700;color:var(--sea)}
+.card.empty{background:transparent;border:2px dashed #BFCBCA;justify-content:center;min-height:120px}
+.card.empty h3{color:var(--muted)}
+table.magic{border-collapse:collapse;margin:.3rem 0;font-family:var(--head);font-weight:700;font-size:1.1rem}
+table.magic td{width:2.8rem;height:2.6rem;text-align:center;border:2px solid var(--deep)}
+.pattern{font-family:var(--head);font-variant-numeric:tabular-nums;margin:.2rem 0;line-height:1.6}
+
+/* Word scramble */
+.ws-top{display:flex;flex-wrap:wrap;gap:.6rem 1rem;align-items:center;margin-bottom:1rem}
+.ws-top .fc-count{margin-left:auto}
+.seg{display:inline-flex;border:1.5px solid var(--deep);border-radius:8px;overflow:hidden}
+.seg button{border:0;background:var(--paper);color:var(--deep);padding:.45rem .9rem;font-weight:700;cursor:pointer}
+.seg button[aria-pressed="true"]{background:var(--deep);color:#fff}
+.tog{display:inline-flex;gap:.4rem;align-items:center;font-size:.95rem;color:var(--muted);cursor:pointer}
+.tog input{width:1.1rem;height:1.1rem;accent-color:var(--sea)}
+.ws-one{text-align:center}
+.ws-tiles{display:flex;flex-wrap:wrap;justify-content:center;gap:.35rem;margin:.5rem 0 1rem}
+.ws-tiles .gap{width:1.2rem}
+.ws-tiles span.t{width:2.6rem;height:3rem;display:grid;place-items:center;background:var(--sand);border-radius:8px;font-family:var(--head);font-weight:700;font-size:1.6rem;color:var(--deep);box-shadow:0 3px 0 #C99C25}
+.ws-def{background:var(--sand-soft);border-radius:8px;padding:.6rem .9rem;max-width:52ch;margin:0 auto 1rem;text-align:left}
+.ws-def b{font-family:var(--head);color:var(--deep)}
+.ws-ans{display:flex;gap:.5rem;flex-wrap:wrap;justify-content:center;align-items:center}
+.ws-ans input{width:min(16rem,100%);padding:.45rem .6rem;border:1.5px solid var(--line);border-radius:6px;font-family:var(--head);font-size:1.1rem;text-transform:uppercase}
+.ws-list{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:.75rem;counter-reset:w}
+.ws-list li{counter-increment:w;border:1px solid var(--line);border-radius:8px;padding:.8rem 1rem;background:#FBFCFC}
+.ws-list li::before{content:counter(w);font-family:var(--head);font-weight:700;color:var(--sea);font-size:.9rem;display:block}
+.ws-list .scr{font-family:var(--head);font-weight:700;font-size:1.45rem;letter-spacing:.12em;color:var(--deep)}
+.ws-list .word{font-family:var(--head);font-weight:700;color:var(--sea);font-size:1.15rem;visibility:hidden}
+.ws-list.show .word{visibility:visible}
+.ws-list .d{font-size:.92rem;color:var(--muted);margin-top:.2rem}
+#vocab:fullscreen{background:var(--bg);padding:2rem;overflow:auto}
+#vocab:fullscreen .ws-list .scr{font-size:2rem}
+
+footer{color:var(--muted);font-size:.85rem;margin-top:3rem}
+
+/* Diagrams in questions and worked examples */
+.fig{margin:.35rem 0}
+.fig svg{display:block;max-width:100%;height:auto}
+.qs .fig svg{max-height:190px}
+.fig svg text{font-family:var(--head)}
+.tool-sub{color:var(--muted);margin:.25rem 0 1rem;font-size:.95rem}
+.self{display:flex;gap:.5rem;flex-wrap:wrap;align-items:center;margin-top:.5rem}
+/* Times tables grid */
+.tt-scroll{overflow-x:auto}
+.tt{border-collapse:collapse;font-family:var(--head);font-variant-numeric:tabular-nums;min-width:560px}
+.tt th,.tt td{width:2.6rem;height:2.3rem;text-align:center;border:1px solid var(--line);font-size:.95rem}
+.tt th{background:var(--sea);color:#fff;font-weight:600}
+.tt td{cursor:pointer;background:var(--paper)}
+.tt td.hl{background:var(--sand-soft)}
+.tt th.hl{background:var(--deep)}
+.tt td.pick{background:var(--sand);font-weight:700;color:var(--deep)}
+.tt.hide td{color:transparent}
+.tt.hide td.pick{color:var(--deep)}
+.tt-out{font-family:var(--head);font-size:1.5rem;font-weight:600;color:var(--deep);min-height:2.2rem;margin-top:.75rem}
+/* Place value slider */
+.pv-input{display:flex;gap:.5rem;flex-wrap:wrap;align-items:center;margin-bottom:1rem}
+.pv-input input{width:9rem;padding:.45rem .6rem;border:1.5px solid var(--line);border-radius:6px;font-family:var(--head);font-size:1.1rem}
+.pv-scroll{overflow-x:auto;padding-bottom:.25rem}
+.pv{min-width:640px}
+.pv-heads{display:grid;grid-template-columns:repeat(10,1fr)}
+.pv-heads div{text-align:center;font-family:var(--head);font-weight:600;font-size:.9rem;padding:.4rem 0;color:#fff;background:var(--sea);border-right:1px solid #2F7F89}
+.pv-heads div.dec{background:#3D7F87}
+.pv-heads div:first-child{border-radius:8px 0 0 0}.pv-heads div:last-child{border-radius:0 8px 0 0;border-right:0}
+.pv-track{position:relative;height:84px;display:grid;grid-template-columns:repeat(10,1fr);border:1px solid var(--line);border-top:0;border-radius:0 0 8px 8px;background:var(--paper)}
+.pv-track .cell{border-right:1px dashed var(--line)}
+.pv-track .cell:last-child{border-right:0}
+.pv-point{position:absolute;left:60%;bottom:10px;width:12px;height:12px;margin-left:-6px;border-radius:50%;background:var(--ink);z-index:3}
+.tile{position:absolute;top:12px;width:10%;height:60px;display:grid;place-items:center;transition:left .55s cubic-bezier(.3,.7,.3,1);z-index:2}
+.tile span{width:78%;height:100%;display:grid;place-items:center;background:var(--sand);border-radius:8px;font-family:var(--head);font-weight:700;font-size:2rem;color:var(--deep);box-shadow:0 2px 0 #C99C25}
+.tile.zero span{background:transparent;border:2px dashed #B9C7C6;box-shadow:none;color:#7C8E95}
+.pv-ops{display:flex;flex-wrap:wrap;gap:.5rem;margin-top:1rem;align-items:center}
+.pv-ops .grp{display:flex;gap:.4rem}
+.pv-readout{margin-top:1rem;font-family:var(--head);font-size:1.5rem;font-weight:600;color:var(--deep);min-height:2rem}
+.pv-legend{font-size:.85rem;color:var(--muted);margin-top:.5rem}
+/* Lattice and bus stop tools */
+.tl-row{display:flex;gap:.5rem;flex-wrap:wrap;align-items:center;margin-bottom:.6rem}
+.tl-row input{width:6.5rem;padding:.4rem .5rem;border:1.5px solid var(--line);border-radius:6px;font-family:var(--head);font-size:1.1rem}
+.tl-row span{font-family:var(--head);font-size:1.3rem;font-weight:700}
+.tl-svg{overflow-x:auto}
+.tl-svg svg{display:block;max-width:100%;height:auto}
+.tl-svg text{font-family:var(--head)}
+.tl-say{min-height:3rem;background:var(--sand-soft);border-radius:8px;padding:.6rem .9rem;margin-top:.6rem;font-size:1.05rem}
+.tl-say b{color:var(--deep)}
+.bus{display:inline-block;font-family:var(--head);font-size:2rem;font-weight:700;color:var(--deep);margin:.5rem 0;font-variant-numeric:tabular-nums}
+.bus .row{display:flex;align-items:flex-end}
+.bus .c{width:2.2rem;text-align:center;position:relative}
+.bus .q .c{color:var(--sea);min-height:2.6rem}
+.bus .d{border-top:4px solid var(--deep)}
+.bus .dv{border-right:4px solid var(--deep);padding-right:.5rem;margin-right:.2rem;width:auto;min-width:2.2rem}
+.bus .carry{position:absolute;left:-.1rem;top:.15rem;font-size:.9rem;color:var(--neg)}
+.bus .now{background:var(--sand);border-radius:6px}
+.bus .new{color:#7C8E95}
+
+</style>
+<link rel="stylesheet" href="../../../../assets/pupil-topic.css?v=7bd82b7b">
+</head>
+<body>
+
+<header class="topbar">
+  <a class="brand" href="../../index.html">BGE Maths</a>
+  <nav class="crumbs" aria-label="Breadcrumb"><a href="../../index.html#S1-t1-number-work">Hub</a> › S1 Term 1 › Number Work</nav>
+</header>
+
+<div class="layout">
+  <aside class="sequence" aria-labelledby="seq-title">
+    <h2 id="seq-title">Learning sequence</h2>
+    <p class="hint">Choose a step to see examples, questions, help and links for that step.</p>
+    <div id="seqWrap"></div>
+    <div class="whole">
+      <button class="step" data-view="all"><span class="num">★</span><span class="txt">Whole topic<span class="eg">Mixed check in, rich tasks and games</span></span></button>
+    </div>
+  </aside>
+
+  <main id="main">
+    <div class="hero">
+      <p class="kicker" id="kicker"></p>
+      <h1 id="title"></h1>
+      <p class="eg" id="heroEg"></p>
+      <ul class="jump" id="jump"></ul>
+    </div>
+
+    <section class="block" id="examples" data-for="step" aria-labelledby="ex-title">
+      <div class="block-head"><h2 id="ex-title">Worked examples</h2><p>Read these first, step by step.</p></div>
+      <div class="exs" id="exs"></div>
+    </section>
+
+    <section class="block" id="questions" aria-labelledby="q-title">
+      <div class="block-head"><h2 id="q-title">Questions</h2><p id="qSub"></p></div>
+      <div class="panel" id="qPanel">
+        <div class="controls">
+          <div class="chips" id="chips"><span>Steps</span></div>
+          <label>Questions
+            <select id="count"><option>4</option><option selected>6</option><option>8</option><option>10</option><option>12</option></select>
+          </label>
+          <div class="btn-row">
+            <button class="btn" id="newQs">New questions</button>
+            <button class="btn alt" id="showAns" aria-pressed="false">Show answers</button>
+            <button class="btn alt" id="fullBtn">Full screen</button>
+          </div>
+        </div>
+        <ol class="qs" id="qs"></ol>
+      </div>
+    </section>
+
+    <section class="block" id="scaffold" data-for="step" aria-labelledby="sc-title">
+      <div class="block-head"><h2 id="sc-title">Practise with a scaffold</h2><p>Use this while you're learning, then try without.</p></div>
+      <!-- Times tables grid -->
+      <div class="panel scaffold" id="tl-tt">
+        <h3>Times tables grid</h3>
+        <p class="sub">Press a square to find a fact. Hide the numbers to test yourself: press a square, say the answer, and it appears.</p>
+        <div class="controls"><button class="btn alt" id="ttHide" aria-pressed="false">Hide the numbers</button></div>
+        <div class="tt-scroll"><table class="tt" id="tt"></table></div>
+        <div class="tt-out" id="ttOut" aria-live="polite"></div>
+      </div>
+
+      <!-- Place value slider -->
+      <div class="panel scaffold" id="tl-pv">
+        <h3>Place value slider</h3>
+        <p class="sub">Type a number, then multiply or divide. Watch the digits move. The decimal point stays where it is.</p>
+        <div class="pv-input">
+          <label for="pvNum">Number</label>
+          <input id="pvNum" inputmode="decimal" value="45.7" aria-describedby="pvErr">
+          <button class="btn" id="pvLoad">Put in chart</button>
+          <span id="pvErr" class="feedback no" role="status"></span>
+        </div>
+        <div class="pv-scroll">
+          <div class="pv">
+            <div class="pv-heads" id="pvHeads"></div>
+            <div class="pv-track" id="pvTrack"><div class="pv-point" aria-hidden="true"></div></div>
+          </div>
+        </div>
+        <div class="pv-ops">
+          <div class="grp" id="grpMul">
+            <button class="btn" data-shift="1">× 10</button>
+            <button class="btn" data-shift="2">× 100</button>
+            <button class="btn" data-shift="3">× 1000</button>
+          </div>
+          <div class="grp" id="grpDiv">
+            <button class="btn" data-shift="-1">÷ 10</button>
+            <button class="btn" data-shift="-2">÷ 100</button>
+            <button class="btn" data-shift="-3">÷ 1000</button>
+          </div>
+          <button class="btn alt" id="pvReset">Start again</button>
+        </div>
+        <div class="pv-readout" id="pvOut" aria-live="polite"></div>
+        <p class="pv-legend">Dashed tiles are placeholder zeros. HTh = hundred thousands, TTh = ten thousands, Th = thousands, H = hundreds, T = tens, O = ones, t = tenths, h = hundredths, th = thousandths, tth = ten-thousandths.</p>
+      </div>
+
+      <!-- Lattice multiplication, step by step -->
+      <div class="panel scaffold" id="tl-lat">
+        <h3>Lattice multiplication, step by step</h3>
+        <p class="sub">Type two numbers (decimals are fine), press <b>Draw the grid</b>, then press <b>Next step</b> to fill it in one step at a time.</p>
+        <div class="tl-row">
+          <label for="latA">First number</label><input id="latA" inputmode="decimal" value="46">
+          <span>×</span>
+          <label for="latB" class="sr">Second number</label><input id="latB" inputmode="decimal" value="7">
+          <button class="btn" id="latGo">Draw the grid</button>
+          <button class="btn alt" id="latNext">Next step</button>
+          <button class="btn alt" id="latAll">Show it all</button>
+        </div>
+        <div class="feedback no" id="latErr" role="status"></div>
+        <div class="tl-svg"><svg id="latSvg" role="img" aria-label="Lattice multiplication grid"></svg></div>
+        <div class="tl-say" id="latSay" aria-live="polite"></div>
+      </div>
+
+      <!-- Bus stop division, step by step -->
+      <div class="panel scaffold" id="tl-bus">
+        <h3>Bus stop division, step by step</h3>
+        <p class="sub">Type a number and what to divide it by, then press <b>Next step</b>. If there's a remainder at the end, the tool puts in a decimal point and zeros and keeps going.</p>
+        <div class="tl-row">
+          <label for="busA">Number</label><input id="busA" inputmode="decimal" value="698">
+          <span>÷</span>
+          <label for="busB" class="sr">Divide by</label><input id="busB" inputmode="numeric" value="8">
+          <button class="btn" id="busGo">Start</button>
+          <button class="btn alt" id="busNext">Next step</button>
+          <button class="btn alt" id="busAll">Show it all</button>
+        </div>
+        <div class="feedback no" id="busErr" role="status"></div>
+        <div class="bus" id="busBox" aria-hidden="true"></div>
+        <div class="tl-say" id="busSay" aria-live="polite"></div>
+      </div>
+
+      <!-- Break it down: works for every step -->
+      <div class="panel scaffold" id="sc-bd">
+        <h3>Break it down</h3>
+        <p class="sub">Try the question. If you're stuck, reveal a hint one step at a time.</p>
+        <div class="bd-q" id="bdQ"></div>
+        <div id="bdFig"></div>
+        <ol class="bd-steps" id="bdSteps"></ol>
+        <div class="bd-answer" id="bdRow">
+          <label for="bdIn">Your answer</label>
+          <input id="bdIn" autocomplete="off" spellcheck="false">
+          <button class="btn" id="bdCheck">Check</button>
+          <button class="btn alt" id="bdHint">Show a hint</button>
+          <button class="btn alt" id="bdNew">New question</button>
+        </div>
+        <div class="feedback" id="bdFb" role="status"></div>
+      </div>
+    </section>
+
+    <section class="block" id="flashcards" aria-labelledby="fc-title">
+      <div class="block-head"><h2 id="fc-title">Flashcards</h2><p>Read the question, say your answer, then flip to check.</p></div>
+      <div class="panel fc-wrap">
+        <div class="fc-top">
+          <label>Deck <select id="fcDeck"></select></label>
+          <span class="fc-count" id="fcCount" aria-live="polite"></span>
+          <button class="btn alt" id="fcRestart">Shuffle and start again</button>
+        </div>
+        <button class="fc-card" id="fcCard" aria-label="Flashcard. Press to flip.">
+          <div class="fc-inner">
+            <div class="fc-face fc-front"><span class="fc-side">Question</span><div class="fc-text" id="fcFront"></div><span class="fc-tap">Press the card to flip</span></div>
+            <div class="fc-face fc-back"><span class="fc-side">Answer</span><div class="fc-text" id="fcBack"></div></div>
+          </div>
+        </button>
+        <div class="fc-btns" id="fcBtns">
+          <button class="btn alt" id="fcFlip">Flip</button>
+          <button class="btn notyet" id="fcNo" disabled>Not yet</button>
+          <button class="btn got" id="fcYes" disabled>Got it</button>
+        </div>
+        <div class="fc-end" id="fcEnd" hidden></div>
+      </div>
+    </section>
+
+    <section class="block" id="vocab" data-for="vocab" aria-labelledby="ws-title">
+      <div class="block-head"><h2 id="ws-title">Word scramble</h2><p>Unscramble the key words for this topic.</p></div>
+      <div class="panel">
+        <div class="ws-top">
+          <div class="seg" role="group" aria-label="Layout">
+            <button id="wsModeOne" aria-pressed="true">One at a time</button>
+            <button id="wsModeAll" aria-pressed="false">Whole list</button>
+          </div>
+          <label class="tog"><input type="checkbox" id="wsDefs"> Show the definitions</label>
+          <span class="fc-count" id="wsCount" aria-live="polite"></span>
+        </div>
+        <div class="ws-one" id="wsOne">
+          <div class="ws-tiles" id="wsTiles" aria-label="Scrambled letters"></div>
+          <div class="ws-def" id="wsDef" hidden></div>
+          <div class="ws-ans">
+            <label for="wsIn" class="sr">Your word</label>
+            <input id="wsIn" autocomplete="off" spellcheck="false" placeholder="Type the word">
+            <button class="btn" id="wsCheck">Check</button>
+            <button class="btn alt" id="wsDefBtn">Show the definition</button>
+            <button class="btn alt" id="wsReveal">Reveal</button>
+            <button class="btn alt" id="wsNext">Next word</button>
+          </div>
+          <div class="feedback" id="wsFb" role="status"></div>
+        </div>
+        <div id="wsAll" hidden>
+          <div class="controls">
+            <div class="btn-row" style="margin-left:0">
+              <button class="btn" id="wsReshuffle">New scramble</button>
+              <button class="btn alt" id="wsShowAll" aria-pressed="false">Show answers</button>
+              <button class="btn alt" id="wsFull">Full screen</button>
+            </div>
+          </div>
+          <ol class="ws-list" id="wsList"></ol>
+        </div>
+      </div>
+    </section>
+
+    <section class="block" id="links" data-for="step" aria-labelledby="ln-title">
+      <div class="block-head"><h2 id="ln-title">Useful links and files</h2><p>Websites open in a new tab.</p></div>
+      <div class="cards" id="linkCards"></div>
+    </section>
+
+    <section class="block" id="tasks" data-for="all" aria-labelledby="rt-title">
+      <div class="block-head"><h2 id="rt-title">Rich tasks</h2><p>Think hard, explain your reasoning.</p></div>
+      <div class="cards" id="taskCards"></div>
+    </section>
+
+    <section class="block" id="games" data-for="all" aria-labelledby="gm-title">
+      <div class="block-head"><h2 id="gm-title">Games and activities</h2><p>Quick practice for the whole class or on your own.</p></div>
+      <div class="cards" id="gameCards"></div>
+    </section>
+
+    <footer id="foot"></footer>
+  </main>
+</div>
+
+<script>
+/* This page was made by "2 S1/_maker/build_topics.py" from topics/number-work.js.
+   You can edit the data block below directly, or edit that file and run the maker again. */
+
+/* ---------- Helpers used by the questions ---------- */
+const rnd=(a,b)=>Math.floor(Math.random()*(b-a+1))+a;
+const pick=a=>a[rnd(0,a.length-1)];
+const shuffle=a=>{a=[...a];for(let i=a.length-1;i>0;i--){const j=rnd(0,i);[a[i],a[j]]=[a[j],a[i]];}return a;};
+const N=v=>v<0?'−'+(-v):String(v);                     // −5
+const B=v=>v<0?'('+N(v)+')':String(v);                 // (−5)
+const D=(x,dp=6)=>N(+(+x).toFixed(dp));                // tidy decimal, no 0.30000000004
+const money=v=>(v<0?'−£':'£')+Math.abs(v).toFixed(2);  // £3.50
+const big=v=>Number(v).toLocaleString('en-GB');        // 12,000
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const isLong=s=>String(s).length>26||/[a-z]{3,}/i.test(String(s))||/=/.test(String(s));
+// Exact rounding to dp decimal places, written with that many places (e.g. 68.0)
+const roundTo=(x,dp)=>{const f=10**dp;const r=Math.round(x*f+(x>=0?1e-9:-1e-9))/f;return r.toFixed(dp);};
+// Checker for answers that must have exactly dp decimal places
+const dpCheck=(ans,dp)=>raw=>{const s=String(raw).replace(/[^\d.\-−]/g,'').replace('−','-');
+  if(!s) return {ok:false,msg:'Type a number.'};
+  if(Number(s)===Number(ans)&&s!==ans&&(s.split('.')[1]||'').length!==dp) return {ok:false,msg:`That's the right size, but write it with ${dp} decimal place${dp>1?'s':''}: keep any zeros at the end.`};
+  return {ok:s===ans};};
+// Fractions: written as 3/4 or 2 1/4
+const gcd=(a,b)=>{a=Math.abs(a);b=Math.abs(b);while(b){[a,b]=[b,a%b];}return a||1;};
+const frac=(n,d)=>{if(d<0){n=-n;d=-d;}const g=gcd(n,d);n/=g;d/=g;return d===1?N(n):`${N(n)}/${d}`;};
+const mixed=(n,d)=>{if(d<0){n=-n;d=-d;}const g=gcd(n,d);n/=g;d/=g;if(d===1)return N(n);const w=Math.trunc(n/d),r=Math.abs(n%d);return w?`${N(w)} ${r}/${d}`:`${N(n)}/${d}`;};
+function parseFrac(raw){
+  const s=String(raw).replace(/[−–]/g,'-').replace(/,/g,'');let m;
+  if((m=s.match(/(-?)(\d+)\s+(\d+)\s*\/\s*(\d+)/))){const sg=m[1]?-1:1,w=+m[2],a=+m[3],d=+m[4];return {n:sg*(w*d+a),d,simple:gcd(a,d)===1&&a<d,improper:false};}
+  if((m=s.match(/(-?\d+)\s*\/\s*(\d+)/))){const n=+m[1],d=+m[2];return {n,d,simple:gcd(n,d)===1,improper:Math.abs(n)>=d&&d>1};}
+  if((m=s.match(/-?\d*\.?\d+/))){const t=m[0],k=(t.split('.')[1]||'').length;return {n:Math.round(+t*10**k),d:10**k,simple:true,dec:k>0};}
+  return null;
+}
+// Checker for a fraction answer n/d. o.simplest (default true): must be simplified. o.mixed: must be a mixed number if bigger than 1.
+const fracChk=(n,d,o={})=>raw=>{const p=parseFrac(raw);
+  if(!p||p.d===0) return {ok:false,msg:'Type a fraction like 3/4, or a mixed number like 2 1/4.'};
+  if(p.n*d!==n*p.d) return {ok:false,msg:o.msg||''};
+  if(p.dec&&!o.dec) return {ok:false,msg:'That is the right size, but give your answer as a fraction.'};
+  if(o.simplest!==false&&!p.simple&&p.d>1) return {ok:false,msg:'That is the right amount, but simplify it.'};
+  if(o.mixed&&p.improper) return {ok:false,msg:'Right amount. Now write it as a mixed number.'};
+  return {ok:true};};
+
+/* =====================================================================
+   EDIT HERE: steps, worked examples, questions, links and files
+   ===================================================================== */
+// @out: T1 01 Number Work/Topic page - Number Work.html
+// @hub: S1-t1-number-work
+const META = {year:"S1", term:"Term 1", termLabel:"S1 Term 1", weeksLabel:"Weeks 1–5", topic:"Number Work",
+  intro:"Multiplying and dividing by 10, 100 and 1000 and their multiples, lattice multiplication, estimating, adding and subtracting decimals, and bus stop division.",
+  eo:"MNU 3-03a, MNU 3-03b"};
+const WEEKS = [
+  {label:"Week 1 · Multiplying and dividing by 10, 100, 1000", from:1, to:9},
+  {label:"Week 2 · Lattice multiplication", from:10, to:15},
+  {label:"Week 3 · Estimating and multiplication problems", from:16, to:18},
+  {label:"Week 4 · Adding and subtracting decimals", from:19, to:22},
+  {label:"Week 5 · Bus stop division", from:23, to:28}
+];
+const STEPS = [
+  {s:"I can recall my times tables facts quickly.", eg:"Ongoing on Times Tables Rock Stars"},
+  {s:"I can multiply whole numbers by 10, 100 and 1000, first with a place value chart and then without.", eg:"e.g. 44 × 10, 34 × 100"},
+  {s:"I can multiply decimals by 10, 100 and 1000, first with a place value chart and then without.", eg:"e.g. 2.9 × 100, 45.7 × 1000"},
+  {s:"I can divide whole numbers by 10, 100 and 1000, first with a place value chart and then without.", eg:"e.g. 72 ÷ 10, 452 ÷ 100"},
+  {s:"I can divide decimals by 10, 100 and 1000, first with a place value chart and then without.", eg:"e.g. 7.3 ÷ 10, 45.32 ÷ 100"},
+  {s:"I can multiply multiples of 10, 100 and 1000.", eg:"e.g. 60 × 70"},
+  {s:"I can multiply multiples of 0.1, 0.01 and 0.001.", eg:"e.g. 0.4 × 0.6"},
+  {s:"I can divide by multiples of 10, 100 and 1000.", eg:"e.g. 720 ÷ 90"},
+  {s:"I can divide by multiples of 0.1, 0.01 and 0.001.", eg:"e.g. 4.8 ÷ 6, 4.8 ÷ 0.6"},
+  {s:"I can use my times tables quickly, with strategies for facts I find hard.", eg:"Ongoing on Times Tables Rock Stars"},
+  {s:"I can complete lattice multiplication when the grid is drawn for me.", eg:"e.g. 46 × 7, 38 × 25"},
+  {s:"I can draw my own lattice grid to multiply.", eg:"e.g. 52 × 78"},
+  {s:"I can use lattice multiplication with decimals.", eg:"e.g. 3.14 × 18"},
+  {s:"I can use multiplication to solve word problems.", eg:"e.g. 19 cupcakes at £1.75 each"},
+  {s:"I can use multiplication to spot and explain patterns.", eg:"e.g. 37 × 3, 37 × 6, 37 × 9"},
+  {s:"I can use BODMAS in calculations with more than one step.", eg:"e.g. 4 + 6 × (9 − 4)"},
+  {s:"I can estimate an answer before multiplying and use it to check my answer.", eg:"e.g. 48 × 21 is about 50 × 20 = 1000"},
+  {s:"I can solve word problems with more than one step, choosing the operations I need.", eg:"e.g. tickets, change and sharing"},
+  {s:"I can add and subtract decimals in my head.", eg:"e.g. 0.6 + 0.7, 5 − 0.35"},
+  {s:"I can add decimals in columns, lining up the decimal points.", eg:"e.g. 12.6 + 3.85"},
+  {s:"I can subtract decimals with different numbers of decimal places.", eg:"e.g. 12 − 3.47"},
+  {s:"I can solve money and measurement problems with decimals and check by estimating.", eg:"e.g. change from £20"},
+  {s:"I can use bus stop division, with and without a remainder.", eg:"e.g. 96 ÷ 4, 87 ÷ 5"},
+  {s:"I know my division facts quickly.", eg:"e.g. 56 ÷ 7"},
+  {s:"I can use bus stop division when the answer is a decimal.", eg:"e.g. 698 ÷ 8"},
+  {s:"I can use bus stop division when the answer is a recurring decimal.", eg:"e.g. 687 ÷ 9"},
+  {s:"I can use bus stop division and round the answer.", eg:"e.g. 439 ÷ 7 to 1 decimal place"},
+  {s:"I can solve division word problems and decide what to do with a remainder.", eg:"e.g. how many buses for 130 pupils?"}
+];
+
+// Interactive tools on each step (Learn tab on the course website, Scaffold here)
+const LEARN_TOOLS = {1:['tl-tt'],2:['tl-pv'],3:['tl-pv'],4:['tl-pv'],5:['tl-pv'],10:['tl-tt'],11:['tl-lat'],12:['tl-lat'],13:['tl-lat'],14:['tl-lat'],
+  23:['tl-bus'],24:['tl-tt'],25:['tl-bus'],26:['tl-bus'],27:['tl-bus'],28:['tl-bus']};
+const PV_START = {2:"44",3:"2.9",4:"72",5:"7.3"};
+const LAT_START = {11:["46","7"],12:["52","78"],13:["3.14","18"],14:["1.75","19"]};
+const BUS_START = {23:["87","5"],25:["698","8"],26:["687","9"],27:["439","7"],28:["80","6"]};
+
+const LINKS = [
+  {steps:[1,6,7,8,9,10,24], title:"Times Tables Rock Stars", text:"Keep your times tables quick. You need them for nearly every step.", url:"https://play.ttrockstars.com"},
+  {steps:[1,2,4,10,24], title:"Hit the Button", text:"Times tables, division facts, and multiplying and dividing by 10, 100 and 1000 against the clock.", url:"https://www.topmarks.co.uk/maths-games/hit-the-button"},
+  {steps:[2,3,4,5], title:"MathsBot place value", text:"Interactive place value chart. Go to Manipulatives, then Place Value.", url:"https://mathsbot.com"},
+  {steps:[2,3,4,5,6,7,8,9,11,12,13,16,17,19,20,21,23,25,26,27], title:"Corbettmaths", text:"Videos and practice questions. Search for the skill, e.g. “lattice multiplication”, “adding decimals” or “short division”.", url:"https://corbettmaths.com/contents/"}
+];
+
+const SUB = "Multiplying and Dividing by multiples of 10 100 1000 MNU 3-03b/";
+const LAT = "Lattice Multipliation MNU 3-03a/";
+const BUS = "Bus Stop Divsion MNU 3-03b/";
+const FILES = [
+  {steps:[2,3,4,5], kind:"Printable scaffold", title:"Multiplying and dividing by 10, 100 and 1000 scaffold", path:SUB+"Multiplying and Dividing by 10, 100 and 1000 Scaffold (MNU 3-03b).docx"},
+  {steps:[2,3,4,5], kind:"Printable scaffold", title:"Scaffold for every question", path:SUB+"multiply-divide-by-10-100-1000 scaffold for every question_B.pdf"},
+  {steps:[2,3,4,5], kind:"Printable scaffold", title:"Place value table", path:SUB+"multiply-divide-by-10-100-1000-table_G_E.pdf"},
+  {steps:[2,3,6], kind:"PowerPoint", title:"Bigger or smaller? Multiplying", path:SUB+"Bigger or Smaller multiplying by multiples of 10 100 1000.pptx"},
+  {steps:[4,5,8], kind:"PowerPoint", title:"Bigger or smaller? Dividing", path:SUB+"Bigger or Smaller dividing by multiples of 10 100 1000.pptx"},
+  {steps:[11,12], kind:"Printable scaffold", title:"Lattice multiplication scaffold", path:LAT+"Lattice Multiplication Scaffold (MNU 3-03a).docx"},
+  {steps:[13], kind:"PowerPoint", title:"Lattice multiplication with decimals", path:LAT+"Lattice with decimals.pptx"},
+  {steps:[12,15], kind:"Puzzle", title:"Lattice multiplication puzzles", path:LAT+"Lattice Multiplication Puzzles.pdf"},
+  {steps:[11,12], kind:"Resource", title:"Napier's bones", path:"Napiers-Bones.pdf"},
+  {steps:[23,25,26,27], kind:"Printable scaffold", title:"Bus stop division scaffold", path:BUS+"Bus Stop Division Scaffold (MNU 3-03b).docx"},
+  {steps:[23,25], kind:"Printable scaffold", title:"Bus stop division big boxes", path:BUS+"Bus Stop Division Big Boxes (MNU 3-03b).docx"},
+  {steps:[23,25,26,27,28], kind:"PowerPoint", title:"Bus stop division worked examples", path:BUS+"MNU 303b Worked Examples for Jotters.pptx"},
+  {steps:[9,25], kind:"PowerPoint", title:"Dividing decimals by one digit", path:"1-Digit-Decimals-Dividing-Demonstration.pptx"}
+];
+
+const WE = {
+ 1:[{q:"7 × 8",steps:["Know it straight away: 7 × 8 = 56.","Turn it around: 8 × 7 = 56 as well.","Use it for division: 56 ÷ 7 = 8 and 56 ÷ 8 = 7."],a:"56",note:"One fact gives you four facts."},
+    {q:"6 × 9",steps:["Can't remember it? Start from a fact you know: 5 × 9 = 45.","Add one more 9: 45 + 9 = 54."],a:"54"}],
+ 2:[{q:"44 × 10",steps:["Put 44 in the chart: 4 tens and 4 ones.","× 10 makes each digit worth ten times more, so every digit moves one place to the left.","The ones column is now empty, so put a 0 there as a placeholder."],a:"440"},
+    {q:"34 × 100",steps:["× 100 means every digit moves two places to the left.","3 tens become 3 thousands. 4 ones become 4 hundreds.","Put zeros in the tens and ones columns."],a:"3400"},
+    {q:"256 × 1000",steps:["× 1000: every digit moves three places to the left.","For a whole number, that's the same as writing three zeros on the end."],a:"256 000",note:"Writing zeros on the end only works for whole numbers. Watch out in the next step!"}],
+ 3:[{q:"2.9 × 100",steps:["Put 2.9 in the chart: 2 ones and 9 tenths.","× 100: every digit moves two places to the left.","2 becomes 2 hundreds, 9 becomes 9 tens. The ones column is empty, so put a 0 there."],a:"290"},
+    {q:"45.7 × 1000",steps:["× 1000: every digit moves three places to the left.","4 → ten thousands, 5 → thousands, 7 → hundreds.","Put zeros in the tens and ones columns."],a:"45 700"},
+    {q:"3.14 × 10",steps:["× 10: every digit moves one place to the left.","3 → tens, 1 → ones, 4 → tenths."],a:"31.4",note:"The decimal point doesn't move, the digits do. Writing a zero on the end gives 3.140, which is still 3.14."}],
+ 4:[{q:"72 ÷ 10",steps:["÷ 10 makes each digit worth ten times less, so every digit moves one place to the right.","7 tens become 7 ones. 2 ones become 2 tenths."],a:"7.2"},
+    {q:"452 ÷ 100",steps:["÷ 100: every digit moves two places to the right.","4 hundreds → 4 ones, 5 tens → 5 tenths, 2 ones → 2 hundredths."],a:"4.52"},
+    {q:"6 ÷ 1000",steps:["÷ 1000: the digit moves three places to the right.","6 ones become 6 thousandths.","Zeros hold the ones, tenths and hundredths places."],a:"0.006"}],
+ 5:[{q:"7.3 ÷ 10",steps:["Every digit moves one place to the right.","7 ones → 7 tenths. 3 tenths → 3 hundredths.","The ones column is empty, so put a 0 there."],a:"0.73"},
+    {q:"45.32 ÷ 100",steps:["Every digit moves two places to the right.","4 tens → 4 tenths, 5 ones → 5 hundredths, 3 tenths → 3 thousandths, 2 hundredths → 2 ten-thousandths.","Put a 0 in the ones column."],a:"0.4532"}],
+ 6:[{q:"60 × 70",steps:["Split each number up: 6 × 10 × 7 × 10.","Use the fact 6 × 7 = 42.","× 10 × 10 is the same as × 100, so 42 × 100."],a:"4200"},
+    {q:"300 × 40",steps:["Use the fact 3 × 4 = 12.","300 is 3 × 100 and 40 is 4 × 10, so that's × 1000 altogether.","12 × 1000"],a:"12 000"},
+    {q:"500 × 80",steps:["Use the fact 5 × 8 = 40.","× 100 × 10 = × 1000.","40 × 1000"],a:"40 000",note:"The fact 5 × 8 = 40 already ends in a zero, so there are more zeros in the answer than in the question."}],
+ 7:[{q:"0.4 × 0.6",steps:["0.4 is 4 ÷ 10 and 0.6 is 6 ÷ 10.","Use the fact 4 × 6 = 24.","÷ 10 ÷ 10 is the same as ÷ 100, so 24 ÷ 100."],a:"0.24"},
+    {q:"0.3 × 0.02",steps:["Use the fact 3 × 2 = 6.","0.3 is ÷ 10 and 0.02 is ÷ 100, so that's ÷ 1000 altogether.","6 ÷ 1000"],a:"0.006"},
+    {q:"0.5 × 0.8",steps:["Use the fact 5 × 8 = 40.","÷ 10 ÷ 10 = ÷ 100.","40 ÷ 100 = 0.40, which is 0.4"],a:"0.4"}],
+ 8:[{q:"720 ÷ 90",steps:["Divide both numbers by 10. The answer stays the same: 72 ÷ 9.","Use the fact 72 ÷ 9 = 8."],a:"8"},
+    {q:"4800 ÷ 60",steps:["Divide both numbers by 10: 480 ÷ 6.","Use the fact 48 ÷ 6 = 8, so 480 ÷ 6 = 80."],a:"80"},
+    {q:"3500 ÷ 700",steps:["Divide both numbers by 100: 35 ÷ 7.","Use the fact 35 ÷ 7 = 5."],a:"5"}],
+ 9:[{q:"4.8 ÷ 6",steps:["4.8 is 48 tenths.","Use the fact 48 ÷ 6 = 8.","8 tenths is 0.8."],a:"0.8"},
+    {q:"4.8 ÷ 0.6",steps:["Multiply both numbers by 10. The answer stays the same: 48 ÷ 6.","Use the fact 48 ÷ 6 = 8."],a:"8"},
+    {q:"0.35 ÷ 7",steps:["0.35 is 35 hundredths.","Use the fact 35 ÷ 7 = 5.","5 hundredths is 0.05."],a:"0.05"}],
+ 10:[{q:"8 × 7",steps:["Hard one? Use a fact you know: 8 × 5 = 40.","Add two more 8s: 40 + 16 = 56."],a:"56",note:"Other strategies: double and double again for × 4, × 10 then halve for × 5, × 10 then take one away for × 9."},
+     {q:"12 × 6",steps:["Split 12 into 10 and 2.","10 × 6 = 60 and 2 × 6 = 12.","60 + 12 = 72."],a:"72"}],
+ 11:[{q:"46 × 7",steps:["Grid: 2 columns (4 and 6), 1 row (7). Draw a diagonal in each box.","4 × 7 = 28: write 2 above the diagonal and 8 below. 6 × 7 = 42: write 4 and 2.","Add along the diagonals from the bottom right: 2, then 8 + 4 = 12 (write 2, carry 1), then 2 + 1 = 3.","Read from the top left, down and along: 322."],a:"322"},
+     {q:"38 × 25",steps:["Grid: columns 3 and 8, rows 2 and 5.","Fill each box: 3 × 2 = 06, 8 × 2 = 16, 3 × 5 = 15, 8 × 5 = 40.","Add the diagonals from the bottom right: 0, 5 + 0 + 6 = 11 (write 1, carry 1), 1 + 1 + 1 + 1 = 4… keep going carefully.","Read the answer: 950."],a:"950",note:"Use the tool below to see every diagonal added one at a time."}],
+ 12:[{q:"52 × 78",steps:["Draw a 2 by 2 grid: 5 and 2 along the top, 7 and 8 down the right side.","Draw the diagonals from top right to bottom left in every box.","Fill the boxes: 5 × 7 = 35, 2 × 7 = 14, 5 × 8 = 40, 2 × 8 = 16.","Add along the diagonals, carrying when you need to."],a:"4056"}],
+ 13:[{q:"3.14 × 18",steps:["Ignore the decimal point: do 314 × 18 with a lattice.","314 × 18 = 5652.","There are 2 digits after the decimal points in the question (3.14 has 2, 18 has 0).","So put 2 digits after the point: 56.52."],a:"56.52",note:"Check by estimating: 3 × 18 = 54, so 56.52 is sensible."},
+     {q:"2.5 × 1.4",steps:["Do 25 × 14 = 350.","There are 2 digits after the decimal points (one in each number).","350 → 3.50, which is 3.5."],a:"3.5"}],
+ 14:[{q:"S1 sell 19 cupcakes at £1.75 each. How much money do they make?",steps:["The word “each” tells you to multiply: 19 × 1.75.","Lattice: 19 × 175 = 3325.","2 digits after the point: 33.25."],a:"£33.25"},
+     {q:"A ticket costs £12.50. How much for 24 tickets?",steps:["24 × 12.50: do 24 × 125 = 3000 (12.5 has 1 decimal place).","1 digit after the point: 300.0."],a:"£300"}],
+ 15:[{q:"37 × 3 = 111, 37 × 6 = 222. What is 37 × 12?",steps:["37 × 3 = 111, 37 × 6 = 222, 37 × 9 = 333.","Each time you add 3 to what 37 is multiplied by, the answer goes up by 111.","37 × 12 = 444."],a:"444",note:"Why? 37 × 3 = 111, so 37 × 12 = 37 × 3 × 4 = 111 × 4."},
+     {q:"11 × 11 = 121, 111 × 111 = 12321. What is 1111 × 1111?",steps:["Look at the pattern: the digits count up then down.","121 → 12321 → 1234321."],a:"1234321"}],
+ 16:[{q:"4 + 6 × (9 − 4)",steps:["Brackets first: 9 − 4 = 5.","Multiply: 6 × 5 = 30.","Add: 4 + 30 = 34."],a:"34"},
+     {q:"30 − 12 ÷ 3 + 2",steps:["Divide first: 12 ÷ 3 = 4.","Then left to right: 30 − 4 = 26, 26 + 2 = 28."],a:"28"}],
+ 17:[{q:"Estimate 48 × 21",steps:["Round each number to the nearest 10: 48 → 50, 21 → 20.","50 × 20 = 1000.","The exact answer is 1008, close to 1000, so it looks right."],a:"about 1000"},
+     {q:"Jo works out 62 × 39 = 24 18. Is that sensible?",steps:["Estimate: 60 × 40 = 2400.","Jo's answer, 2418, is close to 2400, so it is sensible."],a:"Yes: about 2400"}],
+ 18:[{q:"Cinema tickets cost £8 for adults and £5 for children. How much for 2 adults and 3 children, and how much change from £40?",steps:["Adults: 2 × £8 = £16. Children: 3 × £5 = £15.","Total: £16 + £15 = £31.","Change: £40 − £31 = £9."],a:"£31, £9 change"}],
+ 19:[{q:"0.6 + 0.7",steps:["6 tenths + 7 tenths = 13 tenths.","13 tenths = 1.3."],a:"1.3"},
+     {q:"5 − 0.35",steps:["Count up from 0.35: 0.05 gets to 0.4, 0.6 gets to 1, then 4 more gets to 5.","0.05 + 0.6 + 4 = 4.65."],a:"4.65"}],
+ 20:[{q:"12.6 + 3.85",steps:["Write them in columns with the decimal points lined up.","Fill the gap with a zero: 12.60 + 3.85.","Add from the right: 0 + 5 = 5, 6 + 8 = 14 (carry 1), 2 + 3 + 1 = 6, 1 → 16.45."],a:"16.45"}],
+ 21:[{q:"12 − 3.47",steps:["Write 12 as 12.00 so both numbers have 2 decimal places.","Line up the points: 12.00 − 3.47.","Subtract from the right, exchanging: 8.53."],a:"8.53",note:"Check: 8.53 + 3.47 = 12."}],
+ 22:[{q:"Iona buys a magazine for £3.85 and a drink for £1.29. How much change does she get from £10?",steps:["Estimate first: about £4 + £1 = £5, so change about £5.","Total: 3.85 + 1.29 = £5.14.","Change: 10.00 − 5.14 = £4.86. Close to the estimate."],a:"£4.86"}],
+ 23:[{q:"96 ÷ 4",steps:["How many 4s in 9? 2, remainder 1. Write 2 on top and carry 1.","How many 4s in 16? 4."],a:"24"},
+     {q:"87 ÷ 5",steps:["How many 5s in 8? 1, remainder 3. Carry 3.","How many 5s in 37? 7, remainder 2."],a:"17 r 2"}],
+ 24:[{q:"56 ÷ 7",steps:["Think: 7 times what is 56?","7 × 8 = 56, so 56 ÷ 7 = 8."],a:"8",note:"Every times tables fact gives you two division facts."}],
+ 25:[{q:"698 ÷ 8",steps:["8s in 6: 0, carry 6. 8s in 69: 8, remainder 5.","8s in 58: 7, remainder 2. So far 87 r 2.","Put in a decimal point and a zero: 8s in 20: 2, remainder 4.","Another zero: 8s in 40: 5. No remainder."],a:"87.25"}],
+ 26:[{q:"687 ÷ 9",steps:["9s in 6: 0, carry 6. 9s in 68: 7 r 5. 9s in 57: 6 r 3.","Decimal point and a zero: 9s in 30: 3 r 3.","Another zero: 9s in 30: 3 r 3 again. It will never stop!"],a:"76.3 recurring (76.333…)",note:"When the same remainder keeps coming back, the digits repeat for ever. This is a recurring decimal."}],
+ 27:[{q:"439 ÷ 7 to 1 decimal place",steps:["Bus stop: 439 ÷ 7 = 62 r 5.","Keep going for 2 decimal places: 62.71…","Round to 1 decimal place: look at the second decimal place (1). It is less than 5, so round down."],a:"62.7"}],
+ 28:[{q:"130 pupils go on a trip. A bus holds 52 pupils. How many buses are needed?",steps:["130 ÷ 52 = 2 r 26.","2 buses leave 26 pupils behind.","You need another bus, so round up."],a:"3 buses"},
+     {q:"Eggs are packed in boxes of 6. How many full boxes from 80 eggs?",steps:["80 ÷ 6 = 13 r 2.","Only full boxes count, so round down."],a:"13 boxes"}]
+};
+
+const RULES = [
+  {q:"× 10, × 100, × 1000",a:"Digits move 1, 2 or 3 places to the left.\nThe decimal point stays still."},
+  {q:"÷ 10, ÷ 100, ÷ 1000",a:"Digits move 1, 2 or 3 places to the right."},
+  {q:"60 × 70: how?",a:"6 × 7 = 42, then × 100\n= 4200"},
+  {q:"0.4 × 0.6: how?",a:"4 × 6 = 24, then ÷ 100\n= 0.24"},
+  {q:"720 ÷ 90: how?",a:"Divide both by 10: 72 ÷ 9 = 8"},
+  {q:"Lattice: where do the tens go?",a:"Above the diagonal.\nThe ones go below it."},
+  {q:"Lattice with decimals",a:"Count the digits after the points in the question.\nPut that many after the point in the answer."},
+  {q:"How do you estimate?",a:"Round each number (e.g. to the nearest 10), then work it out."},
+  {q:"Adding or subtracting decimals",a:"Line up the decimal points.\nFill gaps with zeros."},
+  {q:"Bus stop: there's a remainder at the end",a:"Put in a decimal point and zeros, and keep dividing."},
+  {q:"What is a recurring decimal?",a:"A decimal where the digits repeat for ever, e.g. 0.333…"},
+  {q:"How many cm in 1 m?",a:"100 cm = 1 m"},
+  {q:"How many m in 1 km?",a:"1000 m = 1 km"},
+  {q:"How many g in 1 kg?",a:"1000 g = 1 kg"},
+  {q:"How many ml in 1 litre?",a:"1000 ml = 1 litre"}
+];
+const WORDS = [
+  {q:"Place value",a:"What a digit is worth because of where it is in the number."},
+  {q:"Placeholder",a:"A zero that keeps the other digits in the right place, e.g. the 0 in 440."},
+  {q:"Decimal point",a:"The dot that separates whole numbers from tenths, hundredths and so on."},
+  {q:"Multiple",a:"A number in a times table, e.g. 60 is a multiple of 10."},
+  {q:"Product",a:"The answer when you multiply."},
+  {q:"Quotient",a:"The answer when you divide."},
+  {q:"Remainder",a:"What is left over after dividing, e.g. 17 ÷ 5 = 3 r 2."},
+  {q:"Lattice",a:"A grid with diagonals, used to multiply."},
+  {q:"Estimate",a:"A rough answer worked out with rounded numbers."},
+  {q:"Recurring",a:"Repeating for ever, e.g. 0.666…"},
+  {q:"Divisor",a:"The number you divide by."},
+  {q:"Tenth",a:"One part when a whole is split into 10 equal parts: 0.1."},
+  {q:"Hundredth",a:"One part when a whole is split into 100 equal parts: 0.01."}
+];
+
+/* ---------- Number helpers (exact, no rounding errors) ---------- */
+function fx(n,dp){ // value = n / 10^dp, written neatly
+  let s=String(n);
+  if(dp<=0) return n===0?'0':s+'0'.repeat(-dp);
+  s=s.padStart(dp+1,'0');
+  const i=s.slice(0,s.length-dp), f=s.slice(s.length-dp).replace(/0+$/,'');
+  return f?i+'.'+f:i;
+}
+const P=k=>10**k;
+const decM=(maxDp)=>{const dp=rnd(1,maxDp); let m=rnd(11,dp===1?999:9999); if(m%10===0) m+=rnd(1,9); return {m,dp};};
+const zeros=k=>k===0?'no zeros':k===1?'one zero':k+' zeros';
+const num=s=>({q:s.q,a:s.a,n:Number(String(s.a).replace(/[^\d.\-]/g,'')),steps:s.steps,u:s.u});
+const NAMES=['Ewan','Kirsty','Calum','Iona','Finlay','Eilidh','Ruairidh','Morven'];
+
+/* ---------- Question generators ---------- */
+const factQ=()=>{const a=rnd(2,12),b=rnd(2,12);
+  return rnd(0,2)?{q:`${a} × ${b}`,a:String(a*b),n:a*b,steps:[`Use a fact you know nearby, e.g. ${a} × ${b>2?b-1:b+1} = ${a*(b>2?b-1:b+1)}.`,`${b>2?'Add':'Take away'} one more ${a}.`]}
+                 :{q:`${a*b} ÷ ${a}`,a:String(b),n:b,steps:[`Think: ${a} times what is ${a*b}?`,`${a} × ${b} = ${a*b}`]};};
+const latQ=(da,db)=>{const a=rnd(10**(da-1)+1,10**da-1),b=rnd(10**(db-1)+1,10**db-1);
+  return {q:`${a} × ${b}`,a:String(a*b),n:a*b,steps:[`Draw a grid with ${da} column${da>1?'s':''} (${[...String(a)].join(', ')}) and ${db} row${db>1?'s':''} (${[...String(b)].join(', ')}).`,`Multiply each pair of digits. Tens above the diagonal, ones below.`,`Add along the diagonals from the bottom right, carrying when a total is 10 or more.`]};};
+const GEN = {
+ 1:factQ,
+ 2:()=>{const k=rnd(1,3),n=rnd(0,1)?rnd(2,99):rnd(100,999);return num({q:`${n} × ${P(k)}`,a:fx(n,-k),steps:[`× ${P(k)}: every digit moves ${k} place${k>1?'s':''} to the left.`,`Fill the empty places with zeros.`]});},
+ 3:()=>{const {m,dp}=decM(2),k=rnd(1,3);return num({q:`${fx(m,dp)} × ${P(k)}`,a:fx(m,dp-k),steps:[`× ${P(k)}: every digit moves ${k} place${k>1?'s':''} to the left.`,`The decimal point stays where it is. Put zeros in any empty places before the point.`]});},
+ 4:()=>{const k=rnd(1,3),n=rnd(2,9999);return num({q:`${n} ÷ ${P(k)}`,a:fx(n,k),steps:[`÷ ${P(k)}: every digit moves ${k} place${k>1?'s':''} to the right.`,`If the ones column is empty, put a 0 there.`]});},
+ 5:()=>{const {m,dp}=decM(2),k=rnd(1,3);return num({q:`${fx(m,dp)} ÷ ${P(k)}`,a:fx(m,dp+k),steps:[`÷ ${P(k)}: every digit moves ${k} place${k>1?'s':''} to the right.`,`Put zeros in any empty places between the point and the digits, and in the ones column.`]});},
+ 6:()=>{
+   const d1=rnd(2,9),d2=rnd(2,9),e1=rnd(1,2),e2=rnd(e1===2?0:1,3-e1);
+   const A=d1*P(e1),Bv=d2*P(e2),ans=fx(d1*d2,-(e1+e2));
+   const [x,y,ex,ey]=rnd(0,1)?[A,Bv,e1,e2]:[Bv,A,e2,e1];
+   return num({q:`${x} × ${y}`,a:ans,steps:[`Use the fact ${d1} × ${d2} = ${d1*d2}.`,`${x} has ${zeros(ex)} and ${y} has ${zeros(ey)}, so multiply by ${P(e1+e2)}.`,`${d1*d2} × ${P(e1+e2)} = ${ans}`]});
+ },
+ 7:()=>{
+   const d1=rnd(2,9),d2=rnd(2,9),e1=rnd(1,2),e2=rnd(0,3-e1);
+   const A=fx(d1,e1),Bv=fx(d2,e2),t=e1+e2,ans=fx(d1*d2,t);
+   const [x,y]=rnd(0,1)?[A,Bv]:[Bv,A];
+   return num({q:`${x} × ${y}`,a:ans,steps:[`Ignore the decimal points for now: ${d1} × ${d2} = ${d1*d2}.`,`There ${t===1?'is 1 digit':'are '+t+' digits'} after the decimal points in the question, so divide by ${P(t)}.`,`${d1*d2} ÷ ${P(t)} = ${ans}`]});
+ },
+ 8:()=>{
+   const d=rnd(2,9),q=rnd(2,9),e=rnd(1,2),k=rnd(0,1);
+   const top=d*q*P(e+k),bot=d*P(e),ans=fx(q,-k);
+   const s=[`Divide both numbers by ${P(e)}. The answer stays the same: ${d*q*P(k)} ÷ ${d}.`,`Use the fact ${d*q} ÷ ${d} = ${q}.`];
+   if(k) s.push(`So ${d*q*10} ÷ ${d} = ${ans}.`);
+   return num({q:`${top} ÷ ${bot}`,a:ans,steps:s});
+ },
+ 9:()=>{
+   const d=rnd(2,9),q=rnd(2,9),e=rnd(1,2),top=fx(d*q,e),unit=e===1?'tenths':'hundredths';
+   if(rnd(0,1)){const ans=fx(q,e);return num({q:`${top} ÷ ${d}`,a:ans,steps:[`${top} is ${d*q} ${unit}.`,`Use the fact ${d*q} ÷ ${d} = ${q}.`,`${q} ${unit} is ${ans}.`]});}
+   return num({q:`${top} ÷ ${fx(d,e)}`,a:String(q),steps:[`Multiply both numbers by ${P(e)}. The answer stays the same: ${d*q} ÷ ${d}.`,`Use the fact ${d*q} ÷ ${d} = ${q}.`]});
+ },
+ 10:factQ,
+ 11:()=>rnd(0,1)?latQ(2,1):latQ(2,2),
+ 12:()=>rnd(0,2)?latQ(2,2):latQ(3,2),
+ 13:()=>{const da=rnd(1,2),m=rnd(11,da===1?99:999),b=rnd(11,49),prod=m*b,ans=fx(prod,da);
+   return num({q:`${fx(m,da)} × ${b}`,a:ans,steps:[`Ignore the decimal point: ${m} × ${b} with a lattice.`,`${m} × ${b} = ${prod}.`,`There ${da===1?'is 1 digit':'are 2 digits'} after the point in the question, so ${ans}.`]});},
+ 14:()=>{
+   const t=rnd(0,2),nm=pick(NAMES);
+   if(t===0){const p=rnd(21,59)*5,c=rnd(12,35),tot=p*c;return {q:`Cupcakes cost ${money(p/100)} each. S1 sell ${c}. How much money do they make?`,a:money(tot/100),n:tot/100,u:1,
+     steps:[`“Each” means multiply: ${c} × ${money(p/100)}.`,`Lattice: ${c} × ${p} = ${tot}.`,`2 digits after the point: ${money(tot/100)}.`]};}
+   if(t===1){const p=rnd(12,48),c=rnd(13,36),tot=p*c;return {q:`A school trip costs £${p} per pupil. ${c} pupils go. What is the total cost?`,a:`£${tot}`,n:tot,u:1,steps:[`Multiply: ${c} × ${p}.`,`Use a lattice: ${c} × ${p} = ${tot}.`]};}
+   const rows=rnd(14,28),seats=rnd(16,32);return {q:`A hall has ${rows} rows of ${seats} chairs. How many chairs is that?`,a:String(rows*seats),n:rows*seats,steps:[`Multiply: ${rows} × ${seats}.`,`Use a lattice: ${rows*seats}.`]};
+ },
+ 15:()=>{
+   const t=rnd(0,2);
+   if(t===0){const k=rnd(4,9),v=111*k;return {q:`37 × 3 = 111, 37 × 6 = 222, 37 × 9 = 333. What is 37 × ${3*k}?`,a:String(v),n:v,steps:[`The number multiplying 37 goes up by 3 each time, and the answer goes up by 111.`,`${3*k} is 3 × ${k}, so the answer is 111 × ${k}.`,`= ${v}`]};}
+   if(t===1){const a=rnd(12,45),v=a*11;return {q:`11 × 23 = 253: the middle digit is 2 + 3. Use the same pattern: 11 × ${a}`,a:String(v),n:v,steps:[`Split ${a} into ${Math.floor(a/10)} and ${a%10}.`,`The middle digit is ${Math.floor(a/10)} + ${a%10} = ${Math.floor(a/10)+a%10}${Math.floor(a/10)+a%10>9?' (carry the 1 to the first digit)':''}.`,`11 × ${a} = ${v}`]};}
+   const k=rnd(2,6);const prod=12345679*9*k;return {q:`12345679 × 9 = 111111111. What is 12345679 × ${9*k}?`,a:String(prod),n:prod,steps:[`${9*k} is 9 × ${k}.`,`So the answer is 111111111 × ${k}.`,`= ${prod}`]};
+ },
+ 16:()=>{
+   const t=rnd(0,2);
+   if(t===0){const a=rnd(2,9),b=rnd(2,6),c=rnd(6,12),d=rnd(1,c-1),v=a+b*(c-d);return {q:`${a} + ${b} × (${c} − ${d})`,a:String(v),n:v,steps:[`Brackets first: ${c} − ${d} = ${c-d}.`,`Multiply: ${b} × ${c-d} = ${b*(c-d)}.`,`Add: ${a} + ${b*(c-d)} = ${v}`]};}
+   if(t===1){const d=rnd(2,6),q=rnd(2,9),a=rnd(q+5,40),e=rnd(1,9),v=a-q+e;return {q:`${a} − ${q*d} ÷ ${d} + ${e}`,a:String(v),n:v,steps:[`Divide first: ${q*d} ÷ ${d} = ${q}.`,`Then left to right: ${a} − ${q} = ${a-q}.`,`${a-q} + ${e} = ${v}`]};}
+   const a=rnd(2,9),b=rnd(2,9),c=rnd(2,5);const w=(a+b)*c-b;return {q:`(${a} + ${b}) × ${c} − ${b}`,a:String(w),n:w,steps:[`Brackets first: ${a} + ${b} = ${a+b}.`,`Multiply: ${a+b} × ${c} = ${(a+b)*c}.`,`Subtract: ${(a+b)*c} − ${b} = ${w}`]};
+ },
+ 17:()=>{
+   let a,b;do{a=rnd(12,98);b=rnd(12,98);}while(a%10===0||b%10===0||a%10===5||b%10===5);
+   const ra=Math.round(a/10)*10,rb=Math.round(b/10)*10,e=ra*rb;
+   return {q:`Round each number to the nearest 10 to estimate ${a} × ${b}`,a:big(e),n:e,
+     steps:[`${a} rounds to ${ra}. ${b} rounds to ${rb}.`,`${ra/10} × ${rb/10} = ${ra*rb/100}, then × 100.`,`${ra} × ${rb} = ${big(e)}`]};
+ },
+ 18:()=>{
+   const t=rnd(0,2),nm=pick(NAMES);
+   if(t===0){const ad=rnd(6,12),ch=rnd(3,ad-1),na=rnd(1,3),nc=rnd(1,4),tot=ad*na+ch*nc,pay=tot<20?20:tot<50?50:100;
+     return {q:`Tickets cost £${ad} for adults and £${ch} for children. ${nm} buys ${na} adult and ${nc} child tickets and pays with £${pay}. How much change?`,a:`£${pay-tot}`,n:pay-tot,u:1,
+       steps:[`Adults: ${na} × £${ad} = £${na*ad}. Children: ${nc} × £${ch} = £${nc*ch}.`,`Total: £${na*ad} + £${nc*ch} = £${tot}.`,`Change: £${pay} − £${tot} = £${pay-tot}.`]};}
+   if(t===1){const pk=rnd(4,8),cost=rnd(2,6),n=rnd(3,8),people=pick([2,3,4,5,6]);const tot=cost*n;const each=tot/people;
+     if(!Number.isInteger(each)) return GEN[18]();
+     return {q:`${people} friends buy ${n} pizzas at £${cost} each and share the cost equally. How much does each person pay?`,a:`£${each}`,n:each,u:1,steps:[`Total cost: ${n} × £${cost} = £${tot}.`,`Share between ${people}: £${tot} ÷ ${people} = £${each}.`]};}
+   const box=rnd(6,12),boxes=rnd(4,9),sold=rnd(5,box*boxes-5);return {q:`A shop has ${boxes} boxes of ${box} pens. It sells ${sold} pens. How many are left?`,a:String(box*boxes-sold),n:box*boxes-sold,steps:[`Pens to start: ${boxes} × ${box} = ${box*boxes}.`,`Left: ${box*boxes} − ${sold} = ${box*boxes-sold}.`]};
+ },
+ 19:()=>{
+   const t=rnd(0,2);
+   if(t===0){const a=rnd(1,9),b=rnd(1,9);return num({q:`0.${a} + 0.${b}`,a:fx(a+b,1),steps:[`${a} tenths + ${b} tenths = ${a+b} tenths.`,`${a+b} tenths = ${fx(a+b,1)}.`]});}
+   if(t===1){const w=rnd(2,9),b=rnd(5,95);if(b%10===0)return GEN[19]();return num({q:`${w} − ${fx(b,2)}`,a:fx(w*100-b,2),steps:[`Count up from ${fx(b,2)} to the next whole number: ${fx(100-b,2)}.`,`Then from 1 to ${w}: ${w-1} more.`,`${fx(100-b,2)} + ${w-1} = ${fx(w*100-b,2)}`]});}
+   const a=rnd(11,99),b=rnd(1,9);return num({q:`${fx(a,1)} − 0.${b}`,a:fx(a-b,1),steps:[`${a} tenths − ${b} tenths = ${a-b} tenths.`,`= ${fx(a-b,1)}`]});
+ },
+ 20:()=>{const a=rnd(101,999),b=rnd(101,999),tot=fx(a*10+b,2);
+   return num({q:`${fx(a,1)} + ${fx(b,2)}`,a:tot,steps:[`Line up the decimal points. Write ${fx(a,1)} as ${(a/10).toFixed(2)} so both have 2 decimal places.`,`Add from the right, carrying when a column makes 10 or more.`,`= ${tot}`]});},
+ 21:()=>{const t=rnd(0,1);
+   if(t===0){const w=rnd(5,20),b=rnd(101,(w-1)*100-1);if(b%10===0)return GEN[21]();const ans=fx(w*100-b,2);return num({q:`${w} − ${fx(b,2)}`,a:ans,steps:[`Write ${w} as ${w}.00.`,`Line up the points: ${w}.00 − ${fx(b,2)}.`,`Subtract from the right, exchanging when you need to: ${ans}.`]});}
+   const a=rnd(51,199),b=rnd(101,a*10-1);const ans=fx(a*10-b,2);return num({q:`${fx(a,1)} − ${fx(b,2)}`,a:ans,steps:[`Write ${fx(a,1)} as ${(a/10).toFixed(2)}.`,`Line up the decimal points and subtract from the right.`,`= ${ans}`]});
+ },
+ 22:()=>{
+   const t=rnd(0,2),nm=pick(NAMES);
+   if(t===0){const a=rnd(105,695),b=rnd(105,495),pay=a+b<1000?1000:2000,ch=pay-a-b;
+     return {q:`${nm} buys a book for ${money(a/100)} and a pen for ${money(b/100)}. How much change from ${money(pay/100)}?`,a:money(ch/100),n:ch/100,u:1,
+       steps:[`Estimate: about £${Math.round(a/100)} + £${Math.round(b/100)} = £${Math.round(a/100)+Math.round(b/100)}.`,`Total: ${money(a/100)} + ${money(b/100)} = ${money((a+b)/100)}.`,`Change: ${money(pay/100)} − ${money((a+b)/100)} = ${money(ch/100)}.`]};}
+   if(t===1){const a=rnd(120,480),b=rnd(120,480);return {q:`A plank is ${fx(a,2)} m long. Another is ${fx(b,2)} m long. What is their total length?`,a:`${fx(a+b,2)} m`,n:(a+b)/100,u:1,
+     steps:[`Line up the decimal points: ${fx(a,2)} + ${fx(b,2)}.`,`= ${fx(a+b,2)} m`,`Check: about ${Math.round(a/100)} + ${Math.round(b/100)} = ${Math.round(a/100)+Math.round(b/100)} m.`]};}
+   const full=rnd(15,30)*10,used=rnd(15,full*10-20);return {q:`A bottle holds ${fx(full,1)} litres. ${nm} pours out ${fx(used,2)} litres. How much is left?`,a:`${fx(full*10-used,2)} litres`,n:(full*10-used)/100,u:1,
+     steps:[`Write ${fx(full,1)} as ${(full/10).toFixed(2)}.`,`${(full/10).toFixed(2)} − ${fx(used,2)} = ${fx(full*10-used,2)}.`]};
+ },
+ 23:()=>{const d=rnd(2,9),q=rnd(12,99),r=rnd(0,1)?0:rnd(1,d-1),a=d*q+r;
+   return {q:`${a} ÷ ${d}`,a:r?`${q} r ${r}`:String(q),n:r?[q,r]:q,msg:r?'Write the remainder like this: 17 r 2.':'',
+     steps:[`How many ${d}s in ${String(a)[0]}? Write it on top and carry any remainder.`,`Keep going, one digit at a time.`,r?`At the end ${r} is left over: the remainder.`:`There's nothing left over at the end.`],tip:r?'Write a remainder like this: 17 r 2':''};},
+ 24:()=>{const a=rnd(2,12),b=rnd(2,12);return {q:`${a*b} ÷ ${a}`,a:String(b),n:b,steps:[`Think: ${a} times what is ${a*b}?`,`${a} × ${b} = ${a*b}`]};},
+ 25:()=>{const d=pick([2,4,5,8]),fr=pick({2:[0.5],4:[0.25,0.5,0.75],5:[0.2,0.4,0.6,0.8],8:[0.125,0.25,0.375,0.5,0.625,0.75,0.875]}[d]),q=rnd(41,124)+fr,a=Math.round(q*d);
+   return {q:`${a} ÷ ${d}`,a:D(q,3),n:q,steps:[`Bus stop: divide ${a} by ${d}, one digit at a time.`,`At the end there is a remainder. Put in a decimal point and a zero, and keep dividing.`,`Keep adding zeros until there is no remainder: ${D(q,3)}.`]};},
+ 26:()=>{const d=pick([3,6,9]);let a;do{a=rnd(100,999);}while(a%d===0||(d===6&&a%3===0));
+   const v=a/d,str=v.toFixed(5),ip=Math.floor(v),rd=str.split('.')[1];const rep=rd[1],show=`${ip}.${rd[0]}${rd[0]===rep?'':rep}`;
+   return {q:`${a} ÷ ${d}`,a:`${show} recurring (${v.toFixed(3)}…)`,
+     chk:r=>{const s=r.replace(/,/g,'');const m=s.match(/\d+(\.\d+)?/);if(!m) return {ok:false,msg:'Type a number.'};const x=m[0],dpN=(x.split('.')[1]||'').length;
+       if(dpN<1) return {ok:false,msg:'Keep going after the decimal point.'};
+       const target=v.toFixed(8).slice(0,String(ip).length+1+dpN);const rec=/rec|\.\.\.|…|dot/i.test(s);
+       if(x!==target) return {ok:false,msg:'Check your division, one digit at a time.'};
+       return rec||dpN>=3?{ok:true}:{ok:false,msg:'Right so far. Keep going, or write “recurring” after it.'};},
+     steps:[`Bus stop: ${a} ÷ ${d}. At the end there's a remainder, so add a decimal point and zeros.`,`Watch the remainders. When one comes back again, the digits will repeat.`,`${a} ÷ ${d} = ${v.toFixed(4)}… The ${rep} recurs.`],tip:'Write 3 decimal places, or put “recurring” after it, e.g. 76.3 recurring'};},
+ 27:()=>{const d=pick([3,6,7,9,11]),dp=rnd(1,2);let a;do{a=rnd(100,999);}while(a%d===0);
+   const ans=roundTo(a/d,dp);
+   return {q:`${a} ÷ ${d}. Give your answer to ${dp} decimal place${dp>1?'s':''}.`,a:ans,chk:dpCheck(ans,dp),
+     steps:[`Bus stop: divide and keep going to ${dp+1} decimal places: ${(Math.floor(a/d*10**(dp+1))/10**(dp+1)).toFixed(dp+1)}…`,`Look at decimal place ${dp+1}. 5 or more → round up, 4 or less → stay the same.`,`= ${ans}`]};},
+ 28:()=>{
+   const t=rnd(0,2);
+   if(t===0){const cap=pick([45,49,52,53,57]),pupils=rnd(cap*2+5,cap*4-5);const q=Math.floor(pupils/cap),r=pupils%cap;if(!r) return GEN[28]();
+     return {q:`${pupils} pupils go on a trip. A bus holds ${cap} pupils. How many buses are needed?`,a:`${q+1} buses`,n:q+1,steps:[`${pupils} ÷ ${cap} = ${q} r ${r}.`,`${q} buses leave ${r} pupils behind.`,`Round up: ${q+1} buses.`]};}
+   if(t===1){const box=pick([6,8,12]),eggs=rnd(50,150);const q=Math.floor(eggs/box),r=eggs%box;if(!r) return GEN[28]();
+     return {q:`Eggs are packed in boxes of ${box}. How many full boxes can be made from ${eggs} eggs?`,a:`${q} boxes`,n:q,steps:[`${eggs} ÷ ${box} = ${q} r ${r}.`,`Only full boxes count, so round down: ${q}.`]};}
+   const people=pick([4,5,8]),tot=rnd(21,99);const each=tot/people;if(Number.isInteger(each)) return GEN[28]();
+   return {q:`£${tot} is shared equally between ${people} people. How much does each person get?`,a:money(each),n:+each.toFixed(2),u:1,steps:[`£${tot} ÷ ${people} with bus stop division.`,`With money, carry on into pence: add a decimal point and zeros.`,`Each gets ${money(each)}.`]};
+ }
+};
+
+const TASKS = [
+  {kind:"Week 1", title:"Missing digits", task:"Fill the gaps: 3.6 × ☐ = 360 and 42 ÷ ☐ = 0.042. Make up two of your own for a partner.", answer:"100 and 1000."},
+  {kind:"Week 2", title:"Decimal sum and product", text:"Find two numbers that add to make the same as they multiply to make.", file:"Decimal Sum Product Investigation.docx"},
+  {kind:"Week 2", title:"Lattice puzzles", text:"Work backwards to find the missing digits in each lattice.", file:LAT+"Lattice Multiplication Puzzles.pdf"},
+  {kind:"Week 4", title:"Make 10", task:"Choose three of these numbers that add up to exactly 10: 2.75, 3.4, 4.65, 1.9, 2.6, 0.85. Which three get closest to 10 without going over?", answer:"2.75 + 4.65 + 2.6 = 10. Closest without going over (other than 10): 3.4 + 4.65 + 1.9 = 9.95."},
+  {kind:"Week 5", title:"Remainder puzzle", task:"I'm thinking of a number between 20 and 40. Divided by 3 the remainder is 2. Divided by 5 the remainder is 4. What is it?", answer:"29."}
+];
+const GAMES = [
+  {kind:"Website", title:"Hit the Button", text:"Times tables, division facts and multiplying by 10, 100 and 1000 against the clock.", url:"https://www.topmarks.co.uk/maths-games/hit-the-button"},
+  {kind:"Website", title:"Times Tables Rock Stars", text:"Keep your times tables quick.", url:"https://play.ttrockstars.com"},
+  {kind:"PowerPoint game", title:"Bigger or smaller?", text:"Will the answer be bigger or smaller? Decide quickly, then check.", file:SUB+"Bigger or Smaller multiplying by multiples of 10 100 1000.pptx"}
+];
+
+
+/* =====================================================================
+   Page code: the same on every S1 topic page made by the maker
+   ===================================================================== */
+const TERM_LABEL=META.termLabel;
+/* Checking a typed answer. Questions can give:
+     n    a number (or list of numbers) – units, £ and commas are ignored
+     alts a list of accepted answers (words)
+     chk  a function(raw) returning true/false or {ok, msg}
+   Questions with none of these are marked by the pupil. Returns {ok, msg} or null. */
+function pageCheck(g,raw){
+  const s=String(raw).trim();
+  if(typeof g.chk==='function'){const r=g.chk(s);return r&&typeof r==='object'?r:{ok:!!r};}
+  if(g.alts){const nm=x=>String(x).toLowerCase().replace(/[−–]/g,'-').replace(/\s+/g,'').replace(/[.!]$/,'');
+    const t=s.replace(/\s*\(.*\)\s*$/,''),ok=g.alts.some(a=>nm(a)===nm(s)||nm(a)===nm(t));return {ok,msg:ok?'':(g.msg||'')};}
+  if(g.n!==undefined){
+    const want=[].concat(g.n);
+    const got=(s.replace(/(mm|cm|km|m)\s*\^?\s*[23]\b/gi,'$1').replace(/[²³]/g,'').replace(/[−–]/g,'-').replace(/(\d),(?=\d{3}(\D|$))/g,'$1').match(/-?\d*\.?\d+/g)||[]).map(Number);
+    if(!got.length) return {ok:false,msg:'Type a number.'};
+    if(got.length!==want.length) return {ok:false,msg:want.length>1?`This one needs ${want.length} numbers.`:'Type just one answer.'};
+    const tol=g.tol||1e-9, ok=got.every((v,i)=>Math.abs(v-want[i])<=tol);
+    if(ok&&g.u&&!/[a-z£$€%°]/i.test(s)) return {ok:true,msg:`Remember the units: ${g.a}`};
+    return {ok,msg:ok?'':(g.msg||'')};
+  }
+  return null;
+}
+function makeQs(steps,n){
+  const out=[],seen=new Set(),order=shuffle(steps); let i=0,guard=0;
+  while(out.length<n && guard++<400){const st=order[i++%order.length];const g=GEN[st]();if(seen.has(g.q+(g.svg||'')))continue;seen.add(g.q+(g.svg||''));out.push({...g,st});}
+  return out;
+}
+const $=id=>document.getElementById(id);
+const fig=s=>s?`<div class="fig">${s}</div>`:'';
+document.title=META.topic;
+$('foot').textContent=`${META.termLabel} · ${META.topic} · ${META.eo}`;
+
+/* ---------- Sidebar ---------- */
+$('seqWrap').innerHTML=WEEKS.map(w=>`<p class="wk">${esc(w.label)}</p><ol class="steps" start="${w.from}">`+
+  STEPS.slice(w.from-1,w.to).map((st,k)=>{const n=w.from+k;return `<li><button class="step" data-view="${n}"><span class="num">${n}</span>
+    <span class="txt">${esc(st.s)}${st.eg?`<span class="eg">${esc(st.eg)}</span>`:''}</span></button></li>`;}).join('')+'</ol>').join('');
+document.querySelector('.sequence').addEventListener('click',e=>{
+  const b=e.target.closest('[data-view]'); if(!b) return;
+  location.hash = b.dataset.view==='all' ? 'whole-topic' : 'step-'+b.dataset.view;
+});
+
+/* ---------- Views ---------- */
+let view='all';
+const qSel=new Set(STEPS.map((_,i)=>i+1));
+function showView(v){
+  view=v;
+  const isStep=v!=='all';
+  document.querySelectorAll('.step').forEach(b=>b.setAttribute('aria-current', String(b.dataset.view===String(v))));
+  document.querySelectorAll('[data-for]').forEach(s=>s.hidden = s.dataset.for==='vocab' ? v!=='all' : (s.dataset.for==='step')!==isStep);
+  const jumps=isStep
+    ? [['examples','Worked examples'],['questions','Questions'],['scaffold','Scaffold'],['flashcards','Flashcards'],['links','Links and files']]
+    : [['questions','Check in'],['flashcards','Flashcards'],['vocab','Word scramble'],['tasks','Rich tasks'],['games','Games']];
+  $('jump').innerHTML=jumps.map(([id,t])=>`<li><a href="#${id}" data-jump>${t}</a></li>`).join('')+
+    (isStep?`<li class="stepnav">${v>1?`<button class="btn alt" data-go="${v-1}">← Step ${v-1}</button>`:''}${v<STEPS.length?`<button class="btn" data-go="${v+1}">Step ${v+1} →</button>`:''}</li>`:'');
+  if(isStep){
+    const wk=WEEKS.find(w=>v>=w.from&&v<=w.to);
+    $('kicker').textContent=`Step ${v} of ${STEPS.length} · ${wk.label}`;
+    $('title').textContent=STEPS[v-1].s; $('heroEg').textContent=STEPS[v-1].eg||'';
+    renderExamples(v); renderScaffold(v); renderLinks(v);
+    $('q-title').textContent='Questions';
+    $('qSub').textContent=`New questions for step ${v} every time.`;
+  } else {
+    $('kicker').textContent=`${META.termLabel} · ${META.weeksLabel}`;
+    $('title').textContent=META.topic;
+    $('heroEg').textContent=META.intro;
+    $('q-title').textContent='Check in';
+    $('qSub').textContent='Mixed questions. Choose which steps to include.';
+  }
+  $('chips').hidden=isStep;
+  buildDeckMenu(v);
+  newChecks();
+}
+$('jump').addEventListener('click',e=>{
+  const g=e.target.closest('[data-go]'); if(g) location.hash='step-'+g.dataset.go;
+  const j=e.target.closest('[data-jump]'); if(j){e.preventDefault();$(j.getAttribute('href').slice(1)).scrollIntoView();}
+});
+function fromHash(){
+  const m=location.hash.match(/^#step-(\d+)$/);
+  const v=m&&+m[1]>=1&&+m[1]<=STEPS.length?+m[1]:'all';
+  showView(v);
+  if(m||location.hash==='#whole-topic') window.scrollTo(0,0);
+}
+window.addEventListener('hashchange',fromHash);
+
+/* ---------- Worked examples ---------- */
+function renderExamples(n){
+  const list=WE[n]||[];
+  $('exs').innerHTML=list.length?list.map(ex=>`
+    <div class="ex">
+      <div class="exq${isLong(ex.q)?' long':''}">${ex.q}</div>${fig(ex.svg)}
+      <ol>${ex.steps.map(s=>`<li>${s}</li>`).join('')}</ol>
+      <div class="exa">${isLong(ex.q)?'Answer: ':ex.q+' = '}${ex.a}</div>
+      ${ex.note?`<div class="note">${ex.note}</div>`:''}
+    </div>`).join(''):'<p>Your teacher will go through this step in class.</p>';
+}
+
+/* ---------- Questions ---------- */
+const chips=$('chips'),qsEl=$('qs');
+STEPS.forEach((_,i)=>{const n=i+1,b=document.createElement('button');
+  b.className='chip';b.textContent=n;b.setAttribute('aria-pressed','true');b.setAttribute('aria-label',`Include step ${n}`);
+  b.onclick=()=>{qSel.has(n)?qSel.delete(n):qSel.add(n);b.setAttribute('aria-pressed',qSel.has(n));newChecks();};
+  chips.appendChild(b);});
+function newChecks(){
+  const steps=view==='all'?[...qSel]:[view];
+  if(!steps.length){qsEl.innerHTML='<li style="grid-column:1/-1">Choose at least one step to make questions.</li>';return;}
+  const out=makeQs(steps,+$('count').value);
+  qsEl.classList.toggle('wordy',out.some(g=>g.q.length>45||g.svg));
+  qsEl.innerHTML=out.map(g=>{const L=isLong(g.q);return `<li><span class="q${L?' long':''}">${esc(g.q)}${L?'':' ='}</span>${fig(g.svg)}<span class="a${String(g.a).length>12?' long':''}">${esc(g.a)}</span>${view==='all'?`<span class="from">Step ${g.st}</span>`:''}</li>`;}).join('');
+}
+$('newQs').onclick=newChecks;
+$('count').onchange=newChecks;
+const showBtn=$('showAns');
+showBtn.onclick=()=>{const on=qsEl.classList.toggle('show');showBtn.setAttribute('aria-pressed',on);showBtn.textContent=on?'Hide answers':'Show answers';};
+$('fullBtn').onclick=()=>{const el=$('qPanel');document.fullscreenElement?document.exitFullscreen():el.requestFullscreen&&el.requestFullscreen();};
+
+/* ---------- Scaffolds: this step's tools, then Break it down ---------- */
+const TOOLS_FOR=typeof LEARN_TOOLS!=='undefined'?LEARN_TOOLS:{};
+const ALL_TOOLS=[...new Set(Object.values(TOOLS_FOR).flat())];
+function renderScaffold(n){
+  const on=TOOLS_FOR[n]||[];
+  ALL_TOOLS.forEach(id=>{const el=$(id); if(el) el.hidden=!on.includes(id);});
+  on.forEach(id=>{if(typeof TOOL_INIT!=='undefined'&&TOOL_INIT[id]) TOOL_INIT[id](n);});
+  newBD();
+}
+let bd=null,shown=0;
+function newBD(){
+  const st=view==='all'?pick(STEPS.map((_,i)=>i+1)):view;
+  bd=GEN[st](); shown=0;
+  $('bdQ').textContent=isLong(bd.q)?bd.q:bd.q+' = ?'; $('bdQ').classList.toggle('long',isLong(bd.q));
+  $('bdFig').innerHTML=fig(bd.svg);
+  $('bdSteps').innerHTML=''; $('bdIn').value=''; $('bdFb').textContent=''; $('bdFb').className='feedback';
+  const steps=bd.steps||[]; $('bdHint').disabled=!steps.length; $('bdHint').textContent=steps.length?'Show a hint':'No hints for this one';
+  const self=pageCheck(bd,'x')===null;
+  $('bdIn').hidden=self; $('bdCheck').textContent=self?'Show the answer':'Check';
+  document.querySelector('label[for="bdIn"]').hidden=self;
+}
+$('bdHint').onclick=()=>{
+  const steps=bd.steps||[];
+  if(shown<steps.length){const li=document.createElement('li');li.textContent=steps[shown++];$('bdSteps').appendChild(li);}
+  if(shown>=steps.length){$('bdHint').disabled=true;$('bdHint').textContent='No more hints';}
+};
+$('bdCheck').onclick=()=>{
+  const fb=$('bdFb');
+  if(pageCheck(bd,'x')===null){fb.textContent=`Answer: ${bd.a}`;fb.className='feedback';return;}
+  if(!$('bdIn').value.trim()){fb.textContent='Type your answer first.';fb.className='feedback no';return;}
+  const r=pageCheck(bd,$('bdIn').value);
+  fb.textContent=r.ok?`Correct: ${bd.a}`+(r.msg?` (${r.msg})`:''):'Not yet. '+(r.msg||'Check your working, or show a hint.');
+  fb.className='feedback '+(r.ok?'ok':'no');
+};
+$('bdIn').addEventListener('keydown',e=>{if(e.key==='Enter')$('bdCheck').click();});
+$('bdNew').onclick=newBD;
+
+/* ---------- Links, files, rich tasks and games ---------- */
+const href=p=>/^https?:/.test(p)?p:encodeURI(p).replace(/\(/g,'%28').replace(/\)/g,'%29');
+function renderLinks(n){
+  const web=LINKS.filter(l=>l.steps.includes(n)).map(l=>`<div class="card"><span class="kind">Website</span><h3>${esc(l.title)}</h3><p>${esc(l.text)}</p><a class="open" href="${esc(l.url)}" target="_blank" rel="noopener">Open ${esc(l.title)}</a></div>`);
+  const files=FILES.filter(f=>f.steps.includes(n)).map(f=>`<div class="card"><span class="kind">${esc(f.kind)}</span><h3>${esc(f.title)}</h3>${f.text?`<p>${esc(f.text)}</p>`:''}<a class="open" href="${esc(href(f.path))}" target="_blank" rel="noopener">Open file</a></div>`);
+  $('linkCards').innerHTML=[...web,...files].join('')+`<div class="card empty"><h3>Add a link</h3><p>Title, one line on what it's for, and the web address.</p></div>`;
+}
+$('taskCards').innerHTML=TASKS.map(t=>`<div class="card"><span class="kind">${esc(t.kind)}</span><h3>${esc(t.title)}</h3>
+  ${t.task?`<p class="task">${t.task}</p>`:''}${t.text?`<p>${t.text}</p>`:''}${t.extra?`<p>Extra: ${t.extra}</p>`:''}
+  ${t.answer?`<details><summary>Answer</summary>${t.answer}</details>`:''}
+  ${t.file?`<a class="open" href="${esc(href(t.file))}" target="_blank" rel="noopener">Open file</a>`:''}</div>`).join('')+
+  `<div class="card empty"><h3>Add a rich task</h3><p>Title, the task, and an answer or a file.</p></div>`;
+$('gameCards').innerHTML=GAMES.map(g=>`<div class="card"><span class="kind">${esc(g.kind)}</span><h3>${esc(g.title)}</h3><p>${esc(g.text)}</p>
+  <a class="open" href="${esc(href(g.url||g.file))}" target="_blank" rel="noopener">${g.url?'Open '+esc(g.title):'Open file'}</a></div>`).join('')+
+  `<div class="card empty"><h3>Add a game</h3><p>Title, one line on how to play, and a link or file.</p></div>`;
+
+/* ---------- Flashcards ---------- */
+const fcCard=$('fcCard'),fcFront=$('fcFront'),fcBack=$('fcBack'),fcCount=$('fcCount'),fcYes=$('fcYes'),fcNo=$('fcNo'),fcBtns=$('fcBtns'),fcEnd=$('fcEnd'),fcDeck=$('fcDeck');
+let fc={deck:[],i:0,known:0,again:[],flipped:false};
+function buildDeckMenu(v){
+  const opts=v==='all'
+    ? [['mixed','Mixed questions (all steps)'],['rules','Key facts'],['words','Key words']]
+    : [['step',`Step ${v} questions`],['rules','Key facts'],['words','Key words']];
+  fcDeck.innerHTML=opts.map(([k,t])=>`<option value="${k}">${t}</option>`).join('');
+  fcStart(makeDeck(fcDeck.value));
+}
+function makeDeck(type){
+  if(type==='rules') return shuffle(RULES);
+  if(type==='words') return shuffle(WORDS);
+  const steps=type==='step'?[view]:STEPS.map((_,i)=>i+1);
+  return makeQs(steps,12).filter(g=>!g.svg).map(g=>({q:isLong(g.q)?g.q:g.q+' = ?',a:g.a}));
+}
+function fcStart(cards){if(!cards.length)cards=shuffle(RULES);fc={deck:cards,i:0,known:0,again:[],flipped:false};fcEnd.hidden=true;fcCard.hidden=false;fcBtns.hidden=false;fcShow();}
+function fcSetFlip(on){fc.flipped=on;fcCard.classList.toggle('flipped',on);fcYes.disabled=fcNo.disabled=!on;}
+function fcShow(){
+  if(fc.i>=fc.deck.length){fcFinish();return;}
+  const c=fc.deck[fc.i]; fcSetFlip(false); fcFront.textContent=c.q;
+  setTimeout(()=>{fcBack.textContent=c.a;},250);
+  fcCount.textContent=`Card ${fc.i+1} of ${fc.deck.length}`;
+}
+function fcFinish(){
+  fcCard.hidden=true;fcBtns.hidden=true;fcEnd.hidden=false;fcCount.textContent='';
+  const left=fc.again.length;
+  fcEnd.innerHTML=`<p>You knew ${fc.known} out of ${fc.deck.length}.</p>`+(left?`<button class="btn" id="fcAgain">Practise the ${left} card${left>1?'s':''} again</button>`:`<button class="btn" id="fcAgain">Start a new round</button>`);
+  $('fcAgain').onclick=()=>fcStart(left?shuffle(fc.again):makeDeck(fcDeck.value));
+}
+function fcMark(knew){if(!fc.flipped)return;knew?fc.known++:fc.again.push(fc.deck[fc.i]);fc.i++;fcShow();}
+fcCard.onclick=()=>fcSetFlip(!fc.flipped);
+$('fcFlip').onclick=()=>fcSetFlip(!fc.flipped);
+fcYes.onclick=()=>fcMark(true); fcNo.onclick=()=>fcMark(false);
+$('fcRestart').onclick=()=>fcStart(makeDeck(fcDeck.value));
+fcDeck.onchange=()=>fcStart(makeDeck(fcDeck.value));
+
+/* ---------- Word scramble (uses WORDS) ---------- */
+const wsDefs=$('wsDefs'),wsTiles=$('wsTiles'),wsDef=$('wsDef'),wsIn=$('wsIn'),wsFb=$('wsFb'),wsCount=$('wsCount'),wsDefBtn=$('wsDefBtn'),wsList=$('wsList');
+function scramble(word){
+  return word.toUpperCase().split(' ').map(w=>{if(w.length<2) return w; let s,g=0; do{s=shuffle([...w]).join('');}while(s===w&&g++<50); return s;}).join(' ');
+}
+let ws={order:[],i:0,solved:0,defOn:false};
+function wsStart(){ws={order:shuffle(WORDS),i:0,solved:0,defOn:false};wsShow();wsBuildList();}
+function wsShow(){
+  const w=ws.order[ws.i];
+  wsTiles.innerHTML=scramble(w.q).split('').map(c=>c===' '?'<span class="gap"></span>':`<span class="t">${esc(c)}</span>`).join('');
+  wsDef.innerHTML=`<b>Definition:</b> ${esc(w.a)}`;
+  ws.defOn=wsDefs.checked; wsDefSync();
+  wsIn.value=''; wsFb.textContent=''; wsFb.className='feedback';
+  wsCount.textContent=`Word ${ws.i+1} of ${ws.order.length} · ${ws.solved} solved`;
+}
+function wsDefSync(){wsDef.hidden=!ws.defOn;wsDefBtn.textContent=ws.defOn?'Hide the definition':'Show the definition';}
+const norm=s=>s.toUpperCase().replace(/[^A-Z]/g,'');
+$('wsCheck').onclick=()=>{
+  const w=ws.order[ws.i];
+  if(!wsIn.value.trim()){wsFb.textContent='Type your word first.';wsFb.className='feedback no';return;}
+  if(norm(wsIn.value)===norm(w.q)){
+    if(!wsFb.classList.contains('ok')) ws.solved++;
+    wsFb.textContent=`Correct: ${w.q.toUpperCase()}`;wsFb.className='feedback ok';ws.defOn=true;wsDefSync();
+    wsCount.textContent=`Word ${ws.i+1} of ${ws.order.length} · ${ws.solved} solved`;
+  } else {wsFb.textContent='Not yet. Try the definition for a clue.';wsFb.className='feedback no';}
+};
+wsIn.addEventListener('keydown',e=>{if(e.key==='Enter')$('wsCheck').click();});
+wsDefBtn.onclick=()=>{ws.defOn=!ws.defOn;wsDefSync();};
+$('wsReveal').onclick=()=>{const w=ws.order[ws.i];wsFb.textContent=`The word is ${w.q.toUpperCase()}`;wsFb.className='feedback';ws.defOn=true;wsDefSync();};
+$('wsNext').onclick=()=>{ws.i=(ws.i+1)%ws.order.length;if(ws.i===0){ws.order=shuffle(WORDS);ws.solved=0;}wsShow();};
+function wsBuildList(){
+  wsList.innerHTML=shuffle(WORDS).map(w=>`<li><div class="scr">${esc(scramble(w.q))}</div><div class="word">${esc(w.q.toUpperCase())}</div>${wsDefs.checked?`<div class="d">${esc(w.a)}</div>`:''}</li>`).join('');
+}
+wsDefs.onchange=()=>{ws.defOn=wsDefs.checked;wsDefSync();
+  wsList.querySelectorAll('li').forEach(li=>{const word=li.querySelector('.word').textContent,w=WORDS.find(x=>x.q.toUpperCase()===word);
+    let d=li.querySelector('.d'); if(wsDefs.checked&&!d){d=document.createElement('div');d.className='d';d.textContent=w.a;li.appendChild(d);} if(!wsDefs.checked&&d) d.remove();});};
+const modeOne=$('wsModeOne'),modeAll=$('wsModeAll');
+function wsMode(all){modeOne.setAttribute('aria-pressed',!all);modeAll.setAttribute('aria-pressed',all);$('wsOne').hidden=all;$('wsAll').hidden=!all;wsCount.hidden=all;}
+modeOne.onclick=()=>wsMode(false); modeAll.onclick=()=>wsMode(true);
+$('wsReshuffle').onclick=wsBuildList;
+const wsShowAll=$('wsShowAll');
+wsShowAll.onclick=()=>{const on=wsList.classList.toggle('show');wsShowAll.setAttribute('aria-pressed',on);wsShowAll.textContent=on?'Hide answers':'Show answers';};
+$('wsFull').onclick=()=>{const el=$('vocab');document.fullscreenElement?document.exitFullscreen():el.requestFullscreen&&el.requestFullscreen();};
+wsStart();
+
+/* ---------- This topic's interactive tools ---------- */
+/* Times tables grid */
+const tt=$('tt');
+(function(){
+  let h='<tr><th>×</th>'+Array.from({length:12},(_,j)=>`<th data-c="${j+1}">${j+1}</th>`).join('')+'</tr>';
+  for(let i=1;i<=12;i++){h+=`<tr><th data-r="${i}">${i}</th>`+Array.from({length:12},(_,j)=>`<td data-r="${i}" data-c="${j+1}">${i*(j+1)}</td>`).join('')+'</tr>';}
+  tt.innerHTML=h;
+})();
+tt.addEventListener('click',e=>{
+  const td=e.target.closest('td'); if(!td) return;
+  const r=+td.dataset.r,c=+td.dataset.c;
+  tt.querySelectorAll('.hl,.pick').forEach(x=>x.classList.remove('hl','pick'));
+  tt.querySelectorAll('td,th').forEach(x=>{const xr=+x.dataset.r||0,xc=+x.dataset.c||0;
+    if((xr===r&&xc<=c&&xc>0)||(xc===c&&xr<=r&&xr>0)||(x.tagName==='TH'&&(xr===r||xc===c))) x.classList.add('hl');});
+  td.classList.add('pick');
+  $('ttOut').textContent=`${r} × ${c} = ${r*c}   and   ${r*c} ÷ ${r} = ${c}`;
+});
+$('ttHide').onclick=()=>{const on=tt.classList.toggle('hide');$('ttHide').setAttribute('aria-pressed',on);$('ttHide').textContent=on?'Show the numbers':'Hide the numbers';};
+
+/* Place value slider */
+const pvFmt=(n,dp)=>{let s=String(n);if(dp<=0) return n===0?'0':s+'0'.repeat(-dp);s=s.padStart(dp+1,'0');const i=s.slice(0,s.length-dp),f=s.slice(s.length-dp).replace(/0+$/,'');return f?i+'.'+f:i;};
+const PV_LABEL=['HTh','TTh','Th','H','T','O','t','h','th','tth'];
+const PV_NAME=['Hundred thousands','Ten thousands','Thousands','Hundreds','Tens','Ones','Tenths','Hundredths','Thousandths','Ten-thousandths'];
+const pvHeads=$('pvHeads'),pvTrack=$('pvTrack');
+PV_LABEL.forEach((l,i)=>{const d=document.createElement('div');d.textContent=l;d.title=PV_NAME[i];if(i>5)d.className='dec';pvHeads.appendChild(d);
+  const c=document.createElement('div');c.className='cell';pvTrack.insertBefore(c,pvTrack.querySelector('.pv-point'));});
+let pv={s:'',dp:0,shift:0},tiles=[];
+function pvParse(str){
+  str=str.trim(); if(!/^\d{1,6}(\.\d{1,4})?$/.test(str)) return null;
+  let [i,f='']=str.split('.'); f=f.replace(/0+$/,'');
+  const s=(i+f).replace(/^0+/,''); if(!s) return null;
+  return {s,dp:f.length,shift:0};
+}
+function pvLoad(){
+  const p=pvParse($('pvNum').value);
+  if(!p){$('pvErr').textContent='Type a number like 45.7 (up to 6 digits before the point and 4 after).';return;}
+  $('pvErr').textContent=''; pv=p;
+  tiles.forEach(t=>t.remove());
+  tiles=[...pv.s].map(d=>{const t=document.createElement('div');t.className='tile';t.innerHTML=`<span>${d}</span>`;pvTrack.appendChild(t);return t;});
+  pvRender();
+}
+function pvRender(){
+  const L=pv.s.length;
+  tiles.forEach((t,i)=>{const p=(L-1-i)-pv.dp+pv.shift;t.style.left=((5-p)*10)+'%';});
+  pvTrack.querySelectorAll('.tile.zero').forEach(z=>z.remove());
+  const hi=(L-1)-pv.dp+pv.shift,lo=-pv.dp+pv.shift,zs=[];
+  if(lo>0) for(let p=lo-1;p>=0;p--) zs.push(p);
+  if(hi<0) for(let p=0;p>hi;p--) zs.push(p);
+  zs.forEach(p=>{const z=document.createElement('div');z.className='tile zero';z.style.left=((5-p)*10)+'%';z.innerHTML='<span>0</span>';pvTrack.appendChild(z);});
+  const start=pvFmt(Number(pv.s),pv.dp),now=pvFmt(Number(pv.s),pv.dp-pv.shift),t=pv.shift;
+  $('pvOut').textContent=t===0?start:`${start} ${t>0?'×':'÷'} ${10**Math.abs(t)} = ${now}`;
+  const max=5-(L-1-pv.dp),min=-4+pv.dp;
+  document.querySelectorAll('[data-shift]').forEach(b=>{const k=+b.dataset.shift;b.disabled=pv.shift+k>max||pv.shift+k<min;});
+}
+document.querySelectorAll('[data-shift]').forEach(b=>b.onclick=()=>{pv.shift+=+b.dataset.shift;pvRender();});
+$('pvLoad').onclick=pvLoad;
+$('pvNum').addEventListener('keydown',e=>{if(e.key==='Enter')pvLoad();});
+$('pvReset').onclick=()=>{pv.shift=0;pvRender();};
+
+/* Lattice multiplication */
+let lat=null;
+function latParse(s){s=String(s).trim();if(!/^\d{1,3}(\.\d{1,2})?$/.test(s)) return null;const [i,f='']=s.split('.');const digits=(i+f).replace(/^0+(?=\d)/,'');return {digits:[...digits].map(Number),dp:f.length,text:s};}
+function latStart(){
+  const A=latParse($('latA').value),Bn=latParse($('latB').value);
+  if(!A||!Bn||A.digits.length+Bn.digits.length>7){$('latErr').textContent='Use numbers with up to 3 digits before the point and 2 after (up to 7 digits altogether).';return;}
+  $('latErr').textContent='';
+  const C=A.digits.length,R=Bn.digits.length,cells=[];
+  for(let r=0;r<R;r++)for(let c=0;c<C;c++){const p=A.digits[c]*Bn.digits[r];cells.push({r,c,p,t:Math.floor(p/10),o:p%10});}
+  const K=R+C,sums=[];let carry=0;
+  for(let k=0;k<K;k++){const parts=[];cells.forEach(x=>{const ko=(C-1-x.c)+(R-1-x.r);if(ko===k)parts.push(x.o);if(ko+1===k)parts.push(x.t);});
+    const tot=parts.reduce((a,b)=>a+b,0)+carry;sums.push({k,parts,carryIn:carry,tot,digit:tot%10});carry=Math.floor(tot/10);}
+  lat={A,B:Bn,C,R,cells,sums,stage:0};
+  lat.total=1+cells.length+K+1+(A.dp+Bn.dp?1:0);
+  latDraw();
+}
+function latDraw(){
+  const {A,B:Bn,C,R,cells,sums,stage}=lat,s=64,x0=64,y0=54,W=x0+C*s+70,H=y0+R*s+60;
+  const svg=$('latSvg');svg.setAttribute('viewBox',`0 0 ${W} ${H}`);svg.setAttribute('width',W);
+  let h=`<rect x="${x0}" y="${y0}" width="${C*s}" height="${R*s}" fill="#fff" stroke="#0E3A42" stroke-width="2"/>`;
+  for(let c=1;c<C;c++) h+=`<line x1="${x0+c*s}" y1="${y0}" x2="${x0+c*s}" y2="${y0+R*s}" stroke="#0E3A42" stroke-width="2"/>`;
+  for(let r=1;r<R;r++) h+=`<line x1="${x0}" y1="${y0+r*s}" x2="${x0+C*s}" y2="${y0+r*s}" stroke="#0E3A42" stroke-width="2"/>`;
+  for(let r=0;r<R;r++)for(let c=0;c<C;c++) h+=`<line x1="${x0+(c+1)*s}" y1="${y0+r*s}" x2="${x0+c*s}" y2="${y0+(r+1)*s}" stroke="#8AA3A6" stroke-width="1.5"/>`;
+  A.digits.forEach((d,c)=>h+=`<text x="${x0+c*s+s/2}" y="${y0-16}" text-anchor="middle" font-size="26" font-weight="700" fill="#0E3A42">${d}</text>`);
+  Bn.digits.forEach((d,r)=>h+=`<text x="${x0+C*s+24}" y="${y0+r*s+s/2+9}" text-anchor="middle" font-size="26" font-weight="700" fill="#0E3A42">${d}</text>`);
+  if(A.dp) h+=`<circle cx="${x0+(C-A.dp)*s}" cy="${y0-24}" r="4" fill="#B4532A"/>`;
+  if(Bn.dp) h+=`<circle cx="${x0+C*s+24}" cy="${y0+(R-Bn.dp)*s}" r="4" fill="#B4532A"/>`;
+  const filled=Math.max(0,Math.min(cells.length,stage-1));
+  cells.slice(0,filled).forEach((x,i)=>{const cx=x0+x.c*s,cy=y0+x.r*s,now=i===filled-1&&stage<=cells.length;
+    if(now) h+=`<rect x="${cx+2}" y="${cy+2}" width="${s-4}" height="${s-4}" fill="#FCEFC4"/><line x1="${cx+s}" y1="${cy}" x2="${cx}" y2="${cy+s}" stroke="#8AA3A6" stroke-width="1.5"/>`;
+    h+=`<text x="${cx+s*0.3}" y="${cy+s*0.42}" text-anchor="middle" font-size="20" fill="#1C6670">${x.t}</text><text x="${cx+s*0.7}" y="${cy+s*0.82}" text-anchor="middle" font-size="20" fill="#1C6670">${x.o}</text>`;});
+  const done=Math.max(0,Math.min(sums.length,stage-1-cells.length));
+  sums.slice(0,done).forEach(z=>{const k=z.k;let x,y;
+    if(k<C){const c=C-1-k;x=x0+c*s+s*0.35;y=y0+R*s+30;}else{const r=C+R-1-k;x=x0-26;y=y0+r*s+s*0.55;}
+    h+=`<text x="${x}" y="${y}" text-anchor="middle" font-size="24" font-weight="700" fill="#B4532A">${z.digit}</text>`;});
+  svg.innerHTML=h;
+  $('latSay').innerHTML=latSay();
+  $('latNext').disabled=stage>=lat.total-1;
+}
+function latAnswer(){
+  const {A,B:Bn,sums}=lat;let digits=sums.map(z=>z.digit).reverse().join('').replace(/^0+(?=\d)/,'');
+  const dp=A.dp+Bn.dp;if(dp){digits=digits.padStart(dp+1,'0');digits=digits.slice(0,-dp)+'.'+digits.slice(-dp);}
+  return digits;
+}
+function latSay(){
+  const {A,B:Bn,C,cells,sums,stage}=lat;
+  if(stage===0) return `Draw a grid with ${C} column${C>1?'s':''} (one for each digit of ${A.text}) and ${lat.R} row${lat.R>1?'s':''} (one for each digit of ${Bn.text}). Put a diagonal line through each box.`;
+  if(stage<=cells.length){const x=cells[stage-1];return `Multiply <b>${A.digits[x.c]} × ${Bn.digits[x.r]} = ${x.p}</b>. Write the tens (${x.t}) above the diagonal and the ones (${x.o}) below it.`;}
+  const k=stage-1-cells.length;
+  if(k<sums.length){const z=sums[k];const bits=[...z.parts.map(String),...(z.carryIn?[`${z.carryIn} carried`]:[])];
+    return `Add along diagonal ${k+1}, starting from the bottom right: <b>${bits.join(' + ')||'0'} = ${z.tot}</b>. Write ${z.digit}${z.tot>9?` and carry ${Math.floor(z.tot/10)} to the next diagonal`:''}.`;}
+  const raw=sums.map(z=>z.digit).reverse().join('').replace(/^0+(?=\d)/,''),dp=A.dp+Bn.dp;
+  if(k===sums.length) return `Read the answer from the top left, down and along the bottom: <b>${raw}</b>.`+(dp?'':` So ${A.text} × ${Bn.text} = <b>${latAnswer()}</b>.`);
+  return `There ${dp===1?'is 1 digit':'are '+dp+' digits'} after the decimal points in the question, so put ${dp===1?'1 digit':dp+' digits'} after the point: <b>${A.text} × ${Bn.text} = ${latAnswer()}</b>.`;
+}
+$('latGo').onclick=latStart;
+$('latNext').onclick=()=>{if(lat&&lat.stage<lat.total-1){lat.stage++;latDraw();}};
+$('latAll').onclick=()=>{if(!lat)latStart();if(lat){lat.stage=lat.total-1;latDraw();}};
+['latA','latB'].forEach(id=>$(id).addEventListener('keydown',e=>{if(e.key==='Enter')latStart();}));
+
+/* Bus stop division */
+let bus=null;
+function busStart(){
+  const a=$('busA').value.trim(),d=+$('busB').value;
+  if(!/^\d{1,5}(\.\d{1,2})?$/.test(a)||!(d>=2&&d<=12)||!Number.isInteger(d)){$('busErr').textContent='Type a number up to 99999 and divide by a whole number from 2 to 12.';return;}
+  $('busErr').textContent='';
+  let [ip,fp='']=a.split('.');const cols=[...ip].map(x=>({d:x}));
+  const steps=[];let rem=0,seen={},extra=0,fracDigits=[...fp],hasPoint=fp.length>0,recurAt=-1;
+  if(hasPoint) cols.push({d:'.',point:true});
+  fracDigits.forEach(x=>cols.push({d:x}));
+  let i=0;
+  while(true){
+    if(i>=cols.length){
+      if(rem===0||extra>=4) break;
+      if(!hasPoint){cols.push({d:'.',point:true,added:true});hasPoint=true;steps.push({type:'point',i:cols.length-1});}
+      const key=rem;if(seen[key]!==undefined&&cols.slice(seen[key]).length){recurAt=seen[key];break;}
+      seen[key]=cols.length;cols.push({d:'0',added:true});extra++;
+    }
+    const c=cols[i];
+    if(c.point){if(!c.added)steps.push({type:'point',i});i++;continue;}
+    const val=rem*10+(+c.d),q=Math.floor(val/d),r=val%d;
+    steps.push({type:'div',i,val,q,r,carryIn:rem});c.q=q;c.carry=rem;rem=r;i++;
+  }
+  bus={a,d,cols,steps,stage:0,rem,recur:recurAt>=0,extra};
+  busDraw();
+}
+function busDraw(){
+  const {a,d,cols,steps,stage}=bus;
+  const shown=steps.slice(0,stage),last=shown[shown.length-1];
+  const qRow=cols.map((c,i)=>{const st=shown.find(s=>s.i===i);return `<span class="c">${st?(st.type==='point'?'.':(st.q===0&&i===0&&!c.point?'':st.q)):''}</span>`;}).join('');
+  const visibleAdded=i=>{const c=cols[i];if(!c.added) return true;return shown.some(s=>s.i>=i)||(last&&last.i+1===i&&last.r>0);};
+  const dRow=cols.map((c,i)=>{if(!visibleAdded(i)) return '<span class="c"></span>';const st=shown.find(s=>s.i===i&&s.type==='div');
+    return `<span class="c${last&&last.i===i?' now':''}${c.added?' new':''}">${st&&st.carryIn?`<span class="carry">${st.carryIn}</span>`:''}${c.d}</span>`;}).join('');
+  $('busBox').innerHTML=`<div class="row q"><span class="c dv" style="border:0"></span>${qRow}</div><div class="row"><span class="c dv">${d}</span><span class="row d">${dRow}</span></div>`;
+  let say;
+  if(stage===0) say=`Write ${a} inside the bus stop and ${d} outside. Work from left to right, one digit at a time.`;
+  else if(last.type==='point') say='Put the decimal point in the answer directly above the decimal point in the number.'+(cols[last.i].added?' Write zeros after it so you can keep dividing.':'');
+  else say=`How many ${d}s in ${last.val}? <b>${last.q}</b>`+(last.q?` (${last.q} × ${d} = ${last.q*d})`:'')+(last.r?`, remainder ${last.r}. Carry the ${last.r} to the next digit.`:', no remainder.');
+  if(stage===steps.length&&stage>0){
+    const ans=bus.cols.map(c=>c.point?'.':c.q===undefined?'':String(c.q)).join('').replace(/^0+(?=\d)/,'');
+    say+=bus.recur?` The remainders have started repeating, so the answer is a <b>recurring decimal</b>: ${ans}… keeps going.`:bus.rem&&bus.extra>=4?` It keeps going: ${ans}… Round it to the number of decimal places you need.`:` Answer: <b>${a} ÷ ${d} = ${ans}</b>.`;
+  }
+  $('busSay').innerHTML=say;
+  $('busNext').disabled=stage>=steps.length;
+}
+$('busGo').onclick=busStart;
+$('busNext').onclick=()=>{if(bus&&bus.stage<bus.steps.length){bus.stage++;busDraw();}};
+$('busAll').onclick=()=>{if(!bus)busStart();if(bus){bus.stage=bus.steps.length;busDraw();}};
+['busA','busB'].forEach(id=>$(id).addEventListener('keydown',e=>{if(e.key==='Enter')busStart();}));
+
+/* Which numbers each tool starts with on each step */
+const TOOL_INIT={
+  'tl-pv':n=>{$('grpMul').hidden=n===4||n===5;$('grpDiv').hidden=n===2||n===3;$('pvNum').value=PV_START[n]||'45.7';pvLoad();},
+  'tl-lat':n=>{const [a,b]=LAT_START[n]||['46','7'];$('latA').value=a;$('latB').value=b;latStart();},
+  'tl-bus':n=>{const [a,b]=BUS_START[n]||['698','8'];$('busA').value=a;$('busB').value=b;busStart();}
+};
+
+
+fromHash();
+</script>
+<script>window.PUPIL_SITE={"root": "../../../..", "home": "s1/index.html", "homes": {"s1": "s1/index.html", "s2": "s2/index.html", "s3": "s3/index.html", "nat1": "nat1/index.html", "nat2": "nat2/index.html", "nat3": "nat3/index.html", "nat5": "nat5/index.html", "nat5apps": "nat5apps/index.html", "higher": "higher/index.html"}, "published": ["files/Nat 3/Pupil site/Nat 3 - Practice.html", "files/bge/2 S1/T1 01 Number Work/Multiplying and Dividing by multiples of 10 100 1000 MNU 3-03b/multiply-divide-by-10-100-1000 scaffold for every question_B.pdf", "files/bge/2 S1/T1 01 Number Work/Multiplying and Dividing by multiples of 10 100 1000 MNU 3-03b/multiply-divide-by-10-100-1000-table_G_E.pdf", "files/bge/2 S1/T1 01 Number Work/Topic page - Number Work.html", "files/bge/2 S1/T1 02 Rounding/Topic page - Rounding.html", "files/bge/2 S1/T1 03 Measurement Angles/Angles_Practice_MTH_3-17a_v2 (1).html", "files/bge/2 S1/T1 03 Measurement Angles/Making_180_Angles_Workbooklet.pdf", "files/bge/2 S1/T1 03 Measurement Angles/Topic page - Measurement and Angles.html", "files/bge/2 S1/T1 04 Number work – problem solving/Topic page - Number work problem solving.html", "files/bge/2 S1/T2 01 Integers/Integers teaching tool - counters and number line.html", "files/bge/2 S1/T2 01 Integers/Negative Numbers - Bridging Through Zero (MNU 3-04a).pdf", "files/bge/2 S1/T2 01 Integers/Topic page - Integers.html", "files/bge/2 S1/T2 02 Area and Perimeter/Area and perimeter teaching tool - shapes on a grid.html", "files/bge/2 S1/T2 02 Area and Perimeter/Compound area of rectangles worksheet MTH 3-11a.pdf", "files/bge/2 S1/T2 02 Area and Perimeter/Topic page - Area and Perimeter.html", "files/bge/2 S1/T2 03 Coordinates/Coordinates teaching tool - points on a grid.html", "files/bge/2 S1/T2 03 Coordinates/Topic page - Coordinates.html", "files/bge/2 S1/T2 04 Algebra/Algebra teaching tool - algebra tiles.html", "files/bge/2 S1/T2 04 Algebra/Substitution worksheet MTH 3-14a.pdf", "files/bge/2 S1/T2 04 Algebra/Topic page - Algebra.html", "files/bge/2 S1/T3 01 Fractions, Decimals, Percentages/Topic page - Fractions, Decimals, Percentages.html", "files/bge/2 S1/T3 02 Ratio/Topic page - Ratio.html", "files/bge/2 S1/T3 03 Volume/Topic page - Volume.html", "files/bge/2 S1/T3 04 Circle/Topic page - Circle.html", "files/bge/2 S1/T3 05 Money/Topic page - Money.html", "files/bge/2 S1/T4 01 Further fractions/Topic page - Further fractions.html", "files/bge/2 S1/T4 02 Algebra part 2/Topic page - Algebra part 2.html", "files/bge/2 S1/T4 03 Proportion, currency exchange and SDT/Topic page - Proportion, currency exchange and SDT.html", "files/bge/2 S1/Transition BODMAS/Topic page - BODMAS.html", "files/bge/3 S2/T2 01 Multiplying and Dividing Fractions/Fractions teaching tool - area model.html", "files/bge/3 S2/T2 01 Multiplying and Dividing Fractions/H) Fractions/Summary Sheets/Operations with fractions summary sheet pdf.pdf", "files/bge/3 S2/T2 01 Multiplying and Dividing Fractions/Topic page - Multiplying and Dividing Fractions.html", "files/bge/3 S2/T2 02 Scale Drawing and Bearings/Topic page - Scale Drawing and Bearings.html", "files/bge/3 S2/T2 03 Statistics/Averages and range - increase decrease same (class activity).html", "files/bge/3 S2/T2 03 Statistics/Averages and range - increase decrease same.pdf", "files/bge/3 S2/T2 03 Statistics/Statistics teaching tool - which average.html", "files/bge/3 S2/T2 03 Statistics/Topic page - Statistics.html", "files/bge/4 S3/T2 01 Powers, roots and scientific notation/Powers, roots and scientific notation teaching tool.html", "files/bge/4 S3/T2 01 Powers, roots and scientific notation/Topic page - Powers, roots and scientific notation.html", "files/bge/4 S3/T2 02 Pythagoras/Pythagoras teaching tool - squares on the sides.html", "files/bge/4 S3/T2 02 Pythagoras/Topic page - Pythagoras.html", "files/bge/4 S3/T2 03 SOHCAHTOA/SOHCAHTOA teaching tool - label and solve.html", "files/bge/4 S3/T2 03 SOHCAHTOA/Topic page - SOHCAHTOA.html", "files/bge/4 S3/T3 01 Percentages and Probability/Reverse-Percentage-Change-Non-Calculator-Worksheet-B-A4 (1).pdf", "files/bge/4 S3/T3 01 Percentages and Probability/Reverse-Percentage-Change-Non-Calculator-Worksheet-C-A4.pdf", "files/bge/4 S3/T3 01 Percentages and Probability/Reverse-Percentage-Change-Non-Calculator-Worksheet-D-A4.pdf", "files/bge/5 Assessments/S1 Term 1/S1_Term1_Assessment_Preparation_Pack_MNU3-01a_3-03a_3-03b_MTH3-17a.pdf", "files/bge/5 Assessments/S1 Term 1/S1_Term1_Assessment_Reflection_MNU3-01a_3-03a_3-03b_MTH3-17a.pdf", "files/bge/5 Assessments/S1 Term 1/S1_Term1_Assessment_Reflection_Supported_MNU3-01a_3-03a_3-03b_MTH3-17a.pdf", "files/bge/5 Assessments/S1 Term 2/S1 Term 2 - Test preparation.html", "files/bge/5 Assessments/S1 Term 2/S1_Term2_Assessment_Preparation_Pack_MNU3-04a_3-11a_MTH3-11b_3-14a_3-18a_3-19a.pdf", "files/bge/5 Assessments/S1 Term 2/S1_Term2_Assessment_Preparation_Pack_Supported_MNU3-04a_3-11a_MTH3-11b_3-14a_3-18a_3-19a.pdf", "files/bge/5 Assessments/S1 Term 2/S1_Term2_Assessment_Reflection.pdf", "files/bge/5 Assessments/S1 Term 2/S1_Term2_Assessment_Reflection_Supported.pdf", "files/bge/5 Assessments/S1 Term 3/S1_Term3_Assessment_Preparation_Pack_FDP_Ratio_Circles_Volume_Money_MNU3-07a_3-08a_MTH4-16b_MNU3-11a_3-09a.pdf", "files/bge/5 Assessments/S1 Term 3/S1_Term3_Assessment_Reflection.pdf", "files/bge/5 Assessments/S1 Term 3/S1_Term3_Assessment_Reflection_Supported.pdf", "files/bge/5 Assessments/S1 Term 4/S1_End_of_Year_Assessment_Preparation_Pack_All_S1_Topics.pdf", "files/bge/5 Assessments/S1 Term 4/S1_End_of_Year_Assessment_Reflection.pdf", "files/bge/5 Assessments/S1 Term 4/S1_End_of_Year_Assessment_Reflection_Supported.pdf", "files/bge/5 Assessments/S2 Term 1/S2_Term1_Assessment_Prep_MTH3-05a_MTH3-06a_MTH3-13a.pdf", "files/bge/5 Assessments/S2 Term 1/S2_Term1_Assessment_Reflection.pdf", "files/bge/5 Assessments/S2 Term 2/S2 Term 2 - Test preparation.html", "files/bge/5 Assessments/S2 Term 2/S2_Term2_Assessment_Preparation_Pack_Fractions_Scale_Bearings_Statistics_MTH3-07bc_3-17bc_3-20b_3-21a.pdf", "files/bge/5 Assessments/S2 Term 2/S2_Term2_Assessment_Reflection.pdf", "files/bge/5 Assessments/S2 Term 2/S2_Term2_Assessment_Reflection_Supported.pdf", "files/bge/5 Assessments/S2 Term 3/S2_Term3_Third_Level_Assessment_Preparation_Pack_Whole_Course.pdf", "files/bge/5 Assessments/S2 Term 3/S2_Term3_Third_Level_Assessment_Reflection.pdf", "files/bge/5 Assessments/S2 Term 3/S2_Term3_Third_Level_Assessment_Reflection_Supported.pdf", "files/bge/5 Assessments/S2 Term 4/S2_Term4_Assessment_Preparation_Pack_Brackets_Finance_Straight_Line_MTH4-14ab_MNU4-09abc_MTH4-13abcd.pdf", "files/bge/5 Assessments/S2 Term 4/S2_Term4_Assessment_Reflection.pdf", "files/bge/5 Assessments/S2 Term 4/S2_Term4_Assessment_Reflection_Supported.pdf", "files/bge/5 Assessments/S3 Term 1/S3_Term1_Assessment_Preparation_Pack_Tolerance_Equations_Fractions_SDT_Areas_Volumes.pdf", "files/bge/5 Assessments/S3 Term 1/S3_Term1_Assessment_Reflection.pdf", "files/bge/5 Assessments/S3 Term 1/S3_Term1_Assessment_Reflection_Supported.pdf", "files/bge/5 Assessments/S3 Term 2/S3 Term 2 - Test preparation.html", "files/bge/5 Assessments/S3 Term 2/S3_Term2_Assessment_Preparation_Pack_Powers_SciNotation_Pythagoras_Trig_MTH4-06ab_MTH4-16a.pdf", "files/bge/5 Assessments/S3 Term 2/S3_Term2_Assessment_Reflection.pdf", "files/bge/5 Assessments/S3 Term 2/S3_Term2_Assessment_Reflection_Supported.pdf", "files/bge/5 Assessments/S3 Term 3/S3_Term3_Fourth_Level_Assessment_Preparation_Pack_Whole_Course.pdf", "files/bge/5 Assessments/S3 Term 3/S3_Term3_Fourth_Level_Assessment_Reflection.pdf", "files/bge/5 Assessments/S3 Term 3/S3_Term3_Fourth_Level_Assessment_Reflection_Supported.pdf", "files/bge/5 Assessments/S3 Term 4/S3_Term4_Assessment_Preparation_Pack_Circles_Factorising_Indices_Surds_MTH4-17a_4-16a_4-14b_4-06a.pdf", "files/bge/5 Assessments/S3 Term 4/S3_Term4_Assessment_Reflection.pdf", "files/bge/5 Assessments/S3 Term 4/S3_Term4_Assessment_Reflection_Supported.pdf", "files/higher/Assessments/2 December prelim/Practice/Higher_December_Prelim_Prep_Pack.pdf", "files/higher/Homework/Term 2 (2026-27)/Homework 1 - Differentiation.pdf", "files/higher/Homework/Term 2 (2026-27)/Homework 2 - Differentiation.pdf", "files/higher/Homework/Term 2 (2026-27)/Homework 3 - Polynomials.pdf", "files/higher/Homework/Term 2 (2026-27)/Homework 4 - Polynomials.pdf", "files/higher/Homework/Term 2 (2026-27)/Homework 5 - Quadratics.pdf", "files/higher/Homework/Term 2 (2026-27)/Homework 6 - Quadratics.pdf", "files/higher/Homework/Term 2 (2026-27)/Homework 7 - Integration.pdf", "files/higher/Revision/december-prelim-revision-pack.pdf", "files/higher/Revision/formulae-list-pupil.pdf", "files/higher/Revision/formulae-to-learn.pdf", "files/higher/Revision/higher-exam-style-questions.html", "files/higher/Revision/revision-cards.pdf", "files/higher/topics/applications-of-calculus/applications-of-calculus-notes.pdf", "files/higher/topics/circle/circle-notes.pdf", "files/higher/topics/differentiation/differentiation-explorer.html", "files/higher/topics/differentiation/differentiation-notes.pdf", "files/higher/topics/functions-and-graphs/composite-inverse-functions-questions.pdf", "files/higher/topics/functions-and-graphs/functions-notes.pdf", "files/higher/topics/functions-and-graphs/trig-graph-transformations.pdf", "files/higher/topics/integration/integration-explorer.html", "files/higher/topics/integration/integration-notes.pdf", "files/higher/topics/logs-and-exponentials/logs-and-exponentials-notes.pdf", "files/higher/topics/polynomials/polynomials-notes.pdf", "files/higher/topics/quadratics/quadratics-explorer.html", "files/higher/topics/quadratics/quadratics-notes.pdf", "files/higher/topics/recurrence-relations/recurrence-relations-notes.pdf", "files/higher/topics/recurrence-relations/recurrence-relations-summary-sheet.pdf", "files/higher/topics/straight-line/straight-line-notes.pdf", "files/higher/topics/trig-equations/trig-equations-notes.pdf", "files/higher/topics/trig-expressions/degrees-radians-war-card-game.pdf", "files/higher/topics/trig-expressions/trig-expressions-notes.pdf", "files/higher/topics/vectors/vectors-notes.pdf", "files/nat1/Home support/Nat 1 - Help at home.html", "files/nat1/Home support/Stage 1 - Matching and sorting - practice.html", "files/nat1/Home support/Stage 1 - Matching and sorting - worksheet.html", "files/nat1/Home support/Stage 1 - Matching and sorting - worksheet.pdf", "files/nat1/Home support/Stage 10 - Numbers in order to 10 - practice.html", "files/nat1/Home support/Stage 10 - Numbers in order to 10 - worksheet.html", "files/nat1/Home support/Stage 10 - Numbers in order to 10 - worksheet.pdf", "files/nat1/Home support/Stage 11 - One more one less - practice.html", "files/nat1/Home support/Stage 11 - One more one less - worksheet.html", "files/nat1/Home support/Stage 11 - One more one less - worksheet.pdf", "files/nat1/Home support/Stage 12 - Numbers to 20 - practice.html", "files/nat1/Home support/Stage 12 - Numbers to 20 - worksheet.html", "files/nat1/Home support/Stage 12 - Numbers to 20 - worksheet.pdf", "files/nat1/Home support/Stage 13 - Adding and taking away to 10 - practice.html", "files/nat1/Home support/Stage 13 - Adding and taking away to 10 - worksheet.html", "files/nat1/Home support/Stage 13 - Adding and taking away to 10 - worksheet.pdf", "files/nat1/Home support/Stage 14 - Sharing and halves - practice.html", "files/nat1/Home support/Stage 14 - Sharing and halves - worksheet.html", "files/nat1/Home support/Stage 14 - Sharing and halves - worksheet.pdf", "files/nat1/Home support/Stage 15 - Coins 1p to 10p - practice.html", "files/nat1/Home support/Stage 15 - Coins 1p to 10p - worksheet.html", "files/nat1/Home support/Stage 15 - Coins 1p to 10p - worksheet.pdf", "files/nat1/Home support/Stage 16 - My day and oclock - practice.html", "files/nat1/Home support/Stage 16 - My day and oclock - worksheet.html", "files/nat1/Home support/Stage 16 - My day and oclock - worksheet.pdf", "files/nat1/Home support/Stage 17 - Adding and taking away to 20 - practice.html", "files/nat1/Home support/Stage 17 - Adding and taking away to 20 - worksheet.html", "files/nat1/Home support/Stage 17 - Adding and taking away to 20 - worksheet.pdf", "files/nat1/Home support/Stage 18 - Doubles halves and sharing - practice.html", "files/nat1/Home support/Stage 18 - Doubles halves and sharing - worksheet.html", "files/nat1/Home support/Stage 18 - Doubles halves and sharing - worksheet.pdf", "files/nat1/Home support/Stage 19 - Paying with coins - practice.html", "files/nat1/Home support/Stage 19 - Paying with coins - worksheet.html", "files/nat1/Home support/Stage 19 - Paying with coins - worksheet.pdf", "files/nat1/Home support/Stage 2 - One for each - practice.html", "files/nat1/Home support/Stage 2 - One for each - worksheet.html", "files/nat1/Home support/Stage 2 - One for each - worksheet.pdf", "files/nat1/Home support/Stage 20 - Half past and calendars - practice.html", "files/nat1/Home support/Stage 20 - Half past and calendars - worksheet.html", "files/nat1/Home support/Stage 20 - Half past and calendars - worksheet.pdf", "files/nat1/Home support/Stage 21 - Numbers in real life - practice.html", "files/nat1/Home support/Stage 21 - Numbers in real life - worksheet.html", "files/nat1/Home support/Stage 21 - Numbers in real life - worksheet.pdf", "files/nat1/Home support/Stage 22 - Solving reallife number problems - practice.html", "files/nat1/Home support/Stage 22 - Solving reallife number problems - worksheet.html", "files/nat1/Home support/Stage 22 - Solving reallife number problems - worksheet.pdf", "files/nat1/Home support/Stage 23 - Using a calculator - practice.html", "files/nat1/Home support/Stage 23 - Using a calculator - worksheet.html", "files/nat1/Home support/Stage 23 - Using a calculator - worksheet.pdf", "files/nat1/Home support/Stage 24 - Number in everyday tasks - practice.html", "files/nat1/Home support/Stage 24 - Number in everyday tasks - worksheet.html", "files/nat1/Home support/Stage 24 - Number in everyday tasks - worksheet.pdf", "files/nat1/Home support/Stage 25 - Paying and getting change - practice.html", "files/nat1/Home support/Stage 25 - Paying and getting change - worksheet.html", "files/nat1/Home support/Stage 25 - Paying and getting change - worksheet.pdf", "files/nat1/Home support/Stage 26 - Timetables and how long - practice.html", "files/nat1/Home support/Stage 26 - Timetables and how long - worksheet.html", "files/nat1/Home support/Stage 26 - Timetables and how long - worksheet.pdf", "files/nat1/Home support/Stage 27 - Measuring in real life - practice.html", "files/nat1/Home support/Stage 27 - Measuring in real life - worksheet.html", "files/nat1/Home support/Stage 27 - Measuring in real life - worksheet.pdf", "files/nat1/Home support/Stage 28 - Shapes around us - practice.html", "files/nat1/Home support/Stage 28 - Shapes around us - worksheet.html", "files/nat1/Home support/Stage 28 - Shapes around us - worksheet.pdf", "files/nat1/Home support/Stage 29 - Sorting and finding information - practice.html", "files/nat1/Home support/Stage 29 - Sorting and finding information - worksheet.html", "files/nat1/Home support/Stage 29 - Sorting and finding information - worksheet.pdf", "files/nat1/Home support/Stage 3 - Saying the numbers to 5 - practice.html", "files/nat1/Home support/Stage 3 - Saying the numbers to 5 - worksheet.html", "files/nat1/Home support/Stage 3 - Saying the numbers to 5 - worksheet.pdf", "files/nat1/Home support/Stage 30 - Money up to 5 - practice.html", "files/nat1/Home support/Stage 30 - Money up to 5 - worksheet.html", "files/nat1/Home support/Stage 30 - Money up to 5 - worksheet.pdf", "files/nat1/Home support/Stage 31 - Full empty and half full - practice.html", "files/nat1/Home support/Stage 31 - Full empty and half full - worksheet.html", "files/nat1/Home support/Stage 31 - Full empty and half full - worksheet.pdf", "files/nat1/Home support/Stage 32 - Time in my day - practice.html", "files/nat1/Home support/Stage 32 - Time in my day - worksheet.html", "files/nat1/Home support/Stage 32 - Time in my day - worksheet.pdf", "files/nat1/Home support/Stage 33 - Shape position and charts - practice.html", "files/nat1/Home support/Stage 33 - Shape position and charts - worksheet.html", "files/nat1/Home support/Stage 33 - Shape position and charts - worksheet.pdf", "files/nat1/Home support/Stage 34 - Numbers to 100 - practice.html", "files/nat1/Home support/Stage 34 - Numbers to 100 - worksheet.html", "files/nat1/Home support/Stage 34 - Numbers to 100 - worksheet.pdf", "files/nat1/Home support/Stage 35 - Numbers to 500 - practice.html", "files/nat1/Home support/Stage 35 - Numbers to 500 - worksheet.html", "files/nat1/Home support/Stage 35 - Numbers to 500 - worksheet.pdf", "files/nat1/Home support/Stage 36 - Numbers to 1000 - practice.html", "files/nat1/Home support/Stage 36 - Numbers to 1000 - worksheet.html", "files/nat1/Home support/Stage 36 - Numbers to 1000 - worksheet.pdf", "files/nat1/Home support/Stage 37 - Big numbers - practice.html", "files/nat1/Home support/Stage 37 - Big numbers - worksheet.html", "files/nat1/Home support/Stage 37 - Big numbers - worksheet.pdf", "files/nat1/Home support/Stage 38 - Counting back from 5 - practice.html", "files/nat1/Home support/Stage 38 - Counting back from 5 - worksheet.html", "files/nat1/Home support/Stage 38 - Counting back from 5 - worksheet.pdf", "files/nat1/Home support/Stage 39 - Counting back from 10 - practice.html", "files/nat1/Home support/Stage 39 - Counting back from 10 - worksheet.html", "files/nat1/Home support/Stage 39 - Counting back from 10 - worksheet.pdf", "files/nat1/Home support/Stage 4 - Saying the numbers to 10 - practice.html", "files/nat1/Home support/Stage 4 - Saying the numbers to 10 - worksheet.html", "files/nat1/Home support/Stage 4 - Saying the numbers to 10 - worksheet.pdf", "files/nat1/Home support/Stage 40 - Counting back from 20 - practice.html", "files/nat1/Home support/Stage 40 - Counting back from 20 - worksheet.html", "files/nat1/Home support/Stage 40 - Counting back from 20 - worksheet.pdf", "files/nat1/Home support/Stage 41 - Counting back from 100 - practice.html", "files/nat1/Home support/Stage 41 - Counting back from 100 - worksheet.html", "files/nat1/Home support/Stage 41 - Counting back from 100 - worksheet.pdf", "files/nat1/Home support/Stage 5 - Seeing how many - practice.html", "files/nat1/Home support/Stage 5 - Seeing how many - worksheet.html", "files/nat1/Home support/Stage 5 - Seeing how many - worksheet.pdf", "files/nat1/Home support/Stage 6 - Numbers 0 to 5 - practice.html", "files/nat1/Home support/Stage 6 - Numbers 0 to 5 - worksheet.html", "files/nat1/Home support/Stage 6 - Numbers 0 to 5 - worksheet.pdf", "files/nat1/Home support/Stage 7 - Counting things to 5 - practice.html", "files/nat1/Home support/Stage 7 - Counting things to 5 - worksheet.html", "files/nat1/Home support/Stage 7 - Counting things to 5 - worksheet.pdf", "files/nat1/Home support/Stage 8 - Counting things to 10 - practice.html", "files/nat1/Home support/Stage 8 - Counting things to 10 - worksheet.html", "files/nat1/Home support/Stage 8 - Counting things to 10 - worksheet.pdf", "files/nat1/Home support/Stage 9 - More fewer the same - practice.html", "files/nat1/Home support/Stage 9 - More fewer the same - worksheet.html", "files/nat1/Home support/Stage 9 - More fewer the same - worksheet.pdf", "files/nat2/1 Number and Number Processes/Number - Topic page.html", "files/nat2/1 Number and Number Processes/Numeracy Booklet/Number and Number Processes - Numeracy Booklet.pdf", "files/nat2/1 Number and Number Processes/Skill Booklets/Number and Number Processes - Skill Booklet 1 - Whole numbers.pdf", "files/nat2/1 Number and Number Processes/Skill Booklets/Number and Number Processes - Skill Booklet 2 - Adding and taking away.pdf", "files/nat2/1 Number and Number Processes/Skill Booklets/Number and Number Processes - Skill Booklet 3 - Groups and sharing.pdf", "files/nat2/1 Number and Number Processes/Skill Booklets/Number and Number Processes - Skill Booklet 4 - Halves and quarters.pdf", "files/nat2/1 Number and Number Processes/Skill Booklets/Number and Number Processes - Skill Booklet 5 - Which sum - make a decision.pdf", "files/nat2/2 Shape, Space and Data/Numeracy Booklet/Shape, Space and Data - Numeracy Booklet.pdf", "files/nat2/2 Shape, Space and Data/Shape, Space and Data - Topic page.html", "files/nat2/2 Shape, Space and Data/Skill Booklets/Shape, Space and Data - Skill Booklet 1 - 2D shapes.pdf", "files/nat2/2 Shape, Space and Data/Skill Booklets/Shape, Space and Data - Skill Booklet 2 - 3D shapes.pdf", "files/nat2/2 Shape, Space and Data/Skill Booklets/Shape, Space and Data - Skill Booklet 3 - Where is it - position.pdf", "files/nat2/2 Shape, Space and Data/Skill Booklets/Shape, Space and Data - Skill Booklet 4 - Bigger or smaller - size and weight.pdf", "files/nat2/2 Shape, Space and Data/Skill Booklets/Shape, Space and Data - Skill Booklet 5 - Patterns.pdf", "files/nat2/2 Shape, Space and Data/Skill Booklets/Shape, Space and Data - Skill Booklet 6 - Menus and bills.pdf", "files/nat2/2 Shape, Space and Data/Skill Booklets/Shape, Space and Data - Skill Booklet 7 - Making a bar graph.pdf", "files/nat2/2 Shape, Space and Data/Skill Booklets/Shape, Space and Data - Skill Booklet 8 - Most likely - chance.pdf", "files/nat2/3 Money/Money - Topic page.html", "files/nat2/3 Money/Numeracy Booklet/Money - Numeracy Booklet.pdf", "files/nat2/3 Money/Practice Worksheets/Money - Practice Worksheet 1 - Counting the Tin.pdf", "files/nat2/3 Money/Practice Worksheets/Money - Practice Worksheet 2 - Counting the Tin (2).pdf", "files/nat2/3 Money/Practice Worksheets/Money - Practice Worksheet 3 - Adding Up Lunch.pdf", "files/nat2/3 Money/Practice Worksheets/Money - Practice Worksheet 4 - Paying With Notes and Coins.pdf", "files/nat2/3 Money/Practice Worksheets/Money - Practice Worksheet 5 - Working Out Change.pdf", "files/nat2/3 Money/Practice Worksheets/Money - Practice Worksheet 6 - Travel Costs.pdf", "files/nat2/3 Money/Practice Worksheets/Money - Practice Worksheet 7 - Travel Costs (2).pdf", "files/nat2/4 Time/Numeracy Booklet/Time - Numeracy Booklet.pdf", "files/nat2/4 Time/Skill Booklets/Time - Skill Booklet 1 - Days and months.pdf", "files/nat2/4 Time/Skill Booklets/Time - Skill Booklet 2 - O'clock and half past.pdf", "files/nat2/4 Time/Skill Booklets/Time - Skill Booklet 3 - Quarter past and quarter to.pdf", "files/nat2/4 Time/Skill Booklets/Time - Skill Booklet 4 - Putting times in order.pdf", "files/nat2/4 Time/Skill Booklets/Time - Skill Booklet 5 - Calendars - counting days.pdf", "files/nat2/4 Time/Skill Booklets/Time - Skill Booklet 6 - How long does it take.pdf", "files/nat2/4 Time/Time - Topic page.html", "files/nat2/5 Measurement/Measurement - Topic page.html", "files/nat2/5 Measurement/Numeracy Booklet/Measurement - Numeracy Booklet.pdf", "files/nat2/5 Measurement/Skill Booklets/Measurement - Skill Booklet 1 - Choosing the right tool.pdf", "files/nat2/5 Measurement/Skill Booklets/Measurement - Skill Booklet 2 - Length.pdf", "files/nat2/5 Measurement/Skill Booklets/Measurement - Skill Booklet 3 - Weight.pdf", "files/nat2/5 Measurement/Skill Booklets/Measurement - Skill Booklet 4 - Capacity.pdf", "files/nat2/5 Measurement/Skill Booklets/Measurement - Skill Booklet 5 - Temperature.pdf", "files/nat5/Assessments/Practice Assessments/Nat5_December_Prelim_Prep_Pack.pdf", "files/nat5/Assessments/Practice Assessments/Nat5_Term1_Assessment_Prep_Pack.pdf", "files/nat5/Homework/Term 1/Term1_Homework_Pupil.pdf", "files/nat5/Homework/Term 2/Term2_Homework_Pupil.pdf", "files/nat5/Revision/december-prelim-revision-pack.pdf", "files/nat5/Revision/formulae-list-pupil.pdf", "files/nat5/Revision/revision-cards-practice.html", "files/nat5/Revision/revision-cards.pdf", "files/nat5/topics/algebraic-fractions/algebraic-fractions-explorer.html", "files/nat5/topics/algebraic-fractions/algebraic-fractions-notes.pdf", "files/nat5/topics/algebraic-fractions/algebraic-fractions-topic-page.html", "files/nat5/topics/angles-and-circles/angles-and-circles-explorer.html", "files/nat5/topics/angles-and-circles/angles-and-circles-notes.pdf", "files/nat5/topics/angles-and-circles/angles-and-circles-topic-page.html", "files/nat5/topics/arcs-sectors-and-volume/arcs-sectors-and-volume-explorer.html", "files/nat5/topics/arcs-sectors-and-volume/arcs-sectors-and-volume-notes.pdf", "files/nat5/topics/arcs-sectors-and-volume/arcs-sectors-and-volume-topic-page.html", "files/nat5/topics/changing-the-subject/changing-the-subject-explorer.html", "files/nat5/topics/changing-the-subject/changing-the-subject-notes.pdf", "files/nat5/topics/changing-the-subject/changing-the-subject-topic-page.html", "files/nat5/topics/equations-and-inequations/equations-and-inequations-explorer.html", "files/nat5/topics/equations-and-inequations/equations-and-inequations-notes.pdf", "files/nat5/topics/equations-and-inequations/equations-and-inequations-topic-page.html", "files/nat5/topics/expanding-and-factorising/expanding-and-factorising-explorer.html", "files/nat5/topics/expanding-and-factorising/expanding-and-factorising-notes.pdf", "files/nat5/topics/expanding-and-factorising/expanding-and-factorising-topic-page.html", "files/nat5/topics/fractions/fractions-explorer.html", "files/nat5/topics/fractions/fractions-notes.pdf", "files/nat5/topics/fractions/fractions-topic-page.html", "files/nat5/topics/function-notation/function-notation-explorer.html", "files/nat5/topics/function-notation/function-notation-notes.pdf", "files/nat5/topics/function-notation/function-notation-topic-page.html", "files/nat5/topics/percentages/percentages-explorer.html", "files/nat5/topics/percentages/percentages-notes.pdf", "files/nat5/topics/percentages/percentages-topic-page.html", "files/nat5/topics/pythagoras/pythagoras-explorer.html", "files/nat5/topics/pythagoras/pythagoras-notes.pdf", "files/nat5/topics/pythagoras/pythagoras-topic-page.html", "files/nat5/topics/quadratic-equations/quadratic-equations-explorer.html", "files/nat5/topics/quadratic-equations/quadratic-equations-notes.pdf", "files/nat5/topics/quadratic-equations/quadratic-equations-topic-page.html", "files/nat5/topics/quadratic-functions/quadratic-functions-explorer.html", "files/nat5/topics/quadratic-functions/quadratic-functions-notes.pdf", "files/nat5/topics/quadratic-functions/quadratic-functions-topic-page.html", "files/nat5/topics/similarity/similarity-explorer.html", "files/nat5/topics/similarity/similarity-notes.pdf", "files/nat5/topics/similarity/similarity-topic-page.html", "files/nat5/topics/simultaneous-equations/balance-scales.html", "files/nat5/topics/simultaneous-equations/simultaneous-equations-explorer.html", "files/nat5/topics/simultaneous-equations/simultaneous-equations-notes.pdf", "files/nat5/topics/simultaneous-equations/simultaneous-equations-topic-page.html", "files/nat5/topics/statistics/statistics-explorer.html", "files/nat5/topics/statistics/statistics-notes.pdf", "files/nat5/topics/statistics/statistics-topic-page.html", "files/nat5/topics/straight-line/straight-line-explorer.html", "files/nat5/topics/straight-line/straight-line-notes.pdf", "files/nat5/topics/straight-line/straight-line-topic-page.html", "files/nat5/topics/surds-and-indices/surds-and-indices-explorer.html", "files/nat5/topics/surds-and-indices/surds-and-indices-notes.pdf", "files/nat5/topics/surds-and-indices/surds-and-indices-topic-page.html", "files/nat5/topics/trig-graphs-and-equations/trig-graph-transformations.html", "files/nat5/topics/trig-graphs-and-equations/trig-graphs-and-equations-explorer.html", "files/nat5/topics/trig-graphs-and-equations/trig-graphs-and-equations-notes.pdf", "files/nat5/topics/trig-graphs-and-equations/trig-graphs-and-equations-topic-page.html", "files/nat5/topics/trigonometry/trigonometry-explorer.html", "files/nat5/topics/trigonometry/trigonometry-notes.pdf", "files/nat5/topics/trigonometry/trigonometry-topic-page.html", "files/nat5/topics/vectors/vectors-explorer.html", "files/nat5/topics/vectors/vectors-notes.pdf", "files/nat5/topics/vectors/vectors-topic-page.html"]};</script><script src="../../../../assets/embed.js"></script>
+<script>window.PUPIL_TOPIC="generic";</script><script src="../../../../assets/pupil-topic.js?v=6ffeb9ea"></script>
+<script src="../../../../assets/access.js?v=04dc238b"></script><script src="../../../../assets/glossary-data.js?v=8710c1a0"></script><script src="../../../../assets/wordtips.js?v=1d8117f8"></script>
+</body>
+</html>
